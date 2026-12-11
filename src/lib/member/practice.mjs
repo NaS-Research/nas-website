@@ -29,5 +29,7 @@ export function resumablePharmacyPractice(row, questions) {
   if (stored?.submitted !== false) return null;
   const restored = restorePractice(questions, stored);
   if (!restored || restored.attempt.length !== Math.min(PHARMACY_PRACTICE.questionCount, questions.length)) return null;
-  return {href:PHARMACY_PRACTICE.path, answered:Object.keys(restored.answers).length, total:restored.attempt.length};
+  const answered = Object.keys(restored.answers).length;
+  if (answered === 0) return null;
+  return {href:PHARMACY_PRACTICE.path, answered, total:restored.attempt.length};
 }

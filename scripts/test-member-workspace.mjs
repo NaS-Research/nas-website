@@ -31,6 +31,7 @@ assert.equal(resumablePharmacyPractice({...practiceRow,practices:{unrelated:prac
 for(const state of [
  {...practiceState,version:'retired'},
  {...practiceState,order:[],answers:{}},
+ {...practiceState,answers:{}},
  {...practiceState,order:practiceState.order.slice(0,1)},
  {...practiceState,submitted:true},
  {...practiceState,answers:{'sample-0':99}},
