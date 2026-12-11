@@ -17,11 +17,11 @@ const explore = [
  {path:'/research/building-the-next-stage-of-nas-computing', title:'Building the next stage of NaS computing', label:'Inside NaS', description:'The infrastructure behind what comes next.'},
 ];
 function Arrow(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>}
-function Artwork({path, type}) {
+function Artwork({path, type, sizes='(max-width: 650px) 90vw, 350px'}) {
  const slug=path.startsWith('/research/')?path.split('/')[2]:null;
  const art=publicationArtwork[slug];
  return <div className={`workspace-art${art?'':' workspace-art--symbol'}`}>
-  {art?<Image src={art.coverPoster||art.src} alt="" fill sizes="(max-width: 650px) 90vw, 350px" style={{objectFit:art.contain||art.coverContain?'contain':'cover'}}/>:
+  {art?<Image src={art.coverPoster||art.src} alt="" fill sizes={sizes} style={{objectFit:art.contain||art.coverContain?'contain':'cover'}}/>:
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
@@ -81,8 +81,10 @@ function WorkspaceRecommendations() {
   const viewport = element.getBoundingClientRect();
   const card = event.currentTarget.getBoundingClientRect();
   const offset = Math.min(0, card.left - viewport.left) || Math.max(0, card.right - viewport.right);
-  if (offset) element.scrollBy({left: offset, behavior: 'instant'});
+  if (Math.abs(offset) > 1) element.scrollBy({left: offset, behavior: 'instant'});
  }
+
+ const scrollable = position.previous || position.next;
 
  return (
   <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
@@ -90,14 +92,14 @@ function WorkspaceRecommendations() {
     <h2 id="workspace-explore-heading">A little further.</h2>
    </div>
    <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
-    tabIndex={0} aria-label="Recommended reading" onKeyDown={event => {
+    tabIndex={scrollable ? 0 : undefined} aria-label="Recommended reading" onKeyDown={event => {
      if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
      event.preventDefault();
      move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
     {explore.map(item => (
      <Link href={item.path} className="workspace-card" key={item.path} onFocus={revealFocusedCard}>
-      <Artwork path={item.path}/>
+      <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1119px) 50vw, 420px"/>
       <div className="workspace-card__copy">
        <span className="workspace-label">{item.label}</span>
        <h3>{item.title}</h3>
@@ -108,7 +110,7 @@ function WorkspaceRecommendations() {
    </div>
    <div className="workspace-explore__controls">
     <Link className="workspace-text-link" href="/research">Explore NaS <Arrow/></Link>
-    <div className="workspace-explore__arrows">
+    <div className="workspace-explore__arrows" hidden={!scrollable}>
      <button type="button" aria-label="Previous recommendation" aria-controls="workspace-recommendations"
       aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
      <button type="button" aria-label="Next recommendation" aria-controls="workspace-recommendations"
