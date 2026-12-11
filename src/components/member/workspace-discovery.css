@@ -7,16 +7,33 @@
   color: #f3f0e9;
 }
 
-.learner-discovery__catalog { min-width: 0; }
+.learner-discovery__catalog, .learner-discovery__continue { min-width: 0; }
+
+.learner-discovery__continue .learner-resume { margin-bottom: 0; }
+
+.learner-my-learning {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: 2px;
+  color: #d7c29f;
+  font-size: .875rem;
+}
+
+.learner-my-learning:hover { color: #f3f0e9; }
+
+@media(max-width:1039px) {
+  .learner-discovery__continue { margin-bottom: 8px; }
+}
 
 @media(min-width:1040px) {
-  .learner-discovery__body:has(> .learner-resume) {
+  .learner-discovery__body {
     display: grid;
     grid-template-columns: minmax(240px, 1fr) minmax(0, 2.35fr);
     gap: clamp(22px, 3vw, 42px);
     align-items: start;
   }
-  .learner-discovery__body > .learner-resume { margin-bottom: 0; }
   .learner-discovery__body .learner-resume__title { flex-direction: column; }
 }
 
@@ -204,12 +221,9 @@
   .learner-subject__compact { display: inline; }
 }
 
-.workspace-learning-details{margin:14px 0 0;color:#a8a39a}
-.workspace-learning-details summary{display:flex;min-height:44px;align-items:center;gap:10px;width:fit-content;list-style:none;color:#d7c29f;font-size:.83rem;cursor:pointer}
-.workspace-learning-details summary::-webkit-details-marker{display:none}
-.workspace-learning-details[open]{margin-top:19px}
-.workspace-learning-details[open]>.workspace-library{margin-top:18px}
-.workspace-learning-details[open] summary span{transform:rotate(90deg)}
-.learner-discovery :is(a,button):focus-visible,.workspace-learning-details summary:focus-visible{outline:2px solid #d8b777;outline-offset:3px}
+.workspace-learning-details{margin:19px 0 0;color:#a8a39a}
+.workspace-learning-details h2{margin:0;font-size:clamp(1.5rem,2.6vw,1.8rem);font-weight:490;letter-spacing:-.035em;color:#f3f0e9}
+.workspace-learning-details>.workspace-library{margin-top:18px}
+.learner-discovery :is(a,button):focus-visible{outline:2px solid #d8b777;outline-offset:3px}
 #my-learning{scroll-margin-top:110px}
 @media(prefers-reduced-motion:reduce){.learner-discovery :is(a,button){transition:none}}

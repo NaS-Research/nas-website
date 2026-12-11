@@ -18,16 +18,21 @@ export default function WorkspaceDiscovery({ index, resume, Link }) {
     <section className="learner-discovery" aria-labelledby="learner-discovery-heading">
       <h2 id="learner-discovery-heading">Learn</h2>
       <div className="learner-discovery__body">
-        {resume && (
-          <Link className="learner-resume" href={resumePath(resume)}>
-            <span className="learner-resume__caption">{resume.item.type === 'module' ? 'Resume lesson' : 'Continue exploring'}</span>
-            <span className="learner-resume__title">
-              <strong>{resume.item.title}</strong>
-              {section && <span>{section.replaceAll('-', ' ')}</span>}
-            </span>
-            <span className="learner-arrow" aria-hidden="true">→</span>
+        <div className="learner-discovery__continue">
+          {resume && (
+            <Link className="learner-resume" href={resumePath(resume)}>
+              <span className="learner-resume__caption">{resume.item.type === 'module' ? 'Resume lesson' : 'Continue exploring'}</span>
+              <span className="learner-resume__title">
+                <strong>{resume.item.title}</strong>
+                {section && <span>{section.replaceAll('-', ' ')}</span>}
+              </span>
+              <span className="learner-arrow" aria-hidden="true">→</span>
+            </Link>
+          )}
+          <Link className="learner-my-learning" href="/account?tab=saved#my-learning">
+            My Learning <span aria-hidden="true">›</span>
           </Link>
-        )}
+        </div>
         <div className="learner-discovery__catalog">
           <form className="learner-search" role="search" aria-label="Find learning topics" onSubmit={event => {
             event.preventDefault();
