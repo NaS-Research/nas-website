@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import "./navigation.css";
 import SiteSearch from "./search/SiteSearch";
+import { WorkspaceAccountSlot } from "./member/WorkspaceAccount";
 import { useMember } from "./member/MemberProvider";
 
 const navigation = [
@@ -46,6 +47,7 @@ function SiteNavbar({ authEnabled = false }) {
   const searchTriggerRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const isHome = pathname === "/";
+  const showsAccount = (authEnabled && pathname === "/account") || pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
   const [scrolled, setScrolled] = useState(false);
@@ -113,9 +115,9 @@ function SiteNavbar({ authEnabled = false }) {
     document.body.style.overflow = "hidden";
 
     function onKeyDown(event) {
-      if (event.key === "Escape") { setMenuOpen(false); triggerRef.current?.focus(); }
+      if (event.key === "Escape" && !event.defaultPrevented) { setMenuOpen(false); triggerRef.current?.focus(); }
       if (event.key === "Tab") {
-        const links = [...headerRef.current.querySelectorAll('a[href],button')].filter(el => el.getClientRects().length);
+        const links = [...headerRef.current.querySelectorAll('a[href],button,summary')].filter(el => el.getClientRects().length);
         const first = links[0], last = links[links.length-1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -178,6 +180,7 @@ function SiteNavbar({ authEnabled = false }) {
         {member?.role==="admin" && <Link href="/account/admin" className="nas-nav-admin">Admin</Link>}
         {showLogin && <Link href="/login" className="nas-nav-login">Log in</Link>}
         <Link href={authEnabled ? "/account" : "/workspace"} className="nas-nav-workspace" onClick={() => setMenuOpen(false)}>Workspace <span aria-hidden="true">↗</span></Link>
+        {showsAccount && <WorkspaceAccountSlot />}
         <button ref={triggerRef} type="button" className="nas-nav-toggle"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={menuOpen} aria-controls="nas-navigation-panel"
@@ -196,6 +199,7 @@ function SiteNavbar({ authEnabled = false }) {
               <div>{sections.slice(0,2).map(section => <div className="nas-nav-group" key={section.title}><h2>{section.title}</h2>{section.links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}</div>)}</div>
               <div className="nas-nav-group"><h2>{sections[2].title}</h2>{sections[2].links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}</div>
             </div>
+            {showsAccount && <WorkspaceAccountSlot mobile />}
             <div className="nas-nav-bottom"><span>Research and tools for the life sciences.</span><Link href={authEnabled ? "/account" : "/workspace"}>Open Workspace ↗</Link></div>
           </nav>
         </div>

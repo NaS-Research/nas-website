@@ -16,5 +16,5 @@ export default async function AccountPage({searchParams}){
  if(!user)redirect('/login');
  const displayName=memberName(user);
  const {tab}=await searchParams;
- return <MemberHome displayName={memberFirstName(user)} initialTab={tab==='notes'?'Notes':tab==='history'?'History':'Saved'} openCollections={['saved','notes','history'].includes(tab)} learningIndex={learnerTopicIndex(publicSearchIndex)} accountControls={<>{session.isAdmin&&<Link href="/account/admin">Admin activity ↗</Link>}<span className="member-identity">Signed in as {displayName||user.email}</span>{emailEnabled()&&<Link href="/login?mode=reset">Reset password</Link>}<form action={signOut}><button>Log out</button></form></>}/>;
+ return <MemberHome displayName={memberFirstName(user)} accountName={displayName} initialTab={tab==='notes'?'Notes':tab==='history'?'History':'Saved'} openCollections={['saved','notes','history'].includes(tab)} learningIndex={learnerTopicIndex(publicSearchIndex)} accountControls={<>{session.isAdmin&&<Link href="/account/admin">Admin activity ↗</Link>}<span className="member-identity">{displayName ? `Signed in as ${displayName}` : 'Signed in'}</span>{emailEnabled()&&<Link href="/login?mode=reset">Reset password</Link>}<form action={signOut}><button>Log out</button></form></>}/>;
 }

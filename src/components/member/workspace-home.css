@@ -1,16 +1,91 @@
 
-.member-home--personal{max-width:1180px;padding:116px 44px 80px;color:#efede7;min-height:90svh}
-.workspace-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;color:#bba77f;font-size:13px;letter-spacing:.005em}
-.workspace-account{position:relative;color:#aaa69d;z-index:20}
-.workspace-account summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:10px 0 10px 16px;font-size:13px}
-.workspace-account summary::-webkit-details-marker{display:none}
-.workspace-account__menu{position:absolute;right:0;top:calc(100% + 8px);width:260px;padding:18px;background:#191817;border:1px solid #ffffff18;border-radius:16px;box-shadow:0 16px 60px #000a;display:grid;gap:16px}
-.workspace-account__menu :is(a,button,span){font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.workspace-account__menu .member-identity{font-size:12px;color:#8f8c84}
-.workspace-account__menu button{border:0;background:none;color:#d2b78a;padding:0}
-.member-home--personal .workspace-welcome{text-align:center;padding:62px 0 34px}
-.member-home--personal .workspace-welcome h1{font-size:clamp(32px,4.5vw,54px);font-weight:450;letter-spacing:-.045em;line-height:1.14;margin:0 auto 20px;max-width:900px;text-wrap:balance;overflow-wrap:anywhere}
-.member-home--personal .workspace-welcome p{font-size:16px;color:#96938c;line-height:1.7;margin:0}
+.member-home--personal{--workspace-learning-rail:760px;max-width:1180px;padding:104px 44px 80px;color:#efede7;min-height:90svh}
+.member-home--personal .workspace-welcome {
+  max-width: var(--workspace-learning-rail);
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 42px) 0 18px;
+}
+
+.member-home--personal .workspace-welcome h1 {
+  margin: 0;
+  color: #f3f0e9;
+  font-size: clamp(2rem, 4vw, 2.875rem);
+  font-weight: 480;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.member-home--personal .nicole-entry {
+  width: min(100%, var(--workspace-learning-rail));
+}
+
+.member-home--personal .nicole-entry form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid #38352f;
+  border-radius: 18px;
+  background: #171614;
+  overflow: visible;
+}
+
+.member-home--personal .nicole-entry form:focus-within {
+  border-color: #c4a576;
+  background: #1b1916;
+}
+
+.member-home--personal .nicole-entry textarea {
+  height: 62px;
+  min-height: 0;
+  padding: 10px 10px 10px 13px;
+  font-size: 1rem;
+  line-height: 1.32;
+}
+
+.member-home--personal .nicole-entry textarea::placeholder {
+  color: #b0aaa0;
+}
+
+.member-home--personal .nicole-entry__footer {
+  padding: 0;
+}
+
+.member-home--personal .nicole-entry__footer button {
+  width: 44px;
+  height: 44px;
+  background: #d4bc92;
+  color: #171614;
+}
+
+.member-home--personal .nicole-entry__footer button:disabled {
+  background: #2e2b26;
+  color: #a29a8d;
+  opacity: 1;
+}
+
+.member-home--personal .nicole-entry .nicole-suggestions {
+  justify-content: flex-start;
+  gap: 4px 8px;
+  margin-top: 8px;
+}
+
+.member-home--personal .nicole-entry .nicole-suggestions button {
+  min-height: 44px;
+  padding: 4px 12px;
+  border-color: #34312d;
+  color: #c6c0b5;
+  font-size: .8125rem;
+}
+
+.member-home--personal .nicole-entry .nicole-suggestions button:hover:not(:disabled) {
+  border-color: #514a40;
+  background: #201e1b;
+  color: #f3f0e9;
+}
+
 .workspace-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:0 0 28px}
 .member-home--personal .workspace-section-heading h2{font-size:clamp(24px,2.7vw,30px);margin:0;letter-spacing:-.035em;font-weight:450}
 .workspace-section-heading>span{color:#85827b;font-size:13px}
@@ -71,5 +146,13 @@
 .workspace-preview-controls button[aria-pressed=true]{color:#d6bd92}
 .member-home--personal :is(button,a,summary,select,textarea):focus-visible{outline:2px solid #c4a576;outline-offset:5px}
 @media(max-width:800px){.workspace-cards{gap:18px}.workspace-card h3{font-size:19px}.workspace-feature__copy{padding:28px}.workspace-section-heading>span{display:none}}
-@media(max-width:650px){.member-home--personal{padding:104px 22px 55px}.member-home--personal .workspace-welcome{padding-top:40px;padding-bottom:27px}.member-home--personal .workspace-welcome p{font-size:14px;max-width:27ch;margin:auto}.workspace-topline{font-size:12px}.workspace-cards{grid-template-columns:1fr;gap:32px}.workspace-feature{grid-template-columns:1fr}.workspace-art--large{min-height:190px;aspect-ratio:1.8}.workspace-feature__copy{padding:26px}.workspace-resume{margin-top:60px}.workspace-library,.workspace-explore{margin-top:54px}.workspace-section-heading{margin-bottom:22px}.workspace-library__toolbar{align-items:flex-start;gap:8px;flex-wrap:wrap}.member-home--personal .member-tabs{gap:0}.member-home--personal .member-tabs button{padding:10px 13px;font-size:12px}.workspace-count{font-size:9px}.workspace-notes{grid-template-columns:1fr}.workspace-empty{padding:32px 20px}.workspace-empty h3{font-size:23px}.workspace-empty__links{gap:15px}.workspace-preview-controls{padding-inline:22px;font-size:10px}.workspace-preview-controls+ .member-home--personal{padding-top:20px}}
+@media(max-width:650px){.member-home--personal{padding:92px 22px 55px}.workspace-cards{grid-template-columns:1fr;gap:32px}.workspace-feature{grid-template-columns:1fr}.workspace-art--large{min-height:190px;aspect-ratio:1.8}.workspace-feature__copy{padding:26px}.workspace-resume{margin-top:60px}.workspace-library,.workspace-explore{margin-top:54px}.workspace-section-heading{margin-bottom:22px}.workspace-library__toolbar{align-items:flex-start;gap:8px;flex-wrap:wrap}.member-home--personal .member-tabs{gap:0}.member-home--personal .member-tabs button{padding:10px 13px;font-size:12px}.workspace-count{font-size:9px}.workspace-notes{grid-template-columns:1fr}.workspace-empty{padding:32px 20px}.workspace-empty h3{font-size:23px}.workspace-empty__links{gap:15px}.workspace-preview-controls{padding-inline:22px;font-size:10px}.workspace-preview-controls+ .member-home--personal{padding-top:20px}}
+@media(max-width:540px) {
+  .member-home--personal .nicole-entry .nicole-suggestions { gap: 4px; }
+  .member-home--personal .nicole-entry .nicole-suggestions button {
+    padding-inline: 7px;
+    font-size: .75rem;
+  }
+}
+
 @media(prefers-reduced-motion:reduce){.member-home--personal *{transition:none!important}}

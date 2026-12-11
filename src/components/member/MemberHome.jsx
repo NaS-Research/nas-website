@@ -1,12 +1,13 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import {useEffect, useRef, useState} from 'react';
+import {useState} from 'react';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import {publicationArtwork} from '@/data/publicationArtwork';
 import {resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
+import WorkspaceAccount from './WorkspaceAccount';
 import './workspace-home.css';
 import './workspace-discovery.css';
 
@@ -24,24 +25,15 @@ function Artwork({path, type}) {
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-function AccountMenu({children}) {
- const ref=useRef(null);
- useEffect(()=>{
-  function close(event){if(event.type==='keydown'&&event.key!=='Escape')return;if(event.type==='pointerdown'&&ref.current?.contains(event.target))return;const wasOpen=ref.current?.open;if(ref.current)ref.current.open=false;if(wasOpen&&event.type==='keydown')ref.current.querySelector('summary')?.focus();}
-  document.addEventListener('pointerdown',close);document.addEventListener('keydown',close);
-  return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close);};
- },[]);
- return <details className="workspace-account" ref={ref}><summary>Account <span aria-hidden="true">⌄</span></summary><div className="workspace-account__menu">{children}</div></details>;
-}
-export default function MemberHome({initialTab='Saved',displayName='',accountControls,openCollections=false,learningIndex}) {
+export default function MemberHome({initialTab='Saved',displayName='',accountName=displayName,accountControls,openCollections=false,learningIndex}) {
  const member=useMember();
  const [tab,setTab]=useState(initialTab);const [filter,setFilter]=useState('all');
  const {continued,saved,notes,history}=workspaceLists(member.items);
  const rows=tab==='Saved'?saved.filter(row=>filter==='all'||row.item.type===filter):history;
  const ready=member.status==='ready';
  return <div className="member-home member-home--personal">
-  <div className="workspace-topline"><span>Your workspace</span>{accountControls&&<AccountMenu>{accountControls}</AccountMenu>}</div>
-  <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1><p>A place for your questions. Room for what comes next.</p></header>
+  {accountControls && <WorkspaceAccount name={accountName}>{accountControls}</WorkspaceAccount>}
+  <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
   <NicoleEntry/>
   <WorkspaceDiscovery index={learningIndex} resume={ready ? continued[0] : null} Link={Link}/>
   <details id="my-learning" className="workspace-learning-details" open={openCollections || undefined}>

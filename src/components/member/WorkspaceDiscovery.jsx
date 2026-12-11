@@ -16,9 +16,10 @@ export default function WorkspaceDiscovery({ index, resume, Link }) {
 
   return (
     <section className="learner-discovery" aria-labelledby="learner-discovery-heading">
+      <h2 id="learner-discovery-heading">Learn</h2>
       {resume && (
         <Link className="learner-resume" href={resumePath(resume)}>
-          <span className="learner-resume__caption">{resume.item.type === 'module' ? 'Continue learning' : 'Continue exploring'}</span>
+          <span className="learner-resume__caption">{resume.item.type === 'module' ? 'Resume lesson' : 'Continue exploring'}</span>
           <span className="learner-resume__title">
             <strong>{resume.item.title}</strong>
             {section && <span>{section.replaceAll('-', ' ')}</span>}
@@ -26,7 +27,6 @@ export default function WorkspaceDiscovery({ index, resume, Link }) {
           <span className="learner-arrow" aria-hidden="true">→</span>
         </Link>
       )}
-      <h2 id="learner-discovery-heading">Find something to learn</h2>
       <form className="learner-search" role="search" aria-label="Find learning topics" onSubmit={event => {
         event.preventDefault();
         if (searching) resultList.current?.querySelector('a')?.focus();
@@ -35,16 +35,22 @@ export default function WorkspaceDiscovery({ index, resume, Link }) {
         <div className="learner-search__field">
           <span className="learner-search__icon" aria-hidden="true" />
           <input id="learner-topic-search" ref={input} type="search" value={query} maxLength={MAX_QUERY_LENGTH}
-            placeholder="Search topics, like anatomy or triazoles" onChange={event => setQuery(event.target.value)} />
+            placeholder="Search learning topics" onChange={event => setQuery(event.target.value)} />
           {query && <button type="button" onClick={() => { setQuery(''); input.current?.focus(); }}>Clear</button>}
         </div>
       </form>
       <div className="learner-subjects" role="group" aria-label="Browse by subject">
-        {['', ...LEARNING_SUBJECTS].map(value => (
-          <button type="button" key={value} onClick={() => setSubject(value)} aria-pressed={subject === value}>
-            {value || 'All subjects'}
-          </button>
-        ))}
+        {['', ...LEARNING_SUBJECTS].map(value => {
+          const label = value || 'All subjects';
+          const compactLabel = value === 'Anatomy & physiology' ? 'Anatomy' : value || 'All';
+          return (
+            <button type="button" key={value} onClick={() => setSubject(value)}
+              aria-pressed={subject === value} aria-label={label}>
+              <span className="learner-subject__full">{label}</span>
+              <span className="learner-subject__compact">{compactLabel}</span>
+            </button>
+          );
+        })}
       </div>
       <p className={searching && !visible.length ? 'learner-results-status' : 'sr-only'} role="status">
         {searching ? visible.length ? `${visible.length} ${visible.length === 1 ? 'topic' : 'topics'}` :
