@@ -2,6 +2,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import PharmacyAssessment from "@/components/learn/PharmacyAssessment";
 import { pharmacyCumulativeReview } from "@/data/pharmacyCumulativeReview";
+import { PHARMACY_PRACTICE } from "@/lib/member/practice.mjs";
 
 export const metadata = {
   title: "Knowledge Review: Pharmacy | NaS",
@@ -23,7 +24,7 @@ export default function PharmacyReviewPage() {
         </div>
       </header>
       <div data-page-main className="nas-shell pharmacy-review-main">
-        <PharmacyAssessment questions={pharmacyCumulativeReview} questionCount={10} randomize moduleId="pharmacy-cumulative-review" bankLabel="the combined review bank" />
+        <PharmacyAssessment questions={pharmacyCumulativeReview} questionCount={PHARMACY_PRACTICE.questionCount} randomize moduleId={PHARMACY_PRACTICE.assessmentId} bankLabel="the combined review bank" />
         <aside className="lesson-disclaimer"><strong>Educational use only</strong><p>This review supports learning and does not replace current prescribing information, institutional policy, clinical guidelines, or professional judgment.</p></aside>
       </div>
       <Footer />

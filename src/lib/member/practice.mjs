@@ -16,3 +16,18 @@ export function restorePractice(questions,state){
  const answers={};for(const [id,index] of Object.entries(state.answers||{})){const q=attempt.find(q=>String(q.id)===id);if(!q||!Number.isInteger(index)||index<0||index>=q.choices.length)return null;answers[id]=index;}
  return {attempt,answers,submitted:state.submitted===true&&Object.keys(answers).length===attempt.length,attemptNumber:Number.isInteger(state.attemptNumber)?state.attemptNumber:0,previousIds:typeof state.previousIds==='string'?state.previousIds:''};
 }
+
+export const PHARMACY_PRACTICE = Object.freeze({
+  path: '/learn/pharmacy/review',
+  assessmentId: 'pharmacy-cumulative-review',
+  questionCount: 10,
+});
+
+export function resumablePharmacyPractice(row, questions) {
+  if (row.path !== PHARMACY_PRACTICE.path || row.item.type !== 'practice' || !questions?.length) return null;
+  const stored = row.practices?.[PHARMACY_PRACTICE.assessmentId];
+  if (stored?.submitted !== false) return null;
+  const restored = restorePractice(questions, stored);
+  if (!restored || restored.attempt.length !== Math.min(PHARMACY_PRACTICE.questionCount, questions.length)) return null;
+  return {href:PHARMACY_PRACTICE.path, answered:Object.keys(restored.answers).length, total:restored.attempt.length};
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {validateMutation} from '../src/lib/member/validation.mjs';
-import {snapshotPractice,restorePractice} from '../src/lib/member/practice.mjs';
+import {PHARMACY_PRACTICE,resumablePharmacyPractice,snapshotPractice,restorePractice} from '../src/lib/member/practice.mjs';
+import {canResumeLesson} from '../src/lib/member/presentation.mjs';
 const item={path:'/learn/pharmacy/modules/example',type:'module',sections:['one','two']};
 assert.deepEqual(validateMutation({path:item.path,action:'save',data:{saved:true}},item),{saved:true});
 assert.throws(()=>validateMutation({path:'/other',action:'save',data:{saved:true}},item));
@@ -17,3 +18,27 @@ assert.equal(restorePractice(qs,{...snapshot,order:[{id:'a',choices:['B','B','A'
 assert.equal(restorePractice(qs,{...snapshot,answers:{a:99}}),null);
 assert.equal(restorePractice(qs,{...snapshot,answers:{},submitted:true}).submitted,false);
 console.log('Member validation and randomized practice resume tests passed.');
+
+const bank = Array.from({length:PHARMACY_PRACTICE.questionCount},(_,index)=>({
+ id:'sample-'+index, question:'Sample '+index, choices:['A','B'], answer:0,
+}));
+const practiceState = snapshotPractice(bank,bank,{'sample-0':1},false,1,'sample-0');
+const practiceRow = {path:PHARMACY_PRACTICE.path,item:{type:'practice'},practices:{[PHARMACY_PRACTICE.assessmentId]:practiceState}};
+assert.deepEqual(resumablePharmacyPractice(practiceRow,bank),{href:PHARMACY_PRACTICE.path,answered:1,total:10});
+assert.equal(resumablePharmacyPractice(practiceRow,null),null);
+assert.equal(resumablePharmacyPractice({...practiceRow,path:item.path},bank),null);
+assert.equal(resumablePharmacyPractice({...practiceRow,practices:{unrelated:practiceState}},bank),null);
+for(const state of [
+ {...practiceState,version:'retired'},
+ {...practiceState,order:[],answers:{}},
+ {...practiceState,order:practiceState.order.slice(0,1)},
+ {...practiceState,submitted:true},
+ {...practiceState,answers:{'sample-0':99}},
+]){
+ assert.equal(resumablePharmacyPractice({...practiceRow,practices:{[PHARMACY_PRACTICE.assessmentId]:state}},bank),null);
+}
+const lessonRow = {path:item.path,item,progress:{lastSection:'one'}};
+assert.equal(canResumeLesson(lessonRow),true);
+assert.equal(canResumeLesson({...lessonRow,progress:{lastSection:'deleted'} }),false);
+assert.equal(canResumeLesson({...lessonRow,progress:{lastSection:'one',completed:true} }),false);
+assert.equal(canResumeLesson(practiceRow),false);

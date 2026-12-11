@@ -18,6 +18,9 @@ export function memberFirstName(user) {
  return memberName(user).split(/\s+/)[0]||'';
 }
 export const resumePath = row => `${row.path}${row.progress?.lastSection ? '#' + encodeURIComponent(row.progress.lastSection) : ''}`;
+export const canResumeLesson = row => row.item.type === 'module'
+  && !row.progress?.completed
+  && row.item.sections.includes(row.progress?.lastSection);
 export const hasActivity = row => Boolean(row.progress?.lastSection || row.progress?.completed || Object.keys(row.practices || {}).length);
 export function workspaceLists(items) {
   const history = items.filter(hasActivity);

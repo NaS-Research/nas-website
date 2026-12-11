@@ -29,7 +29,7 @@ export default function WorkspaceDiscovery({ index, resume, Link }) {
               <span className="learner-arrow" aria-hidden="true">→</span>
             </Link>
           )}
-          <Link className="learner-my-learning" href="/account?tab=saved#my-learning">
+          <Link className="learner-my-learning" href="/account?tab=in-progress#my-learning">
             My Learning <span aria-hidden="true">›</span>
           </Link>
         </div>

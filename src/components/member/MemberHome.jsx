@@ -5,7 +5,8 @@ import {useEffect, useRef, useState} from 'react';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import {publicationArtwork} from '@/data/publicationArtwork';
-import {resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
+import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
+import {resumablePharmacyPractice} from '@/lib/member/practice.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
 import WorkspaceAccount from './WorkspaceAccount';
 import './workspace-home.css';
@@ -25,11 +26,11 @@ function Artwork({path, type, sizes='(max-width: 650px) 90vw, 350px'}) {
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='Saved',displayName='',accountName=displayName,accountControls,openCollections=false,learningIndex}) {
+export default function MemberHome({initialTab='In progress',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
-  ? lists.continued.find(row => row.item.type === 'module' && row.item.sections.includes(row.progress?.lastSection))
+  ? lists.continued.find(canResumeLesson)
   : null;
  return <div className="member-home member-home--personal">
   {accountControls && <WorkspaceAccount name={accountName}>{accountControls}</WorkspaceAccount>}
@@ -38,25 +39,112 @@ export default function MemberHome({initialTab='Saved',displayName='',accountNam
    <NicoleEntry/>
   </div>
   <WorkspaceDiscovery index={learningIndex} resume={resume} Link={Link}/>
-  {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} />}
+  {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
  </div>;
 }
-function WorkspaceCollections({member, lists, initialTab}) {
- const [tab,setTab]=useState(initialTab);const [filter,setFilter]=useState('all');
- const {saved,notes,history}=lists;
- const rows=tab==='Saved'?saved.filter(row=>filter==='all'||row.item.type===filter):history;
- const ready=member.status==='ready';
+const collectionTypes = {
+ module: {label:'Lesson', plural:'Lessons'},
+ paper: {label:'Paper', plural:'Papers'},
+ article: {label:'Article', plural:'Articles'},
+ tool: {label:'Tool', plural:'Tools'},
+ practice: {label:'Practice', plural:'Practice'},
+};
+
+function WorkspaceCollections({member, lists, initialTab, practiceQuestions}) {
+ const [tab, setTab] = useState(initialTab);
+ const [filter, setFilter] = useState('all');
+ const {saved, notes, history} = lists;
+ const inProgress = history.flatMap(row => {
+  if (canResumeLesson(row)) {
+   const total = row.item.sections.length;
+   const visited = (row.progress.visited || []).filter(id => row.item.sections.includes(id)).length;
+   return [{row, href:resumePath(row), action:'Resume lesson', detail:`${visited} of ${total} sections visited`}];
+  }
+  const practice = resumablePharmacyPractice(row, practiceQuestions);
+  return practice ? [{row, href:practice.href, action:'Resume practice', detail:`${practice.answered} of ${practice.total} answered`}] : [];
+ });
+ const availableTypes = [...new Set(saved.map(row => row.item.type))];
+ const showFilter = tab === 'Saved' && saved.length >= 7 && availableTypes.length > 1;
+ const activeType = showFilter && availableTypes.includes(filter) ? filter : 'all';
+ const savedRows = saved.filter(row => activeType === 'all' || row.item.type === activeType)
+  .map(row => ({row, href:resumePath(row), action:'Open'}));
+ const rows = tab === 'In progress' ? inProgress : savedRows;
+ const ready = member.status === 'ready';
+ const tabs = [['In progress', inProgress.length], ['Saved', saved.length], ['Notes', notes.length], ['History', history.length]];
+
  return (
   <section id="my-learning" className="workspace-learning-details" aria-labelledby="my-learning-heading" tabIndex={-1}>
    <h2 id="my-learning-heading">My Learning</h2>
-   {member.status==='loading'?<div className="workspace-loading" role="status">Loading My Learning…</div>:!ready?<div className="member-empty" role="status"><h2>My Learning couldn’t be loaded.</h2><p>{member.message||'Sign in to access your saved work.'}</p><button onClick={member.retry}>Try again</button></div>:<>
-   <section className="workspace-library" aria-label="Saved learning, notes and history">
-    <div className="workspace-library__toolbar"><nav className="member-tabs" aria-label="Your workspace sections">{[['Saved',saved.length],['Notes',notes.length],['History',history.length]].map(([name,count])=><button key={name} type="button" aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}{count>0&&<span className="workspace-count">{count}</span>}</button>)}</nav>{tab==='Saved'&&<label className="member-filter"><span className="sr-only">Filter saved items</span><select value={filter} onChange={event=>setFilter(event.target.value)}>{['all','module','paper','article','tool','practice'].map(type=><option value={type} key={type}>{type==='all'?'Everything':type==='practice'?'Practice':type[0].toUpperCase()+type.slice(1)+'s'}</option>)}</select></label>}</div>
-    {tab==='Notes'?<div className="workspace-notes">{notes.length?notes.map(row=><article key={row.path+row.section}><span className="workspace-label">{row.section?row.section.replaceAll('-',' '):row.item.type}</span><h3><Link href={`${row.path}${row.section?'#'+encodeURIComponent(row.section):''}`}>{row.item.title}</Link></h3><p className="member-note">{row.text}</p><Link className="workspace-text-link" href={row.path.startsWith('/research/')?row.path+'?edit-note=1':row.path}>Open note <Arrow/></Link></article>):<Empty tab={tab}/>}</div>:rows.length?<div className="workspace-cards">{rows.map(row=><article className="workspace-card" key={row.path}><Link href={resumePath(row)}><Artwork path={row.path} type={row.item.type}/><div className="workspace-card__copy"><span className="workspace-label">{row.item.type} · {row.progress?.completed?'Completed':row.progress?.lastSection?'In progress':Object.keys(row.practices||{}).length?'Practice saved':'Saved'}</span><h3>{row.item.title}</h3>{row.item.sections.length>0&&<p>{(row.progress?.visited||[]).filter(id=>row.item.sections.includes(id)).length} of {row.item.sections.length} sections visited</p>}<span className="workspace-card__open">Open <Arrow/></span></div></Link>{tab==='Saved'&&<button className="workspace-remove" disabled={member.saving} onClick={()=>member.save(row.path,'save',{saved:false})} aria-label={`Remove ${row.item.title} from saved`}>Remove from saved</button>}</article>)}</div>:<Empty tab={tab} filtered={filter!=='all'}/>}
-   </section><p className="member-save-status" role="status">{member.message}</p>
-   </>}
+   {member.status === 'loading' ? <div className="workspace-loading" role="status">Loading My Learning…</div> : !ready ?
+    <div className="member-empty" role="status"><h2>My Learning couldn’t be loaded.</h2><p>{member.message || 'Sign in to access your saved work.'}</p><button onClick={member.retry}>Try again</button></div> :
+    <div className="workspace-library">
+     <div className="workspace-library__toolbar">
+      <nav className="member-tabs" aria-label="My Learning views">
+       {tabs.map(([name, count]) => <button key={name} type="button" aria-pressed={tab === name}
+          onClick={() => { setTab(name); setFilter('all'); }}>
+         {name}{count > 0 && <span className="workspace-count">{count}</span>}
+        </button>)}
+      </nav>
+      {showFilter && <label className="workspace-collection-filter">Item type
+        <select value={activeType} onChange={event => setFilter(event.target.value)}>
+         <option value="all">All types</option>
+         {availableTypes.map(type => <option value={type} key={type}>{collectionTypes[type].plural}</option>)}
+        </select>
+       </label>}
+     </div>
+     {tab === 'Notes' ? <div className="workspace-notes">{notes.length?notes.map(row=><article key={row.path+row.section}><span className="workspace-label">{row.section?row.section.replaceAll('-',' '):row.item.type}</span><h3><Link href={`${row.path}${row.section?'#'+encodeURIComponent(row.section):''}`}>{row.item.title}</Link></h3><p className="member-note">{row.text}</p><Link className="workspace-text-link" href={row.path.startsWith('/research/')?row.path+'?edit-note=1':row.path}>Open note <Arrow/></Link></article>):<Empty tab={tab}/>}</div> :
+      tab === 'History' ? <WorkspaceHistory rows={history}/> :
+      rows.length ? <WorkspaceCollectionRows rows={rows} member={member} removable={tab === 'Saved'}/> :
+      tab === 'In progress' ? <p className="workspace-collection-empty" role="status">No lessons or practice to continue.</p> : <Empty tab="Saved"/>}
+     <p className="member-save-status" role="status">{member.message}</p>
+    </div>}
   </section>
+ );
+}
+
+function WorkspaceCollectionRows({rows, member, removable}) {
+ return (
+  <ul className="workspace-collection-rows">
+   {rows.map(({row, href, action, detail}) => (
+    <li key={row.path}>
+     <Link href={href} className="workspace-collection-row__link">
+      <span className="workspace-collection-row__title">
+       <span>{collectionTypes[row.item.type].label}</span>
+       <strong>{row.item.title}</strong>
+       {detail && <span>{detail}</span>}
+      </span>
+      <span className="workspace-collection-row__action">{action}<Arrow/></span>
+     </Link>
+     {removable && <button type="button" className="workspace-remove" disabled={member.saving}
+       onClick={() => member.save(row.path,'save',{saved:false})}
+       aria-label={`Remove ${row.item.title} from saved`}>Remove</button>}
+    </li>
+   ))}
+  </ul>
+ );
+}
+
+function WorkspaceHistory({rows}) {
+ if (!rows.length) return <Empty tab="History"/>;
+ return (
+  <div className="workspace-cards">
+   {rows.map(row => <article className="workspace-card" key={row.path}>
+     <Link href={resumePath(row)}>
+      <Artwork path={row.path} type={row.item.type}/>
+      <div className="workspace-card__copy">
+       <span className="workspace-label">
+        {row.item.type} · {row.progress?.completed ? 'Completed' : row.progress?.lastSection ? 'In progress' : 'Practice saved'}
+       </span>
+       <h3>{row.item.title}</h3>
+       {row.item.sections.length > 0 && <p>
+         {(row.progress?.visited || []).filter(id => row.item.sections.includes(id)).length} of {row.item.sections.length} sections visited
+        </p>}
+       <span className="workspace-card__open">Open <Arrow/></span>
+      </div>
+     </Link>
+    </article>)}
+  </div>
  );
 }
 function WorkspaceRecommendations() {
