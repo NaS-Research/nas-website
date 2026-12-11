@@ -1,3 +1,5 @@
+import {publicSearchIndex} from '@/lib/site-search/catalog.mjs';
+import {learnerTopicIndex} from '@/lib/member/learning-discovery.mjs';
 import MemberHome from "@/components/member/MemberHome";
 import Link from 'next/link';
 import {memberName,memberFirstName} from '@/lib/member/presentation.mjs';
@@ -14,5 +16,5 @@ export default async function AccountPage({searchParams}){
  if(!user)redirect('/login');
  const displayName=memberName(user);
  const {tab}=await searchParams;
- return <MemberHome displayName={memberFirstName(user)} initialTab={tab==='saved'?'Saved':'Continue'} accountControls={<>{session.isAdmin&&<Link href="/account/admin">Admin activity ↗</Link>}<span className="member-identity">Signed in as {displayName||user.email}</span>{emailEnabled()&&<Link href="/login?mode=reset">Reset password</Link>}<form action={signOut}><button>Log out</button></form></>}/>;
+ return <MemberHome displayName={memberFirstName(user)} initialTab={tab==='notes'?'Notes':tab==='history'?'History':'Saved'} openCollections={['saved','notes','history'].includes(tab)} learningIndex={learnerTopicIndex(publicSearchIndex)} accountControls={<>{session.isAdmin&&<Link href="/account/admin">Admin activity ↗</Link>}<span className="member-identity">Signed in as {displayName||user.email}</span>{emailEnabled()&&<Link href="/login?mode=reset">Reset password</Link>}<form action={signOut}><button>Log out</button></form></>}/>;
 }
