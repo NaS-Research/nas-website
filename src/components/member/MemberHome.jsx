@@ -188,7 +188,7 @@ function WorkspaceRecommendations() {
  return (
   <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
    <div className="workspace-section-heading">
-    <h2 id="workspace-explore-heading">A little further.</h2>
+    <h2 id="workspace-explore-heading">Recommended reading</h2>
    </div>
    <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
     tabIndex={scrollable ? 0 : undefined} aria-label="Recommended reading" onKeyDown={event => {

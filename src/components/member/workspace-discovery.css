@@ -2,7 +2,7 @@
   --discovery-muted: #aaa59b;
   --discovery-line: #ffffff20;
   margin-top: clamp(30px, 3vw, 40px);
-  padding-top: clamp(19px, 3vw, 29px);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
   border-top: 1px solid var(--discovery-line);
   color: #f3f0e9;
 }
@@ -24,7 +24,7 @@
 .learner-my-learning:hover { color: #f3f0e9; }
 
 @media(max-width:1039px) {
-  .learner-discovery__continue { margin-bottom: 8px; }
+  .learner-discovery__continue { margin-bottom: var(--workspace-heading-gap); }
 }
 
 @media(min-width:1040px) {
@@ -38,7 +38,7 @@
 }
 
 .learner-discovery h2 {
-  margin: 0 0 14px;
+  margin: 0 0 var(--workspace-heading-gap);
   font-size: clamp(1.625rem, 2.8vw, 1.9375rem);
   font-weight: 490;
   line-height: 1.15;
