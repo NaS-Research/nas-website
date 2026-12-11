@@ -188,10 +188,10 @@ function WorkspaceRecommendations() {
  return (
   <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
    <div className="workspace-section-heading">
-    <h2 id="workspace-explore-heading">Recommended reading</h2>
+    <h2 id="workspace-explore-heading">Research highlights</h2>
    </div>
    <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
-    tabIndex={scrollable ? 0 : undefined} aria-label="Recommended reading" onKeyDown={event => {
+    tabIndex={scrollable ? 0 : undefined} aria-label="Research articles" onKeyDown={event => {
      if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
      event.preventDefault();
      move(event.key === 'ArrowLeft' ? -1 : 1);
