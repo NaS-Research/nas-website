@@ -208,7 +208,7 @@ function WorkspaceRecommendations() {
     ))}
    </div>
    <div className="workspace-explore__controls">
-    <Link className="workspace-text-link" href="/research">Explore NaS <Arrow/></Link>
+    <Link className="workspace-text-link" href="/research">Explore research <Arrow/></Link>
     <div className="workspace-explore__arrows" hidden={!scrollable}>
      <button type="button" aria-label="Previous recommendation" aria-controls="workspace-recommendations"
       aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>

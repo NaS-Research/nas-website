@@ -16,20 +16,29 @@
 .workspace-nicole-hero {
   max-width: 760px;
   margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 6rem) clamp(2rem, 6.5vw, 6.25rem);
+}
+
+@media (max-width: 650px) {
+  .workspace-nicole-hero {
+    padding-block: clamp(1rem, 5vw, 1.75rem) clamp(1rem, 6vw, 2rem);
+  }
 }
 
 .member-home--personal .workspace-welcome {
-  padding: 10px 0 18px;
+  padding: 0 0 18px;
+  text-align: center;
 }
 
 .member-home--personal .workspace-welcome h1 {
-  max-width: 34ch;
-  margin: 0;
-  color: #f3f0e9;
-  font-size: clamp(2rem, 4vw, 2.875rem);
-  font-weight: 480;
-  letter-spacing: -.045em;
-  line-height: 1.12;
+  max-width: 36ch;
+  margin: 0 auto;
+  color: #cec9c0;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  font-weight: 450;
+  letter-spacing: -.018em;
+  line-height: 1.32;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
