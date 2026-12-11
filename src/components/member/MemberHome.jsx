@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import {publicationArtwork} from '@/data/publicationArtwork';
@@ -45,8 +45,78 @@ export default function MemberHome({initialTab='Saved',displayName='',accountNam
    </section><p className="member-save-status" role="status">{member.message}</p>
    </>}
   </details>
-  <section className="workspace-explore" aria-labelledby="workspace-explore-heading"><div className="workspace-section-heading"><h2 id="workspace-explore-heading">A little further.</h2><Link className="workspace-text-link" href="/research">Explore NaS <Arrow/></Link></div><div className="workspace-cards">{explore.map(item=><Link href={item.path} className="workspace-card" key={item.path}><Artwork path={item.path}/><div className="workspace-card__copy"><span className="workspace-label">{item.label}</span><h3>{item.title}</h3><p>{item.description}</p></div></Link>)}</div></section>
+  <WorkspaceRecommendations/>
  </div>;
+}
+function WorkspaceRecommendations() {
+ const track = useRef(null);
+ const [position, setPosition] = useState({previous: false, next: false});
+
+ useEffect(() => {
+  const element = track.current;
+  function update() {
+   const previous = element.scrollLeft > 1;
+   const next = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
+   setPosition(current => current.previous === previous && current.next === next ? current : {previous, next});
+  }
+  update();
+  element.addEventListener('scroll', update, {passive: true});
+  const observer = new ResizeObserver(update);
+  observer.observe(element);
+  return () => {
+   element.removeEventListener('scroll', update);
+   observer.disconnect();
+  };
+ }, []);
+
+ function move(direction) {
+  const element = track.current;
+  const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
+  const width = element.firstElementChild.getBoundingClientRect().width;
+  element.scrollBy({left: direction * (width + gap)});
+ }
+
+ function revealFocusedCard(event) {
+  const element = track.current;
+  const viewport = element.getBoundingClientRect();
+  const card = event.currentTarget.getBoundingClientRect();
+  const offset = Math.min(0, card.left - viewport.left) || Math.max(0, card.right - viewport.right);
+  if (offset) element.scrollBy({left: offset, behavior: 'instant'});
+ }
+
+ return (
+  <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
+   <div className="workspace-section-heading">
+    <h2 id="workspace-explore-heading">A little further.</h2>
+   </div>
+   <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
+    tabIndex={0} aria-label="Recommended reading" onKeyDown={event => {
+     if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+     event.preventDefault();
+     move(event.key === 'ArrowLeft' ? -1 : 1);
+    }}>
+    {explore.map(item => (
+     <Link href={item.path} className="workspace-card" key={item.path} onFocus={revealFocusedCard}>
+      <Artwork path={item.path}/>
+      <div className="workspace-card__copy">
+       <span className="workspace-label">{item.label}</span>
+       <h3>{item.title}</h3>
+       <p>{item.description}</p>
+      </div>
+     </Link>
+    ))}
+   </div>
+   <div className="workspace-explore__controls">
+    <Link className="workspace-text-link" href="/research">Explore NaS <Arrow/></Link>
+    <div className="workspace-explore__arrows">
+     <button type="button" aria-label="Previous recommendation" aria-controls="workspace-recommendations"
+      aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
+     <button type="button" aria-label="Next recommendation" aria-controls="workspace-recommendations"
+      aria-disabled={!position.next} onClick={() => move(1)}><Arrow/></button>
+    </div>
+   </div>
+  </section>
+ );
 }
 function Empty({tab,filtered=false}) {
  return <div className="workspace-empty"><div><span className="workspace-empty__mark" aria-hidden="true">{tab==='Notes'?'✎':'↗'}</span><h3>{tab==='Saved'?filtered?'Nothing saved in this category yet.':'Keep what catches your attention.':tab==='Notes'?'A place for your own thinking.':'Your next visit starts here.'}</h3><p>{tab==='Saved'?'Bookmark an article, lesson, or tool. Find it here whenever you need it.':tab==='Notes'?'Notes you save alongside your reading and learning will appear here.':'Lessons you start and complete will appear here.'}</p><div className="workspace-empty__links"><Link href="/research">Explore research <Arrow/></Link><Link href="/learn">Find something to learn <Arrow/></Link></div></div></div>;
