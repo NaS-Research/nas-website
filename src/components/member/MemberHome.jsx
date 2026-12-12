@@ -42,23 +42,13 @@ export default function MemberHome({initialTab='In progress',initialSavedType='a
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}
+  <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}
    discovery={<WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>}/>
   {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
  </div>;
 }
-const myLearning = '/account?tab=in-progress#my-learning';
 const savedLearning = '/account?tab=saved#my-learning';
-
-function moduleDetail(row) {
- const sections = row.item.sections;
- if (row.progress?.completed) return 'Completed';
- if (!canResumeLesson(row)) return `Saved · ${sections.length} sections`;
- const visited = new Set([...(row.progress.visited || []), row.progress.lastSection]);
- const count = sections.filter(id => visited.has(id)).length;
- return `${count} of ${sections.length} sections visited`;
-}
 
 const featuredReading = [
  '/research/blood-brain-barrier-prediction-audit',
@@ -100,25 +90,13 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection, anatomyPreview, discovery}) {
+function WorkspacePersonalLibrary({member, lists, readingIndex, learningRecommendations, watchSection, anatomyPreview, discovery}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
   Object.hasOwn(readingIndex, path) ? [{path, href:path, ...readingIndex[path]}] : []);
  const ready = member.status === 'ready';
  return <div className="workspace-personal-library" id="workspace-collections">
-  <section className="workspace-editorial workspace-editorial--continue" aria-labelledby="workspace-continue">
-   <div className="workspace-editorial__heading">
-    <h2 id="workspace-continue">Continue</h2>
-    <Link href={myLearning} className="workspace-editorial__more">My Learning<Arrow/></Link>
-   </div>
-   {resume ? <Link className="workspace-editorial__resume" href={resumePath(resume)}>
-     <span><strong>{resume.item.title}</strong><span>{moduleDetail(resume)} · {resume.progress.lastSection.replaceAll('-', ' ')}</span></span>
-     <span className="workspace-editorial__action">Resume lesson<Arrow/></span>
-    </Link> : <p className="workspace-editorial__empty" role="status">
-      {member.status === 'loading' ? 'Loading your modules…' : ready ? 'Modules you start will appear here.' : 'Your learning activity is unavailable.'}
-    </p>}
-  </section>
   {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
     rows={reading}/>}
