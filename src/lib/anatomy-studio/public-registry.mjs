@@ -24,14 +24,38 @@ const NOVEMBER_5_ADDITIONS_SHA256=Object.freeze({
  'lymphocyte':'0f863c95a2f253c5c621eb7cf2d22a7f5a15bd628881d14cc605b1dbf407f6c1',
  'eosinophil':'c817e35642155ba29145198bfb1908aec7b86f99c179bbcbb1dd82b4d5b40faf'
 });
-export const PUBLIC_ADDITIONS_SHA256=Object.freeze({
+const PREVIOUS_PUBLIC_ADDITIONS_SHA256=Object.freeze({
  ...NOVEMBER_5_ADDITIONS_SHA256,
  'bronchial-tree':'3fe4ca52de8a4ab1a05d3287891c05b24df0100b7aaa2e070d8ad120e20167bb',
  'platelet-resting':'e8e5e937a06d16eb71c1f90ba8472530885a4888d3f63ab882fa67f071a2d8f7',
  'platelet-activated':'ec1dda33154a0d58d507afdbe313d5eed759a84795e83efdc6e8674a46b7ee44',
  'alveolar-acinus':'0ce9262057452db81f10c2711b0e73b6950f3f55ee082d8b9d98c822b8e9c06f'
 });
-const additions=PRIVATE_STUDIO_MODELS.filter(asset=>PUBLIC_ADDITIONS_SHA256[asset.id]===asset.sourceSHA256).map(asset=>Object.freeze({...asset,deliveryScope:'nas-public-website',publicationApproved:true,rights:Object.freeze({...asset.rights,publicWebsiteUseAuthorized:true})}));
+// The public viewer has its own compact transports; private and article records retain their identities.
+const COMPACT_DELIVERIES = Object.freeze({
+ 'alveolar-acinus': Object.freeze({sourceSHA256:'2818916c7903939b1217e7e367f2587040b0e78d1cb6e3dd4d3024f20fa02af7',bytes:5495644}),
+ 'bronchial-tree': Object.freeze({sourceSHA256:'ea8e291853e19336fd9499182c3791cd30afc8551a9bf4ee9fb40280b8898245',bytes:5204908}),
+ 'internal-heart-cutaway': Object.freeze({sourceSHA256:'707c4f6d2ec437dad61dcf55e5a055c43f9d40e2442f60c145f9e6e548cd9cca',bytes:5122124}),
+ 'platelet-resting': Object.freeze({sourceSHA256:'2cad150ef1d4091624a5e682afe9155b27fdd086ea037fb47079399a1f8b16c5',bytes:3642004}),
+ 'platelet-activated': Object.freeze({sourceSHA256:'85153b6a5f4a6b8c92a8230566d647717496bb9b06c9d786bbeb6a70193f0339',bytes:3892852}),
+ 'normal-rbc': Object.freeze({sourceSHA256:'47cb37de296e76eae1b486a90228a88de645aa03968d338f99374145ba1858d6',bytes:2551028}),
+ 'eosinophil': Object.freeze({sourceSHA256:'a1358556326af3d1c6980eb130543025cbe7afa562dc520b3e86824d9948dab4',bytes:3810768}),
+ 'lymphocyte': Object.freeze({sourceSHA256:'2a9fd757297fd5495c922c02611ec368f7db5bee7ef968e6351276b29382711c',bytes:3984808}),
+});
+export const PUBLIC_ADDITIONS_SHA256 = Object.freeze(Object.fromEntries(
+ Object.keys(PREVIOUS_PUBLIC_ADDITIONS_SHA256).map(id => [id, COMPACT_DELIVERIES[id].sourceSHA256])
+));
+const additions = PRIVATE_STUDIO_MODELS.filter(asset =>
+ PREVIOUS_PUBLIC_ADDITIONS_SHA256[asset.id] === asset.sourceSHA256
+).map(asset => {
+ const {sourceSHA256, bytes} = COMPACT_DELIVERIES[asset.id];
+ return Object.freeze({
+  ...asset, sourceSHA256, bytes, byteBudget:bytes,
+  deliveryURL:`/studio/anatomy/nas/${asset.id}-${sourceSHA256.slice(0,16)}.glb`,
+  deliveryScope:'nas-public-website', publicationApproved:true,
+  rights:Object.freeze({...asset.rights, publicWebsiteUseAuthorized:true}),
+ });
+});
 if(originalNine.length!==9||additions.length!==8)throw Error('The public Studio model identities do not match this release.');
 export const PUBLIC_STUDIO_RELEASE=Object.freeze({version:'1.2.0',dateISO:'2026-11-17',addedModelIDs:Object.freeze(Object.keys(PUBLIC_ADDITIONS_SHA256)),scientificValidationClaimed:false});
 export const PUBLIC_STUDIO_ORGANS=Object.freeze(sortStudioModels([...originalNine,...additions]));

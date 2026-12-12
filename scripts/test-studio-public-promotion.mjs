@@ -5,7 +5,23 @@ import {publicStudioHostAllowed,createOrganLoader}from'../src/lib/anatomy-studio
 const ids=['internal-heart-cutaway','normal-rbc','lymphocyte','eosinophil','bronchial-tree','platelet-resting','platelet-activated','alveolar-acinus'];
 test('only exact eight pinned additions promoted, original private records are untouched',()=>{
  assert.deepEqual(Object.keys(PUBLIC_ADDITIONS_SHA256),ids);
- for(const id of ids){const a=PUBLIC_STUDIO_ORGANS.find(x=>x.id===id),p=PRIVATE_STUDIO_MODELS.find(x=>x.id===id);assert.notEqual(a,p);assert.equal(a.sourceSHA256,p.sourceSHA256);assert.equal(a.deliveryURL,p.deliveryURL);assert.equal(a.bytes,p.bytes);assert.equal(a.preserveMaterials,true);assert.equal(a.publicationApproved,true);assert.equal(a.rights.publicWebsiteUseAuthorized,true);assert.equal(p.publicationApproved,false);assert.equal(p.deliveryScope,'loopback-admin-only');}
+ for (const id of ids) {
+  const published = PUBLIC_STUDIO_ORGANS.find(model => model.id === id);
+  const original = PRIVATE_STUDIO_MODELS.find(model => model.id === id);
+  assert.notEqual(published, original);
+  assert.notEqual(published.sourceSHA256, original.sourceSHA256);
+  assert.equal(published.sourceSHA256, PUBLIC_ADDITIONS_SHA256[id]);
+  assert.equal(published.deliveryURL, `/studio/anatomy/nas/${id}-${published.sourceSHA256.slice(0,16)}.glb`);
+  assert.equal(published.byteBudget, published.bytes);
+  assert.ok(published.bytes <= 6_000_000);
+  assert.equal(published.structures, original.structures);
+  assert.equal(published.thumbnailURL, original.thumbnailURL);
+  assert.equal(published.preserveMaterials, true);
+  assert.equal(published.publicationApproved, true);
+  assert.equal(published.rights.publicWebsiteUseAuthorized, true);
+  assert.equal(original.publicationApproved, false);
+  assert.equal(original.deliveryScope, 'loopback-admin-only');
+ }
  assert.equal(PUBLIC_STUDIO_RELEASE.scientificValidationClaimed,false);
  for(const id of ['neutrophil','monocyte','sickled-rbc','basophil','artery','macrophage'])assert(!PUBLIC_STUDIO_ORGANS.some(a=>a.id===id));
 });
