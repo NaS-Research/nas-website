@@ -1,6 +1,6 @@
 "use client";
 import {createPortal} from 'react-dom';
-import {createContext,useContext,useEffect,useId,useRef,useState} from 'react';
+import {createContext,useContext,useEffect,useId,useRef,useState,useTransition} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname,useRouter} from 'next/navigation';
@@ -39,11 +39,16 @@ export default function NicoleProvider({children}){
  const [page,setPage]=useState(null);const [includePage,setIncludePage]=useState(false);
  const active=useRef(null);const sequence=useRef(0);const openingButton=useRef(null);const panel=useRef(null);const identity=useRef(null);
  const full=pathname==='/nicole';
+ const [openingChat,startChatNavigation]=useTransition();
+ const [entryError,setEntryError]=useState('');
  const userId=member.status==='ready'?member.userId:null;
- identity.current=member.status==='guest'?null:member.userId||(member.status==='loading'?chat.owner:null);
+ // The member provider rechecks the session on navigation. Keep the same account's
+ // conversation visible while that check runs, but require a ready session to send.
+ const displayUserId=userId||(member.status==='loading'?chat.owner:null);
+ identity.current=displayUserId;
  useEffect(()=>{
   if(member.status==='guest'||(member.userId&&chat.owner&&chat.owner!==member.userId)){
-   active.current?.abort();sequence.current++;setBusy(false);setError('');setDraft('');setOpen(false);setSidebar(false);setSearchOpen(false);setSearchQuery('');
+   active.current?.abort();active.current=null;sequence.current++;setBusy(false);setError('');setEntryError('');setDraft('');setOpen(false);setSidebar(false);setSearchOpen(false);setSearchQuery('');
   }
  },[member.status,member.userId,chat.owner]);
  useEffect(()=>{
@@ -66,32 +71,52 @@ export default function NicoleProvider({children}){
  },[open,full]);
  function openPanel(event){openingButton.current=event?.currentTarget;setOpen(true);}
  function closePanel(){setOpen(false);openingButton.current?.focus();}
- function stop(){sequence.current++;active.current?.abort();setBusy(false);setError('Response stopped. You can send another question.');}
- function newChat(){sequence.current++;active.current?.abort();setBusy(false);library.select(null);setDraft('');setError('');setSidebar(false);}
+ function stop(){sequence.current++;active.current?.abort();active.current=null;setBusy(false);setError('Response stopped. You can send another question.');}
+ function newChat(){sequence.current++;active.current?.abort();active.current=null;setBusy(false);library.select(null);setDraft('');setError('');setSidebar(false);}
  async function send(question,{expand=false}={}){
-  question=question.trim();if(!question||busy)return;
-  if(expand){setOpen(false);router.push('/nicole');}
-  if(!userId){setError('Sign in to talk with Nicole.');if(!expand)setOpen(true);return;}
-  if(!library.state.ready){setError('Wait for your conversations to load, then try again.');return;}
-  if(library.state.library.conversations.length>=100&&!current){setError('Remove an old conversation to make room for a new one.');return;}
-  if(chat.messages.length>98){setError('Start a new conversation to continue.');return;}
-  const conversationId=current?.id||crypto.randomUUID();const owner=userId;const generation=++sequence.current;const previous=chat.owner===owner?chat.messages:[];
-  const pending=[...previous,{role:'user',content:question}];try{setChat({owner,messages:pending},conversationId);}catch(e){setError(e.message);return;}setDraft('');setError('');setBusy(true);
+  question=question.trim();
+  if(!question||busy||active.current||openingChat)return;
+  const showError=expand?setEntryError:setError;
+  if(!userId){showError('Sign in to talk with Nicole.');if(!expand)setOpen(true);return;}
+  if(!library.state.ready||chat.owner!==userId){showError('Wait for your conversations to load, then try again.');return;}
+  const target=expand?null:current;
+  if(!target&&library.state.library.conversations.length>=100){showError('Remove an old conversation to make room for a new one.');return;}
+  const previous=target?.messages||[];
+  if(previous.length>98){showError('Start a new conversation to continue.');return;}
+  const owner=userId;
+  const conversationId=target?.id||crypto.randomUUID();
+  const pending=[...previous,{role:'user',content:question}];
+  try{setChat({owner,messages:pending},conversationId);}catch(e){showError(e.message);return;}
+  const generation=++sequence.current;
   const controller=new AbortController();active.current=controller;
+  setDraft('');setError('');setEntryError('');setBusy(true);
+  if(expand){
+   setOpen(false);
+   startChatNavigation(()=>router.push('/nicole',{scroll:false}));
+  }
   try{
-   const response=await fetch('/api/nicole',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({userId:owner,question,messages:conversationContext(previous),contextPath:includePage?page?.path:null})});
+   const response=await fetch('/api/nicole',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({userId:owner,question,messages:conversationContext(previous),contextPath:!expand&&includePage?page?.path:null})});
    const answer=await response.json();if(!response.ok)throw new Error(answer.error||'Nicole couldn’t respond. Please try again.');
-   if(generation===sequence.current&&identity.current===owner){setChat({owner,messages:[...pending,{role:'assistant',content:answer.text}]},conversationId);if(answer.destination?.startsWith('/')&&!answer.destination.startsWith('//')&&!answer.destination.includes('\\')){setOpen(false);router.push(answer.destination);}if(answer.truncated)setError('This response reached its length limit. Ask Nicole to continue for more detail.');}
-  }catch(e){if(generation===sequence.current&&identity.current===owner){setChat({owner,messages:previous},conversationId);setDraft(question);setError(e.name==='AbortError'?'Response stopped.':e.message);}}
+   if(generation===sequence.current&&identity.current===owner){
+    const text=expand&&answer.destination?answer.text.replace(/^Opening /,'You can open '):answer.text;
+    setChat({owner,messages:[...pending,{role:'assistant',content:text}]},conversationId);
+    if(!expand&&answer.destination?.startsWith('/')&&!answer.destination.startsWith('//')&&!answer.destination.includes('\\')){setOpen(false);router.push(answer.destination);}
+    if(answer.truncated)setError('This response reached its length limit. Ask Nicole to continue for more detail.');
+   }
+  }catch(e){if(generation===sequence.current&&identity.current===owner){
+    if(target)setChat({owner,messages:previous},conversationId);
+    else library.change(old=>({...old,conversations:old.conversations.filter(row=>row.id!==conversationId)}),null);
+    setDraft(question);setError(e.name==='AbortError'?'Response stopped.':e.message);
+   }}
   finally{if(generation===sequence.current){setBusy(false);active.current=null;}}
  }
  function branch(index){
   if(busy||!current||chat.owner!==userId)return;
   try{const id=crypto.randomUUID();const row=branchConversation(current,index,id);library.change(old=>({...old,conversations:[row,...old.conversations]}),id);setDraft('');setError('');}catch(e){setError(e.message);}
  }
- const visibleLibrary=chat.owner===userId?library:{...library,state:{owner:null,library:emptyLibrary(),activeId:null,ready:false},profile:null,status:''};
- const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===userId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===userId?chat.messages:[],open,busy,error,draft,setDraft,page,includePage,setIncludePage,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
- return <Context.Provider value={value}>{children}{!full&&<button className="nicole-launcher" data-article-dock-visible={articleDocks.article?articleDocks.visible:undefined} inert={articleDocks.article&&!articleDocks.visible} aria-hidden={articleDocks.article&&!articleDocks.visible} aria-label="Ask Nicole" aria-expanded={open} aria-controls="nicole-panel" onClick={open?closePanel:openPanel}><Icon name="chat"/><span>Ask Nicole</span></button>}{open&&!full&&<aside id="nicole-panel" className="nicole-panel" aria-label="Nicole conversation" ref={panel}><ChatHeader panel/>{sidebar&&<Sidebar compact/>}<Conversation/><Composer/></aside>}{searchOpen&&<ConversationSearch/>}</Context.Provider>;
+ const visibleLibrary=chat.owner===displayUserId?library:{...library,state:{owner:null,library:emptyLibrary(),activeId:null,ready:false},profile:null,status:''};
+ const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===displayUserId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===displayUserId?chat.messages:[],open,busy,error,entryError,openingChat,draft,setDraft,page,includePage,setIncludePage,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
+ return <Context.Provider value={value}>{children}{!full&&<button className="nicole-launcher" data-article-dock-visible={articleDocks.article?articleDocks.visible:undefined} inert={articleDocks.article&&!articleDocks.visible} aria-hidden={articleDocks.article&&!articleDocks.visible} aria-label="Ask Nicole" aria-expanded={open} aria-controls="nicole-panel" onClick={open?closePanel:openPanel}><Icon name="chat"/><span>Ask Nicole</span></button>}{open&&!full&&<aside id="nicole-panel" className="nicole-panel" aria-label="Nicole conversation" ref={panel}><ChatHeader panel/>{sidebar&&<Sidebar compact/>}<Conversation/><Composer/></aside>}{searchOpen&&<ConversationSearch/>}{openingChat&&!full&&<div className="nicole-route-loading" role="status"><span className="sr-only">Opening Nicole…</span></div>}</Context.Provider>;
 }
 function ChatHeader({panel=false}){
  const chat=useContext(Context);
@@ -114,7 +139,7 @@ export function NicoleEntry({workspace = false}) {
  }
 
  return <section className="nicole-entry" aria-label="Ask Nicole">
-  <form onSubmit={event=>{event.preventDefault();chat.send(question,{expand:true});setQuestion('');}}>
+  <form onSubmit={event=>{event.preventDefault();chat.send(question,{expand:true});}}>
    <label htmlFor={id} className="sr-only">Your question for Nicole</label>
    <textarea id={id} ref={input} rows={2} maxLength={4000} placeholder="Ask Nicole a question…" value={question}
     onChange={event=>setQuestion(event.target.value)}
@@ -124,8 +149,9 @@ export function NicoleEntry({workspace = false}) {
       if(question.trim())event.currentTarget.form.requestSubmit();
      }
     }}/>
-   <div className="nicole-entry__footer"><button type="submit" aria-label="Send to Nicole" disabled={!question.trim()||chat.busy||chat.loading}><Icon name="send"/></button></div>
+   <div className="nicole-entry__footer"><button type="submit" aria-label="Send to Nicole" disabled={!question.trim()||chat.busy||chat.loading||chat.openingChat}><Icon name="send"/></button></div>
   </form>
+  {chat.entryError&&<p className="nicole-error" role="alert">{chat.entryError}</p>}
   <div className="nicole-suggestions">
    {starters.map(({label,question:text})=><button key={label} type="button" disabled={chat.busy||chat.loading} onClick={()=>selectStarter(text)}>{label}</button>)}
   </div>

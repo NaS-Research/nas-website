@@ -189,6 +189,8 @@
 @media(max-width:600px){.nas-navbar--nicole .nas-nav-admin{display:none}}
 @media(max-width:480px){.nas-navbar--nicole .nas-nav-workspace{display:none}}
 
+.nicole-route-loading{position:fixed;inset:0;z-index:2147483647;background:#000}
+
 /* Full-page Nicole owns its shell; the public site navigation is not mounted. */
 .nicole-page{height:100dvh;margin:0;min-height:0}
 .nicole-chat-main{position:relative}
