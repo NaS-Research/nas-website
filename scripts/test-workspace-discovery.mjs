@@ -14,13 +14,15 @@ test('Workspace discovery uses only published Learn records', () => {
     {href:'/learn/lesson', draft:true}, {href:'/learn/draft/lesson'}, {href:'/research/topic'},
     {href:'/account/learning/inside-your-intestines'}, {href:'/learning'}, {href:'//elsewhere.test/learn'},
   ]), []);
-  assert.equal(discoverLearning(topics, 'triazole', '')[0]?.href, triazole);
+  assert.ok(!publicPaths.has(triazole));
+  assert.equal(discoverLearning(topics, 'where your next breath goes', '')[0]?.href, '/learn/respiratory');
 });
 
 test('The existing catalog supplies two published suggestions and subject filtering', () => {
   assert.deepEqual(discoverLearning(topics, '', '').map(record => record.href), ['/learn/library','/learn/anatomy']);
   assert.deepEqual(discoverLearning(topics, '', '', '/learn/library').map(record => record.href), ['/learn/anatomy']);
-  assert.equal(discoverLearning(topics, 'triazole', 'Pharmacy')[0]?.href, triazole);
+  assert.equal(discoverLearning(topics, 'respiratory', 'Anatomy & physiology')[0]?.href, '/learn/respiratory');
+  assert.ok(!discoverLearning(topics, 'respiratory', 'Pharmacy').some(record => record.href === '/learn/respiratory'));
   assert.deepEqual(discoverLearning(topics, 'triazole', 'Anatomy & physiology'), []);
   assert.deepEqual(discoverLearning(topics, 'pineapple triazole', ''), []);
   assert.deepEqual(discoverLearning(topics, '?!', ''), []);

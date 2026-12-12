@@ -3,6 +3,8 @@ import { researchProjects } from "@/data/researchProjects";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
 import { coreDrugs } from "@/data/drugLibrary";
 
+import { entry as respiratoryEntry } from "./learn/respiratory/catalog.mjs";
+
 const baseUrl = "https://nasresearch.bio";
 
 export default function sitemap() {
@@ -60,6 +62,8 @@ export default function sitemap() {
     ...projectPages,
     ...publicationPages,
     ...learningPages,
+    {url: baseUrl + respiratoryEntry.href, lastModified: new Date(respiratoryEntry.updatedAt),
+      changeFrequency: "monthly", priority: 0.8},
     ...drugPages,
   ];
 }

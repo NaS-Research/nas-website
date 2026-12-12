@@ -1,6 +1,7 @@
 import {researchItems} from "../../data/researchLibrary.js";
 import {coreDrugs} from "../../data/drugLibrary.js";
 import {pharmacyLessons} from "../../data/pharmacyLearning.js";
+import {entry as respiratoryEntry} from "../../app/learn/respiratory/catalog.mjs";
 import {createSearchIndex, publicRecord} from "./engine.mjs";
 
 // These landing pages are already linked in public navigation or the public sitemap.
@@ -24,6 +25,8 @@ const slug = value => typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.
 // Explicit status guards additionally exclude any later draft/private entries.
 export const publicSearchIndex = createSearchIndex([
   ...pages,
+  {href:respiratoryEntry.href, title:respiratoryEntry.title, category:"Learning", description:respiratoryEntry.description,
+    keywords:respiratoryEntry.topics},
   ...researchItems.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
     href:"/research/"+item.slug,title:item.title,category:item.type,description:item.abstract || "",
     keywords:[item.area,"research"],

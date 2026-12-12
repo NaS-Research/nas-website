@@ -5,7 +5,7 @@ const featuredPaths = ['/learn/library', '/learn/anatomy'];
 
 function subjectFor(href) {
   if (href.startsWith('/learn/pharmacy')) return LEARNING_SUBJECTS[1];
-  if (href.startsWith('/learn/anatomy') || href === '/learn/watch') return LEARNING_SUBJECTS[0];
+  if (href.startsWith('/learn/anatomy') || href === '/learn/watch' || href === '/learn/respiratory') return LEARNING_SUBJECTS[0];
   return LEARNING_SUBJECTS[2];
 }
 

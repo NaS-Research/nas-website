@@ -1,0 +1,35 @@
+import { completePageMetadata } from "@/lib/pageMetadata.mjs";
+import Footer from "@/components/Footer";
+import { entry } from "./catalog.mjs";
+import { buildPractice } from "./questions.mjs";
+import Journey from "./Journey";
+import compactTree from "./tree-640.webp";
+import detailedTree from "./tree-1440.webp";
+import breathing from "./quiet-breath.webp";
+import rest from "./quiet-rest.jpg";
+import barrier from "./air-blood-barrier.webp";
+import route from "./airway-cutaway.webp";
+import "./respiratory.css";
+
+export const metadata = completePageMetadata({
+  title: entry.title + " | NaS Institute",
+  description: entry.description,
+  alternates: { canonical: entry.href },
+  openGraph: {
+    url: entry.href,
+    images: [{ url: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp", width: 1612, height: 1210, alt: "Human lungs and airway viewed from the front" }],
+  },
+});
+
+export default function RespiratoryPage() {
+  // Only the selected practice items cross the server / client boundary.
+  const art = {
+    tree: compactTree.src, detail: detailedTree.src,
+    route: route.src, barrier: barrier.src, breathing: breathing.src, rest: rest.src,
+    lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
+  };
+  return <div className="nas-page">
+    <Journey art={art} practice={buildPractice()} />
+    <Footer />
+  </div>;
+}

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "saved": true,
+  "level": "graduate",
+  "latest": "school",
+  "tracks": {
+    "school": {
+      "progress": {
+        "lastSection": "ventilation",
+        "visited": [
+          "airways",
+          "ventilation"
+        ]
+      },
+      "practices": {
+        "dome": {
+          "version": "2dd47b33",
+          "order": [
+            {
+              "id": "dome",
+              "choices": [
+                "Chest space shrinks and air leaves.",
+                "Chest space grows and air stops moving.",
+                "Chest space grows and air flows in."
+              ]
+            }
+          ],
+          "answers": {
+            "dome": 2
+          },
+          "submitted": true,
+          "attemptNumber": 1,
+          "previousIds": ""
+        }
+      },
+      "activity": {
+        "node": 3,
+        "film": "lungs",
+        "phase": 75
+      },
+      "notes": {}
+    },
+    "undergraduate": {
+      "progress": {
+        "lastSection": "exchange",
+        "visited": [
+          "airways",
+          "exchange"
+        ]
+      },
+      "practices": {
+        "gradient": {
+          "version": "fc3d3f85",
+          "order": [
+            {
+              "id": "gradient",
+              "choices": [
+                "Oxygen leaves the blood down a 60 mmHg gradient.",
+                "Oxygen enters the blood down a 60 mmHg gradient.",
+                "Oxygen cannot move unless total airway pressure is positive."
+              ]
+            }
+          ],
+          "answers": {
+            "gradient": 1
+          },
+          "submitted": false,
+          "attemptNumber": 0,
+          "previousIds": ""
+        }
+      },
+      "activity": {
+        "gas": "co2",
+        "tidal": 250
+      },
+      "notes": {}
+    },
+    "graduate": {
+      "progress": {
+        "lastSection": "case",
+        "visited": [
+          "airways",
+          "case"
+        ]
+      },
+      "practices": {
+        "copd-006": {
+          "version": "b1b635b0",
+          "order": [
+            {
+              "id": "copd-006",
+              "choices": [
+                "Acceptable saturation proves the patient cannot have COPD",
+                "Resting saturation excludes any ventilatory mechanical limitation",
+                "Exercise always normalizes FEV1 in emphysema",
+                "Expiratory flow limitation can cause dynamic hyperinflation as breathing demand rises"
+              ]
+            }
+          ],
+          "answers": {
+            "copd-006": 3
+          },
+          "submitted": true,
+          "attemptNumber": 0,
+          "previousIds": ""
+        }
+      },
+      "activity": {
+        "tau": 2,
+        "tenths": 10,
+        "unit": "low"
+      },
+      "notes": {}
+    }
+  }
+}

@@ -6,6 +6,8 @@ import { researchProjects } from "@/data/researchProjects";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
 import { coreDrugs } from "@/data/drugLibrary";
 
+import { entry as respiratoryEntry } from "../learn/respiratory/catalog.mjs";
+
 export const metadata = completePageMetadata({
   title: "Sitemap | NaS Research",
   description: "A complete directory of NaS Research pages, programs, publications, and legal information.",
@@ -40,6 +42,7 @@ const groups = [
       { label: "Learning resources", href: "/learn/resources", detail: "Connected educational guides across pharmacy and the life sciences" },
       { label: "Watch", href: "/learn/watch", detail: "Films on life sciences, pharmacology, and therapeutics" },
       { label: "Learning Library", href: "/learn/library", detail: "Study guides across the life sciences" },
+      { label: respiratoryEntry.title, href: respiratoryEntry.href, detail: respiratoryEntry.detail },
       { label: "Anatomy Studio", href: "/learn/anatomy", detail: "Interactive organ and cell models with anatomical landmarks" },
       { label: "Drug Library", href: "/learn/pharmacy/drugs", detail: "Alphabetical medication profiles and current RxNorm search" },
       { label: "Knowledge Review", href: "/learn/pharmacy/review", detail: "Direct questions and patient cases across the full sequence" },

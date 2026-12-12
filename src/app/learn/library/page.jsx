@@ -5,6 +5,8 @@ import LearningCatalog from "@/components/learn/LearningCatalog";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
 import learningCatalogMetadata from "@/data/learningCatalogMetadata.json";
 import { pharmacyCumulativeReview } from "@/data/pharmacyCumulativeReview";
+import { entry as respiratoryEntry } from "../respiratory/catalog.mjs";
+import RespiratoryReturn from "../respiratory/RespiratoryReturn";
 import "./library.css";
 
 export const metadata = {
@@ -16,6 +18,7 @@ export const metadata = {
 
 export default function LearningLibraryPage() {
   const entries = [
+    respiratoryEntry,
     {
       title: "Pharmacy Knowledge Review", description: "Bring mechanisms, monitoring, counseling, calculations, and clinical cases together in a 30-question review.",
       subject: "Across pharmacy", topics: ["Pharmacy", "Clinical reasoning", "Calculations", "Cumulative review"],
@@ -26,7 +29,7 @@ export default function LearningLibraryPage() {
       topics: [], type: "Study guide", detail: lesson.readTime,
       href: `/learn/pharmacy/${lesson.slug}`,
     })),
-  ].map(entry => ({ ...entry, updatedAt: learningCatalogMetadata[entry.href]?.updatedAt, createdAt: learningCatalogMetadata[entry.href]?.createdAt }));
+  ].map(entry => ({ ...entry, updatedAt: entry.updatedAt ?? learningCatalogMetadata[entry.href]?.updatedAt, createdAt: entry.createdAt ?? learningCatalogMetadata[entry.href]?.createdAt }));
   return <div className="nas-page learning-catalog-page">
     <header className="learning-index-hero"><div className="nas-shell">
       <div className="learning-index-hero__inner"><div><p className="nas-kicker">Learning Library</p><h1>NaS Institute</h1></div>
@@ -36,7 +39,10 @@ export default function LearningLibraryPage() {
         </div>
       </div>
     </div></header>
-    <div className="nas-shell"><LearningCatalog entries={entries} /></div>
+    <div className="nas-shell">
+      <RespiratoryReturn/>
+      <LearningCatalog entries={entries} />
+    </div>
     <Footer />
   </div>;
 }
