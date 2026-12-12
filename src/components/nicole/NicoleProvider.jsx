@@ -11,6 +11,16 @@ import {libraryName,emptyLibrary,branchConversation,conversationContext,searchCo
 import './nicole.css';
 const Context=createContext(null);
 
+const entryPlaceholder = 'Ask Nicole a question…';
+const institutePlaceholders = [
+ entryPlaceholder,
+ 'Explain how oxygen gets into the blood',
+ 'Help me read a research paper',
+ 'Quiz me on the respiratory system',
+ 'Compare how two medicines work',
+ 'Build a study plan for anatomy',
+];
+
 const prompts=['Explain a concept','Explore NaS research','Help me study'];
 const questions=['Help me understand how the kidneys filter blood.','Help me find research in the NaS library.','Help me build a study plan for cardiovascular physiology.'];
 const entryStarters = prompts.map((label, index) => ({ label, question: questions[index] }));
@@ -143,6 +153,28 @@ function ChatHeader({panel=false}){
 export function NicoleEntry({workspace = false}) {
  const chat = useContext(Context);
  const [question, setQuestion] = useState('');
+ const [focused, setFocused] = useState(false);
+ const [exampleIndex, setExampleIndex] = useState(0);
+ const showExamples = workspace && !focused && !question;
+ useEffect(() => {
+  if (!showExamples) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let rotation;
+  function syncMotion() {
+   clearInterval(rotation);
+   if (motion.matches) {
+    setExampleIndex(0);
+   } else {
+    rotation = setInterval(() => setExampleIndex(index => (index + 1) % institutePlaceholders.length), 3000);
+   }
+  }
+  syncMotion();
+  motion.addEventListener('change', syncMotion);
+  return () => {
+   clearInterval(rotation);
+   motion.removeEventListener('change', syncMotion);
+  };
+ }, [showExamples]);
  const id = useId();
  const input = useRef(null);
  const starters = workspace ? workspaceStarters : entryStarters;
@@ -159,7 +191,9 @@ export function NicoleEntry({workspace = false}) {
  return <section className="nicole-entry" aria-label="Ask Nicole">
   <form onSubmit={event=>{event.preventDefault();chat.send(question,{expand:true});}}>
    <label htmlFor={id} className="sr-only">Your question for Nicole</label>
-   <textarea id={id} ref={input} rows={2} maxLength={4000} placeholder="Ask Nicole a question…" value={question}
+   {showExamples && <span className="nicole-entry__example" key={exampleIndex} aria-hidden="true">{institutePlaceholders[exampleIndex]}</span>}
+   <textarea id={id} ref={input} rows={2} maxLength={4000} placeholder={showExamples ? undefined : entryPlaceholder} value={question}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     onChange={event=>setQuestion(event.target.value)}
     onKeyDown={event=>{
      if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){
