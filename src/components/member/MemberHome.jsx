@@ -1,4 +1,5 @@
 'use client';
+import Form from 'next/form';
 import Image from 'next/image';
 import Link from 'next/link';
 import useWorkspaceRail from './useWorkspaceRail';
@@ -38,6 +39,7 @@ export default function MemberHome({displayName='',accountName=displayName,accou
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningIndex={learningIndex}
    watchSection={watchSection} anatomyPreview={anatomyPreview}/>
   <WorkspaceRecommendations/>
+  <WorkspaceDrugLibrary/>
  </div>;
 }
 
@@ -128,6 +130,36 @@ function WorkspaceRecommendations() {
      <button type="button" aria-label="Next recommendation" aria-controls="workspace-recommendations"
       aria-disabled={!position.next} onClick={() => move(1)}><Arrow/></button>
     </div>
+   </div>
+  </section>
+ );
+}
+
+const drugLibraryPath = '/learn/pharmacy/drugs';
+const exampleDrugs = [
+ {name:'Atorvastatin',slug:'atorvastatin'},
+ {name:'Lisinopril',slug:'lisinopril'},
+ {name:'Metformin',slug:'metformin'},
+];
+
+function WorkspaceDrugLibrary() {
+ return (
+  <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
+   <div>
+    <h2 id="workspace-drug-library-heading">Drug Library</h2>
+    <p>Look up medicines by name and explore how they work, what they’re used for, and key safety information.</p>
+    <Link className="workspace-text-link" href={drugLibraryPath}>Browse the Drug Library <Arrow/></Link>
+   </div>
+   <div>
+    <Form action={drugLibraryPath} className="workspace-drug-library__search" role="search" aria-label="Drug Library">
+     <label htmlFor="workspace-drug-search" className="sr-only">Search by generic or brand name</label>
+     <input id="workspace-drug-search" name="q" type="search" autoComplete="off" required maxLength={160}
+       placeholder="Search by generic or brand name"/>
+     <button type="submit" aria-label="Search the Drug Library"><Arrow/></button>
+    </Form>
+    <ul className="workspace-drug-library__examples" aria-label="Example medication profiles">
+     {exampleDrugs.map(({name,slug}) => <li key={slug}><Link href={`${drugLibraryPath}/${slug}`}>{name}</Link></li>)}
+    </ul>
    </div>
   </section>
  );

@@ -274,3 +274,84 @@
 }
 
 @media(prefers-reduced-motion:reduce){.member-home--personal *{transition:none!important}}
+
+.workspace-drug-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  margin-top: var(--workspace-section-gap);
+  padding-block: clamp(1.5rem, 4vw, 3.25rem);
+  border-top: 1px solid #ffffff1c;
+}
+.workspace-drug-library h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.workspace-drug-library p {
+  max-width: 35ch;
+  margin: .85rem 0 .65rem;
+  color: #bdb5a8;
+  line-height: 1.55;
+}
+.workspace-drug-library .workspace-text-link { min-height: 44px; }
+.workspace-drug-library__search {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #555;
+  border-radius: 12px;
+  background: #171717;
+}
+.workspace-drug-library__search:focus-within { border-color: #a0a0a0; outline: 1px solid #a0a0a0; }
+.workspace-drug-library__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: .9rem;
+  border: 0;
+  background: transparent;
+  color: #f3f0e9;
+  font: inherit;
+  font-size: 1rem;
+}
+.workspace-drug-library__search input:focus-visible { outline: 0; }
+.workspace-drug-library__search input::placeholder { color: #aaa; }
+.workspace-drug-library__search button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  flex-shrink: 0;
+  border: 0;
+  border-inline-start: 1px solid #ffffff1c;
+  background: #242424;
+  color: #e7cc9f;
+}
+.workspace-drug-library__search button:hover { background: #323232; }
+.member-home--personal .workspace-drug-library__search button:focus-visible { outline-offset: -4px; }
+.workspace-drug-library__search button svg { width: 20px; height: 20px; }
+.workspace-drug-library__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.1rem;
+  margin: .4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.workspace-drug-library__examples a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #d7c29f;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-color: #d7c29f70;
+}
+.workspace-drug-library :is(.workspace-text-link,.workspace-drug-library__examples a):hover { color: #f3dfbf; }
+@media (max-width: 680px) {
+  .workspace-drug-library { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
