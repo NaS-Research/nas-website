@@ -61,15 +61,13 @@ function moduleDetail(row) {
 
 const suggestedModules = [
  '/learn/pharmacy/modules/asthma',
- '/learn/pharmacy/modules/cardiovascular-two-renal',
+ '/learn/pharmacy/modules/heart-failure-pathophysiology',
  '/learn/pharmacy/modules/triazole-antifungal-pharmacology',
 ];
 const moduleCovers = {
  asthma: STUDIO_LIBRARY_THUMBNAILS.lungs,
- 'cardiovascular-two-renal': STUDIO_LIBRARY_THUMBNAILS.heart,
  'heart-failure-pathophysiology': STUDIO_LIBRARY_THUMBNAILS['internal-heart-cutaway'],
- 'chronic-heart-failure': STUDIO_LIBRARY_THUMBNAILS.heart,
- 'drug-action-therapeutic-foundations': '/learn/interactive/agonist-antagonist-v1/poster.png',
+ 'chronic-heart-failure-pharmacotherapy': STUDIO_LIBRARY_THUMBNAILS.heart,
 };
 const featuredReading = [
  {path:'/research/blood-brain-barrier-prediction-audit', title:'Testing the limits of blood-brain barrier prediction', type:'article', detail:'Research article'},
