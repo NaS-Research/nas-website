@@ -197,6 +197,7 @@
 }
 
 .workspace-explore__track::-webkit-scrollbar { display: none; }
+.workspace-explore__track .workspace-art[data-artwork="clinvar-conflict-atlas"] { background: #000; }
 .workspace-explore__track > .workspace-card { scroll-snap-align: start; border-radius: 16px; }
 .workspace-explore__track:focus-visible { outline: 2px solid #c4a576; outline-offset: 4px; }
 .member-home--personal .workspace-explore__track > .workspace-card:focus-visible { outline-offset: -2px; }

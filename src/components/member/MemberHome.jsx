@@ -21,7 +21,7 @@ function Arrow(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" 
 function Artwork({path, type, sizes='(max-width: 650px) 90vw, 350px'}) {
  const slug=path.startsWith('/research/')?path.split('/')[2]:null;
  const art=publicationArtwork[slug];
- return <div className={`workspace-art${art?'':' workspace-art--symbol'}`}>
+ return <div className={`workspace-art${art?'':' workspace-art--symbol'}`} data-artwork={slug}>
   {art?<Image src={art.coverPoster||art.src} alt="" fill sizes={sizes} style={{objectFit:art.contain||art.coverContain?'contain':'cover'}}/>:
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
