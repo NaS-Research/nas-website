@@ -38,3 +38,12 @@ test('sorting is case-insensitive, deterministic for repeated labels and never c
  const a=[{id:'z',label:'Skin'},{id:'b',label:'brain'},{id:'a',label:'Brain'}];const before=[...a];
  assert.deepEqual(sortStudioModels(a).map(x=>x.id),['a','b','z']);assert.deepEqual(a,before);
 });
+
+test('every Studio model has a short description shared with its public entry',()=>{
+ for (const model of PRIVATE_STUDIO_MODELS) {
+  const description=model.studioInfo.description;
+  assert.ok(description.trim().length>0 && description.length<=220, model.id);
+  const publicModel=PUBLIC_STUDIO_ORGANS.find(entry=>entry.id===model.id);
+  if (publicModel) assert.equal(publicModel.studioInfo.description,description,model.id);
+ }
+});

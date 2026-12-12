@@ -10,6 +10,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "heart",
     "label": "Heart",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/heart.webp",
+    "studioInfo": Object.freeze({
+      "system": "Cardiovascular system",
+      "subtitle": "The rhythm of life",
+      "description": "The heart pumps blood to the lungs for oxygen and sends oxygen-rich blood to the rest of the body."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/heart.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -34,6 +40,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "brain",
     "label": "Brain",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/brain.webp",
+    "studioInfo": Object.freeze({
+      "system": "Nervous system",
+      "subtitle": "A world of connections",
+      "description": "The brain processes information and coordinates movement and vital functions. This model shows its folded surface, cerebellum, and brainstem."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/brain.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -58,6 +70,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "lungs",
     "label": "Lungs",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/lungs.webp",
+    "studioInfo": Object.freeze({
+      "system": "Respiratory system",
+      "subtitle": "Every breath, an exchange",
+      "description": "The lungs bring air and blood close together so oxygen enters the blood and carbon dioxide can be breathed out."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/lungs.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -82,6 +100,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "liver",
     "label": "Liver",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/liver.webp",
+    "studioInfo": Object.freeze({
+      "system": "Digestive system",
+      "subtitle": "An organ of transformation",
+      "description": "The liver processes and stores nutrients, produces bile for digestion, and breaks down many substances in the blood."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/liver.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -106,6 +130,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "kidneys",
     "label": "Kidneys",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/kidneys.webp",
+    "studioInfo": Object.freeze({
+      "system": "Urinary system",
+      "subtitle": "Balance, continuously",
+      "description": "The kidneys filter waste and excess water from the blood to make urine. They also help regulate salts and fluid balance."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/kidneys.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -130,6 +160,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "eyeball",
     "label": "Eye",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/eyeball.webp",
+    "studioInfo": Object.freeze({
+      "system": "Sensory system",
+      "subtitle": "A window into vision",
+      "description": "The eye focuses light onto the retina, which converts it into signals the brain uses for vision. This model shows the eye from the outside."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/eyeball.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -154,6 +190,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "intestine",
     "label": "Intestine",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/intestine.webp",
+    "studioInfo": Object.freeze({
+      "system": "Digestive system",
+      "subtitle": "A remarkable journey",
+      "description": "The small intestine absorbs most nutrients. The large intestine absorbs more water and compacts the remaining material into stool."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/intestine.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -178,6 +220,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "pancreas",
     "label": "Pancreas",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/pancreas.webp",
+    "studioInfo": Object.freeze({
+      "system": "Digestive & endocrine systems",
+      "subtitle": "A quiet regulator",
+      "description": "The pancreas makes enzymes that help digest food and hormones, including insulin and glucagon, that regulate blood sugar."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/pancreas.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",
@@ -202,6 +250,12 @@ export const ATELIER_ORGANS = Object.freeze([
   {
     "id": "skin",
     "label": "Skin",
+    "thumbnailURL": "/studio/anatomy/atelier/thumbs/skin.webp",
+    "studioInfo": Object.freeze({
+      "system": "Integumentary system",
+      "subtitle": "The boundary that connects us",
+      "description": "Skin protects the body and helps regulate temperature. This cutaway shows its layers, hair follicles, and underlying tissues."
+    }),
     "deliveryURL": "/studio/anatomy/atelier/skin.glb",
     "deliveryApproved": true,
     "deliveryScope": "loopback-admin-only",

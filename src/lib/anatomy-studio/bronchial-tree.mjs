@@ -8,5 +8,5 @@ export const bronchialTree=Object.freeze({
  rights:Object.freeze({privateLocalUseAuthorized:true,publicWebsiteUseAuthorized:false,externalRedistributionLicenseClaimed:false}),
  preserveMaterials:true,sourceIdentityVerified:true,
  structures:Object.freeze([{id:'bronchial-tree',label:'Bronchial tree'}]),
- studioInfo:Object.freeze({system:'Respiratory system',subtitle:'The branching airway',description:'Explore the trachea and branching bronchi that carry air through the lungs.',view:'Illustrative airway model'})
+ studioInfo:Object.freeze({system:'Respiratory system',subtitle:'The branching airway',description:'This model shows the trachea splitting into bronchi that carry air into each lung and branch into smaller airways.',view:'Illustrative airway model'})
 });

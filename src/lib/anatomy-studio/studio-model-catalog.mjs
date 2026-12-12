@@ -7,9 +7,9 @@ import {mobileDeliveryManifest} from '../anatomy-release-preview/mobile-delivery
 import {modelPreviewStill} from '../anatomy-release-preview/model-preview-stills.mjs';
 // Candidate deliveries default to private. The public registry promotes exact approved identities.
 const details={
- 'internal-heart-cutaway':{label:'Heart cutaway',system:'Cardiovascular system',subtitle:'A view inside',description:'A static cutaway view of the heart’s inner chambers.',view:'Illustrative cutaway model'},
- 'lymphocyte':{label:'Lymphocyte',system:'Immune system',subtitle:'Cell form',description:'An illustrative lymphocyte model. Rotate to examine its visible surface.',view:'Illustrative cell model'},
- 'normal-rbc':{label:'Red blood cell',system:'Cardiovascular system',subtitle:'A biconcave form',description:'A normal red blood cell model showing its biconcave shape.',view:'Illustrative cell model'},
+ 'internal-heart-cutaway':{label:'Heart cutaway',system:'Cardiovascular system',subtitle:'A view inside',description:'This cutaway reveals the chambers that receive blood and pump it onward to the lungs and the rest of the body.',view:'Illustrative cutaway model'},
+ 'lymphocyte':{label:'Lymphocyte',system:'Immune system',subtitle:'Cell form',description:'Lymphocytes are white blood cells. Different types make antibodies, coordinate immune responses, or destroy infected cells.',view:'Illustrative cell model'},
+ 'normal-rbc':{label:'Red blood cell',system:'Cardiovascular system',subtitle:'A biconcave form',description:'Red blood cells carry oxygen from the lungs to tissues. Their two dimpled surfaces give them more area for gas exchange.',view:'Illustrative cell model'},
 };
 const reviewed=articleModelAssets.map(base=>{
  const compact=resolveArticleDeliveryAsset(base,'mobile',mobileDeliveryManifest);
@@ -31,7 +31,7 @@ const eosinophil=Object.freeze({
  provenance:'Exact existing88fc893c source GLB in the founder appearance-approval record dated2026-11-03. Appearance approval only; no independent internal-nucleus review, anatomical validation or public release inferred.',
  approvalRecord:'Eosinophil-Appearance-Approval-v01.json',
  structures:Object.freeze([{id:'eosinophil',label:'Eosinophil'}]),
- studioInfo:Object.freeze({system:'Immune system',subtitle:'Cell form',description:'An illustrative eosinophil model. Rotate to examine its visible form.',view:'Illustrative cell model'})
+ studioInfo:Object.freeze({system:'Immune system',subtitle:'Cell form',description:'Eosinophils are white blood cells that help defend against parasitic worms and contribute to allergic inflammation.',view:'Illustrative cell model'})
 });
 const platelets=Object.freeze([
  Object.freeze({
@@ -44,7 +44,7 @@ const platelets=Object.freeze([
   preserveMaterials:true,sourceIdentityVerified:true,webExportReviewed:true,
   provenance:"Approved resting platelet v02, lossless Meshopt website export.",
   structures:Object.freeze([{id:"platelet-resting",label:"Platelet (resting)"}]),
-  studioInfo:Object.freeze({system:'Cardiovascular system',subtitle:'Cell form',description:"Rotate the model to examine the shape and surface of a resting platelet.",view:'Illustrative cell model'}),
+  studioInfo:Object.freeze({system:'Cardiovascular system',subtitle:'Cell form',description:"A resting platelet is a small, disc-shaped cell fragment that circulates in the blood and can help stop bleeding when a vessel is injured.",view:'Illustrative cell model'}),
  }),
  Object.freeze({
   id:"platelet-activated",label:"Platelet (activated)",
@@ -56,7 +56,7 @@ const platelets=Object.freeze([
   preserveMaterials:true,sourceIdentityVerified:true,webExportReviewed:true,
   provenance:"Approved activated platelet v01, lossless Meshopt website export.",
   structures:Object.freeze([{id:"platelet-activated",label:"Platelet (activated)"}]),
-  studioInfo:Object.freeze({system:'Cardiovascular system',subtitle:'Cell form',description:"Rotate the model to examine the surface projections of an activated platelet.",view:'Illustrative cell model'}),
+  studioInfo:Object.freeze({system:'Cardiovascular system',subtitle:'Cell form',description:"When activated, platelets extend projections and stick together, helping form a plug at the site of a blood vessel injury.",view:'Illustrative cell model'}),
  }),
 ]);
 const plateletOrder=new Map(platelets.map((model,index)=>[model.id,index]));
@@ -64,3 +64,9 @@ const collator=new Intl.Collator('en',{sensitivity:'base',numeric:true});
 const sortLabel=model=>plateletOrder.has(model.id)?'Platelet':model.label;
 export function sortStudioModels(models){return [...models].sort((a,b)=>collator.compare(sortLabel(a),sortLabel(b))||(plateletOrder.get(a.id)??0)-(plateletOrder.get(b.id)??0)||a.id.localeCompare(b.id,'en'));}
 export const PRIVATE_STUDIO_MODELS=Object.freeze(sortStudioModels([...ATELIER_ORGANS,...reviewed,eosinophil,...platelets,bronchialTree,alveolarAcinus]));
+
+for (const {id, studioInfo} of PRIVATE_STUDIO_MODELS) {
+ if (typeof studioInfo?.description !== 'string' || !studioInfo.description.trim()) {
+  throw new Error(`Anatomy Studio model "${id}" needs a short description.`);
+ }
+}
