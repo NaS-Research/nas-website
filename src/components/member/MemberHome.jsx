@@ -6,12 +6,10 @@ import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
-import {canResumeLesson, workspaceLists} from '@/lib/member/presentation.mjs';
-import WorkspaceDiscovery from './WorkspaceDiscovery';
+import {workspaceLists} from '@/lib/member/presentation.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
 import SavedLearning from './SavedLearning';
 import './workspace-home.css';
-import './workspace-discovery.css';
 import './workspace-editorial.css';
 
 const explore = [
@@ -31,17 +29,14 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
 export default function MemberHome({displayName='',accountName=displayName,accountControls,learningIndex,readingIndex={},learningRecommendations=[],watchSection,anatomyPreview}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
- const resume = member.status === 'ready'
-  ? lists.continued.find(canResumeLesson)
-  : null;
  return <div className="member-home member-home--personal">
   {accountControls && <WorkspaceAccount name={accountName}>{accountControls}</WorkspaceAccount>}
   <div className="workspace-nicole-hero">
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}
-   discovery={<WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningIndex={learningIndex}
+   learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}/>
   <WorkspaceRecommendations/>
  </div>;
 }
@@ -86,7 +81,7 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, readingIndex, learningRecommendations, watchSection, anatomyPreview, discovery}) {
+function WorkspacePersonalLibrary({member, lists, readingIndex, learningIndex, learningRecommendations, watchSection, anatomyPreview}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -96,9 +91,8 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningRecommen
   {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse="/research" browseLabel="Browse research"
     rows={reading}/>}
-  {discovery}
+  <SavedLearning rows={ready ? lists.saved : []} recommendations={ready ? learningRecommendations : []} learningIndex={learningIndex}/>
   {ready && <>
-   <SavedLearning rows={lists.saved} recommendations={learningRecommendations}/>
    {watchSection}
    {anatomyPreview}
   </>}
