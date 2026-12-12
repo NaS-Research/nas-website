@@ -23,6 +23,8 @@ export function instituteWatchProgramming(videos, now = new Date(), random = Mat
 export function formatWatchDuration(duration) {
   if (!duration) return '';
   const [seconds, minutes, hours = 0] = duration.split(':').map(Number).reverse();
-  return [hours && `${hours} hr`, minutes && `${minutes} min`, seconds && `${seconds} sec`]
-    .filter(Boolean).join(' ');
+  const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return '';
+  const roundedMinutes = Math.round(totalSeconds / 60);
+  return roundedMinutes ? `${roundedMinutes} min` : '<1 min';
 }

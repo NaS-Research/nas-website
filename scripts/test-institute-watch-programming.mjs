@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {instituteWatchProgramming} from '../src/lib/instituteWatchProgramming.mjs';
+import {formatWatchDuration, instituteWatchProgramming} from '../src/lib/instituteWatchProgramming.mjs';
 
 const videos = ['c', 'a', 'e', 'd', 'b'].map(id => ({id}));
 const featureAt = time => instituteWatchProgramming(videos, new Date(time)).feature.id;
@@ -25,4 +25,13 @@ test('the shuffled row contains every other film exactly once', () => {
   assert.deepEqual(new Set(first.films), new Set(videos.filter(video => video !== first.feature)));
   assert.deepEqual(videos.map(video => video.id), ['c', 'a', 'e', 'd', 'b']);
   assert.deepEqual(instituteWatchProgramming([], now), {feature:null, films:[]});
+});
+
+test('video card runtimes round to the nearest whole minute', () => {
+  assert.equal(formatWatchDuration('2:04'), '2 min');
+  assert.equal(formatWatchDuration('4:48'), '5 min');
+  assert.equal(formatWatchDuration('2:30'), '3 min');
+  assert.equal(formatWatchDuration('1:03:30'), '64 min');
+  assert.equal(formatWatchDuration('0:20'), '<1 min');
+  assert.equal(formatWatchDuration(undefined), '');
 });
