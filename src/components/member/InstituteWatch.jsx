@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import {useEffect, useRef, useState} from 'react';
 import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
+import {formatWatchDuration} from '@/lib/instituteWatchProgramming.mjs';
 import './institute-watch.css';
 
 const thumbnail = id => `https://i.ytimg.com/vi/${id}/hq720.jpg`;
@@ -11,18 +12,22 @@ function FilmBatch({films, repeat = false}) {
   return (
     <ul className={repeat ? 'institute-watch__batch institute-watch__batch--repeat' : 'institute-watch__batch'}
       aria-label={repeat ? undefined : 'Featured videos'} aria-hidden={repeat || undefined}>
-      {films.map(video => <li key={video.id}>
-        <a href={videoWatchUrl(video.id)} target="_blank" rel="noopener noreferrer"
-          tabIndex={repeat ? -1 : undefined}>
-          <div className="institute-watch__thumbnail">
-            <Image src={thumbnail(video.id)} fill alt="" draggable={false}
-              sizes="(max-width: 640px) 76vw, (max-width: 1050px) 41vw, 36vw"/>
-            {video.duration && <span className="institute-watch__duration">{video.duration}</span>}
-          </div>
-          <h4>{video.title}</h4>
-          <p>{video.subject}</p>
-        </a>
-      </li>)}
+      {films.map(video => {
+        const metadata = [video.playlistTitle, formatWatchDuration(video.duration)].filter(Boolean);
+        return (
+          <li key={video.id}>
+            <a href={videoWatchUrl(video.id)} target="_blank" rel="noopener noreferrer"
+              tabIndex={repeat ? -1 : undefined}>
+              <div className="institute-watch__thumbnail">
+                <Image src={thumbnail(video.id)} fill alt="" draggable={false}
+                  sizes="(max-width: 640px) 76vw, (max-width: 1050px) 41vw, 36vw"/>
+              </div>
+              <h4>{video.title}</h4>
+              {metadata.length > 0 && <p>{metadata.join(' · ')}</p>}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -53,7 +58,7 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
 
   if (!feature) return null;
   const playing = !staticPreview && (requested || (approached && !reducedMotion));
-  const playerUrl = `https://www.youtube-nocookie.com/embed/${feature.id}?autoplay=1&mute=1&loop=1&playlist=${feature.id}&playsinline=1&rel=0`;
+  const playerUrl = `https://www.youtube-nocookie.com/embed/${feature.id}?autoplay=1&mute=1&loop=1&playlist=${feature.id}&playsinline=1&rel=0&cc_load_policy=3`;
 
   return (
     <section className="institute-watch" aria-labelledby="workspace-watch">
@@ -78,7 +83,6 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
           </button>}
         </>}
       </div>
-      <h3 className="institute-watch__caption">{feature.title}</h3>
 
       {films.length > 0 && <div className="institute-watch__related" aria-label="Featured videos">
         <div className="institute-watch__rail">

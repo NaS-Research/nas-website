@@ -5,7 +5,7 @@ import {instituteWatchProgramming} from '@/lib/instituteWatchProgramming.mjs';
 import InstituteWatch from './InstituteWatch';
 
 async function LatestWatch() {
-  const videos = await getLatestLearningVideos();
+  const videos = await getLatestLearningVideos({includeInstitutePlaylists: true});
   return <InstituteWatch {...instituteWatchProgramming(videos.length ? videos : learningVideos)}/>;
 }
 

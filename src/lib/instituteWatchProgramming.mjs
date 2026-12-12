@@ -19,3 +19,10 @@ export function instituteWatchProgramming(videos, now = new Date(), random = Mat
   }
   return {feature, films};
 }
+
+export function formatWatchDuration(duration) {
+  if (!duration) return '';
+  const [seconds, minutes, hours = 0] = duration.split(':').map(Number).reverse();
+  return [hours && `${hours} hr`, minutes && `${minutes} min`, seconds && `${seconds} sec`]
+    .filter(Boolean).join(' ');
+}

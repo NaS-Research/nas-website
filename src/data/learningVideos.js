@@ -4,6 +4,7 @@ import { verifiedFallback } from '../lib/learningVideoCollection.mjs';
 const reviewedLearningVideos = [
   {
     "id": "QtJ11zS1uHQ",
+    "duration": "3:46",
     "title": "Asthma Track 2: Relievers, Controllers and ICS–SABA | GINA 2026",
     "description": "Quick relief and control of airway inflammation are different jobs.",
     "publishedAt": "2026-11-01T16:00:26+00:00",
@@ -13,6 +14,7 @@ const reviewedLearningVideos = [
   },
   {
     "id": "28zwXoBpzsw",
+    "duration": "4:04",
     "title": "Asthma Track 1: AIR-only, MART and Inhaler Options | GINA 2026",
     "description": "Why can one prescribed inhaler have one role—or two?",
     "publishedAt": "2026-11-01T01:54:38+00:00",
@@ -22,6 +24,7 @@ const reviewedLearningVideos = [
   },
   {
     "id": "4UXz8KnGvSo",
+    "duration": "1:58",
     "title": "How Heart Muscle Works: Filling, Pumping & Timing",
     "description": "One heartbeat depends on teamwork. Atrial muscle helps with filling, ventricular muscle provides the main pumping force, and specialized heart muscle cells help organize electrical timing.",
     "publishedAt": "2026-10-30T05:11:44+00:00",
@@ -31,6 +34,7 @@ const reviewedLearningVideos = [
   },
   {
     "id": "Q42HJYwdXXk",
+    "duration": "1:50",
     "title": "Inside a Blood Vessel: Red Cells, White Cells, Platelets & Plasma",
     "description": "What would you notice if you could travel inside your own blood?",
     "publishedAt": "2026-10-28T13:13:13+00:00",
@@ -40,6 +44,7 @@ const reviewedLearningVideos = [
   },
   {
     "id": "HNftmft7T0s",
+    "duration": "2:30",
     "title": "How the Heart Works: Chambers, Valves & Blood Flow",
     "subject": "Life Sciences Fundamentals",
     "description": "Follow blood through the heart, lungs, and body. Explore how chambers and valves keep circulation moving.",
@@ -49,6 +54,7 @@ const reviewedLearningVideos = [
   },
   {
     "id": "TyBZvTlBrys",
+    "duration": "2:22",
     "title": "Agonists vs Antagonists: How Drugs Activate or Block Receptors",
     "subject": "Pharmacology",
     "description": "Explore how agonists activate receptors and antagonists block agonist action, and why binding and activation differ.",

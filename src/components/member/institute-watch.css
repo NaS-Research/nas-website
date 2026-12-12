@@ -75,17 +75,7 @@
   cursor: pointer;
 }
 
-.institute-watch__caption {
-  margin: 0;
-  padding: .85rem var(--watch-inset) 1rem;
-  font-size: clamp(.95rem, 1.7vw, 1.2rem);
-  font-weight: 520;
-}
-
-.institute-watch__related {
-  border-top: 1px solid rgb(199 160 105 / .22);
-  background: #11100d;
-}
+.institute-watch__related { background: #11100d; }
 
 .institute-watch__rail {
   overflow-x: auto;
@@ -128,15 +118,6 @@
 .institute-watch__thumbnail { border-radius: .45rem; }
 .institute-watch__batch h4 { margin: .62rem 0 0; font-size: .94rem; font-weight: 510; line-height: 1.35; }
 .institute-watch__batch a:hover h4 { color: var(--nas-gold-light, #dfc18f); }
-.institute-watch__duration {
-  position: absolute;
-  inset: auto .45rem .45rem auto;
-  padding: .15rem .35rem;
-  border-radius: .2rem;
-  background: #000d;
-  color: #f5f3f0;
-  font-size: .78rem;
-}
 
 .institute-watch__rail:has(a:focus-visible) .institute-watch__track { animation: none; }
 .institute-watch__rail:has(a:focus-visible) .institute-watch__batch--repeat { display: none; }

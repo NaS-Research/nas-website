@@ -121,3 +121,29 @@ test('provider outages and empty descriptions always retain category and caption
  const result=await latestRegularLearningVideos({fetcher:fetcher({feed:null,pharma:null,fundamentals:null}),catalog:[],warn:()=>{}});
  assert(result.every(v=>v.subject.trim()&&v.description.trim()&&v.description.length<=220));
 });
+
+test('Institute rail uses the verified playlist and YouTube duration fields',async()=>{
+ const pulmonary='PLEkHkNCG0xf0';
+ const modern={lockupViewModel:{
+  contentType:'LOCKUP_CONTENT_TYPE_VIDEO',
+  contentId:regular,
+  metadata:{lockupMetadataViewModel:{title:{content:'A respiratory film'}}},
+  rendererContext:{commandContext:{onTap:{innertubeCommand:command(regular)}}},
+  contentImage:{thumbnailViewModel:{overlays:[{thumbnailBottomOverlayViewModel:{badges:[
+   {thumbnailBadgeViewModel:{text:'3:16'}},
+  ]}}]}},
+ }};
+ const legacy=renderer(brief,'A full film');
+ legacy.videoRenderer.lengthText={simpleText:'11:00'};
+ const base=fetcher({videos:videos([modern,legacy]),fundamentals:playlist(subjectPlaylists[1].id,'Life Sciences Fundamentals',[regular])});
+ const result=await latestRegularLearningVideos({
+  includeInstitutePlaylists:true,catalog:[],warn:()=>{},fetcher:async url=>{
+   const id=new URL(url).searchParams.get('list');
+   if(id===pulmonary)return new Response(playlist(id,'Pulmonary Foundations',[regular]));
+   if(id&&!subjectPlaylists.some(item=>item.id===id))return new Response(playlist(id,'Other verified playlist',[]));
+   return base(url);
+  },
+ });
+ assert.deepEqual(result.map(v=>[v.playlistTitle,v.duration]),[['Pulmonary Foundations','3:16'],[undefined,'11:00']]);
+ assert.equal(result[0].subject,'Pharmacology');
+});
