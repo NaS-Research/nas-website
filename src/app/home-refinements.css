@@ -196,6 +196,10 @@
   object-fit: contain;
 }
 
+.home-model-of-day[data-model="alveolar-acinus"] .home-model-art img {
+  filter: brightness(0.73);
+}
+
 @media (max-width: 760px) {
   .home-model-card { grid-template-columns: minmax(0, 1fr); }
 

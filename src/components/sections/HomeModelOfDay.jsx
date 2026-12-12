@@ -22,7 +22,7 @@ export default function HomeModelOfDay({ models, initialModel }) {
   if (!model) return null;
 
   return (
-    <section className="nas-shell home-model-of-day" aria-labelledby="home-model-title">
+    <section className="nas-shell home-model-of-day" aria-labelledby="home-model-title" data-model={model.id}>
       <div className="home-model-card">
         <div className="home-model-copy">
           <p className="nas-kicker">Model of the Day</p>
