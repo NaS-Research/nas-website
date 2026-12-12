@@ -8,7 +8,6 @@ import MemberHome from "@/components/member/MemberHome";
 import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import InstituteAnatomyPreview from '@/components/member/InstituteAnatomyPreview';
 import {memberFirstName} from '@/lib/member/presentation.mjs';
-import {memberLearningRecommendations} from '@/lib/member/catalog';
 import {redirect} from 'next/navigation';
 import {adminSession} from '@/lib/auth/admin';
 import {authReady} from '@/lib/auth/config.mjs';
@@ -24,7 +23,7 @@ export default async function AccountPage({searchParams}){
  return (
   <>
    <MemberHome displayName={memberFirstName(user)}
-    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningRecommendations={memberLearningRecommendations} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
+    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
    <Footer />
   </>
  );

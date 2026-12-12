@@ -15,8 +15,9 @@ export function learningCard({title, description, cover}, {allowMissingCover = f
 
 export function savedLearningCards(rows) {
   return rows
-    .filter(({saved, item}) => saved && item.type === 'module' && item.card)
+    .filter(({saved, item}) => saved && item.type === 'module')
     .map(row => ({
+      title: row.item.title,
       ...row.item.card,
       href: canResumeLesson(row) ? resumePath(row) : row.path,
     }));

@@ -1,8 +1,6 @@
 import 'server-only';
 import {pharmacyModules} from '@/data/pharmacyModules';
 import {pharmacyLessons} from '@/data/pharmacyLearning';
-import {publicLearningModules} from '@/lib/publicLearningModules.mjs';
-import {orderLearningEntries} from '@/lib/learningCatalogOrder.mjs';
 import {learningCard} from './learning-cards.mjs';
 import {researchItems} from '@/data/researchLibrary';
 import {researchProjects} from '@/data/researchProjects';
@@ -12,8 +10,6 @@ const studyGuides = pharmacyLessons.map(lesson => {
  return {path:`/learn/pharmacy/${lesson.slug}`, title:card.title, type:'module',
   sections:lesson.sections.map(section => section.id), card};
 });
-export const memberLearningRecommendations = orderLearningEntries(publicLearningModules).slice(0, 3)
- .map(entry => ({...learningCard(entry), href:entry.href}));
 const entries = [
  ...pharmacyModules.map(m=>({path:`/learn/pharmacy/modules/${m.slug}`,title:m.title,type:'module',sections:m.submodules.map(s=>s.slug)})),
  ...studyGuides,

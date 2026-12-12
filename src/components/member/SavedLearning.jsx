@@ -16,25 +16,22 @@ function Chevron({direction}) {
   </svg>;
 }
 
-export default function SavedLearning({rows, recommendations, learningIndex}) {
+export default function SavedLearning({rows, status, learningIndex}) {
   const respiratory = useRespiratoryProgress();
   const accountCards = savedLearningCards(rows);
   const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
     ? {...respiratoryEntry, href:respiratory.href, description:cardDescription, local:true}
     : null;
   const saved = localCard ? [localCard, ...accountCards] : accountCards;
-  const cards = saved.length ? saved : recommendations;
   const hasOverflow = saved.length > 3;
-  const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, cards.length);
+  const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 
   return (
     <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
       <header className="saved-learning__intro">
         <div>
           <h2 id="workspace-modules-heading">Find your next lesson</h2>
-          <p>{saved.length
-            ? 'Search for something new or pick up a lesson you’ve saved.'
-            : 'Search for a topic or start with a recommended lesson.'}</p>
+          <p>Search for a topic or return to a bookmarked module.</p>
         </div>
         <div className="saved-learning__actions">
           <Link href="/learn/library">
@@ -43,27 +40,31 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
         </div>
       </header>
       <WorkspaceDiscovery index={learningIndex}>
-        {cards.length > 0 && <>
-          <h3 id={cardsHeadingId} className="saved-learning__cards-heading">
-            {saved.length ? 'Saved lessons' : 'Recommended lessons'}
-          </h3>
+        <h3 id={cardsHeadingId} className="saved-learning__cards-heading">Bookmarked modules</h3>
+        {saved.length > 0 ? (
           <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
             id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
             tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
-            {cards.map(({href, title, description, cover, local}) => (
+            {saved.map(({href, title, description, cover, local}) => (
               <li key={href}>
-                <Link href={href} className="saved-learning__card" onFocus={hasOverflow ? revealFocusedCard : undefined}>
-                  <div className="saved-learning__cover" aria-hidden="true">
-                    {cover && <Image src={cover.src} alt="" fill sizes="(max-width: 660px) 90vw, (max-width: 900px) 44vw, 30vw" />}
-                  </div>
+                <Link href={href} className={cover ? 'saved-learning__card' : 'saved-learning__card saved-learning__card--text'} onFocus={hasOverflow ? revealFocusedCard : undefined}>
+                  {cover && <div className="saved-learning__cover" aria-hidden="true">
+                    <Image src={cover.src} alt="" fill sizes="(max-width: 660px) 90vw, (max-width: 900px) 44vw, 30vw" />
+                  </div>}
                   <h4>{title}</h4>
-                  <p>{description}</p>
+                  {description && <p>{description}</p>}
                   {local && <span className="saved-learning__local">Saved on this browser</span>}
                 </Link>
               </li>
             ))}
           </ul>
-        </>}
+        ) : (
+          <p className="saved-learning__empty" role="status">
+            {status === 'loading' ? 'Loading bookmarks…' : status === 'error' || status === 'guest'
+              ? 'Your account bookmarks are unavailable.'
+              : 'Bookmark a module to find it here.'}
+          </p>
+        )}
         {hasOverflow && <div className="saved-learning__arrows">
           <button type="button" aria-label="Previous saved lesson" aria-controls={trackId}
             aria-disabled={!position.previous} onClick={() => move(-1)}><Chevron direction={-1}/></button>
