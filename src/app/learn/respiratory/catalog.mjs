@@ -11,9 +11,10 @@ export const lessonProgress = visited => `${visited} of ${sections.length} lesso
 export const item = {path: PATH, type: "module", title: TITLE, sections};
 const names = Object.values(levelNames);
 const levelList = new Intl.ListFormat("en", {type: "disjunction"}).format(names);
+export const cardDescription = "Explore respiratory physiology from the airways to gas exchange.";
 export const entry = {
   title: TITLE, href: PATH, subject: "Pulmonary Conditions", type: "Module",
-  description: `Explore respiratory physiology from the airways to gas exchange. Choose ${levelList}.`,
+  description: `${cardDescription} Choose ${levelList}.`,
   topics: ["Respiratory system", "Lungs", "Breathing", "Airways", "Bronchial tree", "Bronchi", "Alveoli", "Diaphragm",
     "Ventilation", "Gas exchange", "Oxygen", "Anatomy", "Physiology", "Pressure", "Asthma", "COPD",
     ...names],

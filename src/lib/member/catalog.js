@@ -1,7 +1,7 @@
 import 'server-only';
 import {pharmacyModules} from '@/data/pharmacyModules';
 import {pharmacyLessons} from '@/data/pharmacyLearning';
-import {entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
+import {cardDescription as respiratoryCardDescription, entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
 import {learningCard} from './learning-cards.mjs';
 import {researchItems} from '@/data/researchLibrary';
 import {researchProjects} from '@/data/researchProjects';
@@ -12,7 +12,7 @@ const studyGuides = pharmacyLessons.map(lesson => {
   sections:lesson.sections.map(section => section.id), card};
 });
 export const memberLearningRecommendations = [
- { ...learningCard(respiratoryEntry), href:respiratoryEntry.href },
+ { ...learningCard({ ...respiratoryEntry, description:respiratoryCardDescription }), href:respiratoryEntry.href },
  ...studyGuides.slice(0, 2).map(({path, card}) => ({...card, href:path})),
 ];
 const entries = [
