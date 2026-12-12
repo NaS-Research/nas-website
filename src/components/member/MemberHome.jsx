@@ -82,8 +82,6 @@ const editorialCoverSizes = {
 
 function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}) {
  const reading = layout === 'reading';
- const [animateCovers, setAnimateCovers] = useState(true);
- const hasAnimatedCovers = reading && rows.some(row => row.film);
  const trackId = id + '-cards';
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(reading, rows.length);
  return <section className={`workspace-editorial workspace-editorial--covers workspace-editorial--${layout}`} aria-labelledby={id}>
@@ -91,8 +89,6 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
     <h2 id={id}>{title}</h2>
     <div className="workspace-editorial__actions">
      <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
-     {hasAnimatedCovers && <button type="button" className="workspace-editorial__motion workspace-editorial__more"
-      onClick={() => setAnimateCovers(animate => !animate)}>{animateCovers ? "Pause covers" : "Play covers"}</button>}
      {reading && scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
       <button type="button" aria-label="Previous reading card" aria-controls={trackId}
        aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
@@ -108,7 +104,7 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
       <Link className="workspace-editorial__row" href={row.href}
         onFocus={reading ? revealFocusedCard : undefined}
         target={row.external ? "_blank" : undefined} rel={row.external ? "noopener noreferrer" : undefined}>
-       <Artwork path={row.path} type={row.type} cover={row.cover} film={animateCovers ? row.film : undefined} sizes={editorialCoverSizes[layout]}/>
+       <Artwork path={row.path} type={row.type} cover={row.cover} film={row.film} sizes={editorialCoverSizes[layout]}/>
        <span className="workspace-editorial__copy">
         {reading ? <>
          <span className="workspace-editorial__area">{row.area}</span>

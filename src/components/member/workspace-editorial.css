@@ -157,22 +157,6 @@
   pointer-events: none;
 }
 
-.workspace-editorial__motion {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.workspace-editorial__motion:focus-visible {
-  outline: 2px solid #c7a069;
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workspace-editorial__actions .workspace-editorial__motion { display: none; }
-}
-
 .workspace-editorial--reading .workspace-editorial__row {
   display: grid;
   grid-template-columns: minmax(0, min(41%, 16rem)) minmax(0, 1fr);
