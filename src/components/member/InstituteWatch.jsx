@@ -80,8 +80,9 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
     <section className="institute-watch" aria-labelledby="workspace-watch">
       <header className="institute-watch__header">
         <div>
-          <h2 id="workspace-watch">NaS on YouTube</h2>
-          <p>Watch NaS explainers on anatomy, physiology, and pharmacology.</p>
+          <p className="institute-watch__label">NaS on YouTube</p>
+          <h2 id="workspace-watch">See how the body works.</h2>
+          <p className="institute-watch__description">Explore anatomy, physiology, and how medicines work.</p>
         </div>
         <a href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
           Visit our YouTube channel <span aria-hidden="true">↗</span>
