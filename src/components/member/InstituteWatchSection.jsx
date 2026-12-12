@@ -1,17 +1,19 @@
 import {Suspense} from 'react';
 import {learningVideos} from '@/data/learningVideos';
 import {getLatestLearningVideos} from '@/lib/learningVideoFeed';
+import {instituteWatchProgramming} from '@/lib/instituteWatchProgramming.mjs';
 import InstituteWatch from './InstituteWatch';
 
 async function LatestWatch() {
   const videos = await getLatestLearningVideos();
-  return <InstituteWatch videos={videos.length ? videos : learningVideos}/>;
+  return <InstituteWatch {...instituteWatchProgramming(videos.length ? videos : learningVideos)}/>;
 }
 
 export default function InstituteWatchSection({preview = false}) {
-  if (preview) return <InstituteWatch videos={learningVideos}/>;
+  const fallback = instituteWatchProgramming(learningVideos);
+  if (preview) return <InstituteWatch {...fallback}/>;
   return (
-    <Suspense fallback={<InstituteWatch videos={learningVideos} staticPreview/>}>
+    <Suspense fallback={<InstituteWatch {...fallback} staticPreview/>}>
       <LatestWatch/>
     </Suspense>
   );

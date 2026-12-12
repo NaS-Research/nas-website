@@ -1,42 +1,48 @@
 .institute-watch {
+  --watch-inset: clamp(1.25rem, 4vw, 4rem);
+  --watch-gap: clamp(.7rem, 1.25vw, 1.15rem);
+  position: relative;
+  left: 50%;
+  width: 100vw;
   margin-block: clamp(2.75rem, 6vw, 5.5rem);
+  transform: translateX(-50%);
   color: #f3f0e9;
+  background: #0c0b09;
 }
 
-.institute-watch__header,
-.institute-watch__caption,
-.institute-watch__rail-heading {
+.institute-watch__header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .75rem 1.25rem;
+  padding: clamp(1.4rem, 3vw, 2.5rem) var(--watch-inset);
 }
 
-.institute-watch__header { margin-bottom: 1.5rem; }
 .institute-watch__header h2 {
   margin: 0;
   font-size: clamp(1.85rem, 3.5vw, 2.85rem);
   font-weight: 500;
   letter-spacing: -.045em;
+  scroll-margin-top: 5rem;
 }
 
 .institute-watch__header p,
-.institute-watch__rail p {
+.institute-watch__batch p {
   margin: .35rem 0 0;
   color: #bdb5a8;
-  font-size: .9rem;
+  font-size: .88rem;
 }
 
 .institute-watch a { text-decoration: none; }
-.institute-watch :is(.institute-watch__header, .institute-watch__caption) a {
+.institute-watch__header a {
   color: var(--nas-gold-light, #dfc18f);
   font-size: .87rem;
   text-decoration: underline;
   text-underline-offset: .28em;
 }
 
-.institute-watch :is(a, button, ul):focus-visible {
+.institute-watch :is(a, button):focus-visible {
   outline: 2px solid var(--nas-gold, #c7a069);
   outline-offset: 4px;
 }
@@ -47,17 +53,16 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #15120f;
-  border: 1px solid #c7a06935;
 }
 
-.institute-watch__stage { border-radius: .85rem; }
+.institute-watch__stage { max-height: 78svh; background: #000; }
 .institute-watch__stage iframe { position: absolute; width: 100%; height: 100%; border: 0; inset: 0; }
-.institute-watch__stage img,
+.institute-watch__stage img { object-fit: contain; }
 .institute-watch__thumbnail img { object-fit: cover; }
 
 .institute-watch__play {
   position: absolute;
-  inset: auto auto 1rem 1rem;
+  inset: auto auto 1rem var(--watch-inset);
   display: inline-flex;
   align-items: center;
   gap: .55rem;
@@ -71,65 +76,58 @@
 }
 
 .institute-watch__caption {
-  padding-top: .9rem;
-  margin-bottom: clamp(1.65rem, 4vw, 3rem);
-}
-
-.institute-watch__caption h3,
-.institute-watch__rail-heading h3 {
   margin: 0;
-  font-size: clamp(.98rem, 1.6vw, 1.18rem);
-  font-weight: 500;
+  padding: .85rem var(--watch-inset) 1rem;
+  font-size: clamp(.95rem, 1.7vw, 1.2rem);
+  font-weight: 520;
 }
 
-.institute-watch__rail-heading {
-  align-items: center;
-  min-height: 44px;
-  margin-bottom: .65rem;
-}
-
-.institute-watch__controls { display: flex; align-items: center; gap: .5rem; }
-.institute-watch__controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  border: 1px solid #c7a06942;
-  border-radius: 50%;
-  background: #191510;
-  color: var(--nas-gold-light, #dfc18f);
-  cursor: pointer;
-}
-.institute-watch__controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
-.institute-watch__controls .institute-watch__motion {
-  width: auto;
-  padding: .35rem;
-  border: 0;
-  border-radius: .3rem;
-  background: transparent;
-  font-size: .78rem;
+.institute-watch__related {
+  border-top: 1px solid rgb(199 160 105 / .22);
+  background: #11100d;
 }
 
 .institute-watch__rail {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 30%;
-  gap: 1rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   scrollbar-width: none;
+  padding-block: .9rem 1.2rem;
+}
+
+.institute-watch__track {
+  display: flex;
+  width: max-content;
+}
+
+.institute-watch__track[data-moving="true"] {
+  animation: institute-watch-roll var(--watch-roll-time) linear infinite;
+}
+
+.institute-watch__rail:hover .institute-watch__track,
+.institute-watch__rail:active .institute-watch__track,
+.institute-watch__rail:focus-within .institute-watch__track {
+  animation-play-state: paused;
+}
+
+@keyframes institute-watch-roll {
+  to { transform: translateX(-50%); }
+}
+
+.institute-watch__batch {
+  display: flex;
+  gap: var(--watch-gap);
+  flex-shrink: 0;
   list-style: none;
   margin: 0;
-  padding: 0 .15rem .45rem;
+  padding: 0 var(--watch-gap) 0 0;
 }
-.institute-watch__rail > li { min-width: 0; scroll-snap-align: start; }
-.institute-watch__rail a { display: block; }
-.institute-watch__rail a:focus-visible { outline-offset: -2px; }
-.institute-watch__thumbnail { border-radius: .5rem; }
-.institute-watch__rail h4 { margin: .7rem 0 0; font-size: .95rem; font-weight: 510; line-height: 1.35; }
-.institute-watch__rail a:hover h4 { color: var(--nas-gold-light, #dfc18f); }
+
+.institute-watch__batch > li { width: max(245px, 36vw); }
+.institute-watch__batch a { display: block; }
+.institute-watch__batch a:focus-visible { outline-offset: -2px; }
+.institute-watch__thumbnail { border-radius: .45rem; }
+.institute-watch__batch h4 { margin: .62rem 0 0; font-size: .94rem; font-weight: 510; line-height: 1.35; }
+.institute-watch__batch a:hover h4 { color: var(--nas-gold-light, #dfc18f); }
 .institute-watch__duration {
   position: absolute;
   inset: auto .45rem .45rem auto;
@@ -140,6 +138,12 @@
   font-size: .78rem;
 }
 
-@media (max-width: 960px) { .institute-watch__rail { grid-auto-columns: 44%; } }
-@media (max-width: 640px) { .institute-watch__rail { grid-auto-columns: 76%; } }
-@media (prefers-reduced-motion: reduce) { .institute-watch__rail { scroll-behavior: auto; } }
+.institute-watch__rail:has(a:focus-visible) .institute-watch__track { animation: none; }
+.institute-watch__rail:has(a:focus-visible) .institute-watch__batch--repeat { display: none; }
+
+@media (max-width: 640px) { .institute-watch__batch > li { width: 76vw; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .institute-watch__track[data-moving="true"] { animation: none; }
+  .institute-watch__batch--repeat { display: none; }
+}
