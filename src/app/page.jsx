@@ -42,8 +42,8 @@ export default function Home() {
       </section>
       <HomeFeatureReveal computing={<HomeComputingFeature />}>
         <HomeModelOfDay models={HOME_MODEL_ROSTER} initialModel={getModelOfTheDay(HOME_MODEL_ROSTER)} />
+        <HomeLearnFeature />
       </HomeFeatureReveal>
-      <HomeLearnFeature />
       <Featured />
       <CurrentResearch />
       <WorkWithNas />

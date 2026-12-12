@@ -13,9 +13,9 @@ export default function HomeLearnFeature() {
     <section className="learn-editorial" aria-labelledby="home-learn-title">
       <div className="learn-editorial__inner">
         <header className="learn-editorial__intro">
-          <p className="learn-editorial__brand">Learn</p>
+          <p className="learn-editorial__brand">The Institute</p>
           <h2 id="home-learn-title">The study<br />of life.</h2>
-          <Link className="learn-editorial__explore" href="/learn">Explore learning <span aria-hidden="true">↗</span></Link>
+          <Link className="learn-editorial__explore" href="/learn">Explore the Institute <span aria-hidden="true">↗</span></Link>
         </header>
         <nav className="learn-editorial__collection" aria-label="Learning resources">
           {learningPaths.map((path) => <Link href={path.href} key={path.title} className="learn-editorial__path">

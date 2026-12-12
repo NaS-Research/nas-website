@@ -236,10 +236,8 @@
     z-index: 0;
   }
 
-  /* Keep the sticky layer inside its parent until the cover reaches the navigation. */
+  /* The featured model and Institute share the cover so it can fill the screen in normal flow. */
   .home-feature-reveal__surface {
-    display: grid;
-    align-content: center;
     min-height: calc(100svh - 4rem);
   }
 
