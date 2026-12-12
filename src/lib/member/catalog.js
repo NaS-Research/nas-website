@@ -13,7 +13,6 @@ const studyGuides = pharmacyLessons.map(lesson => {
 });
 export const memberLearningRecommendations = [
  { ...learningCard({ ...respiratoryEntry, description:respiratoryCardDescription }), href:respiratoryEntry.href },
- ...studyGuides.slice(0, 2).map(({path, card}) => ({...card, href:path})),
 ];
 const entries = [
  ...pharmacyModules.map(m=>({path:`/learn/pharmacy/modules/${m.slug}`,title:m.title,type:'module',sections:m.submodules.map(s=>s.slug)})),
