@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import {validateMutation} from '../src/lib/member/validation.mjs';
 import {PHARMACY_PRACTICE,resumablePharmacyPractice,snapshotPractice,restorePractice} from '../src/lib/member/practice.mjs';
-import {canResumeLesson} from '../src/lib/member/presentation.mjs';
+import {canResumeLesson,memberInitials} from '../src/lib/member/presentation.mjs';
+assert.equal(memberInitials({user_metadata:{given_name:'Alex',family_name:'Rivera'}}), 'AR');
+assert.equal(memberInitials({user_metadata:{first_name:'Élodie',last_name:'van der Meer'}}), 'Év');
+assert.equal(memberInitials({user_metadata:{full_name:'Alex Morgan Rivera'}}), 'AR');
+assert.equal(memberInitials({user_metadata:{given_name:'Alex'}}), 'A');
+assert.equal(memberInitials({user_metadata:{last_name:'Rivera'}}), 'R');
+assert.equal(memberInitials({user_metadata:{full_name:'Single'}}), 'S');
+assert.equal(memberInitials({email:'synthetic@example.test',user_metadata:{full_name:'synthetic@example.test'}}), '');
+assert.equal(memberInitials(null), '');
+
 const item={path:'/learn/pharmacy/modules/example',type:'module',sections:['one','two']};
 assert.deepEqual(validateMutation({path:item.path,action:'save',data:{saved:true}},item),{saved:true});
 assert.throws(()=>validateMutation({path:'/other',action:'save',data:{saved:true}},item));

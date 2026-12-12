@@ -25,6 +25,8 @@ module.exports = {
       { source: "/research/nas-brca-002/reproducibility.zip", destination: "/research/nas-brca-002/reproducibility-v1.0.1.zip", permanent: true },
       { source: "/research/programs", destination: "/products", permanent: true },
       { source: "/contact", destination: "/support", permanent: true },
+      { source: "/learn", destination: "/institute", permanent: false },
+      { source: "/workspace", destination: "/institute", permanent: false },
     ];
   },
   images: { remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", port: "", pathname: "/vi/*/hq720.jpg", search: "" }] },

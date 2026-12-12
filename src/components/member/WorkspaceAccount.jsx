@@ -1,37 +1,24 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { memberInitials } from '@/lib/member/presentation.mjs';
 import './workspace-account.css';
 
 const AccountHosts = createContext(null);
-const mobileQuery = '(max-width: 767px)';
-
-function subscribeToMobile(notify) {
-  const query = window.matchMedia(mobileQuery);
-  query.addEventListener('change', notify);
-  return () => query.removeEventListener('change', notify);
-}
-
-const readMobile = () => window.matchMedia(mobileQuery).matches;
-const readServerMobile = () => false;
-
 export function WorkspaceAccountProvider({ children }) {
-  const [desktop, setDesktop] = useState(null);
-  const [mobile, setMobile] = useState(null);
-  return <AccountHosts.Provider value={{ desktop, mobile, setDesktop, setMobile }}>
+  const [host, setHost] = useState(null);
+  return <AccountHosts.Provider value={{ host, setHost }}>
     {children}
   </AccountHosts.Provider>;
 }
 
-export function WorkspaceAccountSlot({ mobile = false }) {
+export function WorkspaceAccountSlot() {
   const hosts = useContext(AccountHosts);
-  if (!hosts) return null;
-  return <div ref={mobile ? hosts.setMobile : hosts.setDesktop}
-    className={mobile ? 'workspace-account-slot--mobile' : 'workspace-account-slot--desktop'} />;
+  return hosts ? <div ref={hosts.setHost} className="workspace-account-slot" /> : null;
 }
 
-function AccountDisclosure({ name, mobile, children }) {
+export function AccountDisclosure({ initials, menuOpen, children }) {
   const disclosure = useRef(null);
   const trigger = useRef(null);
 
@@ -57,14 +44,15 @@ function AccountDisclosure({ name, mobile, children }) {
     };
   }, []);
 
-  const words = typeof name === 'string' && !name.includes('@') ? name.match(/\p{L}+/gu) : null;
-  const initials = words?.length
-    ? Array.from(words[0])[0] + (words.length > 1 ? Array.from(words.at(-1))[0] : '')
-    : 'A';
+  useEffect(() => {
+    if (menuOpen && disclosure.current) disclosure.current.open = false;
+  }, [menuOpen]);
 
   return <details ref={disclosure} className="workspace-account">
-    <summary ref={trigger} aria-label="Account" title={mobile ? undefined : 'Account'}>
-      {mobile ? <>Account <span aria-hidden="true">›</span></> : <span aria-hidden="true">{initials}</span>}
+    <summary ref={trigger} aria-label="Account">
+      <span aria-hidden="true">{initials || <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="12" cy="8" r="3" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" />
+      </svg>}</span>
     </summary>
     <div className="workspace-account__menu">{children}</div>
   </details>;
@@ -72,7 +60,6 @@ function AccountDisclosure({ name, mobile, children }) {
 
 export default function WorkspaceAccount({ name, children }) {
   const hosts = useContext(AccountHosts);
-  const mobile = useSyncExternalStore(subscribeToMobile, readMobile, readServerMobile);
-  const host = mobile ? hosts?.mobile : hosts?.desktop;
-  return host ? createPortal(<AccountDisclosure name={name} mobile={mobile}>{children}</AccountDisclosure>, host) : null;
+  const initials = memberInitials({ user_metadata: { full_name: name } });
+  return hosts?.host ? createPortal(<AccountDisclosure initials={initials}>{children}</AccountDisclosure>, hosts.host) : null;
 }

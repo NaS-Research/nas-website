@@ -1,4 +1,5 @@
-import Link from "next/link";
+import InstituteLibrarySignIn from "@/components/learn/InstituteLibrarySignIn";
+import { authReady } from "@/lib/auth/config.mjs";
 import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
 import { pharmacyModules } from "@/data/pharmacyModules";
@@ -8,7 +9,7 @@ import { pharmacyCumulativeReview } from "@/data/pharmacyCumulativeReview";
 import "./library.css";
 
 export const metadata = {
-  title: "Learning Library | NaS",
+  title: "Learning Library | NaS Institute",
   description: "Explore modules and study guides across mechanisms, living systems, medicines, and care.",
   alternates: { canonical: "/learn/library" },
     openGraph: { url: "/learn/library", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
@@ -34,9 +35,11 @@ export default function LearningLibraryPage() {
   ].map(entry => ({ ...entry, updatedAt: learningCatalogMetadata[entry.href]?.updatedAt, createdAt: learningCatalogMetadata[entry.href]?.createdAt }));
   return <div className="nas-page learning-catalog-page">
     <header className="learning-index-hero"><div className="nas-shell">
-      <Link href="/learn" className="learning-back">← Learn</Link>
-      <div className="learning-index-hero__inner"><div><p className="nas-kicker">Learning library</p><h1>Follow your curiosity.</h1></div>
-        <div className="learning-index-hero__intro"><p>Find a topic. Understand the mechanism. Build on what you know.</p></div>
+      <div className="learning-index-hero__inner"><div><p className="nas-kicker">Learning Library</p><h1>NaS Institute</h1></div>
+        <div className="learning-index-hero__intro">
+          <p>Explore lessons and study guides across the life sciences.</p>
+          <InstituteLibrarySignIn authEnabled={authReady()} />
+        </div>
       </div>
     </div></header>
     <div className="nas-shell"><LearningCatalog entries={entries} /></div>

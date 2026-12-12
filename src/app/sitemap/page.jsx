@@ -18,7 +18,6 @@ const groups = [
     title: "NaS",
     links: [
       { label: "Home", href: "/", detail: "The work and current publications" },
-      { label: "Workspace", href: "/workspace", detail: "Research tools and learning resources" },
       { label: "About NaS", href: "/about", detail: "Mission, direction, and long-term vision" },
       { label: "Work with NaS", href: "/support", detail: "Ways to strengthen the research" },
     ],
@@ -39,7 +38,7 @@ const groups = [
   {
     title: "Learning",
     links: [
-      { label: "NaS Learn", href: "/learn", detail: "Connected educational guides across pharmacy and the life sciences" },
+      { label: "Learning resources", href: "/learn/resources", detail: "Connected educational guides across pharmacy and the life sciences" },
       { label: "Watch", href: "/learn/watch", detail: "Films on life sciences, pharmacology, and therapeutics" },
       { label: "Learning Library", href: "/learn/library", detail: "Modules and study guides across the life sciences" },
       { label: "Anatomy Studio", href: "/learn/anatomy", detail: "Interactive organ and cell models with anatomical landmarks" },

@@ -17,6 +17,18 @@ export function memberFirstName(user) {
  }
  return memberName(user).split(/\s+/)[0]||'';
 }
+// The navbar needs at most two initials from the verified profile.
+export function memberInitials(user) {
+ const metadata = user?.user_metadata || {};
+ const initial = value => typeof value === 'string' && !value.includes('@')
+  ? value.trim().match(/\p{L}/u)?.[0] || ''
+  : '';
+ const first = initial(metadata.given_name) || initial(metadata.first_name);
+ const last = initial(metadata.family_name) || initial(metadata.last_name);
+ if (first || last) return first + last;
+ const names = memberName(user).split(' ');
+ return initial(names[0]) + (names.length > 1 ? initial(names.at(-1)) : '');
+}
 export const resumePath = row => `${row.path}${row.progress?.lastSection ? '#' + encodeURIComponent(row.progress.lastSection) : ''}`;
 export const canResumeLesson = row => row.item.type === 'module'
   && !row.progress?.completed

@@ -8,11 +8,11 @@ import LearnInteractiveLibrary from "@/components/learn/LearnInteractiveLibrary"
 import styles from "@/components/learn/LearnDrugLibrary.module.css";
 
 export const metadata = {
-  title: "Learn | NaS",
+  title: "Learning resources | NaS Institute",
   description:
     "Lessons, models, and references for understanding living systems. Explore the learning library from NaS.",
-  alternates: { canonical: "/learn" },
-    openGraph: { url: "/learn", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
+  alternates: { canonical: "/learn/resources" },
+    openGraph: { url: "/learn/resources", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
 };
 
 export default function LearningPage() {
@@ -21,8 +21,8 @@ export default function LearningPage() {
       <header className="learning-index-hero">
         <div className="nas-shell learning-index-hero__inner">
           <div>
-            <p className="nas-kicker">Learn</p>
-            <h1>The study of life.</h1>
+            <p className="nas-kicker">NaS Institute</p>
+            <h1>Learning resources</h1>
           </div>
           <div className="learning-index-hero__intro">
             <p>Lessons, models, and references for understanding living systems.</p>

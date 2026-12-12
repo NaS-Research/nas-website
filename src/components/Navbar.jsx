@@ -6,22 +6,21 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import "./navigation.css";
 import SiteSearch from "./search/SiteSearch";
-import { WorkspaceAccountSlot } from "./member/WorkspaceAccount";
+import { AccountDisclosure, WorkspaceAccountSlot } from "./member/WorkspaceAccount";
+import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
 
-const navigation = [
+const primaryLinks = [
   { label: "Research", href: "/research" },
   { label: "Products", href: "/products" },
-  { label: "Learn", href: "/learn" },
 ];
 const sections = [
  { title:"Discover", links:[["Research library","/research"],["Research areas","/research/areas"],["Product overview","/products"]] },
  { title:"The institution", links:[["Our purpose","/about"],["Work with NaS","/support"]] },
- { title:"Learn", links:[["Learning Library","/learn/library"],["Anatomy Studio", "/learn/anatomy"],["Drug Library","/learn/pharmacy/drugs"],["Knowledge Review","/learn/pharmacy/review"]] },
+ { title:"Learning resources", links:[["Anatomy Studio", "/learn/anatomy"],["Drug Library","/learn/pharmacy/drugs"],["Knowledge Review","/learn/pharmacy/review"]] },
 ];
 
 function isActivePath(pathname, href) {
-  if (href === "/workspace") return pathname === "/workspace" || pathname === "/learn" || pathname.startsWith("/learn/");
   if (href === "/products") {
     return pathname === href;
   }
@@ -38,16 +37,26 @@ export default function Navbar(props) {
   return pathname === "/nicole" ? null : <SiteNavbar {...props}/>;
 }
 
-function SiteNavbar({ authEnabled = false }) {
+function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const pathname = usePathname();
   const member = useMember();
-  const showLogin = !authEnabled || (member?.status !== "loading" && !member?.authenticated);
+  const signedIn = authEnabled && member?.authenticated === true;
+  const showLogin = !authEnabled || member?.status === "guest";
+  const instituteHref = signedIn ? "/account" : (showLogin ? "/learn/library" : "/institute");
+  const navigation = [...primaryLinks, { label: "Institute", href: instituteHref, institute: true }];
+  const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
+    root => pathname === root || pathname.startsWith(root + "/")
+  );
+  function currentPage(item) {
+    if (pathname === item.href) return "page";
+    return (item.institute ? instituteActive : isActivePath(pathname, item.href)) ? "location" : undefined;
+  }
   const headerRef = useRef(null);
   const triggerRef = useRef(null);
   const searchTriggerRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const isHome = pathname === "/";
-  const showsAccount = (authEnabled && pathname === "/account") || pathname === "/account/preview";
+  const isAccountPreview = pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
   const [scrolled, setScrolled] = useState(false);
@@ -158,13 +167,15 @@ function SiteNavbar({ authEnabled = false }) {
 
         <div className="nas-navbar__links">
           {navigation.map((item) => {
-            const active = isActivePath(pathname, item.href);
+            const current = currentPage(item);
             return (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
-                className={`nas-navbar__link ${active ? "nas-navbar__link--active" : ""}`}
-                aria-current={active ? "page" : undefined}
+                prefetch={item.institute ? false : undefined}
+                className={`nas-navbar__link ${current ? "nas-navbar__link--active" : ""}`}
+                aria-current={current}
+                onClick={() => setMenuOpen(false)}
               >
                 {item.label}
               </Link>
@@ -177,16 +188,25 @@ function SiteNavbar({ authEnabled = false }) {
           onClick={() => {setMenuOpen(false);setSearchOpen(true);setShow(true);}}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
         </button>
-        {member?.role==="admin" && <Link href="/account/admin" className="nas-nav-admin">Admin</Link>}
-        {showLogin && <Link href="/login" className="nas-nav-login">Log in</Link>}
-        <Link href={authEnabled ? "/account" : "/workspace"} className="nas-nav-workspace" onClick={() => setMenuOpen(false)}>Workspace <span aria-hidden="true">↗</span></Link>
-        {showsAccount && <WorkspaceAccountSlot />}
-        <button ref={triggerRef} type="button" className="nas-nav-toggle"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen} aria-controls="nas-navigation-panel"
-          onClick={() => { setMenuOpen(open => !open); setShow(true); }}>
-          {menuOpen ? "Close" : "Menu"}<span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
-        </button>
+        <div className="nas-navbar__actions">
+          {signedIn && member.role === "admin" && <Link href="/account/admin" className="nas-nav-admin">Admin</Link>}
+          {showLogin && !isAccountPreview && <Link href="/login" className="nas-nav-login">Log in</Link>}
+          {isAccountPreview ? <WorkspaceAccountSlot /> : signedIn && (
+            <AccountDisclosure initials={member.accountInitials} menuOpen={menuOpen}>
+              {member.role === "admin" && <Link href="/account/admin">Admin activity ↗</Link>}
+              {passwordResetEnabled && <Link href="/login?mode=reset">Reset password</Link>}
+              <form action={signOut}><button type="submit">Log out</button></form>
+            </AccountDisclosure>
+          )}
+          <button ref={triggerRef} type="button" className="nas-nav-toggle"
+            aria-label="Menu"
+            aria-expanded={menuOpen} aria-controls="nas-navigation-panel"
+            onClick={() => { setMenuOpen(open => !open); setShow(true); }}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d={menuOpen ? "M3.5 3.5l9 9m0-9-9 9" : "M1.5 3.5h13m-13 4.5h13m-13 4.5h13"} />
+            </svg>
+          </button>
+        </div>
       </nav>
       {searchOpen && <SiteSearch onClose={() => setSearchOpen(false)} returnFocusRef={searchTriggerRef} />}
       {menuOpen && <>
@@ -195,12 +215,21 @@ function SiteNavbar({ authEnabled = false }) {
           <nav aria-label="Explore NaS" onClick={event => { if(event.target.closest('a')) setMenuOpen(false); }}>
             <p className="nas-nav-eyebrow">Explore NaS</p>
             <div className="nas-nav-grid">
-              <div className="nas-nav-primary">{[...navigation,{label:"About NaS",href:"/about"}].map(item => <Link key={item.href} href={item.href} aria-current={isActivePath(pathname,item.href) ? "page" : undefined}>{item.label}</Link>)}</div>
+              <div className="nas-nav-primary">
+                {[...navigation, {label:"About NaS", href:"/about"}].map(item => (
+                  <Link key={item.label} href={item.href} prefetch={item.institute ? false : undefined}
+                    className={item.institute ? "nas-nav-institute-mobile" : undefined}
+                    aria-current={currentPage(item)}>{item.label}</Link>
+                ))}
+              </div>
               <div>{sections.slice(0,2).map(section => <div className="nas-nav-group" key={section.title}><h2>{section.title}</h2>{section.links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}</div>)}</div>
-              <div className="nas-nav-group"><h2>{sections[2].title}</h2>{sections[2].links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}</div>
+              <div className="nas-nav-group">
+                <h2>{sections[2].title}</h2>
+                {signedIn && <Link href="/learn/library">Learning Library</Link>}
+                {sections[2].links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}
+              </div>
             </div>
-            {showsAccount && <WorkspaceAccountSlot mobile />}
-            <div className="nas-nav-bottom"><span>Research and tools for the life sciences.</span><Link href={authEnabled ? "/account" : "/workspace"}>Open Workspace ↗</Link></div>
+            <p className="nas-nav-bottom">Research and tools for the life sciences.</p>
           </nav>
         </div>
       </>}
