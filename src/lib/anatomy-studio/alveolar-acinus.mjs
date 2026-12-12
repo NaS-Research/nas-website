@@ -1,7 +1,7 @@
 export const alveolarAcinus = Object.freeze({
  id:'alveolar-acinus',
  label:'Alveoli',
- thumbnailURL:'/studio/anatomy/nas/alveolar-acinus-homepage-v1.webp',
+ thumbnailURL:'/studio/anatomy/nas/alveolar-acinus-homepage-v2.webp',
  deliveryURL:'/studio/anatomy/nas/alveolar-acinus-f9b26d2b099162f5.glb',
  sourceSHA256:'f9b26d2b099162f57ac14934118294763b45b494e2fdd515c25d2eda02b94006',
  originalSourceSHA256:'e4f559e8a23633c85e42b7ab4d9d7559d45d9228eb4a1c44fafeba1f3105bcde',

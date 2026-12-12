@@ -40,8 +40,8 @@ export default function Home() {
         <div><p>NaS brings research, scientific tools, and learning together to explore questions that matter.</p><Link href="/about">Discover NaS <span aria-hidden="true">↗</span></Link></div>
       </section>
       <HomeComputingFeature />
-      <HomeLearnFeature />
       <HomeModelOfDay models={HOME_MODEL_ROSTER} initialModel={getModelOfTheDay(HOME_MODEL_ROSTER)} />
+      <HomeLearnFeature />
       <Featured />
       <CurrentResearch />
       <WorkWithNas />
