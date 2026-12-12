@@ -1,7 +1,8 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import {useEffect, useRef, useState} from 'react';
+import {useState} from 'react';
+import useWorkspaceRail from './useWorkspaceRail';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
@@ -11,6 +12,7 @@ import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presenta
 import {resumablePharmacyPractice} from '@/lib/member/practice.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
 import WorkspaceAccount from './WorkspaceAccount';
+import SavedLearning from './SavedLearning';
 import './workspace-home.css';
 import './workspace-discovery.css';
 import './workspace-editorial.css';
@@ -29,7 +31,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='In progress',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={}}) {
+export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[]}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
@@ -41,9 +43,9 @@ export default function MemberHome({initialTab='In progress',displayName='',acco
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations}/>
   <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
-  {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
+  {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
  </div>;
 }
@@ -121,7 +123,7 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, readingIndex}) {
+function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -144,6 +146,8 @@ function WorkspacePersonalLibrary({member, lists, resume, readingIndex}) {
    {reading.length > 0 && <EditorialRows id="workspace-reading-list" layout="reading" title={savedReading.length ? "Reading list" : "From the research library"}
     browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
     rows={reading}/>}
+   <SavedLearning rows={lists.saved} recommendations={learningRecommendations}
+    savedHref="/account?tab=saved&kind=module#my-learning"/>
    <EditorialRows id="workspace-watch" layout="watch" title="NaS Watch" browse="/learn/watch" browseLabel="Browse films" rows={watch}/>
    <AnatomyStudioFeature/>
   </>}
@@ -172,9 +176,9 @@ const collectionTypes = {
  practice: {label:'Practice', plural:'Practice'},
 };
 
-function WorkspaceCollections({member, lists, initialTab, practiceQuestions}) {
+function WorkspaceCollections({member, lists, initialTab, initialSavedType, practiceQuestions}) {
  const [tab, setTab] = useState(initialTab);
- const [filter, setFilter] = useState('all');
+ const [filter, setFilter] = useState(initialSavedType);
  const {saved, notes, history} = lists;
  const inProgress = history.flatMap(row => {
   if (canResumeLesson(row)) {
@@ -186,7 +190,9 @@ function WorkspaceCollections({member, lists, initialTab, practiceQuestions}) {
   return practice ? [{row, href:practice.href, action:'Resume practice', detail:`${practice.answered} of ${practice.total} answered`}] : [];
  });
  const availableTypes = [...new Set(saved.map(row => row.item.type))];
- const showFilter = tab === 'Saved' && saved.length >= 7 && availableTypes.length > 1;
+ const showFilter = tab === 'Saved' && (
+  (saved.length >= 7 && availableTypes.length > 1) || initialSavedType === 'module'
+ );
  const activeType = showFilter && availableTypes.includes(filter) ? filter : 'all';
  const savedRows = saved.filter(row => activeType === 'all' || row.item.type === activeType)
   .map(row => ({row, href:resumePath(row), action:'Open'}));
@@ -267,55 +273,6 @@ function WorkspaceHistory({rows}) {
     </article>)}
   </div>
  );
-}
-function useWorkspaceRail(enabled, itemCount) {
- const track = useRef(null);
- const [position, setPosition] = useState({previous: false, next: false});
-
- useEffect(() => {
-  const element = track.current;
-  if (!enabled || !element) return;
-  function update() {
-   const previous = element.scrollLeft > 1;
-   const next = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
-   setPosition(current => current.previous === previous && current.next === next ? current : {previous, next});
-  }
-  update();
-  element.addEventListener('scroll', update, {passive: true});
-  const observer = new ResizeObserver(update);
-  observer.observe(element);
-  for (const child of element.children) observer.observe(child);
-  return () => {
-   element.removeEventListener('scroll', update);
-   observer.disconnect();
-  };
- }, [enabled, itemCount]);
-
- function move(direction) {
-  const element = track.current;
-  if (!element?.firstElementChild) return;
-  if (direction < 0 && element.scrollLeft <= 1) return;
-  const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
-  const width = element.firstElementChild.getBoundingClientRect().width;
-  element.scrollBy({left: direction * (width + gap)});
- }
-
- function revealFocusedCard(event) {
-  const element = track.current;
-  if (!element) return;
-  const viewport = element.getBoundingClientRect();
-  const card = event.currentTarget.getBoundingClientRect();
-  const offset = Math.min(0, card.left - viewport.left) || Math.max(0, card.right - viewport.right);
-  if (Math.abs(offset) > 1) element.scrollBy({left: offset, behavior: 'instant'});
- }
-
- function onKeyDown(event) {
-  if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  move(event.key === 'ArrowLeft' ? -1 : 1);
- }
-
- return {track, position, scrollable: position.previous || position.next, move, onKeyDown, revealFocusedCard};
 }
 function WorkspaceRecommendations() {
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, explore.length);
