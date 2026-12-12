@@ -226,6 +226,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Clip horizontal overflow while keeping sticky positioning tied to the viewport. */
+  html:has(.home-feature-reveal),
+  body:has(.home-feature-reveal) { overflow-x: clip; }
+
   .home-feature-reveal__pinned {
     position: sticky;
     top: min(4rem, calc(100svh - var(--home-computing-height, 100svh)));
