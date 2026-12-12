@@ -8,7 +8,7 @@ export function validateNicoleInput(value) {
   size += message.content.length; return {role:message.role,content:message.content};
  });
  if (size > 48000) throw new Error('Start a new conversation to continue.');
- const contextPath = typeof value.contextPath === 'string' && /^\/(research|learn)(\/|$)/.test(value.contextPath) && !/[?#%\\]/.test(value.contextPath) && !value.contextPath.includes('..') ? value.contextPath : null;
+ const contextPath = typeof value.contextPath === 'string' && (value.contextPath === '/institute' || /^\/(research|learn)(\/|$)/.test(value.contextPath)) && !/[?#%\\]/.test(value.contextPath) && !value.contextPath.includes('..') ? value.contextPath : null;
  return {question:value.question.trim(),messages,contextPath,userId:value.userId};
 }
 export const responseText = response => (response.output || []).filter(item => item.type === 'message' && item.role === 'assistant').flatMap(item => item.content || []).filter(part => part.type === 'output_text').map(part => part.text).join('\n');

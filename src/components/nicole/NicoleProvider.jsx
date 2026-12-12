@@ -7,8 +7,10 @@ import {usePathname,useRouter} from 'next/navigation';
 import {useArticleDockVisibility} from '@/components/research/ArticleDockVisibility';
 import {useMember} from '@/components/member/MemberProvider';
 import {useNicoleLibrary} from './useNicoleLibrary';
+import useNicolePanel from './useNicolePanel';
+import {requestNicoleAnswer} from '@/lib/nicole/client.mjs';
 import NicoleAnswer from './NicoleAnswer';
-import {libraryName,emptyLibrary,branchConversation,conversationContext,searchConversations,conversationTitle,toggleConversationPin,createLibraryFolder,moveConversationToFolder} from '@/lib/nicole/library.mjs';
+import {libraryName,emptyLibrary,branchConversation,searchConversations,conversationTitle,toggleConversationPin,createLibraryFolder,moveConversationToFolder} from '@/lib/nicole/library.mjs';
 import './nicole.css';
 const Context=createContext(null);
 
@@ -48,13 +50,15 @@ export default function NicoleProvider({children}){
  function setChat(value,id){library.change(old=>{const existing=old.conversations.find(c=>c.id===id);const row={id,title:existing?.title||conversationTitle(value.messages.find(m=>m.role==='user')?.content),folderId:existing?.folderId||null,messages:value.messages,...(existing?.pinned?{pinned:true}:{}),...(existing?.manualTitle?{manualTitle:true}:{})};return {...old,conversations:[row,...old.conversations.filter(c=>c.id!==id)]};},id);}
  const [open,setOpen]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [draft,setDraft]=useState('');
  const [reveal,setReveal]=useState(null);
- const [page,setPage]=useState(null);const [includePage,setIncludePage]=useState(false);
+ const [page,setPage]=useState(null);
  const active=useRef(null);const sequence=useRef(0);const openingButton=useRef(null);const panel=useRef(null);const identity=useRef(null);
  const full=pathname==='/nicole';
  const [openingChat,startChatNavigation]=useTransition();
  const [entryError,setEntryError]=useState('');
  const showBlackScreen=openingChat&&!full;
  const userId=member.status==='ready'?member.userId:null;
+ const panelLoading=member.status==='loading';
+ const panelChat=useNicolePanel({userId,loading:panelLoading,page});
  // The member provider rechecks the session on navigation. Keep the same account's
  // conversation visible while that check runs, but require a ready session to send.
  const displayUserId=userId||(member.status==='loading'?chat.owner:null);
@@ -65,10 +69,11 @@ export default function NicoleProvider({children}){
   }
  },[member.status,member.userId,chat.owner]);
  useEffect(()=>{
-  setIncludePage(false);setSidebar(false);setSearchOpen(false);setSearchQuery('');
+  setSidebar(false);setSearchOpen(false);setSearchQuery('');
   const title=document.querySelector('main h1')?.textContent?.trim();
   const allowed=/^\/(research|learn)(\/|$)/.test(pathname)&&!/(?:^|\/)(preview|admin|studio)(?:\/|$)/.test(pathname);
-  setPage(allowed&&title?{path:pathname,title:title.slice(0,180)}:null);
+  if(pathname==='/account'||pathname==='/institute')setPage({path:'/institute',title:'NaS Institute'});
+  else setPage(allowed&&title?{path:pathname,title:title.slice(0,180)}:null);
  },[pathname]);
  useEffect(()=>()=>active.current?.abort(),[]);
  useEffect(()=>{const narrow=matchMedia('(max-width:900px)');const resize=()=>{setNarrow(narrow.matches);if(!narrow.matches)setSidebar(false);};resize();narrow.addEventListener('change',resize);return()=>narrow.removeEventListener('change',resize);},[]);
@@ -109,8 +114,7 @@ export default function NicoleProvider({children}){
     setOpen(false);
     startChatNavigation(()=>router.push('/nicole',{scroll:false}));
    }
-   const response=await fetch('/api/nicole',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({userId:owner,question,messages:conversationContext(previous),contextPath:!expand&&includePage?page?.path:null})});
-   const answer=await response.json();if(!response.ok)throw new Error(answer.error||'Nicole couldn’t respond. Please try again.');
+   const answer=await requestNicoleAnswer({userId:owner,question,messages:previous,contextPath:null,signal:controller.signal});
    if(generation===sequence.current&&identity.current===owner){
     const text=expand&&answer.destination?answer.text.replace(/^Opening /,'You can open '):answer.text;
     setChat({owner,messages:[...pending,{role:'assistant',content:text}]},conversationId);
@@ -130,17 +134,66 @@ export default function NicoleProvider({children}){
    }
   }
  }
+ function expandPanel(){
+  if(panelChat.busy||busy||openingChat)return;
+  if(userId&&(!library.state.ready||chat.owner!==userId)){
+   panelChat.setError('Wait for your conversations to load, then try again.');return;
+  }
+  if(panelChat.messages.length){
+   if(!userId)return;
+   if(library.state.library.conversations.length>=100){
+    panelChat.setError('Remove an old conversation in Nicole to make room for a new one.');return;
+   }
+   try{setChat({owner:userId,messages:panelChat.messages},crypto.randomUUID());}
+   catch(e){panelChat.setError(e.message);return;}
+  }else if(userId&&library.state.ready)library.select(null);
+  setDraft(panelChat.draft);setError('');setReveal(null);panelChat.newChat();setOpen(false);
+  startChatNavigation(()=>router.push('/nicole',{scroll:false}));
+ }
  function branch(index){
   if(busy||!current||chat.owner!==userId)return;
   try{const id=crypto.randomUUID();const row=branchConversation(current,index,id);library.change(old=>({...old,conversations:[row,...old.conversations]}),id);setDraft('');setError('');}catch(e){setError(e.message);}
  }
  const visibleLibrary=chat.owner===displayUserId?library:{...library,state:{owner:null,library:emptyLibrary(),activeId:null,ready:false},profile:null,status:''};
- const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===displayUserId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setReveal(null);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===displayUserId?chat.messages:[],open,busy,error,entryError,showBlackScreen,reveal,draft,setDraft,page,includePage,setIncludePage,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
- return <Context.Provider value={value}>{children}{!full&&<button className="nicole-launcher" data-article-dock-visible={articleDocks.article?articleDocks.visible:undefined} inert={articleDocks.article&&!articleDocks.visible} aria-hidden={articleDocks.article&&!articleDocks.visible} aria-label="Ask Nicole" aria-expanded={open} aria-controls="nicole-panel" onClick={open?closePanel:openPanel}><Icon name="chat"/><span>Ask Nicole</span></button>}{open&&!full&&<aside id="nicole-panel" className="nicole-panel" aria-label="Nicole conversation" ref={panel}><ChatHeader panel/>{sidebar&&<Sidebar compact/>}<Conversation/><Composer/></aside>}{searchOpen&&<ConversationSearch/>}{showBlackScreen&&<div className="nicole-route-loading" role="status"><span className="sr-only">Opening Nicole…</span></div>}</Context.Provider>;
+ const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===displayUserId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setReveal(null);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===displayUserId?chat.messages:[],open,busy,error,entryError,showBlackScreen,reveal,draft,setDraft,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
+ return <Context.Provider value={value}>{children}{!full&&<button className="nicole-launcher" data-article-dock-visible={articleDocks.article?articleDocks.visible:undefined} inert={articleDocks.article&&!articleDocks.visible} aria-hidden={articleDocks.article&&!articleDocks.visible} aria-label="Ask Nicole" aria-expanded={open} aria-controls="nicole-panel" onClick={open?closePanel:openPanel}><Icon name="chat"/><span>Ask Nicole</span></button>}{open&&!full&&<aside id="nicole-panel" className="nicole-panel" aria-label="Nicole conversation" ref={panel}><Context.Provider value={{...panelChat,isPanel:true,userId,loading:panelLoading,closePanel,expandPanel,
+     expanding:openingChat,busyInFullChat:busy}}>
+     <PanelHeader/><Conversation/><Composer/>
+    </Context.Provider></aside>}{searchOpen&&<ConversationSearch/>}{showBlackScreen&&<div className="nicole-route-loading" role="status"><span className="sr-only">Opening Nicole…</span></div>}</Context.Provider>;
 }
-function ChatHeader({panel=false}){
+function PanelHeader(){
  const chat=useContext(Context);
- return <header className="nicole-chatbar"><span className="sr-only">Nicole conversation</span><div><button onClick={()=>chat.setSidebar(!chat.sidebar)} aria-label="Conversation sidebar" aria-expanded={chat.sidebar} className="nicole-sidebar-toggle"><Icon name="sidebar"/></button><button onClick={chat.newChat} disabled={chat.busy} aria-label="New conversation" title="New conversation"><Icon name="new"/></button>{panel&&<><Link href="/nicole" onClick={chat.closePanel} aria-label="Expand Nicole" title="Expand Nicole"><Icon name="expand"/></Link><button onClick={chat.closePanel} aria-label="Close Nicole"><Icon name="close"/></button></>}</div></header>;
+ return <header className="nicole-chatbar">
+  <strong>Nicole</strong>
+  <div>
+   <button type="button" className="nicole-panel-new" onClick={event=>{
+    chat.newChat();
+    event.currentTarget.closest('.nicole-panel')?.querySelector('textarea')?.focus();
+   }}><Icon name="new"/>New chat</button>
+   <button type="button" onClick={chat.expandPanel} disabled={chat.busy||chat.busyInFullChat||chat.expanding}
+     aria-label="Open full chat" title="Open full chat"><Icon name="expand"/></button>
+   <button type="button" onClick={chat.closePanel} aria-label="Close Nicole" title="Close Nicole"><Icon name="close"/></button>
+  </div>
+ </header>;
+}
+
+function PanelStarters(){
+ const chat=useContext(Context);
+ const starters = chat.page ? [
+  {label:'Summarize this page',question:'Summarize the main points of the current page.'},
+  {label:'Explain key concepts',question:'Explain the main concepts on the current page in plain language.'},
+ ] : entryStarters;
+ return <div className="nicole-empty nicole-panel-empty">
+  <h2>{chat.page ? 'Ask about this page' : 'What would you like to explore?'}</h2>
+  {chat.page && <p>{chat.page.title}</p>}
+  <div className="nicole-suggestions">
+   {starters.map(({label,question})=><button key={label} type="button" disabled={!chat.userId||chat.loading}
+     onClick={()=>{
+      if(chat.page)chat.setIncludePage(true);
+      chat.send(question,{usePage:Boolean(chat.page)});
+     }}>{label}</button>)}
+  </div>
+ </div>;
 }
 export function NicoleEntry({workspace = false}) {
  const chat = useContext(Context);
@@ -233,24 +286,24 @@ function Conversation(){
    </article>;
   })}
   {chat.busy&&<div className="nicole-thinking" role="status"><span className="nicole-thinking__dots" aria-hidden="true"><i/><i/><i/></span><span>Nicole is thinking…</span></div>}
- </div>:<div className="nicole-empty"><span className="nicole-empty__eyebrow">A little curiosity goes a long way.</span><h1>What would you like<br/>to explore?</h1><p>Connect an idea. Understand a mechanism.<br/>Follow the evidence.</p><div className="nicole-suggestions">{prompts.map((text,i)=><button key={text} disabled={chat.busy||chat.loading} onClick={()=>chat.send(questions[i])}>{text}</button>)}</div></div>}</div>;
+ </div>:chat.isPanel?<PanelStarters/>:<div className="nicole-empty"><span className="nicole-empty__eyebrow">A little curiosity goes a long way.</span><h1>What would you like<br/>to explore?</h1><p>Connect an idea. Understand a mechanism.<br/>Follow the evidence.</p><div className="nicole-suggestions">{prompts.map((text,i)=><button key={text} disabled={chat.busy||chat.loading} onClick={()=>chat.send(questions[i])}>{text}</button>)}</div></div>}</div>;
 }
 function Composer(){
  const chat=useContext(Context);const id=useId();
- return <div className="nicole-composer-wrap">{chat.page&&<label className="nicole-context"><input type="checkbox" checked={chat.includePage} onChange={e=>chat.setIncludePage(e.target.checked)}/><span>Include this page <span>{chat.page.title}</span></span></label>}{!chat.userId&&!chat.loading&&<p className="nicole-signin"><Link href="/login?next=%2Fnicole">Sign in</Link> to talk with Nicole.</p>}{chat.library.error&&<div className="nicole-save-error" role="alert"><p>{chat.library.error}</p><button onClick={chat.library.retry}>Try again</button>{chat.library.state.ready&&<><button onClick={chat.library.download}>Download unsaved copy</button>{chat.library.conflict&&<button onClick={chat.library.reloadLatest}>Reload latest</button>}</>}</div>}{chat.error&&<p className="nicole-error" role="alert">{chat.error}</p>}<form className="nicole-composer" onSubmit={e=>{e.preventDefault();chat.send(chat.draft);}}><label htmlFor={id} className="sr-only">Message Nicole</label><textarea id={id} rows={2} maxLength={4000} placeholder="Ask Nicole…" value={chat.draft} onChange={e=>chat.setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!chat.busy&&chat.draft.trim())e.currentTarget.form.requestSubmit();}}}/>{chat.busy?<button type="button" onClick={chat.stop} aria-label="Stop response"><span className="nicole-stop"/></button>:<button type="submit" disabled={!chat.draft.trim()||!chat.userId||chat.loading} aria-label="Send message"><Icon name="send"/></button>}</form><div className="nicole-privacy">Nicole can make mistakes. Check important information. </div></div>;
+ return <div className="nicole-composer-wrap">{chat.page&&<label className="nicole-context"><input type="checkbox" checked={chat.includePage} onChange={e=>chat.setIncludePage(e.target.checked)}/><span>Use this page as context <span>{chat.page.title}</span></span></label>}{!chat.userId&&!chat.loading&&<p className="nicole-signin"><Link href="/login?next=%2Fnicole">Sign in</Link> to talk with Nicole.</p>}{chat.library?.error&&<div className="nicole-save-error" role="alert"><p>{chat.library.error}</p><button onClick={chat.library.retry}>Try again</button>{chat.library.state.ready&&<><button onClick={chat.library.download}>Download unsaved copy</button>{chat.library.conflict&&<button onClick={chat.library.reloadLatest}>Reload latest</button>}</>}</div>}{chat.error&&<p className="nicole-error" role="alert">{chat.error}</p>}<form className="nicole-composer" onSubmit={e=>{e.preventDefault();chat.send(chat.draft);}}><label htmlFor={id} className="sr-only">Message Nicole</label><textarea id={id} rows={2} maxLength={4000} placeholder="Ask Nicole…" value={chat.draft} onChange={e=>chat.setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!chat.busy&&chat.draft.trim())e.currentTarget.form.requestSubmit();}}}/>{chat.busy?<button type="button" onClick={chat.stop} aria-label="Stop response"><span className="nicole-stop"/></button>:<button type="submit" disabled={!chat.draft.trim()||!chat.userId||chat.loading} aria-label="Send message"><Icon name="send"/></button>}</form><div className="nicole-privacy">Nicole can make mistakes. Check important information. </div></div>;
 }
-function Sidebar({compact=false}){
+function Sidebar(){
  const chat=useContext(Context);const {state,change,profile}=chat.library;
  const [editor,setEditor]=useState(null);const [name,setName]=useState('');const [folderChoice,setFolderChoice]=useState('');const [formError,setFormError]=useState('');const form=useRef(null);const sidebarRoot=useRef(null);
- useEffect(()=>{if(!chat.sidebar)return;const previous=document.activeElement;const root=sidebarRoot.current;root?.querySelector('button')?.focus();function trap(e){if(e.key!=='Tab'||(!compact&&!matchMedia('(max-width:900px)').matches))return;const controls=Array.from(root.querySelectorAll('a,button:not(:disabled),input,select,summary')).filter(el=>el.getClientRects().length);const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}root?.addEventListener('keydown',trap);return()=>{root?.removeEventListener('keydown',trap);previous?.focus();};},[chat.sidebar,compact]);
+ useEffect(()=>{if(!chat.sidebar)return;const previous=document.activeElement;const root=sidebarRoot.current;root?.querySelector('button')?.focus();function trap(e){if(e.key!=='Tab'||!matchMedia('(max-width:900px)').matches)return;const controls=Array.from(root.querySelectorAll('a,button:not(:disabled),input,select,summary')).filter(el=>el.getClientRects().length);const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}root?.addEventListener('keydown',trap);return()=>{root?.removeEventListener('keydown',trap);previous?.focus();};},[chat.sidebar]);
  useEffect(()=>{if(editor)form.current?.querySelector('input')?.focus();},[editor]);
- useEffect(()=>{function escape(e){if(e.key==='Escape'&&!chat.searchOpen){if(editor)setEditor(null);else if(compact)chat.setSidebar(false);else chat.closeSidebar();}}document.addEventListener('keydown',escape);return()=>document.removeEventListener('keydown',escape);},[chat.setSidebar,chat.closeSidebar,chat.searchOpen,editor,compact]);
+ useEffect(()=>{function escape(e){if(e.key==='Escape'&&!chat.searchOpen){if(editor)setEditor(null);else chat.closeSidebar();}}document.addEventListener('keydown',escape);return()=>document.removeEventListener('keydown',escape);},[chat.closeSidebar,chat.searchOpen,editor]);
  function edit(type,item){setEditor({type,id:item?.id});setName(item?.name||item?.title||'');setFolderChoice(item?.folderId||'');setFormError('');}
  function submit(e){e.preventDefault();try{const value=libraryName(name);change(old=>editor.type==='folder'?{...old,folders:editor.id?old.folders.map(f=>f.id===editor.id?{...f,name:value}:f):[...old.folders,{id:crypto.randomUUID(),name:value}]}:{...old,conversations:old.conversations.map(c=>c.id===editor.id?{...c,title:value,folderId:folderChoice||null,manualTitle:true}:c)});setEditor(null);}catch(e){setFormError(e.message);}}
  function remove(){try{change(old=>editor.type==='folder'?{folders:old.folders.filter(f=>f.id!==editor.id),conversations:old.conversations.map(c=>c.folderId===editor.id?{...c,folderId:null}:c)}:{...old,conversations:old.conversations.filter(c=>c.id!==editor.id)});if(chat.current?.id===editor.id)chat.newChat();setEditor(null);}catch(e){setFormError(e.message);}}
  const matches=state.library.conversations;
  function rows(folderId,pinnedOnly=false){return matches.filter(c=>pinnedOnly?c.pinned:c.folderId===folderId&&(folderId!==null||!c.pinned)).map(c=><div className={`nicole-history-row${chat.current?.id===c.id?' is-current':''}`} key={c.id}><button disabled={chat.busy} aria-current={chat.current?.id===c.id?'true':undefined} onClick={()=>chat.selectConversation(c.id)} title={c.title}><span className="nicole-history-title">{c.title}</span>{c.pinned&&<Icon name="pin"/>}</button><CurrentConversationOptions conversation={c} compact/></div>);}
- return <aside ref={sidebarRoot} id={compact?'nicole-panel-history':'nicole-history'} className={`nicole-sidebar${compact?' nicole-sidebar--compact':''}${chat.sidebar?' is-open':''}`} aria-label="Your Nicole conversations"><div className="nicole-sidebar-top"><Link href="/" className="nicole-sidebar-brand" aria-label="NaS home"><Image src="/assets/images/NaSLogonbg.png" alt="" width={32} height={32}/><span>Nicole</span></Link><div><button onClick={()=>chat.setSearchOpen(true)} aria-label="Search conversations" title="Search conversations"><Icon name="search"/></button><button onClick={compact?()=>chat.setSidebar(false):chat.closeSidebar} className="nicole-sidebar-close" aria-label="Close conversation sidebar" title="Close sidebar"><Icon name="sidebar"/></button></div></div><button className="nicole-new-chat" onClick={chat.newChat} disabled={chat.busy||!state.ready}><Icon name="new"/>New conversation</button><div className="nicole-history-scroll">{matches.some(c=>c.pinned)&&<><div className="nicole-folder-heading"><span>Pinned</span></div>{rows(null,true)}</>}{formError&&!editor&&<p className="nicole-error" role="alert">{formError}</p>}<div className="nicole-folder-heading"><span>Folders</span><button aria-label="Create folder" onClick={()=>{try{change(old=>createLibraryFolder(old,crypto.randomUUID()));setFormError('');}catch(e){setFormError(e.message);}}} disabled={!state.ready||chat.busy}><Icon name="new"/></button></div>{state.library.folders.map(folder=><details className="nicole-folder" key={folder.id} open={state.library.view?.openFolders?.includes(folder.id)||false} onToggle={e=>chat.library.setFolderOpen(folder.id,e.currentTarget.open)}><summary><Icon name="folder"/>{folder.name}</summary><button className="nicole-folder-edit" aria-label={`Rename ${folder.name} folder`} disabled={chat.busy} onClick={()=>edit('folder',folder)}>···</button><div>{rows(folder.id)}{!matches.some(c=>c.folderId===folder.id)&&<p className="nicole-folder-empty">No conversations yet</p>}</div></details>)}<div className="nicole-folder-heading"><span>Conversations</span></div>{rows(null)}{!matches.length&&<p className="nicole-folder-empty">{state.ready?'Your conversations will appear here.':'Loading conversations…'}</p>}</div><div className="nicole-account"><Profile profile={profile} signedIn={Boolean(chat.userId)}/></div>{editor&&<div className="nicole-editor" role="dialog" aria-modal="false" aria-label={editor.type==='folder'?'Name folder':'Organize conversation'}><form ref={form} onSubmit={submit}><label>{editor.type==='folder'?'Folder name':'Conversation name'}<input value={name} maxLength={80} onChange={e=>setName(e.target.value)}/></label>{editor.type==='conversation'&&<label>Folder<select value={folderChoice} onChange={e=>setFolderChoice(e.target.value)}><option value="">Unfiled</option>{state.library.folders.map(f=><option value={f.id} key={f.id}>{f.name}</option>)}</select></label>}{formError&&<p role="alert">{formError}</p>}<div><button type="button" onClick={()=>setEditor(null)}>Cancel</button><button type="submit">Save</button></div>{editor.id&&<button type="button" className="nicole-remove" onClick={()=>{if(editor.type==='folder'||window.confirm('Delete this conversation from your account?'))remove();}}>{editor.type==='folder'?'Remove folder · keep conversations':'Delete conversation'}</button>}</form></div>}</aside>;
+ return <aside ref={sidebarRoot} id="nicole-history" className={`nicole-sidebar${chat.sidebar?' is-open':''}`} aria-label="Your Nicole conversations"><div className="nicole-sidebar-top"><Link href="/" className="nicole-sidebar-brand" aria-label="NaS home"><Image src="/assets/images/NaSLogonbg.png" alt="" width={32} height={32}/><span>Nicole</span></Link><div><button onClick={()=>chat.setSearchOpen(true)} aria-label="Search conversations" title="Search conversations"><Icon name="search"/></button><button onClick={chat.closeSidebar} className="nicole-sidebar-close" aria-label="Close conversation sidebar" title="Close sidebar"><Icon name="sidebar"/></button></div></div><button className="nicole-new-chat" onClick={chat.newChat} disabled={chat.busy||!state.ready}><Icon name="new"/>New conversation</button><div className="nicole-history-scroll">{matches.some(c=>c.pinned)&&<><div className="nicole-folder-heading"><span>Pinned</span></div>{rows(null,true)}</>}{formError&&!editor&&<p className="nicole-error" role="alert">{formError}</p>}<div className="nicole-folder-heading"><span>Folders</span><button aria-label="Create folder" onClick={()=>{try{change(old=>createLibraryFolder(old,crypto.randomUUID()));setFormError('');}catch(e){setFormError(e.message);}}} disabled={!state.ready||chat.busy}><Icon name="new"/></button></div>{state.library.folders.map(folder=><details className="nicole-folder" key={folder.id} open={state.library.view?.openFolders?.includes(folder.id)||false} onToggle={e=>chat.library.setFolderOpen(folder.id,e.currentTarget.open)}><summary><Icon name="folder"/>{folder.name}</summary><button className="nicole-folder-edit" aria-label={`Rename ${folder.name} folder`} disabled={chat.busy} onClick={()=>edit('folder',folder)}>···</button><div>{rows(folder.id)}{!matches.some(c=>c.folderId===folder.id)&&<p className="nicole-folder-empty">No conversations yet</p>}</div></details>)}<div className="nicole-folder-heading"><span>Conversations</span></div>{rows(null)}{!matches.length&&<p className="nicole-folder-empty">{state.ready?'Your conversations will appear here.':'Loading conversations…'}</p>}</div><div className="nicole-account"><Profile profile={profile} signedIn={Boolean(chat.userId)}/></div>{editor&&<div className="nicole-editor" role="dialog" aria-modal="false" aria-label={editor.type==='folder'?'Name folder':'Organize conversation'}><form ref={form} onSubmit={submit}><label>{editor.type==='folder'?'Folder name':'Conversation name'}<input value={name} maxLength={80} onChange={e=>setName(e.target.value)}/></label>{editor.type==='conversation'&&<label>Folder<select value={folderChoice} onChange={e=>setFolderChoice(e.target.value)}><option value="">Unfiled</option>{state.library.folders.map(f=><option value={f.id} key={f.id}>{f.name}</option>)}</select></label>}{formError&&<p role="alert">{formError}</p>}<div><button type="button" onClick={()=>setEditor(null)}>Cancel</button><button type="submit">Save</button></div>{editor.id&&<button type="button" className="nicole-remove" onClick={()=>{if(editor.type==='folder'||window.confirm('Delete this conversation from your account?'))remove();}}>{editor.type==='folder'?'Remove folder · keep conversations':'Delete conversation'}</button>}</form></div>}</aside>;
 }
 function Profile({profile,signedIn}){
  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[profile?.avatar]);
@@ -264,7 +317,7 @@ function ResponseActions({message,index}){
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{setCopied(false);setCopyError('');},[message.content]);
  async function copy(){try{await navigator.clipboard.writeText(message.content);setCopied(true);setCopyError('');clearTimeout(timer.current);timer.current=setTimeout(()=>setCopied(false),2000);}catch{setCopyError('Copy was unavailable. Select the response text to copy it.');}}
- return <div className="nicole-response-actions"><button onClick={copy} aria-label={copied?'Response copied':'Copy response'} title={copied?'Copied':'Copy response'}><Icon name={copied?'check':'copy'}/></button><button onClick={()=>chat.branch(index)} disabled={chat.busy} aria-label="Branch into new conversation" title="Branch into new conversation"><Icon name="branch"/></button><span className="sr-only" role="status">{copied?'Response copied.':copyError}</span></div>;
+ return <div className="nicole-response-actions"><button onClick={copy} aria-label={copied?'Response copied':'Copy response'} title={copied?'Copied':'Copy response'}><Icon name={copied?'check':'copy'}/></button>{chat.branch&&<button onClick={()=>chat.branch(index)} disabled={chat.busy} aria-label="Branch into new conversation" title="Branch into new conversation"><Icon name="branch"/></button>}<span className="sr-only" role="status">{copied?'Response copied.':copyError}</span></div>;
 }
 function NicoleSidebarToggle(){
  const chat=useContext(Context);const expanded=chat.narrow?chat.sidebar:!chat.collapsed;const toggle=useRef(null);const wasExpanded=useRef(expanded);

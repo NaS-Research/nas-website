@@ -27,6 +27,17 @@ const pages=[
  ...PUBLIC_STUDIO_ORGANS.map(row=>({title:row.label+' model',path:'/learn/anatomy?model='+encodeURIComponent(row.id),category:'Model',description:row.studioInfo?.description||row.label,keywords:row.studioInfo?.system})),
  ...[['/','NaS Research home'],['/legal/privacy','Privacy policy'],['/legal/terms','Terms of use'],['/sitemap','Site map']].map(([path,title])=>({path,title,category:'Page',description:title}))
 ];
+const instituteOverview = {
+ title:'NaS Institute',
+ path:'/institute',
+ description:'The NaS Institute brings together public learning modules and tools for studying the life sciences.',
+ passages:[
+  'The Learning Library contains public learning modules, including Where Your Next Breath Goes, a guided study of respiratory physiology.',
+  'NaS on YouTube offers English-language explainers about anatomy, physiology, and medicines.',
+  'Anatomy Studio lets learners rotate 3D organ models and explore landmarks. The Institute includes an interactive preview of the lungs.',
+ ],
+};
+
 export async function nicoleContext(path,question,messages=[]){
  const latest=await getLatestLearningVideos();
  const all=new Map([...verifiedFallback(learningVideos,Infinity),...latest].filter(publicRecord).map(video=>[video.id,video]));
@@ -34,7 +45,7 @@ export async function nicoleContext(path,question,messages=[]){
  const previous=messages.filter(message=>message.role==='user').at(-1)?.content;
  const followup=/\b(those|that one|these|it|them|that topic)\b/i.test(question);
  const resources=rankResources([...pages,...videos],followup&&previous?question+' '+previous:question);
- const current=pages.find(row=>row.path===path);
+ const current=path==='/institute'?instituteOverview:pages.find(row=>row.path===path);
  const page=current?{title:current.title,path,description:current.description,excerpt:current.passages?.slice(0,8).join('\n').slice(0,5000)}:null;
  return {page,resources};
 }

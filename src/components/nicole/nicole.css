@@ -146,8 +146,6 @@
 .nicole-sidebar-close{display:none;align-items:center;justify-content:center;width:30px;height:30px}
 .nicole-sidebar-backdrop{display:none}
 .nicole-page .nicole-sidebar-toggle{display:none}
-.nicole-sidebar--compact{position:absolute;inset:0;width:100%;z-index:4;padding:22px;box-sizing:border-box}
-.nicole-sidebar--compact .nicole-sidebar-close{display:flex}
 @media(max-width:900px){
  .nicole-page .nicole-sidebar{position:absolute;z-index:4;left:0;top:0;bottom:0;transform:translateX(-100%);visibility:hidden;transition:transform .25s ease,visibility .25s;width:min(290px,85vw);box-sizing:border-box}
  .nicole-page .nicole-sidebar.is-open{transform:translateX(0);visibility:visible}
@@ -282,3 +280,19 @@
 
 /* The workspace form already indicates focus around the whole composer. */
 .nicole-entry form textarea:focus-visible { outline: none; }
+
+.nicole-panel .nicole-chatbar strong { font-size: 1rem; font-weight: 600; }
+.nicole-panel .nicole-chatbar .nicole-panel-new {
+  width: auto;
+  min-height: 34px;
+  gap: .35rem;
+  padding: 0 .65rem;
+  border-radius: .55rem;
+  color: #eee7da;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.nicole-panel .nicole-panel-new svg { width: 15px; height: 15px; }
+.nicole-panel-empty { margin: auto 0; padding: 2.25rem 0; text-align: left; }
+.nicole-panel-empty h2 { margin: 0 0 .4rem; color: #eee7da; font-size: 1.3rem; font-weight: 600; }
+.nicole-panel-empty .nicole-suggestions { justify-content: flex-start; margin-top: 1rem; }
