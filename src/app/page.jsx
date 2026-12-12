@@ -2,6 +2,7 @@ import "./home-refinements.css";
 import Link from "next/link";
 import HeroSection from "@/components/sections/HeroSection";
 import HomeComputingFeature from "@/components/sections/HomeComputingFeature";
+import HomeFeatureReveal from "@/components/sections/HomeFeatureReveal";
 import Featured from "@/components/sections/Featured";
 import HomeLearnFeature from "@/components/sections/HomeLearnFeature";
 import HomeModelOfDay from "@/components/sections/HomeModelOfDay";
@@ -39,8 +40,9 @@ export default function Home() {
         <div><p className="nas-kicker">NaS Research · Chicago</p><h2 id="home-research-identity-title">Science, built for what’s next.</h2></div>
         <div><p>NaS brings research, scientific tools, and learning together to explore questions that matter.</p><Link href="/about">Discover NaS <span aria-hidden="true">↗</span></Link></div>
       </section>
-      <HomeComputingFeature />
-      <HomeModelOfDay models={HOME_MODEL_ROSTER} initialModel={getModelOfTheDay(HOME_MODEL_ROSTER)} />
+      <HomeFeatureReveal computing={<HomeComputingFeature />}>
+        <HomeModelOfDay models={HOME_MODEL_ROSTER} initialModel={getModelOfTheDay(HOME_MODEL_ROSTER)} />
+      </HomeFeatureReveal>
       <HomeLearnFeature />
       <Featured />
       <CurrentResearch />

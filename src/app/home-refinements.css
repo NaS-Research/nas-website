@@ -212,3 +212,25 @@
   color: #fbf3ed;
   text-align: center;
 }
+
+/* Match the article cover reveal using native scrolling. */
+.home-feature-reveal {
+  isolation: isolate;
+}
+
+.home-feature-reveal__surface {
+  position: relative;
+  z-index: 1;
+  display: flow-root;
+  background: #000;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-feature-reveal__pinned {
+    position: sticky;
+    top: min(4rem, calc(100svh - var(--home-computing-height, 100svh)));
+    z-index: 0;
+  }
+
+  .home-feature-reveal__pinned:has(:focus-visible) { z-index: 2; }
+}
