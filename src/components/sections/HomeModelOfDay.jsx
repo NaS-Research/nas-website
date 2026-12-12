@@ -43,8 +43,8 @@ function ModelCard({ model }) {
           <h2 id="home-model-title">{model.title}</h2>
           <p className="home-model-description">{model.description}</p>
           <div className="home-model-actions">
-            <Link className="home-model-primary" href={`/learn/anatomy?model=${encodeURIComponent(model.id)}`}>
-              Explore in 3D <span aria-hidden="true">↗</span>
+            <Link className="home-model-library" href={`/learn/anatomy?model=${encodeURIComponent(model.id)}`}>
+              Open in Anatomy Studio <span aria-hidden="true">↗</span>
             </Link>
             <Link className="home-model-library" href="/learn/anatomy">Browse the full library</Link>
           </div>
