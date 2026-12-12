@@ -20,12 +20,12 @@
 .workspace-nicole-hero {
   max-width: 760px;
   margin-inline: auto;
-  padding-block: clamp(2rem, min(6.5vw, 12svh), 6.5rem) clamp(2rem, 6.5vw, 6.25rem);
+  padding-block: clamp(3rem, 17svh, 14rem);
 }
 
 @media (max-width: 650px) {
   .workspace-nicole-hero {
-    padding-block: clamp(1.125rem, 5.5vw, 2rem) clamp(1rem, 6vw, 2rem);
+    padding-block: clamp(1.5rem, 7svh, 3.5rem) clamp(1.25rem, 5svh, 2.5rem);
   }
 }
 
