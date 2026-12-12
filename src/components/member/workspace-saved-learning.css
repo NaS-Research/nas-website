@@ -142,3 +142,5 @@
   .saved-learning__cards:not(.saved-learning__cards--rail) { grid-template-columns: minmax(0, 1fr); }
   .saved-learning__cards--rail { grid-auto-columns: 88%; }
 }
+
+.saved-learning__local { display: block; margin-top: .45rem; color: var(--nas-gold); font-size: .8rem; }

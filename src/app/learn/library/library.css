@@ -1,29 +1,69 @@
-.learning-catalog-page .learning-index-hero{padding-block:8rem 3rem}
-.learning-catalog-page .learning-index-hero h1{font-size:clamp(3rem,6vw,6rem)}
-.learning-catalog-page .learning-result__body h2{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:500;letter-spacing:-.04em;line-height:1.2;margin:10px 0 14px}
-.learning-catalog-page .learning-toolbar{gap:16px;flex-wrap:wrap}
-.learning-catalog-page .learning-search{flex:1 1 280px}
-.learning-catalog-page .learning-filter{min-width:160px;max-width:100%}
-.learning-catalog-page .learning-filter select{max-width:100%}
-.learning-catalog-page .learning-library{padding-bottom:2rem}
-.learning-catalog-page .learning-library__meta .learning-primary-link{color:#17120c;text-transform:none;letter-spacing:normal}
-.learning-catalog-page .learning-library__meta .learning-primary-link:focus-visible{outline:2px solid var(--nas-gold-light);outline-offset:4px}
-.learning-catalog-page > .site-closing{--footer-blend-height:clamp(2rem,3vw,3rem)}
-@media(max-width:600px){.learning-catalog-page .learning-filter{flex:1 1 100%}}
-
-@media(min-width:768px){
-  .learning-catalog-page .learning-result{grid-template-columns:minmax(0,1fr) 10rem}
-  .learning-catalog-page .learning-toolbar{grid-template-columns:minmax(220px,1fr) minmax(180px,260px) minmax(140px,180px)}
+.learning-catalog-page .learning-index-hero { padding-block: clamp(7rem, 13vw, 10rem) 2.25rem; }
+.learning-catalog-page .learning-index-hero h1 {
+  color: var(--nas-gold-light);
+  font-size: clamp(2.7rem, 7vw, 5.75rem);
 }
-@media(max-width:767px){
-  .learning-catalog-page .learning-index-hero{padding-block:7rem 2.5rem}
-  .learning-catalog-page .learning-index-hero__inner{gap:1.5rem}
-  .learning-catalog-page .learning-index-hero h1{font-size:clamp(2.75rem,12vw,4rem)}
-  .learning-catalog-page .learning-library{padding-block:2rem 1rem}
-  .learning-catalog-page .learning-toolbar{grid-template-columns:minmax(0,1fr)}
-  .learning-catalog-page .learning-search input,.learning-catalog-page .learning-filter select{font-size:16px;min-height:44px}
-  .learning-catalog-page .learning-result__body>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.learning-catalog-page .learning-index-hero__inner { align-items: end; }
+.learning-catalog-page .institute-library-account-link { min-height: 44px; margin-bottom: .35rem; }
+.learning-catalog-page .learning-library { padding-block: 0 2.25rem; }
+.learning-catalog-page .learner-search__field {
+  border-color: #59432c;
+  background: #19130e;
+}
+.learning-catalog-page .learner-search__icon { border-color: var(--nas-gold); }
+.learning-catalog-page .learner-search__icon::after { background: var(--nas-gold); }
+.learning-catalog-page .learner-topics li { border-color: #c7a06940; }
+.learning-catalog-page .learner-topic-card strong { color: var(--nas-gold-light); }
+.learning-module-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.learning-module-link {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3.5vw, 2.75rem);
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  border: 1px solid #c7a06946;
+  border-radius: 1rem;
+  color: inherit;
+  background: #100d0a;
+}
+.learning-module-cover {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid #c7a06936;
+  border-radius: .55rem;
+  background: #000;
+}
+.learning-module-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.learning-module-copy h2 {
+  margin: .4rem 0 .55rem;
+  font-size: clamp(1.45rem, 3vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  color: var(--nas-gold-light);
+}
+.learning-module-copy p { margin: 0 0 .75rem; color: #d1c6b9; line-height: 1.55; }
+.learning-module-subject, .learning-module-detail { color: var(--nas-gold); font-size: .8125rem; }
+.learning-module-arrow { align-self: center; color: var(--nas-gold-light); }
+.learning-module-link:hover { background: #19130d; border-color: var(--nas-gold); }
+.learning-catalog-page > .site-closing { --footer-blend-height: clamp(2rem, 3vw, 3rem); }
+@media (max-width: 630px) {
+  .learning-catalog-page .learning-index-hero__inner { gap: 1rem; }
+  .learning-module-link { grid-template-columns: minmax(0, 1fr) auto; }
+  .learning-module-cover { grid-column: 1 / -1; }
 }
 
-.learning-catalog-page .institute-library-account-link { margin-top: 1rem; min-height: 44px; }
-.learning-catalog-page .institute-library-account-link:focus-visible { outline: 2px solid var(--nas-gold-light); outline-offset: 4px; }
+.learning-catalog-page .respiratory-return {
+  display: grid;
+  gap: .5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid #c7a06940;
+}
+.learning-catalog-page .respiratory-return h2 { color: var(--nas-gold-light); font-size: 1.4rem; }
+.learning-catalog-page .respiratory-return .nas-text-link { color: var(--nas-gold-light); padding-block: .6rem; justify-self: start; }

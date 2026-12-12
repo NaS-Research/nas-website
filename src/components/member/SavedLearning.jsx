@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import {PATH as respiratoryPath, cardDescription, entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
+import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
 import useWorkspaceRail from './useWorkspaceRail';
@@ -15,7 +17,12 @@ function Chevron({direction}) {
 }
 
 export default function SavedLearning({rows, recommendations, learningIndex}) {
-  const saved = savedLearningCards(rows);
+  const respiratory = useRespiratoryProgress();
+  const accountCards = savedLearningCards(rows);
+  const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
+    ? {...respiratoryEntry, href:respiratory.href, description:cardDescription, local:true}
+    : null;
+  const saved = localCard ? [localCard, ...accountCards] : accountCards;
   const cards = saved.length ? saved : recommendations;
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, cards.length);
@@ -43,7 +50,7 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
           <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
             id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
             tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
-            {cards.map(({href, title, description, cover}) => (
+            {cards.map(({href, title, description, cover, local}) => (
               <li key={href}>
                 <Link href={href} className="saved-learning__card" onFocus={hasOverflow ? revealFocusedCard : undefined}>
                   <div className="saved-learning__cover" aria-hidden="true">
@@ -51,6 +58,7 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
                   </div>
                   <h4>{title}</h4>
                   <p>{description}</p>
+                  {local && <span className="saved-learning__local">Saved on this browser</span>}
                 </Link>
               </li>
             ))}

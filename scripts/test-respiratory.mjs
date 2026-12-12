@@ -3,6 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
+import {createSearchIndex, searchPublicIndex} from "../src/lib/site-search/engine.mjs";
 import {publicSearchIndex} from "../src/lib/site-search/catalog.mjs";
 import {learningLevelLabel, learningLevels} from "../src/lib/learningLevels.mjs";
 import {entry, PATH, sections, levelNames, TITLE, lessonNumber, lessonPosition, lessonProgress} from "../src/app/learn/respiratory/catalog.mjs";
@@ -11,6 +12,7 @@ import {breathAt, ventilation, remainingFraction, exchangeGas} from "../src/app/
 import {buildPractice} from "../src/app/learn/respiratory/questions.mjs";
 import {cues, transcript, lungCues, lungTranscript} from "../src/app/learn/respiratory/captions.mjs";
 import {initial, levels, STORAGE_KEY, anchor, parseAnchor, readProgress, summary, mutate, changeActivity, changeAnswer, checkState} from "../src/app/learn/respiratory/progress.mjs";
+import {publicLearningModules} from "../src/lib/publicLearningModules.mjs";
 import {orderLearningEntries} from "../src/lib/learningCatalogOrder.mjs";
 import {anatomyLessons} from "../src/data/anatomyLessons.js";
 import {pharmacyModules} from "../src/data/pharmacyModules.js";
@@ -29,7 +31,19 @@ test("The released module is discoverable and no longer gated", () => {
   const library = readFileSync(new URL("library/page.jsx", directory), "utf8");
   assert.doesNotMatch(page, /notFound|respiratoryPreview|index: false/);
   assert.match(page, /canonical: entry.href/);
-  assert.match(library, /respiratoryEntry,/);
+  assert.match(library, /entries=\{publicLearningModules\}/);
+  assert.equal(publicLearningModules.filter(item => item.href === PATH).length, 1);
+  const legacyPaths = new Set([
+    "/learn/pharmacy/review",
+    ...pharmacyLessons.map(lesson => "/learn/pharmacy/" + lesson.slug),
+    ...pharmacyModules.map(module => "/learn/pharmacy/modules/" + module.slug),
+  ]);
+  assert.ok(publicLearningModules.every(module => module.type === "Module" && !legacyPaths.has(module.href)));
+  const libraryIndex = createSearchIndex(publicLearningModules.map(module => ({
+    ...module, category:module.subject, keywords:module.topics,
+  })));
+  assert.equal(searchPublicIndex(libraryIndex, "lungs")[0]?.href, PATH);
+  assert.deepEqual(searchPublicIndex(libraryIndex, "NAPLEX preparation"), []);
   assert.equal(publicSearchIndex.filter(item => item.href === PATH).length, 1);
 });
 

@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { discoverLearning } from '@/lib/member/learning-discovery.mjs';
 import { MAX_QUERY_LENGTH } from '@/lib/site-search/engine.mjs';
 import './workspace-discovery.css';
 
-export default function WorkspaceDiscovery({ index, children }) {
+export default function WorkspaceDiscovery({
+  index, children, queryParam, label = 'Search learning topics', placeholder = label,
+}) {
   const [query, setQuery] = useState('');
   const id = useId();
   const input = useRef(null);
@@ -14,8 +16,28 @@ export default function WorkspaceDiscovery({ index, children }) {
   const searching = Boolean(query.trim());
   const topics = searching ? discoverLearning(index, query) : [];
 
+  useEffect(() => {
+    if (!queryParam) return;
+    function restoreQuery() {
+      const value = new URLSearchParams(window.location.search).get(queryParam);
+      setQuery(value?.slice(0, MAX_QUERY_LENGTH) || '');
+    }
+    restoreQuery();
+    window.addEventListener('popstate', restoreQuery);
+    return () => window.removeEventListener('popstate', restoreQuery);
+  }, [queryParam]);
+
+  function updateQuery(value) {
+    setQuery(value);
+    if (!queryParam) return;
+    const url = new URL(window.location.href);
+    if (value.trim()) url.searchParams.set(queryParam, value.trim());
+    else url.searchParams.delete(queryParam);
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }
+
   function clearSearch() {
-    setQuery('');
+    updateQuery('');
     input.current?.focus();
   }
 
@@ -37,16 +59,16 @@ export default function WorkspaceDiscovery({ index, children }) {
 
   return (
     <div className="learner-discovery" onKeyDown={handleKeys}>
-      <form className="learner-search" role="search" aria-label="Find learning topics" onSubmit={event => {
+      <form className="learner-search" role="search" aria-label={label} onSubmit={event => {
         event.preventDefault();
         results.current?.querySelector('a')?.click();
       }}>
-        <label htmlFor={id} className="sr-only">Search learning topics</label>
+        <label htmlFor={id} className="sr-only">{label}</label>
         <div className="learner-search__field">
           <span className="learner-search__icon" aria-hidden="true" />
           <input id={id} ref={input} type="search" autoComplete="off" value={query} maxLength={MAX_QUERY_LENGTH}
-            placeholder="Search learning topics" aria-controls={id + '-results'}
-            onChange={event => setQuery(event.target.value)} />
+            placeholder={placeholder} aria-controls={id + '-results'}
+            onChange={event => updateQuery(event.target.value)} />
           {query && <button type="button" aria-label="Clear search" onClick={clearSearch}>Clear</button>}
         </div>
       </form>
