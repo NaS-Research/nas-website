@@ -6,11 +6,13 @@ import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
 import {formatWatchDuration} from '@/lib/instituteWatchProgramming.mjs';
 import './institute-watch.css';
 
+// Match the homepage research rail’s 22 CSS pixels per second.
+const rollPixelsPerSecond = 22;
 const thumbnail = id => `https://i.ytimg.com/vi/${id}/hq720.jpg`;
 
-function FilmBatch({films, repeat = false}) {
+function FilmBatch({films, repeat = false, batchRef}) {
   return (
-    <ul className={repeat ? 'institute-watch__batch institute-watch__batch--repeat' : 'institute-watch__batch'}
+    <ul ref={batchRef} className={repeat ? 'institute-watch__batch institute-watch__batch--repeat' : 'institute-watch__batch'}
       aria-label={repeat ? undefined : 'Featured videos'} aria-hidden={repeat || undefined}>
       {films.map(video => {
         const metadata = [video.playlistTitle, formatWatchDuration(video.duration)].filter(Boolean);
@@ -37,6 +39,20 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
   const [approached, setApproached] = useState(false);
   const [requested, setRequested] = useState(false);
   const stage = useRef(null);
+  const firstBatch = useRef(null);
+  const [batchWidth, setBatchWidth] = useState(0);
+  const canRoll = !staticPreview && Boolean(feature) && films.length >= 3;
+
+  useEffect(() => {
+    if (!canRoll) return;
+    const batch = firstBatch.current;
+    const measure = () => setBatchWidth(batch.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(batch, {box: 'border-box'});
+    return () => observer.disconnect();
+  }, [canRoll]);
 
   useEffect(() => {
     if (staticPreview || !feature) return;
@@ -86,10 +102,10 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
 
       {films.length > 0 && <div className="institute-watch__related" aria-label="Featured videos">
         <div className="institute-watch__rail">
-          <div className="institute-watch__track" data-moving={!staticPreview && films.length >= 3}
-            style={{'--watch-roll-time': `${films.length * 10}s`}}>
-            <FilmBatch films={films}/>
-            {!staticPreview && films.length >= 3 && <FilmBatch films={films} repeat/>}
+          <div className="institute-watch__track" data-moving={canRoll && batchWidth > 0}
+            style={{'--watch-roll-time': `${batchWidth / rollPixelsPerSecond}s`}}>
+            <FilmBatch films={films} batchRef={firstBatch}/>
+            {canRoll && <FilmBatch films={films} repeat/>}
           </div>
         </div>
       </div>}
