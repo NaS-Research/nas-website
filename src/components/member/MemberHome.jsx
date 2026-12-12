@@ -110,10 +110,13 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows,
 function WorkspacePersonalLibrary({member, lists, resume, learningIndex = []}) {
  const savedModules = member.items.filter(row => row.item.type === 'module' && (row.saved || canResumeLesson(row))).slice(0,3)
   .map(row => ({path:row.path, href:canResumeLesson(row) ? resumePath(row) : row.path, title:row.item.title, type:row.item.type, detail:moduleDetail(row)}));
- const modules = (savedModules.length ? savedModules : suggestedModules.flatMap(path => {
+ const suggestions = suggestedModules.flatMap(path => {
+  if (savedModules.some(row => row.path === path)) return [];
   const module = learningIndex.find(record => record.href === path);
-  return module ? [{path, href:path, title:module.title, type:'module', detail:'Start module'}] : [];
- })).map(row => ({...row, cover:moduleCovers[row.path.split('/').at(-1)]}));
+  return module ? [{path, href:path, title:module.title, type:'module', detail:'Suggested module'}] : [];
+ });
+ const modules = [...savedModules, ...suggestions].slice(0,3)
+  .map(row => ({...row, cover:moduleCovers[row.path.split('/').at(-1)]}));
  const reading = lists.saved.filter(row => row.path.startsWith('/research/') && ['article','paper'].includes(row.item.type)).slice(0,2)
   .map(row => ({path:row.path, href:row.path, title:row.item.title, type:row.item.type,
    detail:row.item.type === 'paper' ? 'Paper · Saved' : 'Article · Saved'}));
