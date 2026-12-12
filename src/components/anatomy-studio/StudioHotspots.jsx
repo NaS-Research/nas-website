@@ -42,5 +42,5 @@ export default function StudioHotspots({model,regions,selectedRegion,onSelectReg
  useEffect(()=>()=>{textures.dot.dispose();textures.ring.dispose();},[textures]);
  if(hidden)return null;
  const chosen=points.find(point=>point.id===selectedRegion);
- return <group>{points.map(point=><RegionDot key={point.id} point={point} textures={textures} selected={point.id===selectedRegion} onSelect={onSelectRegion}/>)}{chosen&&<Callout point={chosen} model={model} onClose={onClearRegion} onLearn={onLearnRegion}/>}</group>;
+ return <group>{points.map(point=><RegionDot key={point.id} point={point} textures={textures} selected={point.id===selectedRegion} onSelect={onSelectRegion}/>)}{chosen&&onLearnRegion&&<Callout point={chosen} model={model} onClose={onClearRegion} onLearn={onLearnRegion}/>}</group>;
 }

@@ -202,45 +202,15 @@
 
 .workspace-studio-feature {
   display: grid;
-  align-items: center;
-  gap: clamp(1.35rem, 5vw, 4.5rem);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
   border-top: 0;
   padding-block: clamp(2rem, 5vw, 4.5rem);
   background: #000;
 }
 
-.workspace-studio-feature__art {
-  position: relative;
-  aspect-ratio: 5 / 4;
-}
-
-.workspace-studio-feature__art img { object-fit: contain; }
-
-.workspace-studio-feature__hint {
-  display: none;
-  position: absolute;
-  inset: auto 0 .5rem;
-  margin: 0;
-  color: #bcb7ae;
-  font-size: .78rem;
-  text-align: center;
-  pointer-events: none;
-}
-
-.workspace-studio-feature__art:has(canvas) + .workspace-studio-feature__hint {
-  display: block;
-}
-
-.workspace-studio-feature__figure {
-  position: relative;
-  margin: 0;
-  padding-bottom: 2rem;
-}
-
 .workspace-studio-feature__copy {
   display: grid;
-  justify-items: start;
-  gap: 1rem;
+  gap: .7rem;
 }
 
 .workspace-studio-feature__label {
@@ -258,19 +228,121 @@
   letter-spacing: -.055em;
   line-height: 1.02;
   text-wrap: balance;
+  scroll-margin-top: 5rem;
 }
 
 .workspace-studio-feature__description {
-  max-width: 36ch;
   margin: 0;
   color: #bcb7ae;
   font-size: clamp(1rem, 1.5vw, 1.15rem);
   line-height: 1.55;
 }
 
-.workspace-studio-feature__copy .workspace-editorial__more {
-  margin-top: .25rem;
+.workspace-studio-feature__explorer {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #30281d;
+  border-radius: 1rem;
+  background: #11100e;
+}
+
+.workspace-studio-feature__figure {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  margin: 0;
+  padding-bottom: 2.4rem;
+  background: #000;
+}
+
+.workspace-studio-feature__art {
+  position: relative;
+  aspect-ratio: 5 / 4;
+}
+
+.workspace-studio-feature__art img { object-fit: contain; }
+
+.workspace-studio-feature__hint {
+  display: none;
+  position: absolute;
+  inset: auto 0 .8rem;
+  margin: 0;
+  color: #bcb7ae;
+  font-size: .78rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.workspace-studio-feature__art:has(canvas) + .workspace-studio-feature__hint {
+  display: block;
+}
+
+.workspace-studio-feature__details {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-top: 1px solid #30281d;
+}
+
+.workspace-studio-feature__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .8rem 1.1rem;
+}
+
+.workspace-studio-feature__controls button {
+  min-height: 44px;
+  padding-inline: .8rem;
+  border: 1px solid #423727;
+  border-radius: .55rem;
+  background: transparent;
+  color: #e8dfd0;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.workspace-studio-feature__controls button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--nas-gold);
+  background: #2a2117;
+  color: #f4dbb0;
+}
+
+.workspace-studio-feature__controls button:focus-visible {
+  outline: 2px solid var(--nas-gold);
+  outline-offset: 3px;
+}
+
+.workspace-studio-feature__region h3 {
+  margin: 0 0 .6rem;
+  color: #f3f0e9;
+  font-size: clamp(1.4rem, 2.35vw, 2rem);
+  line-height: 1.15;
+}
+
+.workspace-studio-feature__region p {
+  margin: 0;
+  color: #bcb7ae;
   font-size: .95rem;
+  line-height: 1.55;
+}
+
+.workspace-studio-feature__region a {
+  display: inline-block;
+  margin-top: .65rem;
+  color: var(--nas-gold);
+  font-size: .75rem;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.workspace-studio-feature__details .workspace-editorial__more {
+  margin-block: auto 0;
+  padding-top: 1.5rem;
+  font-size: .9rem;
   text-decoration: underline;
   text-underline-offset: .25em;
 }
@@ -286,7 +358,9 @@
 }
 
 @media (min-width: 768px) {
-  .workspace-studio-feature { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .workspace-studio-feature__explorer { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); }
+  .workspace-studio-feature__details { border-top: 0; border-left: 1px solid #30281d; }
+  .workspace-studio-feature__region { min-height: 9.5rem; }
 }
 
 @media (max-width: 859px) {

@@ -11,7 +11,7 @@ const noRegions = [];
 const ignoreSelection = () => {};
 const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
-export default function InlineModelViewport({ asset, poster }) {
+export default function InlineModelViewport({ asset, poster, exploration }) {
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -59,8 +59,10 @@ export default function InlineModelViewport({ asset, poster }) {
         structures={asset.structures}
         selection={selection}
         preserveMaterials={asset.preserveMaterials}
-        regions={noRegions}
-        showRegions={false}
+        regions={exploration?.regions ?? noRegions}
+        selectedRegion={exploration?.selectedRegion}
+        onSelectRegion={exploration?.onSelectRegion}
+        showRegions={Boolean(exploration?.regions.length)}
         orbitOptions={orbitOptions}
         interactionMode="rotation-only"
         reducedMotion={reducedMotion}
