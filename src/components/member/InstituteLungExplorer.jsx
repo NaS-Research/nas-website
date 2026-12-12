@@ -21,15 +21,7 @@ export default function InstituteLungExplorer({asset, poster, regions}) {
         <figcaption className="workspace-studio-feature__hint">Drag to rotate · Select a marker to explore</figcaption>
       </figure>
       <div className="workspace-studio-feature__details">
-        <p className="workspace-studio-feature__label" id={detailsId + '-label'}>Explore the lungs</p>
-        <div className="workspace-studio-feature__controls" role="group" aria-labelledby={detailsId + '-label'}>
-          {regions.map(item => (
-            <button type="button" key={item.id} aria-pressed={selectedRegion === item.id}
-              aria-controls={detailsId} onClick={() => toggleRegion(item.id)}>
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <p className="workspace-studio-feature__eyebrow">Lung anatomy</p>
         <div className="workspace-studio-feature__region" id={detailsId} aria-live="polite" aria-atomic="true">
           <h3>{region?.label ?? asset.label}</h3>
           <p>{region?.description ?? asset.studioInfo.description}</p>
@@ -37,7 +29,20 @@ export default function InstituteLungExplorer({asset, poster, regions}) {
             {region.sourceLabel} <span aria-hidden="true">↗</span>
           </a>}
         </div>
-        <Link className="workspace-editorial__more" href={`/learn/anatomy?model=${asset.id}`}>
+        <div className="workspace-studio-feature__landmarks">
+          <p className="workspace-studio-feature__eyebrow" id={detailsId + '-label'}>Explore a landmark</p>
+          <div className="workspace-studio-feature__controls" role="group" aria-labelledby={detailsId + '-label'}>
+            {regions.map(item => (
+              <button type="button" key={item.id} aria-pressed={selectedRegion === item.id}
+                aria-controls={detailsId} onClick={() => toggleRegion(item.id)}>
+                <span className="workspace-studio-feature__dot" aria-hidden="true"/>
+                {item.label}
+                <span className="workspace-studio-feature__chevron" aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <Link className="workspace-studio-feature__open" href={`/learn/anatomy?model=${asset.id}`}>
           Open in Anatomy Studio <span aria-hidden="true">↗</span>
         </Link>
       </div>

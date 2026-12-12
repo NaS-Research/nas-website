@@ -282,69 +282,123 @@
   display: flex;
   flex-direction: column;
   align-items: start;
+  justify-content: center;
   min-width: 0;
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.3rem, 3vw, 2.25rem);
   border-top: 1px solid #30281d;
+  background: #0e0e0e;
 }
 
-.workspace-studio-feature__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .45rem;
-  margin-block: .8rem 1.1rem;
+.workspace-studio-feature__eyebrow {
+  margin: 0;
+  color: #cdb48a;
+  font-size: .68rem;
+  font-weight: 550;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
-.workspace-studio-feature__controls button {
-  min-height: 44px;
-  padding-inline: .8rem;
-  border: 1px solid #423727;
-  border-radius: .55rem;
-  background: transparent;
-  color: #e8dfd0;
-  font-size: .85rem;
-  cursor: pointer;
-}
-
-.workspace-studio-feature__controls button:is(:hover, [aria-pressed="true"]) {
-  border-color: var(--nas-gold);
-  background: #2a2117;
-  color: #f4dbb0;
-}
-
-.workspace-studio-feature__controls button:focus-visible {
-  outline: 2px solid var(--nas-gold);
-  outline-offset: 3px;
+.workspace-studio-feature__region {
+  margin-top: .65rem;
 }
 
 .workspace-studio-feature__region h3 {
   margin: 0 0 .6rem;
   color: #f3f0e9;
-  font-size: clamp(1.4rem, 2.35vw, 2rem);
-  line-height: 1.15;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.95rem, 3.3vw, 2.55rem);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.05;
 }
 
 .workspace-studio-feature__region p {
   margin: 0;
   color: #bcb7ae;
-  font-size: .95rem;
+  font-size: .92rem;
   line-height: 1.55;
 }
 
 .workspace-studio-feature__region a {
   display: inline-block;
-  margin-top: .65rem;
-  color: var(--nas-gold);
-  font-size: .75rem;
+  margin-top: .6rem;
+  color: #cdb48a;
+  font-size: .72rem;
   text-decoration: underline;
   text-underline-offset: .22em;
 }
 
-.workspace-studio-feature__details .workspace-editorial__more {
-  margin-block: auto 0;
-  padding-top: 1.5rem;
-  font-size: .9rem;
-  text-decoration: underline;
-  text-underline-offset: .25em;
+.workspace-studio-feature__landmarks {
+  align-self: stretch;
+  margin-block: 1.3rem 1.4rem;
+}
+
+.workspace-studio-feature__landmarks .workspace-studio-feature__eyebrow { color: #b6aea2; }
+
+.workspace-studio-feature__controls {
+  display: grid;
+  margin-top: .6rem;
+  border-top: 1px solid #ffffff1a;
+}
+
+.workspace-studio-feature__controls button {
+  display: grid;
+  grid-template-columns: .45rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  border: 0;
+  border-bottom: 1px solid #ffffff1a;
+  background: transparent;
+  color: #e8dfd0;
+  font-size: .85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-studio-feature__controls button:hover { background: #ffffff08; }
+
+.workspace-studio-feature__controls button[aria-pressed="true"] {
+  background: #c7a06914;
+  color: #f4dbb0;
+}
+
+.workspace-studio-feature__dot {
+  width: .4rem;
+  height: .4rem;
+  border: 1px solid #a68a65;
+  border-radius: 50%;
+}
+
+.workspace-studio-feature__controls [aria-pressed="true"] .workspace-studio-feature__dot {
+  border-color: currentColor;
+  background: currentColor;
+}
+
+.workspace-studio-feature__chevron {
+  color: #b6aea2;
+  font-size: 1rem;
+}
+
+.workspace-studio-feature__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  background: #eeebe3;
+  color: #171714;
+  font-size: .84rem;
+  font-weight: 500;
+}
+
+.workspace-studio-feature__open:hover { background: #fff; }
+
+.workspace-studio-feature__details :is(a, button):focus-visible {
+  outline: 2px solid var(--nas-gold);
+  outline-offset: 2px;
 }
 
 @media (min-width: 640px) {
@@ -360,7 +414,6 @@
 @media (min-width: 768px) {
   .workspace-studio-feature__explorer { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); }
   .workspace-studio-feature__details { border-top: 0; border-left: 1px solid #30281d; }
-  .workspace-studio-feature__region { min-height: 9.5rem; }
 }
 
 @media (max-width: 859px) {
