@@ -7,11 +7,19 @@
 .learning-catalog-page .institute-library-account-link { min-height: 44px; margin-bottom: .35rem; }
 .learning-catalog-page .learning-library { padding-block: 0 2.25rem; }
 .learning-catalog-page .learner-search__field {
-  border-color: #59432c;
-  background: #19130e;
+  border-color: #626262;
+  background: #171717;
+  color: #f5f5f5;
 }
-.learning-catalog-page .learner-search__icon { border-color: var(--nas-gold); }
-.learning-catalog-page .learner-search__icon::after { background: var(--nas-gold); }
+.learning-catalog-page .learner-search__field:focus-within {
+  border-color: #a0a0a0;
+  box-shadow: 0 0 0 1px #a0a0a0;
+}
+.learning-catalog-page .learner-search__icon { border-color: #aaa; }
+.learning-catalog-page .learner-search__icon::after { background: #aaa; }
+.learning-catalog-page .learner-search input::placeholder { color: #aaa; }
+.learning-catalog-page .learner-search button { color: #d0d0d0; }
+.learning-catalog-page .learner-search button:focus-visible { outline-color: #a0a0a0; }
 .learning-catalog-page .learner-topics li { border-color: #c7a06940; }
 .learning-catalog-page .learner-topic-card strong { color: var(--nas-gold-light); }
 .learning-module-grid {
