@@ -156,7 +156,41 @@
   column-gap: clamp(.75rem, 2.1vw, 1.6rem);
 }
 
-.workspace-editorial--reading .workspace-editorial__copy { margin-top: 0; }
+.workspace-editorial--reading .workspace-editorial__copy { margin-top: 0; gap: .45rem; }
+.workspace-editorial__copy .workspace-editorial__area { color: #ddd8cf; }
+.workspace-editorial__copy .workspace-editorial__category {
+  color: #b8a78c;
+  font-size: .68rem;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.workspace-editorial__actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: end; gap: .6rem 1rem; }
+.workspace-explore__controls.workspace-editorial__arrows { margin: 0; }
+.workspace-editorial__items.workspace-editorial__items--rail {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-block: 4px;
+}
+.workspace-editorial__items--rail::-webkit-scrollbar { display: none; }
+.workspace-editorial__items--rail > li { min-width: 0; scroll-snap-align: start; }
+.workspace-editorial__items--rail .workspace-editorial__row:focus-visible { outline-offset: -2px; }
+.workspace-editorial__items--rail:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
+@media (min-width: 860px) {
+  .workspace-editorial__items.workspace-editorial__items--rail {
+    --reading-gap: clamp(1.5rem, 2.44vw, 2rem);
+    gap: var(--reading-gap);
+    grid-auto-columns: calc((100% - var(--reading-gap)) / 2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-editorial__items.workspace-editorial__items--rail { scroll-behavior: auto; }
+}
 
 .workspace-studio-feature {
   display: grid;
@@ -224,7 +258,6 @@
 }
 
 @media (max-width: 859px) {
-  .workspace-editorial--reading .workspace-editorial__items { grid-template-columns: minmax(0, 1fr); }
   .workspace-editorial--reading .workspace-editorial__row {
     grid-template-columns: minmax(0, min(34%, 13.25rem)) minmax(0, 1fr);
   }

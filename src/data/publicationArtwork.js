@@ -41,3 +41,20 @@ export const publicationArtwork = {
   "why-hyde-park": { video: "/assets/videos/ChicagoThree-trimmed-v2.mp4", src: "/research/covers/hyde-park.webp", alt: "Chicago, home to NaS Research" },
   "why-nas-exists": { src: "/assets/images/NaSLogo-transparent-hd.png", alt: "The NaS gold emblem", mark: true },
 };
+
+// Square covers for Institute. Research continues to read the landscape artwork above.
+export const instituteSquareCovers = {
+  "ai-hospital-billing-evidence": "/research/institute-covers/ai-hospital-billing-evidence.webp",
+  "alphagenome-atlas-rnu4-2": "/research/institute-covers/alphagenome-atlas-rnu4-2.webp",
+  "blood-brain-barrier-prediction-audit": "/research/institute-covers/blood-brain-barrier-prediction-audit.webp",
+  "building-the-next-stage-of-nas-computing": "/research/institute-covers/building-the-next-stage-of-nas-computing.webp",
+  "chicago-our-chosen-home": "/research/institute-covers/chicago-our-chosen-home.webp",
+  "clinvar-conflict-atlas": "/research/institute-covers/clinvar-conflict-atlas.webp",
+  "introducing-anatomy-studio": "/research/institute-covers/introducing-anatomy-studio.webp",
+  "introducing-nas-cortex": "/research/institute-covers/introducing-nas-cortex.webp",
+  "introducing-nas-denials": "/research/institute-covers/introducing-nas-denials.webp",
+  "introducing-nas-workspace": "/research/institute-covers/introducing-nas-workspace.webp",
+  "pam50-technical-repeatability": "/research/institute-covers/pam50-technical-repeatability.webp",
+  "why-hyde-park": "/research/institute-covers/why-hyde-park.webp",
+  "why-nas-exists": "/research/institute-covers/why-nas-exists.webp",
+};

@@ -28,7 +28,7 @@ function Artwork({path, type, cover, sizes='(max-width: 650px) 90vw, 350px'}) {
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='In progress',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex}) {
+export default function MemberHome({initialTab='In progress',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={}}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
@@ -40,7 +40,7 @@ export default function MemberHome({initialTab='In progress',displayName='',acco
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex}/>
   <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
   {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
@@ -59,9 +59,11 @@ function moduleDetail(row) {
 }
 
 const featuredReading = [
- {path:'/research/blood-brain-barrier-prediction-audit', title:'Testing the limits of blood-brain barrier prediction', type:'article', detail:'Research article'},
- {path:'/research/pam50-technical-repeatability', title:'PAM50 technical repeatability', type:'paper', detail:'Research paper'},
+ '/research/blood-brain-barrier-prediction-audit',
+ '/research/pam50-technical-repeatability',
+ '/research/clinvar-conflict-atlas',
 ];
+
 const watchCovers = {
  TyBZvTlBrys: '/learn/interactive/agonist-antagonist-v1/poster.png',
  HNftmft7T0s: '/learn/models/realistic-heart-preview.jpeg',
@@ -77,28 +79,52 @@ const editorialCoverSizes = {
  watch: '(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw',
 };
 
-function EditorialRows({id, layout, title, browse, browseLabel='View all', rows, empty}) {
+function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}) {
+ const reading = layout === 'reading';
+ const trackId = id + '-cards';
+ const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(reading, rows.length);
  return <section className={`workspace-editorial workspace-editorial--covers workspace-editorial--${layout}`} aria-labelledby={id}>
    <div className="workspace-editorial__heading">
     <h2 id={id}>{title}</h2>
-    <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
+    <div className="workspace-editorial__actions">
+     <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
+     {reading && scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
+      <button type="button" aria-label="Previous reading card" aria-controls={trackId}
+       aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
+      <button type="button" aria-label="Next reading card" aria-controls={trackId}
+       aria-disabled={!position.next} onClick={() => move(1)}><Arrow/></button>
+     </div>}
+    </div>
    </div>
-   {rows.length > 0 ? <ul className="workspace-editorial__items">
+   <ul className={`workspace-editorial__items${reading ? ' workspace-editorial__items--rail' : ''}`}
+    id={trackId} ref={reading ? track : undefined} tabIndex={reading && scrollable ? 0 : undefined}
+    aria-labelledby={id} onKeyDown={reading ? onKeyDown : undefined}>
     {rows.map(row => <li key={row.href}>
       <Link className="workspace-editorial__row" href={row.href}
+        onFocus={reading ? revealFocusedCard : undefined}
         target={row.external ? "_blank" : undefined} rel={row.external ? "noopener noreferrer" : undefined}>
        <Artwork path={row.path} type={row.type} cover={row.cover} sizes={editorialCoverSizes[layout]}/>
-       <span className="workspace-editorial__copy"><strong>{row.title}</strong><span>{row.detail}{row.external && <span className="sr-only"> · Opens on YouTube in a new tab</span>}</span></span>
+       <span className="workspace-editorial__copy">
+        {reading ? <>
+         <span className="workspace-editorial__area">{row.area}</span>
+         <span className="workspace-editorial__category">{row.category}</span>
+         <strong>{row.title}</strong>
+        </> : <>
+         <strong>{row.title}</strong>
+         <span>{row.detail}{row.external && <span className="sr-only"> · Opens on YouTube in a new tab</span>}</span>
+        </>}
+       </span>
       </Link>
     </li>)}
-   </ul> : <p className="workspace-editorial__empty">{empty}</p>}
+   </ul>
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume}) {
- const reading = lists.saved.filter(row => row.path.startsWith('/research/') && ['article','paper'].includes(row.item.type)).slice(0,2)
-  .map(row => ({path:row.path, href:row.path, title:row.item.title, type:row.item.type,
-   detail:row.item.type === 'paper' ? 'Paper · Saved' : 'Article · Saved'}));
+function WorkspacePersonalLibrary({member, lists, resume, readingIndex}) {
+ const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
+ const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
+ const reading = readingPaths.flatMap(path =>
+  Object.hasOwn(readingIndex, path) ? [{path, href:path, ...readingIndex[path]}] : []);
  const ready = member.status === 'ready';
  return <div className="workspace-personal-library" id="workspace-collections">
   <section className="workspace-editorial workspace-editorial--continue" aria-labelledby="workspace-continue">
@@ -114,9 +140,9 @@ function WorkspacePersonalLibrary({member, lists, resume}) {
     </p>}
   </section>
   {ready && <>
-   <EditorialRows id="workspace-reading-list" layout="reading" title={reading.length ? "Reading list" : "From the research library"}
-    browse={reading.length ? savedLearning : '/research'} browseLabel={reading.length ? 'All saved' : 'Browse research'}
-    rows={reading.length ? reading : featuredReading.map(row => ({...row, href:row.path}))}/>
+   {reading.length > 0 && <EditorialRows id="workspace-reading-list" layout="reading" title={savedReading.length ? "Reading list" : "From the research library"}
+    browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
+    rows={reading}/>}
    <EditorialRows id="workspace-watch" layout="watch" title="NaS Watch" browse="/learn/watch" browseLabel="Browse films" rows={watch}/>
    <AnatomyStudioFeature/>
   </>}
@@ -241,12 +267,13 @@ function WorkspaceHistory({rows}) {
   </div>
  );
 }
-function WorkspaceRecommendations() {
+function useWorkspaceRail(enabled, itemCount) {
  const track = useRef(null);
  const [position, setPosition] = useState({previous: false, next: false});
 
  useEffect(() => {
   const element = track.current;
+  if (!enabled || !element) return;
   function update() {
    const previous = element.scrollLeft > 1;
    const next = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
@@ -256,14 +283,17 @@ function WorkspaceRecommendations() {
   element.addEventListener('scroll', update, {passive: true});
   const observer = new ResizeObserver(update);
   observer.observe(element);
+  for (const child of element.children) observer.observe(child);
   return () => {
    element.removeEventListener('scroll', update);
    observer.disconnect();
   };
- }, []);
+ }, [enabled, itemCount]);
 
  function move(direction) {
   const element = track.current;
+  if (!element?.firstElementChild) return;
+  if (direction < 0 && element.scrollLeft <= 1) return;
   const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
   const width = element.firstElementChild.getBoundingClientRect().width;
   element.scrollBy({left: direction * (width + gap)});
@@ -271,13 +301,23 @@ function WorkspaceRecommendations() {
 
  function revealFocusedCard(event) {
   const element = track.current;
+  if (!element) return;
   const viewport = element.getBoundingClientRect();
   const card = event.currentTarget.getBoundingClientRect();
   const offset = Math.min(0, card.left - viewport.left) || Math.max(0, card.right - viewport.right);
   if (Math.abs(offset) > 1) element.scrollBy({left: offset, behavior: 'instant'});
  }
 
- const scrollable = position.previous || position.next;
+ function onKeyDown(event) {
+  if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  move(event.key === 'ArrowLeft' ? -1 : 1);
+ }
+
+ return {track, position, scrollable: position.previous || position.next, move, onKeyDown, revealFocusedCard};
+}
+function WorkspaceRecommendations() {
+ const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, explore.length);
 
  return (
   <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
@@ -285,11 +325,7 @@ function WorkspaceRecommendations() {
     <h2 id="workspace-explore-heading">Research highlights</h2>
    </div>
    <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
-    tabIndex={scrollable ? 0 : undefined} aria-label="Research articles" onKeyDown={event => {
-     if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-     event.preventDefault();
-     move(event.key === 'ArrowLeft' ? -1 : 1);
-    }}>
+    tabIndex={scrollable ? 0 : undefined} aria-label="Research articles" onKeyDown={onKeyDown}>
     {explore.map(item => (
      <Link href={item.path} className="workspace-card" key={item.path} onFocus={revealFocusedCard}>
       <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1119px) 50vw, 420px"/>
