@@ -88,5 +88,5 @@ const reviewedLearningVideos = [
   }
 ];
 export const learningVideos = verifiedFallback(reviewedLearningVideos, Number.POSITIVE_INFINITY);
-export const learningChannelUrl = "https://www.youtube.com/@NaS_Research";
+export const learningChannelUrl = "https://www.youtube.com/@NaS_Institute";
 export const videoWatchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;

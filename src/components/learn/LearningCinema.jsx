@@ -1,3 +1,4 @@
+import {learningChannelUrl} from "@/data/learningVideos";
 import "./learning-cinema.css";
 
 const videoId = "TyBZvTlBrys";
@@ -29,7 +30,7 @@ export default function LearningCinema() {
       <div className="learning-cinema__caption">
         <div className="learning-cinema__actions">
           <a className="learning-cinema__watch" href={watchUrl} target="_blank" rel="noopener noreferrer">Watch the full film <span aria-hidden="true">↗</span></a>
-          <a href="https://www.youtube.com/@NaS_Research" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          <a href={learningChannelUrl} target="_blank" rel="noopener noreferrer">YouTube ↗</a>
         </div>
       </div>
     </div>

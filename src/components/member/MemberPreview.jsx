@@ -7,7 +7,7 @@ const examples=[
  {path:'/research/pam50-technical-repeatability',item:{title:'PAM50 technical repeatability',type:'paper',sections:[]},saved:true,progress:{},notes:{},practices:{}},
  {path:'/learn/pharmacy/atlas',item:{title:'Human Atlas',type:'tool',sections:[]},saved:true,progress:{},notes:{},practices:{}},
 ];
-export default function MemberPreview({learningIndex,readingIndex,learningRecommendations,sampleLearning=[]}){
+export default function MemberPreview({learningIndex,readingIndex,learningRecommendations,watchSection,sampleLearning=[]}){
  const [empty,setEmpty]=useState(false);
  const [items,setItems]=useState(() => [
   ...sampleLearning.map((item, index) => {
@@ -16,4 +16,4 @@ export default function MemberPreview({learningIndex,readingIndex,learningRecomm
     ? {lastSection:firstSection,visited:[firstSection]} : {},notes:{},practices:{}};
   }),
   ...examples,
- ]);return <MemberPreviewProvider value={{status:'ready',items:empty?[]:items,message:'',saving:false,retry:()=>{},save:async(path,action,data)=>{if(action==='save')setItems(old=>old.map(i=>i.path===path?{...i,saved:data.saved}:i));return true;}}}><div className="workspace-preview-controls"><span>Design preview · Sample account</span><div><button aria-pressed={!empty} onClick={()=>setEmpty(false)}>With activity</button><button aria-pressed={empty} onClick={()=>setEmpty(true)}>New account</button></div></div><MemberHome learningIndex={learningIndex} readingIndex={readingIndex} learningRecommendations={learningRecommendations} displayName="Dalron" accountControls={<><span>Sample account</span><Link href="/workspace">About the workspace ↗</Link></>}/></MemberPreviewProvider>}
+ ]);return <MemberPreviewProvider value={{status:'ready',items:empty?[]:items,message:'',saving:false,retry:()=>{},save:async(path,action,data)=>{if(action==='save')setItems(old=>old.map(i=>i.path===path?{...i,saved:data.saved}:i));return true;}}}><div className="workspace-preview-controls"><span>Design preview · Sample account</span><div><button aria-pressed={!empty} onClick={()=>setEmpty(false)}>With activity</button><button aria-pressed={empty} onClick={()=>setEmpty(true)}>New account</button></div></div><MemberHome watchSection={watchSection} learningIndex={learningIndex} readingIndex={readingIndex} learningRecommendations={learningRecommendations} displayName="Dalron" accountControls={<><span>Sample account</span><Link href="/workspace">About the workspace ↗</Link></>}/></MemberPreviewProvider>}

@@ -5,6 +5,7 @@ import {publicSearchIndex} from '@/lib/site-search/catalog.mjs';
 import {learnerTopicIndex} from '@/lib/member/learning-discovery.mjs';
 import Footer from "@/components/Footer";
 import MemberHome from "@/components/member/MemberHome";
+import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import {memberFirstName} from '@/lib/member/presentation.mjs';
 import {memberLearningRecommendations} from '@/lib/member/catalog';
 import {redirect} from 'next/navigation';
@@ -25,7 +26,7 @@ export default async function AccountPage({searchParams}){
   <>
    <MemberHome displayName={memberFirstName(user)} initialTab={collectionTab}
     initialSavedType={tab === "saved" && kind === "module" ? "module" : "all"}
-    learningRecommendations={memberLearningRecommendations} openCollections={Boolean(collectionTab)} practiceQuestions={practiceQuestions} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
+    watchSection={<InstituteWatchSection/>} learningRecommendations={memberLearningRecommendations} openCollections={Boolean(collectionTab)} practiceQuestions={practiceQuestions} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
    <Footer />
   </>
  );

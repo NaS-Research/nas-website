@@ -7,7 +7,6 @@ import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
-import {learningVideos, videoWatchUrl} from '@/data/learningVideos';
 import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
 import {resumablePharmacyPractice} from '@/lib/member/practice.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
@@ -31,7 +30,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[]}) {
+export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[],watchSection}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
@@ -43,7 +42,7 @@ export default function MemberHome({initialTab='In progress',initialSavedType='a
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection}/>
   <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
   {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
@@ -67,31 +66,15 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-const watchCovers = {
- TyBZvTlBrys: '/learn/interactive/agonist-antagonist-v1/poster.png',
- HNftmft7T0s: '/learn/models/realistic-heart-preview.jpeg',
- '4UXz8KnGvSo': '/learn/interactive/heart-electrical-v2/poster.png',
-};
-const watch = learningVideos.filter(video => Object.hasOwn(watchCovers, video.id)).map(video => ({
- href:videoWatchUrl(video.id), path:'/learn/watch', cover:watchCovers[video.id], external:true,
- title:video.title, detail:[video.subject, video.duration].filter(Boolean).join(' · '),
-}));
-
-const editorialCoverSizes = {
- reading: '(max-width:859px) 34vw, 20vw',
- watch: '(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw',
-};
-
-function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}) {
- const reading = layout === 'reading';
+function ReadingRows({id, title, browse, browseLabel, rows}) {
  const trackId = id + '-cards';
- const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(reading, rows.length);
- return <section className={`workspace-editorial workspace-editorial--covers workspace-editorial--${layout}`} aria-labelledby={id}>
+ const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, rows.length);
+ return <section className="workspace-editorial workspace-editorial--covers workspace-editorial--reading" aria-labelledby={id}>
    <div className="workspace-editorial__heading">
     <h2 id={id}>{title}</h2>
     <div className="workspace-editorial__actions">
      <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
-     {reading && scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
+     {scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
       <button type="button" aria-label="Previous reading card" aria-controls={trackId}
        aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
       <button type="button" aria-label="Next reading card" aria-controls={trackId}
@@ -99,23 +82,17 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
      </div>}
     </div>
    </div>
-   <ul className={`workspace-editorial__items${reading ? ' workspace-editorial__items--rail' : ''}`}
-    id={trackId} ref={reading ? track : undefined} tabIndex={reading && scrollable ? 0 : undefined}
-    aria-labelledby={id} onKeyDown={reading ? onKeyDown : undefined}>
+   <ul className="workspace-editorial__items workspace-editorial__items--rail"
+    id={trackId} ref={track} tabIndex={scrollable ? 0 : undefined}
+    aria-labelledby={id} onKeyDown={onKeyDown}>
     {rows.map(row => <li key={row.href}>
       <Link className="workspace-editorial__row" href={row.href}
-        onFocus={reading ? revealFocusedCard : undefined}
-        target={row.external ? "_blank" : undefined} rel={row.external ? "noopener noreferrer" : undefined}>
-       <Artwork path={row.path} type={row.type} cover={row.cover} film={row.film} sizes={editorialCoverSizes[layout]}/>
+        onFocus={revealFocusedCard}>
+       <Artwork path={row.path} type={row.type} cover={row.cover} film={row.film} sizes="(max-width:859px) 34vw, 20vw"/>
        <span className="workspace-editorial__copy">
-        {reading ? <>
-         <span className="workspace-editorial__area">{row.area}</span>
-         <span className="workspace-editorial__category">{row.category}</span>
-         <strong>{row.title}</strong>
-        </> : <>
-         <strong>{row.title}</strong>
-         <span>{row.detail}{row.external && <span className="sr-only"> · Opens on YouTube in a new tab</span>}</span>
-        </>}
+        <span className="workspace-editorial__area">{row.area}</span>
+        <span className="workspace-editorial__category">{row.category}</span>
+        <strong>{row.title}</strong>
        </span>
       </Link>
     </li>)}
@@ -123,7 +100,7 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations}) {
+function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -143,12 +120,12 @@ function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learning
     </p>}
   </section>
   {ready && <>
-   {reading.length > 0 && <EditorialRows id="workspace-reading-list" layout="reading" title={savedReading.length ? "Reading list" : "From the research library"}
+   {reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
     rows={reading}/>}
    <SavedLearning rows={lists.saved} recommendations={learningRecommendations}
     savedHref="/account?tab=saved&kind=module#my-learning"/>
-   <EditorialRows id="workspace-watch" layout="watch" title="NaS Watch" browse="/learn/watch" browseLabel="Browse films" rows={watch}/>
+   {watchSection}
    <AnatomyStudioFeature/>
   </>}
  </div>;
