@@ -1,13 +1,24 @@
 'use client';
 
-import {useId, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import Link from 'next/link';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
 
 export default function InstituteLungExplorer({asset, poster, regions}) {
   const [selectedRegion, setSelectedRegion] = useState(null);
+  const [isRotating, setIsRotating] = useState(false);
+  const idleTimer = useRef(null);
   const detailsId = useId();
   const region = regions.find(item => item.id === selectedRegion);
+
+  useEffect(() => () => clearTimeout(idleTimer.current), []);
+
+  function trackRotation(event) {
+    if (event.pointerType !== 'mouse' || !(event.buttons & 1) || event.target.tagName !== 'CANVAS') return;
+    setIsRotating(true);
+    clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => setIsRotating(false), 500);
+  }
 
   function toggleRegion(id) {
     setSelectedRegion(current => current === id ? null : id);
@@ -15,10 +26,10 @@ export default function InstituteLungExplorer({asset, poster, regions}) {
 
   return (
     <div className="workspace-studio-feature__explorer">
-      <figure className="workspace-studio-feature__figure">
+      <figure className="workspace-studio-feature__figure" onPointerMoveCapture={trackRotation}>
         <InlineModelPreview className="workspace-studio-feature__art" asset={asset} poster={poster}
           exploration={{regions, selectedRegion, onSelectRegion: toggleRegion}}/>
-        <figcaption className="workspace-studio-feature__hint">Drag to rotate · Select a marker to explore</figcaption>
+        <figcaption className="workspace-studio-feature__hint" data-rotating={isRotating}>Drag to rotate · Select a marker to explore</figcaption>
       </figure>
       <div className="workspace-studio-feature__details">
         <p className="workspace-studio-feature__eyebrow">Lung anatomy</p>
