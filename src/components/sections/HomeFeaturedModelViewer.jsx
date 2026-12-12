@@ -9,6 +9,7 @@ import { initialSelection } from "@/lib/anatomy-studio/selection.mjs";
 const selection = initialSelection();
 const noRegions = [];
 const ignoreSelection = () => {};
+const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 export default function HomeFeaturedModelViewer({ asset, poster }) {
   const [load, setLoad] = useState({ status: "idle" });
@@ -34,15 +35,25 @@ export default function HomeFeaturedModelViewer({ asset, poster }) {
     const failed = ["error", "context-lost", "blocked"].includes(load.status);
     return <>
       {poster}
-      <div className="home-model-view-status">
-        <p role="status">{failed ? "3D preview unavailable." : "Loading the 3D model…"}</p>
-        {failed && <button type="button" onClick={() => loader.load(asset)}>Try again</button>}
-      </div>
+      {failed && <p role="status" className="home-model-view-status">3D preview unavailable.</p>}
     </>;
   }
 
-  return <>
-    <div className="home-model-viewport">
+  function onKeyDown(event) {
+    const type = directions[event.key];
+    if (!type || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    setCommand({ type });
+  }
+
+  return (
+    <div
+      className="home-model-viewport"
+      tabIndex={0}
+      role="group"
+      aria-label={`${asset.label}. Drag or use the arrow keys to rotate.`}
+      onKeyDown={onKeyDown}
+    >
       <StudioViewport
         model={load.model}
         structures={asset.structures}
@@ -60,10 +71,5 @@ export default function HomeFeaturedModelViewer({ asset, poster }) {
         onError={message => { loader.reset(); setLoad({ status: "error", message }); }}
       />
     </div>
-    <div className="home-model-view-controls" aria-label="Rotation controls">
-      <button type="button" onClick={() => setCommand({ type: "left" })}>Rotate left</button>
-      <button type="button" onClick={() => setCommand({ type: "right" })}>Rotate right</button>
-      <button type="button" onClick={() => setCommand({ type: "reset" })}>Reset view</button>
-    </div>
-  </>;
+  );
 }
