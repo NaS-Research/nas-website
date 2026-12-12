@@ -26,5 +26,5 @@ export function discoverLearning(index, query, subject, resumePath) {
   return featuredPaths.flatMap(path => {
     const topic = path !== resumePath && eligible.find(record => record.href === path);
     return topic ? [topic] : [];
-  });
+  }).sort((a, b) => a.title.localeCompare(b.title));
 }

@@ -1,14 +1,12 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import {useState} from 'react';
 import useWorkspaceRail from './useWorkspaceRail';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
-import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
-import {resumablePharmacyPractice} from '@/lib/member/practice.mjs';
+import {canResumeLesson, workspaceLists} from '@/lib/member/presentation.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
 import WorkspaceAccount from './WorkspaceAccount';
 import SavedLearning from './SavedLearning';
@@ -30,7 +28,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[],watchSection,anatomyPreview}) {
+export default function MemberHome({displayName='',accountName=displayName,accountControls,learningIndex,readingIndex={},learningRecommendations=[],watchSection,anatomyPreview}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
@@ -44,11 +42,9 @@ export default function MemberHome({initialTab='In progress',initialSavedType='a
   </div>
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}
    discovery={<WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>}/>
-  {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
  </div>;
 }
-const savedLearning = '/account?tab=saved#my-learning';
 
 const featuredReading = [
  '/research/blood-brain-barrier-prediction-audit',
@@ -59,9 +55,9 @@ const featuredReading = [
 function ReadingRows({id, title, browse, browseLabel, rows}) {
  const trackId = id + '-cards';
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, rows.length);
- return <section className="workspace-editorial workspace-editorial--covers workspace-editorial--reading" aria-labelledby={id}>
+ return <section id={id} className="workspace-editorial workspace-editorial--covers workspace-editorial--reading" aria-labelledby={id + '-heading'}>
    <div className="workspace-editorial__heading">
-    <h2 id={id}>{title}</h2>
+    <h2 id={id + '-heading'}>{title}</h2>
     <div className="workspace-editorial__actions">
      <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
      {scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
@@ -74,7 +70,7 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
    </div>
    <ul className="workspace-editorial__items workspace-editorial__items--rail"
     id={trackId} ref={track} tabIndex={scrollable ? 0 : undefined}
-    aria-labelledby={id} onKeyDown={onKeyDown}>
+    aria-labelledby={id + '-heading'} onKeyDown={onKeyDown}>
     {rows.map(row => <li key={row.href}>
       <Link className="workspace-editorial__row" href={row.href}
         onFocus={revealFocusedCard}>
@@ -98,124 +94,17 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningRecommen
  const ready = member.status === 'ready';
  return <div className="workspace-personal-library" id="workspace-collections">
   {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
-    browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
+    browse="/research" browseLabel="Browse research"
     rows={reading}/>}
   {discovery}
   {ready && <>
-   <SavedLearning rows={lists.saved} recommendations={learningRecommendations}
-    savedHref="/account?tab=saved&kind=module#my-learning"/>
+   <SavedLearning rows={lists.saved} recommendations={learningRecommendations}/>
    {watchSection}
    {anatomyPreview}
   </>}
  </div>;
 }
 
-const collectionTypes = {
- module: {label:'Lesson', plural:'Lessons'},
- paper: {label:'Paper', plural:'Papers'},
- article: {label:'Article', plural:'Articles'},
- tool: {label:'Tool', plural:'Tools'},
- practice: {label:'Practice', plural:'Practice'},
-};
-
-function WorkspaceCollections({member, lists, initialTab, initialSavedType, practiceQuestions}) {
- const [tab, setTab] = useState(initialTab);
- const [filter, setFilter] = useState(initialSavedType);
- const {saved, notes, history} = lists;
- const inProgress = history.flatMap(row => {
-  if (canResumeLesson(row)) {
-   const total = row.item.sections.length;
-   const visited = (row.progress.visited || []).filter(id => row.item.sections.includes(id)).length;
-   return [{row, href:resumePath(row), action:'Resume lesson', detail:`${visited} of ${total} sections visited`}];
-  }
-  const practice = resumablePharmacyPractice(row, practiceQuestions);
-  return practice ? [{row, href:practice.href, action:'Resume practice', detail:`${practice.answered} of ${practice.total} answered`}] : [];
- });
- const availableTypes = [...new Set(saved.map(row => row.item.type))];
- const showFilter = tab === 'Saved' && (
-  (saved.length >= 7 && availableTypes.length > 1) || initialSavedType === 'module'
- );
- const activeType = showFilter && availableTypes.includes(filter) ? filter : 'all';
- const savedRows = saved.filter(row => activeType === 'all' || row.item.type === activeType)
-  .map(row => ({row, href:resumePath(row), action:'Open'}));
- const rows = tab === 'In progress' ? inProgress : savedRows;
- const ready = member.status === 'ready';
- const tabs = [['In progress', inProgress.length], ['Saved', saved.length], ['Notes', notes.length], ['History', history.length]];
-
- return (
-  <section id="my-learning" className="workspace-learning-details" aria-labelledby="my-learning-heading" tabIndex={-1}>
-   <h2 id="my-learning-heading">My Learning</h2>
-   {member.status === 'loading' ? <div className="workspace-loading" role="status">Loading My Learning…</div> : !ready ?
-    <div className="member-empty" role="status"><h2>My Learning couldn’t be loaded.</h2><p>{member.message || 'Sign in to access your saved work.'}</p><button onClick={member.retry}>Try again</button></div> :
-    <div className="workspace-library">
-     <div className="workspace-library__toolbar">
-      <nav className="member-tabs" aria-label="My Learning views">
-       {tabs.map(([name, count]) => <button key={name} type="button" aria-pressed={tab === name}
-          onClick={() => { setTab(name); setFilter('all'); }}>
-         {name}{count > 0 && <span className="workspace-count">{count}</span>}
-        </button>)}
-      </nav>
-      {showFilter && <label className="workspace-collection-filter">Item type
-        <select value={activeType} onChange={event => setFilter(event.target.value)}>
-         <option value="all">All types</option>
-         {availableTypes.map(type => <option value={type} key={type}>{collectionTypes[type].plural}</option>)}
-        </select>
-       </label>}
-     </div>
-     {tab === 'Notes' ? <div className="workspace-notes">{notes.length?notes.map(row=><article key={row.path+row.section}><span className="workspace-label">{row.section?row.section.replaceAll('-',' '):row.item.type}</span><h3><Link href={`${row.path}${row.section?'#'+encodeURIComponent(row.section):''}`}>{row.item.title}</Link></h3><p className="member-note">{row.text}</p><Link className="workspace-text-link" href={row.path.startsWith('/research/')?row.path+'?edit-note=1':row.path}>Open note <Arrow/></Link></article>):<Empty tab={tab}/>}</div> :
-      tab === 'History' ? <WorkspaceHistory rows={history}/> :
-      rows.length ? <WorkspaceCollectionRows rows={rows} member={member} removable={tab === 'Saved'}/> :
-      tab === 'In progress' ? <p className="workspace-collection-empty" role="status">No lessons or practice to continue.</p> : <Empty tab="Saved"/>}
-     <p className="member-save-status" role="status">{member.message}</p>
-    </div>}
-  </section>
- );
-}
-
-function WorkspaceCollectionRows({rows, member, removable}) {
- return (
-  <ul className="workspace-collection-rows">
-   {rows.map(({row, href, action, detail}) => (
-    <li key={row.path}>
-     <Link href={href} className="workspace-collection-row__link">
-      <span className="workspace-collection-row__title">
-       <span>{collectionTypes[row.item.type].label}</span>
-       <strong>{row.item.title}</strong>
-       {detail && <span>{detail}</span>}
-      </span>
-      <span className="workspace-collection-row__action">{action}<Arrow/></span>
-     </Link>
-     {removable && <button type="button" className="workspace-remove" disabled={member.saving}
-       onClick={() => member.save(row.path,'save',{saved:false})}
-       aria-label={`Remove ${row.item.title} from saved`}>Remove</button>}
-    </li>
-   ))}
-  </ul>
- );
-}
-
-function WorkspaceHistory({rows}) {
- if (!rows.length) return <Empty tab="History"/>;
- return (
-  <div className="workspace-cards">
-   {rows.map(row => <article className="workspace-card" key={row.path}>
-     <Link href={resumePath(row)}>
-      <Artwork path={row.path} type={row.item.type}/>
-      <div className="workspace-card__copy">
-       <span className="workspace-label">
-        {row.item.type} · {row.progress?.completed ? 'Completed' : row.progress?.lastSection ? 'In progress' : 'Practice saved'}
-       </span>
-       <h3>{row.item.title}</h3>
-       {row.item.sections.length > 0 && <p>
-         {(row.progress?.visited || []).filter(id => row.item.sections.includes(id)).length} of {row.item.sections.length} sections visited
-        </p>}
-       <span className="workspace-card__open">Open <Arrow/></span>
-      </div>
-     </Link>
-    </article>)}
-  </div>
- );
-}
 function WorkspaceRecommendations() {
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, explore.length);
 
@@ -248,7 +137,4 @@ function WorkspaceRecommendations() {
    </div>
   </section>
  );
-}
-function Empty({tab,filtered=false}) {
- return <div className="workspace-empty"><div><span className="workspace-empty__mark" aria-hidden="true">{tab==='Notes'?'✎':'↗'}</span><h3>{tab==='Saved'?filtered?'Nothing saved in this category yet.':'Keep what catches your attention.':tab==='Notes'?'A place for your own thinking.':'Your next visit starts here.'}</h3><p>{tab==='Saved'?'Bookmark an article, lesson, or tool. Find it here whenever you need it.':tab==='Notes'?'Notes you save alongside your reading and learning will appear here.':'Lessons you start and complete will appear here.'}</p><div className="workspace-empty__links"><Link href="/research">Explore research <Arrow/></Link><Link href="/learn">Find something to learn <Arrow/></Link></div></div></div>;
 }

@@ -20,14 +20,11 @@ export default async function AccountPage({searchParams}){
  const {user}=await adminSession();
  if(!user)redirect('/login');
  const {tab, kind}=await searchParams;
- const collectionTabs = { 'in-progress':'In progress', saved:'Saved', notes:'Notes', history:'History' };
- const collectionTab = typeof tab === 'string' && Object.hasOwn(collectionTabs, tab) ? collectionTabs[tab] : undefined;
- const practiceQuestions = collectionTab ? (await import('@/data/pharmacyCumulativeReview')).pharmacyCumulativeReview.map(({ reviewHref, ...question }) => question) : null;
+ if(tab === 'saved') redirect(kind === 'module' ? '/account#workspace-modules' : '/account#workspace-reading-list');
  return (
   <>
-   <MemberHome displayName={memberFirstName(user)} initialTab={collectionTab}
-    initialSavedType={tab === "saved" && kind === "module" ? "module" : "all"}
-    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningRecommendations={memberLearningRecommendations} openCollections={Boolean(collectionTab)} practiceQuestions={practiceQuestions} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
+   <MemberHome displayName={memberFirstName(user)}
+    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningRecommendations={memberLearningRecommendations} learningIndex={learnerTopicIndex(publicSearchIndex)} readingIndex={researchReadingIndex(researchItems, researchProjects)}/>
    <Footer />
   </>
  );

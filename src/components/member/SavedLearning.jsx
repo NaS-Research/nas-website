@@ -12,16 +12,16 @@ function Chevron({direction}) {
   </svg>;
 }
 
-export default function SavedLearning({rows, recommendations, savedHref}) {
+export default function SavedLearning({rows, recommendations}) {
   const saved = savedLearningCards(rows);
   const cards = saved.length ? saved : recommendations;
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, cards.length);
 
   return (
-    <section className="saved-learning" aria-labelledby="workspace-modules">
+    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
       <header className="saved-learning__intro">
-        <h2 id="workspace-modules">{saved.length ? 'Saved learning' : 'Find your next lesson'}</h2>
+        <h2 id="workspace-modules-heading">{saved.length ? 'Saved learning' : 'Find your next lesson'}</h2>
         <p>{saved.length
           ? 'Return to the modules and study guides you’ve saved.'
           : 'Explore the Learning Library and save a lesson to come back to it.'}</p>
@@ -29,12 +29,11 @@ export default function SavedLearning({rows, recommendations, savedHref}) {
           <Link href="/learn/library">
             Browse the Learning Library <span aria-hidden="true">↗</span>
           </Link>
-          {hasOverflow && <Link href={savedHref}>View all <span aria-hidden="true">↗</span></Link>}
         </div>
       </header>
       {cards.length > 0 && (
         <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
-          id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby="workspace-modules"
+          id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby="workspace-modules-heading"
           tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
           {cards.map(({href, title, description, cover}) => (
             <li key={href}>
