@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
 import {formatWatchDuration} from '@/lib/instituteWatchProgramming.mjs';
 import './institute-watch.css';
@@ -9,6 +9,54 @@ import './institute-watch.css';
 // Match the homepage research rail’s 22 CSS pixels per second.
 const rollPixelsPerSecond = 22;
 const thumbnail = id => `https://i.ytimg.com/vi/${id}/hq720.jpg`;
+
+const embedOrigin = 'https://www.youtube-nocookie.com';
+
+function FeaturedPlayer({feature}) {
+  const frame = useRef(null);
+  const widgetId = useId();
+  const url = new URL('/embed/' + feature.id, embedOrigin);
+  url.search = new URLSearchParams({
+    autoplay: '1', mute: '1', loop: '1', playlist: feature.id, playsinline: '1',
+    rel: '0', cc_load_policy: '3', enablejsapi: '1', origin: window.location.origin,
+  }).toString();
+
+  useEffect(() => {
+    const player = frame.current;
+    const target = player.contentWindow;
+    if (!target) return;
+    const post = message => target.postMessage(JSON.stringify({...message, id: widgetId, channel: 'widget'}), embedOrigin);
+    const command = (func, args = []) => post({event: 'command', func, args});
+    let initialized = false;
+    function defaults(event) {
+      if (event.origin !== embedOrigin || event.source !== target || typeof event.data !== 'string') return;
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+      if (initialized || message?.id !== widgetId || !['initialDelivery', 'onReady'].includes(message.event)) return;
+      initialized = true;
+      command('mute');
+      command('unloadModule', ['captions']);
+      dispose();
+    }
+    function connect() { post({event: 'listening'}); }
+    function dispose() {
+      clearTimeout(deadline);
+      clearInterval(handshake);
+      window.removeEventListener('message', defaults);
+      player.removeEventListener('load', connect);
+    }
+    const handshake = setInterval(connect, 200);
+    const deadline = setTimeout(dispose, 8000);
+    window.addEventListener('message', defaults);
+    player.addEventListener('load', connect);
+    connect();
+    return dispose;
+  }, [feature.id, widgetId]);
+
+  return <iframe ref={frame} src={url.href} title={feature.title}
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+    allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
+}
 
 function FilmBatch({films, repeat = false, batchRef}) {
   return (
@@ -74,7 +122,6 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
 
   if (!feature) return null;
   const playing = !staticPreview && (requested || (approached && !reducedMotion));
-  const playerUrl = `https://www.youtube-nocookie.com/embed/${feature.id}?autoplay=1&mute=1&loop=1&playlist=${feature.id}&playsinline=1&rel=0&cc_load_policy=3`;
 
   return (
     <section className="institute-watch" aria-labelledby="workspace-watch">
@@ -90,9 +137,7 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
       </header>
 
       <div ref={stage} className="institute-watch__stage">
-        {playing ? <iframe src={playerUrl} title={feature.title}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> : <>
+        {playing ? <FeaturedPlayer key={feature.id} feature={feature}/> : <>
           <Image src={thumbnail(feature.id)} fill alt="" sizes="100vw"/>
           {!staticPreview && <button type="button" className="institute-watch__play"
             onClick={() => setRequested(true)} aria-label={`Play ${feature.title}`}>
