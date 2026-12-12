@@ -97,9 +97,16 @@
 }
 
 .member-home--personal .nicole-entry .nicole-suggestions {
-  justify-content: flex-start;
-  gap: 4px 8px;
-  margin-top: 8px;
+  justify-content: center;
+  gap: 8px;
+  margin-top: clamp(16px, 3.5vw, 26px);
+}
+
+@media (max-width: 480px) {
+  .member-home--personal .nicole-entry .nicole-suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
 }
 
 .member-home--personal .nicole-entry .nicole-suggestions button {

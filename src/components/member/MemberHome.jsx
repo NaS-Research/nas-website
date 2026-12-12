@@ -36,7 +36,7 @@ export default function MemberHome({initialTab='In progress',displayName='',acco
   {accountControls && <WorkspaceAccount name={accountName}>{accountControls}</WorkspaceAccount>}
   <div className="workspace-nicole-hero">
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
-   <NicoleEntry/>
+   <NicoleEntry workspace/>
   </div>
   <WorkspaceDiscovery index={learningIndex} resume={resume} Link={Link}/>
   {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}

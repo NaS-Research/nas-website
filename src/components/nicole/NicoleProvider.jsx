@@ -13,6 +13,17 @@ const Context=createContext(null);
 
 const prompts=['Explain a concept','Explore NaS research','Help me study'];
 const questions=['Help me understand how the kidneys filter blood.','Help me find research in the NaS library.','Help me build a study plan for cardiovascular physiology.'];
+const entryStarters = prompts.map((label, index) => ({ label, question: questions[index] }));
+const workspaceStarters = [
+ entryStarters[0],
+ { ...entryStarters[1], label: 'Explore research' },
+ entryStarters[2],
+ {
+  label: 'Understand a paper',
+  question: 'Explain the main finding and limitations of this paper in plain language. Paper: ',
+ },
+];
+
 function Icon({name}){
  const paths={pin:<path d="m15 3 6 6-4 1-3 4-1 5-3-3-6 6m9-9-5-5 5-1Z"/>,chevron:<path d="m9 6 6 6-6 6"/>,more:<><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></>,rename:<><path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14Z"/></>,trash:<><path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6m4-6v6"/></>,send:<path d="M12 19V5m-6 6 6-6 6 6"/>,close:<path d="m6 6 12 12M6 18 18 6"/>,expand:<path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>,new:<path d="M12 5v14M5 12h14"/>,search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></>,sidebar:<><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></>,copy:<><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,branch:<><path d="M7 5v10a4 4 0 0 0 4 4h6M7 11h5a5 5 0 0 0 5-5"/><circle cx="7" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="19" cy="19" r="2"/></>,check:<path d="m5 12 4 4L19 6"/>,folder:<path d="M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>};
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{paths[name]||<><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 11h10M7 15h6"/></>}</svg>;
@@ -86,9 +97,39 @@ function ChatHeader({panel=false}){
  const chat=useContext(Context);
  return <header className="nicole-chatbar"><span className="sr-only">Nicole conversation</span><div><button onClick={()=>chat.setSidebar(!chat.sidebar)} aria-label="Conversation sidebar" aria-expanded={chat.sidebar} className="nicole-sidebar-toggle"><Icon name="sidebar"/></button><button onClick={chat.newChat} disabled={chat.busy} aria-label="New conversation" title="New conversation"><Icon name="new"/></button>{panel&&<><Link href="/nicole" onClick={chat.closePanel} aria-label="Expand Nicole" title="Expand Nicole"><Icon name="expand"/></Link><button onClick={chat.closePanel} aria-label="Close Nicole"><Icon name="close"/></button></>}</div></header>;
 }
-export function NicoleEntry(){
- const chat=useContext(Context);const [question,setQuestion]=useState('');const id=useId();
- return <section className="nicole-entry" aria-label="Ask Nicole"><form onSubmit={e=>{e.preventDefault();chat.send(question,{expand:true});setQuestion('');}}><label htmlFor={id} className="sr-only">Your question for Nicole</label><textarea id={id} rows={2} maxLength={4000} placeholder="Ask Nicole a question…" value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(question.trim())e.currentTarget.form.requestSubmit();}}}/><div className="nicole-entry__footer"><button type="submit" aria-label="Send to Nicole" disabled={!question.trim()||chat.busy||chat.loading}><Icon name="send"/></button></div></form><div className="nicole-suggestions">{prompts.map((text,i)=><button key={text} disabled={chat.busy||chat.loading} onClick={()=>chat.send(questions[i],{expand:true})}>{text}</button>)}</div></section>;
+export function NicoleEntry({workspace = false}) {
+ const chat = useContext(Context);
+ const [question, setQuestion] = useState('');
+ const id = useId();
+ const input = useRef(null);
+ const starters = workspace ? workspaceStarters : entryStarters;
+
+ function selectStarter(text) {
+  if (workspace) {
+   setQuestion(text);
+   input.current?.focus();
+  } else {
+   chat.send(text, {expand:true});
+  }
+ }
+
+ return <section className="nicole-entry" aria-label="Ask Nicole">
+  <form onSubmit={event=>{event.preventDefault();chat.send(question,{expand:true});setQuestion('');}}>
+   <label htmlFor={id} className="sr-only">Your question for Nicole</label>
+   <textarea id={id} ref={input} rows={2} maxLength={4000} placeholder="Ask Nicole a question…" value={question}
+    onChange={event=>setQuestion(event.target.value)}
+    onKeyDown={event=>{
+     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){
+      event.preventDefault();
+      if(question.trim())event.currentTarget.form.requestSubmit();
+     }
+    }}/>
+   <div className="nicole-entry__footer"><button type="submit" aria-label="Send to Nicole" disabled={!question.trim()||chat.busy||chat.loading}><Icon name="send"/></button></div>
+  </form>
+  <div className="nicole-suggestions">
+   {starters.map(({label,question:text})=><button key={label} type="button" disabled={chat.busy||chat.loading} onClick={()=>selectStarter(text)}>{label}</button>)}
+  </div>
+ </section>;
 }
 function safeHref(value){return /^https:\/\//.test(value)||/^\/(?!\/)/.test(value)&&!value.includes('\\')?value:null;}
 function Inline({text}){
