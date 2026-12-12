@@ -21,9 +21,9 @@ test('Approved bronchial tree has a whole-tree selection and exact optimized ide
 test('Alveoli use the exact efficient BioBank identity and one whole-model selection',()=>{
  const a=PUBLIC_STUDIO_ORGANS.find(x=>x.id==='alveolar-acinus');
  assert.equal(a.label,'Alveoli');
- assert.equal(a.deliveryURL,'/studio/anatomy/nas/alveolar-acinus-f9b26d2b099162f5.glb');
- assert.equal(a.sourceSHA256,'f9b26d2b099162f57ac14934118294763b45b494e2fdd515c25d2eda02b94006');
- assert.equal(a.byteBudget,22917732);
+ assert.equal(a.deliveryURL,'/studio/anatomy/nas/alveolar-acinus-0ce9262057452db8.glb');
+ assert.equal(a.sourceSHA256,'0ce9262057452db81f10c2711b0e73b6950f3f55ee082d8b9d98c822b8e9c06f');
+ assert.equal(a.byteBudget,22917964);
  assert.deepEqual(a.structures,[{id:'alveolar-acinus',label:'Alveoli'}]);
  assert.equal(a.preserveMaterials,true);
  const bytes=readFileSync(new URL('../public'+a.deliveryURL,import.meta.url));
