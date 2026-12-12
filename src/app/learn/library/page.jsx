@@ -1,4 +1,4 @@
-import InstituteLibrarySignIn from "@/components/learn/InstituteLibrarySignIn";
+import InstituteLibraryAccountLink from "@/components/learn/InstituteLibraryAccountLink";
 import { authReady } from "@/lib/auth/config.mjs";
 import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
@@ -38,7 +38,7 @@ export default function LearningLibraryPage() {
       <div className="learning-index-hero__inner"><div><p className="nas-kicker">Learning Library</p><h1>NaS Institute</h1></div>
         <div className="learning-index-hero__intro">
           <p>Explore lessons and study guides across the life sciences.</p>
-          <InstituteLibrarySignIn authEnabled={authReady()} />
+          <InstituteLibraryAccountLink authEnabled={authReady()} />
         </div>
       </div>
     </div></header>
