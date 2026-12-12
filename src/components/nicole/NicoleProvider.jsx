@@ -1,6 +1,6 @@
 "use client";
 import {createPortal} from 'react-dom';
-import {createContext,useContext,useEffect,useId,useRef,useState,useTransition} from 'react';
+import {createContext,useContext,useCallback,useEffect,useId,useLayoutEffect,useRef,useState,useTransition} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname,useRouter} from 'next/navigation';
@@ -36,6 +36,7 @@ export default function NicoleProvider({children}){
  const chat={owner:library.state.owner,messages:current?.messages||[]};
  function setChat(value,id){library.change(old=>{const existing=old.conversations.find(c=>c.id===id);const row={id,title:existing?.title||conversationTitle(value.messages.find(m=>m.role==='user')?.content),folderId:existing?.folderId||null,messages:value.messages,...(existing?.pinned?{pinned:true}:{}),...(existing?.manualTitle?{manualTitle:true}:{})};return {...old,conversations:[row,...old.conversations.filter(c=>c.id!==id)]};},id);}
  const [open,setOpen]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [draft,setDraft]=useState('');
+ const [reveal,setReveal]=useState(null);
  const [page,setPage]=useState(null);const [includePage,setIncludePage]=useState(false);
  const active=useRef(null);const sequence=useRef(0);const openingButton=useRef(null);const panel=useRef(null);const identity=useRef(null);
  const full=pathname==='/nicole';
@@ -48,7 +49,7 @@ export default function NicoleProvider({children}){
  identity.current=displayUserId;
  useEffect(()=>{
   if(member.status==='guest'||(member.userId&&chat.owner&&chat.owner!==member.userId)){
-   active.current?.abort();active.current=null;sequence.current++;setBusy(false);setError('');setEntryError('');setDraft('');setOpen(false);setSidebar(false);setSearchOpen(false);setSearchQuery('');
+   active.current?.abort();active.current=null;sequence.current++;setBusy(false);setReveal(null);setError('');setEntryError('');setDraft('');setOpen(false);setSidebar(false);setSearchOpen(false);setSearchQuery('');
   }
  },[member.status,member.userId,chat.owner]);
  useEffect(()=>{
@@ -72,7 +73,7 @@ export default function NicoleProvider({children}){
  function openPanel(event){openingButton.current=event?.currentTarget;setOpen(true);}
  function closePanel(){setOpen(false);openingButton.current?.focus();}
  function stop(){sequence.current++;active.current?.abort();active.current=null;setBusy(false);setError('Response stopped. You can send another question.');}
- function newChat(){sequence.current++;active.current?.abort();active.current=null;setBusy(false);library.select(null);setDraft('');setError('');setSidebar(false);}
+ function newChat(){sequence.current++;active.current?.abort();active.current=null;setBusy(false);library.select(null);setReveal(null);setDraft('');setError('');setSidebar(false);}
  async function send(question,{expand=false}={}){
   question=question.trim();
   if(!question||busy||active.current||openingChat)return;
@@ -100,6 +101,7 @@ export default function NicoleProvider({children}){
    if(generation===sequence.current&&identity.current===owner){
     const text=expand&&answer.destination?answer.text.replace(/^Opening /,'You can open '):answer.text;
     setChat({owner,messages:[...pending,{role:'assistant',content:text}]},conversationId);
+    setReveal({id:conversationId,index:pending.length});
     if(!expand&&answer.destination?.startsWith('/')&&!answer.destination.startsWith('//')&&!answer.destination.includes('\\')){setOpen(false);router.push(answer.destination);}
     if(answer.truncated)setError('This response reached its length limit. Ask Nicole to continue for more detail.');
    }
@@ -115,7 +117,7 @@ export default function NicoleProvider({children}){
   try{const id=crypto.randomUUID();const row=branchConversation(current,index,id);library.change(old=>({...old,conversations:[row,...old.conversations]}),id);setDraft('');setError('');}catch(e){setError(e.message);}
  }
  const visibleLibrary=chat.owner===displayUserId?library:{...library,state:{owner:null,library:emptyLibrary(),activeId:null,ready:false},profile:null,status:''};
- const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===displayUserId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===displayUserId?chat.messages:[],open,busy,error,entryError,openingChat,draft,setDraft,page,includePage,setIncludePage,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
+ const value={library:visibleLibrary,sidebar,setSidebar,collapsed,narrow,toggleSidebar:()=>narrow?setSidebar(v=>!v):setCollapsed(v=>!v),closeSidebar:()=>narrow?setSidebar(false):setCollapsed(true),searchOpen,setSearchOpen,searchQuery,setSearchQuery,branch,current:chat.owner===displayUserId?current:null,selectConversation:id=>{if(busy)return;library.select(id);setReveal(null);setDraft('');setError('');setSidebar(false);setSearchOpen(false);setSearchQuery('');},messages:chat.owner===displayUserId?chat.messages:[],open,busy,error,entryError,openingChat,reveal,setReveal,draft,setDraft,page,includePage,setIncludePage,userId,loading:member.status==='loading'||Boolean(userId&&!library.state.ready),send,stop,newChat,openPanel,closePanel};
  return <Context.Provider value={value}>{children}{!full&&<button className="nicole-launcher" data-article-dock-visible={articleDocks.article?articleDocks.visible:undefined} inert={articleDocks.article&&!articleDocks.visible} aria-hidden={articleDocks.article&&!articleDocks.visible} aria-label="Ask Nicole" aria-expanded={open} aria-controls="nicole-panel" onClick={open?closePanel:openPanel}><Icon name="chat"/><span>Ask Nicole</span></button>}{open&&!full&&<aside id="nicole-panel" className="nicole-panel" aria-label="Nicole conversation" ref={panel}><ChatHeader panel/>{sidebar&&<Sidebar compact/>}<Conversation/><Composer/></aside>}{searchOpen&&<ConversationSearch/>}{openingChat&&!full&&<div className="nicole-route-loading" role="status"><span className="sr-only">Opening Nicole…</span></div>}</Context.Provider>;
 }
 function ChatHeader({panel=false}){
@@ -158,8 +160,9 @@ export function NicoleEntry({workspace = false}) {
  </section>;
 }
 function safeHref(value){return /^https:\/\//.test(value)||/^\/(?!\/)/.test(value)&&!value.includes('\\')?value:null;}
+const inlineMarkup=/(\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|`[^`\n]+`)/g;
 function Inline({text}){
- const parts=text.split(/(\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|`[^`\n]+`)/g);
+ const parts=text.split(inlineMarkup);
  return parts.map((part,i)=>{const link=part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);if(link){const href=safeHref(link[2]);return href?<a href={href} rel="noreferrer" key={i}>{link[1]}</a>:link[1];}if(part.startsWith('**')&&part.endsWith('**'))return <strong key={i}>{part.slice(2,-2)}</strong>;if(part.startsWith('`')&&part.endsWith('`'))return <code key={i}>{part.slice(1,-1)}</code>;return part;});
 }
 function VideoPlayers({text}) {
@@ -170,11 +173,65 @@ function VideoPlayers({text}) {
   ? <iframe key={id} title={label} className="nicole-video" src={'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1'} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/>
   : <button className="nicole-video-play" type="button" key={id} onClick={()=>setPlaying(id)}>Play {label}</button>);
 }
-function Answer({text}){return <div className="nicole-answer">{text.split(/\n\s*\n/).map((paragraph,i)=>{if(/^#{1,4} /.test(paragraph))return <h3 key={i}><Inline text={paragraph.replace(/^#{1,4} /,'')}/></h3>;const lines=paragraph.split('\n');if(lines.every(line=>/^[-*] /.test(line)))return <ul key={i}>{lines.map((line,j)=><li key={j}><Inline text={line.slice(2)}/></li>)}</ul>;return <p key={i}><Inline text={paragraph}/></p>;})}<VideoPlayers text={text}/></div>}
+function Answer({text,progressive=false}){return <div className="nicole-answer">{text.split(/\n\s*\n/).map((paragraph,i)=>{if(/^#{1,4} /.test(paragraph))return <h3 key={i}><Inline text={paragraph.replace(/^#{1,4} /,'')}/></h3>;const lines=paragraph.split('\n');if(lines.every(line=>/^[-*] /.test(line)))return <ul key={i}>{lines.map((line,j)=><li key={j}><Inline text={line.slice(2)}/></li>)}</ul>;return <p key={i}><Inline text={paragraph}/></p>;})}{!progressive&&<VideoPlayers text={text}/>}</div>}
+function RevealedReply({text, reveal, setReveal, follow}) {
+ const [visible,setVisible]=useState('');
+ // The server verifies the complete answer first. Reveal inline markup atomically.
+ useLayoutEffect(()=>{
+  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const chunks=text.split(inlineMarkup).flatMap((part,i)=>i%2?[part]:(part.match(/\s+|\S+/g)||[]));
+  let frame;
+  function finish(){
+   cancelAnimationFrame(frame);
+   setReveal(current=>current===reveal?null:current);
+  }
+  if(preference.matches||chunks.length<8){finish();return;}
+  preference.addEventListener('change',finish);
+  const duration=Math.min(4400,Math.max(600,chunks.length*18));
+  const start=performance.now();
+  let last=0;
+  function show(now){
+   const count=Math.min(chunks.length,Math.max(6,Math.ceil(Math.floor((now-start)/42)*42*chunks.length/duration)));
+   if(count>=chunks.length){finish();return;}
+   if(count!==last){last=count;setVisible(chunks.slice(0,count).join(''));}
+   frame=requestAnimationFrame(show);
+  }
+  show(start);
+  return()=>{cancelAnimationFrame(frame);preference.removeEventListener('change',finish);};
+ },[text,reveal,setReveal]);
+ useLayoutEffect(()=>{follow();},[visible,follow]);
+ return <div className="nicole-revealing" aria-hidden="true" inert><Answer text={visible} progressive/></div>;
+}
+
 function Conversation(){
- const chat=useContext(Context);const log=useRef(null);
- useEffect(()=>{log.current?.scrollTo({top:log.current.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},[chat.messages,chat.busy]);
- return <div className="nicole-conversation" ref={log}>{chat.messages.length?<div className="nicole-messages" role="log" aria-label="Conversation with Nicole" aria-live="polite">{chat.messages.map((message,i)=><article key={i} className={`nicole-message nicole-message--${message.role}`}>{message.role==='assistant'?<><Answer text={message.content}/><ResponseActions message={message} index={i}/></>:<p>{message.content}</p>}</article>)}{chat.busy&&<div className="nicole-thinking" role="status"><span/><span/><span/><span className="sr-only">Nicole is thinking…</span></div>}</div>:<div className="nicole-empty"><span className="nicole-empty__eyebrow">A little curiosity goes a long way.</span><h1>What would you like<br/>to explore?</h1><p>Connect an idea. Understand a mechanism.<br/>Follow the evidence.</p><div className="nicole-suggestions">{prompts.map((text,i)=><button key={text} disabled={chat.busy||chat.loading} onClick={()=>chat.send(questions[i])}>{text}</button>)}</div></div>}</div>;
+ const chat=useContext(Context);
+ const log=useRef(null),stickToBottom=useRef(true),lastChat=useRef(null);
+ const id=chat.current?.id;
+ const follow=useCallback(()=>{
+  const node=log.current;
+  if(node&&stickToBottom.current)node.scrollTop=node.scrollHeight;
+ },[]);
+ function keepPosition(){
+  const node=log.current;
+  stickToBottom.current=node.scrollHeight-node.clientHeight-node.scrollTop<56;
+ }
+ useLayoutEffect(()=>{
+  if(id!==lastChat.current||chat.messages.at(-1)?.role==='user')stickToBottom.current=true;
+  lastChat.current=id;
+  follow();
+ },[id,chat.messages,chat.busy,chat.reveal,follow]);
+ return <div className="nicole-conversation" ref={log} onScroll={keepPosition}>{chat.messages.length?<div className="nicole-messages" role="log" aria-label="Conversation with Nicole" aria-live="polite">
+  {chat.messages.map((message,i)=>{
+   const revealing=message.role==='assistant'&&chat.reveal?.id===id&&chat.reveal?.index===i;
+   return <article key={i} className={`nicole-message nicole-message--${message.role}`}>
+    {message.role==='assistant' ? revealing
+     ? <RevealedReply text={message.content} reveal={chat.reveal} setReveal={chat.setReveal} follow={follow}/>
+     : <><Answer text={message.content}/><ResponseActions message={message} index={i}/></>
+     : <p>{message.content}</p>}
+   </article>;
+  })}
+  {chat.busy&&<div className="nicole-thinking" role="status"><span/><span/><span/><span className="sr-only">Nicole is thinking…</span></div>}
+ </div>:<div className="nicole-empty"><span className="nicole-empty__eyebrow">A little curiosity goes a long way.</span><h1>What would you like<br/>to explore?</h1><p>Connect an idea. Understand a mechanism.<br/>Follow the evidence.</p><div className="nicole-suggestions">{prompts.map((text,i)=><button key={text} disabled={chat.busy||chat.loading} onClick={()=>chat.send(questions[i])}>{text}</button>)}</div></div>}</div>;
 }
 function Composer(){
  const chat=useContext(Context);const id=useId();

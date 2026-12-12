@@ -189,6 +189,10 @@
 @media(max-width:600px){.nas-navbar--nicole .nas-nav-admin{display:none}}
 @media(max-width:480px){.nas-navbar--nicole .nas-nav-workspace{display:none}}
 
+.nicole-revealing{animation:nicole-reply-in .28s ease-out both}
+@keyframes nicole-reply-in{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.nicole-revealing{animation:none}}
+
 .nicole-route-loading{position:fixed;inset:0;z-index:2147483647;background:#000}
 
 /* Full-page Nicole owns its shell; the public site navigation is not mounted. */
