@@ -1,0 +1,23 @@
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { Box3, Group, Vector3 } from "three";
+import { indexScene } from "./selection.mjs";
+
+export function disposeModel(root) {
+ const geometries = new Set(), materials = new Set(), textures = new Set();
+ root.traverse(node => {
+  if (node.geometry) geometries.add(node.geometry);
+  for (const material of [node.material].flat().filter(Boolean)) {
+   materials.add(material);
+   for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+  }
+ });
+ textures.forEach(item => item.dispose()); materials.forEach(item => item.dispose()); geometries.forEach(item => item.dispose());
+}
+export async function parseModel(bytes, asset) {
+ const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
+ const root=new Group();root.name=asset.id;
+ const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
+ const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);
+ try{indexScene(root,asset.structures);return root;}catch(error){disposeModel(root);throw error;}
+}

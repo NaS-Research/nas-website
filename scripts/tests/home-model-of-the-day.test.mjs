@@ -18,7 +18,11 @@ test("every eligible model appears once per cycle and is available in public Ana
   assert.equal(new Set(days).size, HOME_MODEL_ROSTER.length);
   assert.equal(modelAt(Date.UTC(2026, 11, 12 + days.length, 12)), days[0]);
   for (const model of HOME_MODEL_ROSTER) {
-    assert.ok(PUBLIC_STUDIO_ORGANS.some((entry) => entry.id === model.id && entry.publicationApproved));
+    const studioEntry = PUBLIC_STUDIO_ORGANS.find((entry) => entry.id === model.id && entry.publicationApproved);
+    assert.ok(studioEntry);
+    assert.equal(model.asset.deliveryURL, studioEntry.deliveryURL);
+    assert.equal(model.asset.sourceSHA256, studioEntry.sourceSHA256);
+    assert.deepEqual(model.asset.structures, studioEntry.structures);
     assert.match(model.image, /^\//);
     assert.ok(model.description && model.alt);
   }

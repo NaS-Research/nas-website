@@ -15,5 +15,12 @@ export const HOME_MODEL_ROSTER = stills.flatMap(([id, image, alt]) => {
   const still = image ?? model?.thumbnailURL;
   if (!model?.publicationApproved || !still) return [];
 
-  return [{ id, title: model.label, description: model.studioInfo.description, image: still, alt }];
+  const { label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
+    byteBudget, structures, preserveMaterials, viewProfile, rights } = model;
+  const asset = {
+    id, label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
+    byteBudget, structures, preserveMaterials, viewProfile,
+    rights: { publicWebsiteUseAuthorized: rights.publicWebsiteUseAuthorized },
+  };
+  return [{ id, title: label, description: model.studioInfo.description, image: still, alt, asset }];
 });
