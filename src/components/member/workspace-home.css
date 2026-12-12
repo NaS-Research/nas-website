@@ -20,17 +20,17 @@
 .workspace-nicole-hero {
   max-width: 760px;
   margin-inline: auto;
-  padding-block: clamp(2rem, 6vw, 6rem) clamp(2rem, 6.5vw, 6.25rem);
+  padding-block: clamp(2rem, min(6.5vw, 12svh), 6.5rem) clamp(2rem, 6.5vw, 6.25rem);
 }
 
 @media (max-width: 650px) {
   .workspace-nicole-hero {
-    padding-block: clamp(1rem, 5vw, 1.75rem) clamp(1rem, 6vw, 2rem);
+    padding-block: clamp(1.125rem, 5.5vw, 2rem) clamp(1rem, 6vw, 2rem);
   }
 }
 
 .member-home--personal .workspace-welcome {
-  padding: 0 0 18px;
+  padding: 0 0 20px;
   text-align: center;
 }
 
@@ -38,7 +38,7 @@
   max-width: 36ch;
   margin: 0 auto;
   color: #cec9c0;
-  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  font-size: clamp(1.125rem, 1.8vw, 1.625rem);
   font-weight: 450;
   letter-spacing: -.018em;
   line-height: 1.32;
@@ -53,9 +53,9 @@
 .member-home--personal .nicole-entry form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: clamp(10px, 1.25vw, 12px) clamp(12px, 1.4vw, 18px);
   border: 1px solid #38352f;
   border-radius: 18px;
   background: #171614;
@@ -68,11 +68,18 @@
 }
 
 .member-home--personal .nicole-entry textarea {
-  height: 62px;
+  height: clamp(72px, 11svh, 86px);
   min-height: 0;
-  padding: 10px 10px 10px 13px;
+  padding: 5px 4px 5px 0;
   font-size: 1rem;
   line-height: 1.32;
+  overflow-y: auto;
+}
+
+@media (max-width: 650px) {
+  .member-home--personal .nicole-entry textarea {
+    height: clamp(60px, 8svh, 68px);
+  }
 }
 
 .member-home--personal .nicole-entry textarea::placeholder {
@@ -99,7 +106,7 @@
 .member-home--personal .nicole-entry .nicole-suggestions {
   justify-content: center;
   gap: 8px;
-  margin-top: clamp(16px, 3.5vw, 26px);
+  margin-top: clamp(18px, 4vw, 30px);
 }
 
 @media (max-width: 480px) {
