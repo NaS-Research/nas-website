@@ -1,5 +1,3 @@
-import InstituteLibraryAccountLink from "@/components/learn/InstituteLibraryAccountLink";
-import { authReady } from "@/lib/auth/config.mjs";
 import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
 import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
@@ -16,12 +14,9 @@ export const metadata = {
 export default function LearningLibraryPage() {
   return <div className="nas-page learning-catalog-page">
     <header className="learning-index-hero">
-      <div className="nas-shell learning-index-hero__inner">
-        <div>
-          <p className="nas-kicker">NaS Institute</p>
-          <h1>Learning Library</h1>
-        </div>
-        <InstituteLibraryAccountLink authEnabled={authReady()} />
+      <div className="nas-shell">
+        <p className="nas-kicker">NaS Institute</p>
+        <h1>Learning Library</h1>
       </div>
     </header>
     <div className="nas-shell">

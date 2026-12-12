@@ -3,8 +3,6 @@
   color: var(--nas-gold-light);
   font-size: clamp(2.7rem, 7vw, 5.75rem);
 }
-.learning-catalog-page .learning-index-hero__inner { align-items: end; }
-.learning-catalog-page .institute-library-account-link { min-height: 44px; margin-bottom: .35rem; }
 .learning-catalog-page .learning-library { padding-block: 0 2.25rem; }
 .learning-catalog-page .learner-search__field {
   border-color: #626262;
@@ -62,7 +60,6 @@
 .learning-module-link:hover { background: #19130d; border-color: var(--nas-gold); }
 .learning-catalog-page > .site-closing { --footer-blend-height: clamp(2rem, 3vw, 3rem); }
 @media (max-width: 630px) {
-  .learning-catalog-page .learning-index-hero__inner { gap: 1rem; }
   .learning-module-link { grid-template-columns: minmax(0, 1fr) auto; }
   .learning-module-cover { grid-column: 1 / -1; }
 }
