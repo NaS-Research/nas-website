@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { orderLearningEntries } from "@/lib/learningCatalogOrder.mjs";
 
 const pageSize = 12;
-const formats = ["Module", "Study guide", "Knowledge review"];
+const formatOrder = ["Module", "Study guide", "Knowledge review"];
 const emptyFilters = { query: "", subject: "", type: "" };
 const filterKeys = { query: "q", subject: "subject", type: "type" };
 
@@ -13,6 +13,7 @@ export default function LearningCatalog({ entries }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [limit, setLimit] = useState(pageSize);
   const subjects = useMemo(() => [...new Set(entries.map(entry => entry.subject))].sort(), [entries]);
+  const formats = useMemo(() => formatOrder.filter(format => entries.some(entry => entry.type === format)), [entries]);
   const results = useMemo(() => orderLearningEntries(entries, filters), [entries, filters]);
   const { query, subject, type } = filters;
 
@@ -31,7 +32,7 @@ export default function LearningCatalog({ entries }) {
     restoreFilters();
     window.addEventListener("popstate", restoreFilters);
     return () => window.removeEventListener("popstate", restoreFilters);
-  }, [subjects]);
+  }, [subjects, formats]);
 
   function applyFilters(nextFilters) {
     setFilters(nextFilters);
@@ -50,7 +51,7 @@ export default function LearningCatalog({ entries }) {
   return <section className="learning-library" aria-label="Learning catalog">
     <div className="learning-toolbar">
       <label className="learning-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search the library</span>
-        <input type="search" placeholder="Search topics, modules, and guides" value={query} onChange={event => applyFilters({ ...filters, query: event.target.value })} />
+        <input type="search" placeholder="Search topics and study guides" value={query} onChange={event => applyFilters({ ...filters, query: event.target.value })} />
       </label>
       <label className="learning-filter"><span className="sr-only">Subject</span><select value={subject} onChange={event => applyFilters({ ...filters, subject: event.target.value })}><option value="">All subjects</option>{subjects.map(name => <option key={name}>{name}</option>)}</select></label>
       <label className="learning-filter"><span className="sr-only">Content type</span><select value={type} onChange={event => applyFilters({ ...filters, type: event.target.value })}><option value="">All formats</option>{formats.map(format => <option key={format}>{format}</option>)}</select></label>

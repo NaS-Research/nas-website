@@ -24,9 +24,9 @@ test("private, unlisted, noindex and draft data cannot enter",()=>{
 test("rejects unsafe and nonpublic paths",()=>{for(const href of ["//example.com","https://x.test","javascript:alert(1)","/preview/test","/studio/anatomy","/account/admin","/api/auth","/research/../preview/a","/research/%2e%2e/a","/research/a\\b"])assert.equal(safeSearchHref(href),false,href);});
 test("response projection does not expose index internals",()=>assert.deepEqual(Object.keys(searchPublicIndex(index,"brain")[0]).sort(),["category","description","href","title"]));
 test("limit is bounded",()=>assert.ok(searchPublicIndex(index,"brain",100).length<=30));
-test("real catalog contains research, product, modules, guides, models and drug pages",()=>{
+test("real catalog contains research, products, guides, models and drug pages",()=>{
  for(const href of ["/research","/products#denials","/learn/anatomy","/learn/library","/learn/pharmacy/drugs/metformin"])assert.ok(publicSearchIndex.some(row=>row.href===href),href);
- assert.ok(publicSearchIndex.some(row=>row.href.startsWith("/learn/pharmacy/modules/")));
+ assert.ok(publicSearchIndex.every(row=>!row.href.startsWith("/learn/pharmacy/modules/")));
  assert.ok(searchPublicIndex(publicSearchIndex,"clinvar").some(row=>row.href.startsWith("/research/")));
 });
 test("real catalog never exposes Anatomy preview, Studio, auth, drafts, model bytes or records",()=>{
@@ -38,8 +38,8 @@ test("legacy Human Atlas searches lead to Anatomy Studio",()=>{
  assert.equal(searchPublicIndex(publicSearchIndex,"human atlas")[0]?.href,"/learn/anatomy");
  assert.ok(publicSearchIndex.every(row=>row.href!=="/learn/pharmacy/atlas"));
 });
-test("known module and drug queries return relevant real links",()=>{
- assert.ok(searchPublicIndex(publicSearchIndex,"acid base").some(row=>/acid-base/.test(row.href)));
+test("known guide and drug queries return relevant real links",()=>{
+ assert.ok(searchPublicIndex(publicSearchIndex,"drug formulations").some(row=>row.href==="/learn/pharmacy/drug-formulations-and-routes"));
  assert.ok(searchPublicIndex(publicSearchIndex,"metformin").some(row=>/drugs\/metformin$/.test(row.href)));
 });
 test("API limits long queries and has no-store/noindex headers",async()=>{

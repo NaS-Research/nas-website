@@ -9,6 +9,7 @@ import ModuleContents from "@/components/learn/ModuleContents";
 import AutoimmuneFoundationsVisual from "@/components/learn/AutoimmuneFoundationsVisual";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { adminSession } from "@/lib/auth/admin";
 import Footer from "@/components/Footer";
 import PharmacyAssessment from "@/components/learn/PharmacyAssessment";
 import FluidElectrolyteVisual from "@/components/learn/FluidElectrolyteVisual";
@@ -361,23 +362,12 @@ const pharmacyCalculationVisuals = {
   "pharmacy-milliequivalent-calculations": PharmacyMilliequivalentVisual,
 };
 
-export function generateStaticParams() {
-  return pharmacyModules.map((module) => ({ slug: module.slug }));
-}
-
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const module = getPharmacyModule(slug);
-  if (!module) return {};
-  return {
-    title: `${module.title} | NaS Learn`,
-    description: module.description,
-    alternates: { canonical: `/learn/pharmacy/modules/${module.slug}` },
-    openGraph: { url: `/learn/pharmacy/modules/${module.slug}`, siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
-  };
-}
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Archived module | NaS Admin", robots: { index: false, follow: false } };
 
 export default async function PharmacyModulePage({ params }) {
+  const { isAdmin } = await adminSession();
+  if (!isAdmin) notFound();
   const { slug } = await params;
   const module = getPharmacyModule(slug);
   if (!module) notFound();
@@ -397,7 +387,7 @@ export default async function PharmacyModulePage({ params }) {
     <div className="nas-page pharmacy-module-page">
       <header className="pharmacy-module-hero">
         <div className="nas-shell">
-          <Link href="/learn/library" className="learning-back">← Learning library</Link>
+          <Link href="/account/admin/modules" className="learning-back">← Module archive</Link>
           <div className="pharmacy-module-hero__meta"><span>Module {module.number}</span><span>{module.submodules.length} lessons</span></div>
           <h1>{module.title}</h1>
           <p>{module.description}</p>

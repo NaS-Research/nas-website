@@ -6,7 +6,6 @@ import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import {publicationArtwork} from '@/data/publicationArtwork';
 import {learningVideos, videoWatchUrl} from '@/data/learningVideos';
-import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
 import {resumablePharmacyPractice} from '@/lib/member/practice.mjs';
 import WorkspaceDiscovery from './WorkspaceDiscovery';
@@ -41,7 +40,7 @@ export default function MemberHome({initialTab='In progress',displayName='',acco
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} learningIndex={learningIndex}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume}/>
   <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
   {openCollections && <WorkspaceCollections key={initialTab} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
@@ -59,16 +58,6 @@ function moduleDetail(row) {
  return `${count} of ${sections.length} sections visited`;
 }
 
-const suggestedModules = [
- '/learn/pharmacy/modules/asthma',
- '/learn/pharmacy/modules/heart-failure-pathophysiology',
- '/learn/pharmacy/modules/triazole-antifungal-pharmacology',
-];
-const moduleCovers = {
- asthma: STUDIO_LIBRARY_THUMBNAILS.lungs,
- 'heart-failure-pathophysiology': STUDIO_LIBRARY_THUMBNAILS['internal-heart-cutaway'],
- 'chronic-heart-failure-pharmacotherapy': STUDIO_LIBRARY_THUMBNAILS.heart,
-};
 const featuredReading = [
  {path:'/research/blood-brain-barrier-prediction-audit', title:'Testing the limits of blood-brain barrier prediction', type:'article', detail:'Research article'},
  {path:'/research/pam50-technical-repeatability', title:'PAM50 technical repeatability', type:'paper', detail:'Research paper'},
@@ -84,7 +73,6 @@ const watch = learningVideos.filter(video => Object.hasOwn(watchCovers, video.id
 }));
 
 const editorialCoverSizes = {
- modules: '(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw',
  reading: '(max-width:859px) 34vw, 20vw',
  watch: '(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw',
 };
@@ -107,16 +95,7 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows,
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, learningIndex = []}) {
- const savedModules = member.items.filter(row => row.item.type === 'module' && (row.saved || canResumeLesson(row))).slice(0,3)
-  .map(row => ({path:row.path, href:canResumeLesson(row) ? resumePath(row) : row.path, title:row.item.title, type:row.item.type, detail:moduleDetail(row)}));
- const suggestions = suggestedModules.flatMap(path => {
-  if (savedModules.some(row => row.path === path)) return [];
-  const module = learningIndex.find(record => record.href === path);
-  return module ? [{path, href:path, title:module.title, type:'module', detail:'Suggested module'}] : [];
- });
- const modules = [...savedModules, ...suggestions].slice(0,3)
-  .map(row => ({...row, cover:moduleCovers[row.path.split('/').at(-1)]}));
+function WorkspacePersonalLibrary({member, lists, resume}) {
  const reading = lists.saved.filter(row => row.path.startsWith('/research/') && ['article','paper'].includes(row.item.type)).slice(0,2)
   .map(row => ({path:row.path, href:row.path, title:row.item.title, type:row.item.type,
    detail:row.item.type === 'paper' ? 'Paper · Saved' : 'Article · Saved'}));
@@ -135,8 +114,6 @@ function WorkspacePersonalLibrary({member, lists, resume, learningIndex = []}) {
     </p>}
   </section>
   {ready && <>
-   <EditorialRows id="workspace-modules" layout="modules" title="Modules" browse={savedModules.length ? (resume ? myLearning : savedLearning) : '/learn/library'}
-    browseLabel={savedModules.length ? 'My Learning' : 'Browse modules'} rows={modules} empty="Start or save a module to find it here."/>
    <EditorialRows id="workspace-reading-list" layout="reading" title={reading.length ? "Reading list" : "From the research library"}
     browse={reading.length ? savedLearning : '/research'} browseLabel={reading.length ? 'All saved' : 'Browse research'}
     rows={reading.length ? reading : featuredReading.map(row => ({...row, href:row.path}))}/>

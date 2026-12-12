@@ -2,7 +2,6 @@ import InstituteLibraryAccountLink from "@/components/learn/InstituteLibraryAcco
 import { authReady } from "@/lib/auth/config.mjs";
 import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
-import { pharmacyModules } from "@/data/pharmacyModules";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
 import learningCatalogMetadata from "@/data/learningCatalogMetadata.json";
 import { pharmacyCumulativeReview } from "@/data/pharmacyCumulativeReview";
@@ -22,11 +21,6 @@ export default function LearningLibraryPage() {
       subject: "Across pharmacy", topics: ["Pharmacy", "Clinical reasoning", "Calculations", "Cumulative review"],
       type: "Knowledge review", detail: `${pharmacyCumulativeReview.length} questions · 10 per attempt`, href: "/learn/pharmacy/review",
     },
-    ...pharmacyModules.map(module => ({
-      title: module.title, description: module.description, subject: module.area || "Foundations",
-      topics: module.topics || [], type: "Module", detail: `${module.submodules.length} lessons`,
-      href: `/learn/pharmacy/modules/${module.slug}`,
-    })),
     ...pharmacyLessons.map(lesson => ({
       title: lesson.title, description: lesson.description, subject: lesson.collection,
       topics: [], type: "Study guide", detail: lesson.readTime,

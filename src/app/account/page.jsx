@@ -16,7 +16,7 @@ export default async function AccountPage({searchParams}){
  const {tab}=await searchParams;
  const collectionTabs = { 'in-progress':'In progress', saved:'Saved', notes:'Notes', history:'History' };
  const collectionTab = typeof tab === 'string' && Object.hasOwn(collectionTabs, tab) ? collectionTabs[tab] : undefined;
- const practiceQuestions = collectionTab ? (await import('@/data/pharmacyCumulativeReview')).pharmacyCumulativeReview : null;
+ const practiceQuestions = collectionTab ? (await import('@/data/pharmacyCumulativeReview')).pharmacyCumulativeReview.map(({ reviewHref, ...question }) => question) : null;
  return (
   <>
    <MemberHome displayName={memberFirstName(user)} initialTab={collectionTab}

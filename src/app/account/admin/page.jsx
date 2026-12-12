@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {redirect,notFound} from 'next/navigation';
 import {adminSession} from '@/lib/auth/admin';
 import ActivityConsole from '@/components/admin/ActivityConsole';
@@ -9,5 +10,8 @@ export default async function AdminPage(){
  const session=await adminSession();
  if(!session.user)redirect('/login');
  if(!session.isAdmin)notFound();
- return <ActivityConsole/>;
+ return <>
+  <div className="nas-shell"><Link href="/account/admin/modules">Module archive ↗</Link></div>
+  <ActivityConsole/>
+ </>;
 }

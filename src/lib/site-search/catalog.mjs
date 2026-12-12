@@ -1,5 +1,4 @@
 import {researchItems} from "../../data/researchLibrary.js";
-import {pharmacyModules} from "../../data/pharmacyModules.js";
 import {coreDrugs} from "../../data/drugLibrary.js";
 import {pharmacyLessons} from "../../data/pharmacyLearning.js";
 import {createSearchIndex, publicRecord} from "./engine.mjs";
@@ -11,7 +10,7 @@ const pages = [
   {href:"/research/areas",title:"Research areas",category:"Research",description:"Explore the scientific areas studied at NaS."},
   {href:"/products",title:"Products",category:"Products",description:"Tools for research and healthcare, including NaS Denials."},
   {href:"/products#denials",title:"NaS Denials",category:"Products",description:"An evidence-linked workbench in development for specialty denial cases and human-reviewed appeals.",keywords:["hospital billing","insurance","healthcare operations"]},
-  {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find focused modules and study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","learning modules","biology","life sciences","pharmacy"]},
+  {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},
   {href:"/learn/anatomy",title:"Anatomy Studio",category:"Models",description:"Explore organ models and selected anatomical landmarks in an interactive viewer.",keywords:["anatomy","human atlas","biobank","organs","biological models","heart","brain"]},
   {href:"/learn/resources#interactive-library",title:"Interactive Library",category:"Learning",description:"Preview visual learning experiences in cardiac conduction, receptor action, and DNA.",keywords:["interactive modules","agonist antagonist","activate block","electrical system","models"]},
   {href:"/learn/pharmacy/drugs",title:"Drug Library",category:"Learning",description:"Explore medicines, mechanisms, uses, and safety.",keywords:["pharmacology","receptors"]},
@@ -28,10 +27,6 @@ export const publicSearchIndex = createSearchIndex([
   ...researchItems.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
     href:"/research/"+item.slug,title:item.title,category:item.type,description:item.abstract || "",
     keywords:[item.area,"research"],
-  })),
-  ...pharmacyModules.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
-    href:"/learn/pharmacy/modules/"+item.slug,title:item.title,category:"Learning modules",description:item.description,
-    keywords:[item.area,...(item.topics || [])],
   })),
   ...coreDrugs.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
     href:"/learn/pharmacy/drugs/"+item.slug,title:item.generic,category:"Drug Library",

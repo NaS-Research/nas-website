@@ -193,7 +193,10 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
           {showLogin && !isAccountPreview && <Link href="/login" className="nas-nav-login">Log in</Link>}
           {isAccountPreview ? <WorkspaceAccountSlot /> : signedIn && (
             <AccountDisclosure initials={member.accountInitials} menuOpen={menuOpen}>
-              {member.role === "admin" && <Link href="/account/admin">Admin activity ↗</Link>}
+              {member.role === "admin" && <>
+                <Link href="/account/admin">Admin activity ↗</Link>
+                <Link href="/account/admin/modules">Module archive</Link>
+              </>}
               {passwordResetEnabled && <Link href="/login?mode=reset">Reset password</Link>}
               <form action={signOut}><button type="submit">Log out</button></form>
             </AccountDisclosure>

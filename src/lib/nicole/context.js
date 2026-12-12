@@ -1,7 +1,6 @@
 import 'server-only';
 import {researchItems} from '@/data/researchLibrary';
 import {researchProjects} from '@/data/researchProjects';
-import {pharmacyModules} from '@/data/pharmacyModules';
 import {pharmacyLessons} from '@/data/pharmacyLearning';
 import {learningVideos,videoWatchUrl} from '@/data/learningVideos';
 import {getLatestLearningVideos} from '@/lib/learningVideoFeed';
@@ -19,7 +18,7 @@ function passages(value){
  return fields.flatMap(key=>passages(value[key]));
 }
 const bodies=new Map();
-for(const [prefix,collection] of [['/research/',researchItems],['/learn/pharmacy/modules/',pharmacyModules],['/learn/pharmacy/',pharmacyLessons]]){
+for(const [prefix,collection] of [['/research/',researchItems],['/learn/pharmacy/',pharmacyLessons]]){
  for(const item of collection.filter(publicRecord))bodies.set(prefix+item.slug,passages(item));
 }
 const pages=[

@@ -145,7 +145,6 @@
 .workspace-editorial__row:hover strong { color: #dec9a5; }
 .workspace-editorial a:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
 
-.workspace-editorial--modules .workspace-art,
 .workspace-editorial--reading .workspace-art {
   aspect-ratio: 1;
 }
@@ -232,7 +231,6 @@
 }
 
 @media (min-width: 1024px) {
-  .workspace-editorial--modules .workspace-editorial__items,
   .workspace-editorial--watch .workspace-editorial__items {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

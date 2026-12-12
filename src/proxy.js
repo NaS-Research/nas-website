@@ -15,6 +15,7 @@ export async function proxy(request) {
   await client.auth.getUser();
  }
  response.headers.set('Cache-Control','private, no-store');
+ if (request.nextUrl.pathname.startsWith('/learn/pharmacy/modules/')) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/account/:path*','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/account/:path*','/learn/pharmacy/modules/:path*','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};

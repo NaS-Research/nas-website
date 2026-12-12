@@ -19,12 +19,12 @@ export default function PharmacyReviewPage() {
           <Link href="/learn/library" className="learning-back">← Learning library</Link>
           <p className="nas-kicker">Cumulative review</p>
           <h1>Bring the systems together.</h1>
-          <p>Connect mechanisms, monitoring, patient counseling, calculations, and clinical cases. Each attempt draws 10 questions from a 30-question review bank. Module practice remains available within each topic.</p>
+          <p>Connect mechanisms, monitoring, patient counseling, calculations, and clinical cases. Each attempt draws 10 questions from a 30-question review bank.</p>
           <div><span>{pharmacyCumulativeReview.length} questions in rotation</span><span>10 per attempt</span><span>Reasoning shown after submission</span></div>
         </div>
       </header>
       <div data-page-main className="nas-shell pharmacy-review-main">
-        <PharmacyAssessment questions={pharmacyCumulativeReview} questionCount={PHARMACY_PRACTICE.questionCount} randomize moduleId={PHARMACY_PRACTICE.assessmentId} bankLabel="the combined review bank" />
+        <PharmacyAssessment questions={pharmacyCumulativeReview.map(({ reviewHref, ...question }) => question)} questionCount={PHARMACY_PRACTICE.questionCount} randomize moduleId={PHARMACY_PRACTICE.assessmentId} bankLabel="the combined review bank" />
         <aside className="lesson-disclaimer"><strong>Educational use only</strong><p>This review supports learning and does not replace current prescribing information, institutional policy, clinical guidelines, or professional judgment.</p></aside>
       </div>
       <Footer />

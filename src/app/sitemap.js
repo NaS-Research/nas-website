@@ -1,7 +1,6 @@
 import { researchItems } from "@/data/researchLibrary";
 import { researchProjects } from "@/data/researchProjects";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
-import { pharmacyModules } from "@/data/pharmacyModules";
 import { coreDrugs } from "@/data/drugLibrary";
 
 const baseUrl = "https://nasresearch.bio";
@@ -46,12 +45,6 @@ export default function sitemap() {
     priority: 0.8,
   }));
 
-  const modulePages = pharmacyModules.map((module) => ({
-    url: `${baseUrl}/learn/pharmacy/modules/${module.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.82,
-  }));
-
   const drugPages = coreDrugs.map((drug) => ({
     url: `${baseUrl}/learn/pharmacy/drugs/${drug.slug}`,
     changeFrequency: "monthly",
@@ -67,7 +60,6 @@ export default function sitemap() {
     ...projectPages,
     ...publicationPages,
     ...learningPages,
-    ...modulePages,
     ...drugPages,
   ];
 }

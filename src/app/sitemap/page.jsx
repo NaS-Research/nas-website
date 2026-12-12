@@ -4,7 +4,6 @@ import Link from "next/link";
 import { researchItems } from "@/data/researchLibrary";
 import { researchProjects } from "@/data/researchProjects";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
-import { pharmacyModules } from "@/data/pharmacyModules";
 import { coreDrugs } from "@/data/drugLibrary";
 
 export const metadata = completePageMetadata({
@@ -40,15 +39,10 @@ const groups = [
     links: [
       { label: "Learning resources", href: "/learn/resources", detail: "Connected educational guides across pharmacy and the life sciences" },
       { label: "Watch", href: "/learn/watch", detail: "Films on life sciences, pharmacology, and therapeutics" },
-      { label: "Learning Library", href: "/learn/library", detail: "Modules and study guides across the life sciences" },
+      { label: "Learning Library", href: "/learn/library", detail: "Study guides across the life sciences" },
       { label: "Anatomy Studio", href: "/learn/anatomy", detail: "Interactive organ and cell models with anatomical landmarks" },
       { label: "Drug Library", href: "/learn/pharmacy/drugs", detail: "Alphabetical medication profiles and current RxNorm search" },
       { label: "Knowledge Review", href: "/learn/pharmacy/review", detail: "Direct questions and patient cases across the full sequence" },
-      ...pharmacyModules.map((module) => ({
-        label: `${module.number}. ${module.title}`,
-        href: `/learn/pharmacy/modules/${module.slug}`,
-        detail: `${module.submodules.length} submodules · ${module.source}`,
-      })),
       ...coreDrugs.map((drug) => ({
         label: drug.generic.replace(/\b\w/g, (letter) => letter.toUpperCase()),
         href: `/learn/pharmacy/drugs/${drug.slug}`,
