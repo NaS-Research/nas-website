@@ -58,3 +58,9 @@ export const instituteSquareCovers = {
   "why-hyde-park": "/research/institute-covers/why-hyde-park.webp",
   "why-nas-exists": "/research/institute-covers/why-nas-exists.webp",
 };
+
+export const instituteSquareFilms = {
+  "ai-hospital-billing-evidence": "/research/institute-covers/ai-hospital-billing-evidence.mp4",
+  "building-the-next-stage-of-nas-computing": "/research/institute-covers/building-the-next-stage-of-nas-computing.mp4",
+  "clinvar-conflict-atlas": "/research/institute-covers/clinvar-conflict-atlas.mp4",
+};

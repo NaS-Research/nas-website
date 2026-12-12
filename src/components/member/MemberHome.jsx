@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useEffect, useRef, useState} from 'react';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
+import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
 import {learningVideos, videoWatchUrl} from '@/data/learningVideos';
 import {canResumeLesson, resumePath, workspaceLists} from '@/lib/member/presentation.mjs';
@@ -20,11 +21,11 @@ const explore = [
  {path:'/research/building-the-next-stage-of-nas-computing', title:'Building the next stage of NaS computing', label:'Inside NaS', description:'The infrastructure behind what comes next.'},
 ];
 function Arrow(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>}
-function Artwork({path, type, cover, sizes='(max-width: 650px) 90vw, 350px'}) {
+function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px'}) {
  const slug=path.startsWith('/research/')?path.split('/')[2]:null;
  const art=cover ? {src:cover} : publicationArtwork[slug];
  return <div className={`workspace-art${art?'':' workspace-art--symbol'}`} data-artwork={slug}>
-  {art?<Image src={art.coverPoster||art.src} alt="" fill sizes={sizes} style={{objectFit:art.contain||art.coverContain?'contain':'cover'}}/>:
+  {film ? <ArtworkFilm src={film} poster={cover}/> : art?<Image src={art.coverPoster||art.src} alt="" fill sizes={sizes} style={{objectFit:art.contain||art.coverContain?'contain':'cover'}}/>:
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
@@ -81,6 +82,8 @@ const editorialCoverSizes = {
 
 function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}) {
  const reading = layout === 'reading';
+ const [animateCovers, setAnimateCovers] = useState(true);
+ const hasAnimatedCovers = reading && rows.some(row => row.film);
  const trackId = id + '-cards';
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(reading, rows.length);
  return <section className={`workspace-editorial workspace-editorial--covers workspace-editorial--${layout}`} aria-labelledby={id}>
@@ -88,6 +91,8 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
     <h2 id={id}>{title}</h2>
     <div className="workspace-editorial__actions">
      <Link className="workspace-editorial__more" href={browse}>{browseLabel}</Link>
+     {hasAnimatedCovers && <button type="button" className="workspace-editorial__motion workspace-editorial__more"
+      onClick={() => setAnimateCovers(animate => !animate)}>{animateCovers ? "Pause covers" : "Play covers"}</button>}
      {reading && scrollable && <div className="workspace-explore__controls workspace-editorial__arrows">
       <button type="button" aria-label="Previous reading card" aria-controls={trackId}
        aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
@@ -103,7 +108,7 @@ function EditorialRows({id, layout, title, browse, browseLabel='View all', rows}
       <Link className="workspace-editorial__row" href={row.href}
         onFocus={reading ? revealFocusedCard : undefined}
         target={row.external ? "_blank" : undefined} rel={row.external ? "noopener noreferrer" : undefined}>
-       <Artwork path={row.path} type={row.type} cover={row.cover} sizes={editorialCoverSizes[layout]}/>
+       <Artwork path={row.path} type={row.type} cover={row.cover} film={animateCovers ? row.film : undefined} sizes={editorialCoverSizes[layout]}/>
        <span className="workspace-editorial__copy">
         {reading ? <>
          <span className="workspace-editorial__area">{row.area}</span>
