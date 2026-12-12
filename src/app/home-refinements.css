@@ -114,34 +114,35 @@
 .home-work--compact .home-work__inner { border-top: 0; }
 
 .home-model-of-day {
-  margin-block: clamp(2rem, 5vw, 4.5rem);
+  margin-block: clamp(2rem, 4vw, 4rem);
 }
 
 .home-model-card {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
-  overflow: hidden;
-  border: 1px solid #433429;
-  border-radius: 1.25rem;
-  background: #100e0c;
+  gap: clamp(1.5rem, 3vw, 3rem);
 }
 
 .home-model-copy {
-  padding: clamp(1.5rem, 4.5vw, 4.5rem);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.home-model-copy .nas-kicker {
+  margin-bottom: 1.15rem;
 }
 
 .home-model-copy h2 {
-  margin: 0.35rem 0 0.75rem;
+  margin: 0 0 1rem;
   color: #fbf3ed;
-  font-size: clamp(2.4rem, 5vw, 4.5rem);
-  line-height: 1.02;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 1;
   letter-spacing: -0.055em;
 }
 
 .home-model-description {
-  max-width: 35ch;
-  color: #cfc3b9;
+  max-width: 39ch;
+  color: #bfb9b4;
   line-height: 1.65;
 }
 
@@ -175,8 +176,8 @@
   position: relative;
   isolation: isolate;
   align-self: stretch;
-  min-height: clamp(20rem, 36vw, 32rem);
-  background: radial-gradient(ellipse at 57% 47%, #39231d, #18100e 58%, #100e0c 83%);
+  min-height: clamp(22rem, 43vw, 35rem);
+  background: radial-gradient(ellipse closest-side at 52% 50%, rgba(151, 96, 69, 0.13), transparent);
 }
 
 .home-model-art img {
@@ -189,7 +190,8 @@
 }
 
 @media (max-width: 760px) {
-  .home-model-card { grid-template-columns: minmax(0, 1fr); }
+  .home-model-card { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .home-model-copy { padding-block: 0 1.5rem; }
 
   .home-model-art {
     grid-row: 1;
