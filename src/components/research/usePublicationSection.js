@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export default function usePublicationSection(ids) {
+export default function usePublicationSection(ids, containerSelector = '.publication-body') {
   const [active, setActive] = useState(ids[0]);
   const key = ids.join('|');
   useEffect(() => {
@@ -26,9 +26,9 @@ export default function usePublicationSection(ids) {
     window.addEventListener('hashchange', schedule);
     window.addEventListener('popstate', schedule);
     const observer = new ResizeObserver(schedule);
-    const article = document.querySelector('.publication-body');
+    const article = document.querySelector(containerSelector);
     if (article) observer.observe(article);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); window.removeEventListener('hashchange', schedule); window.removeEventListener('popstate', schedule); };
-  }, [key]);
+  }, [key, containerSelector]);
   return active;
 }

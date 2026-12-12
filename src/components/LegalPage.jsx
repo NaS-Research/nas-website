@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import LegalContents from "./LegalContents";
 
 export default function LegalPage({
   eyebrow,
@@ -22,25 +23,15 @@ export default function LegalPage({
       </header>
 
       <div className="nas-shell legal-layout">
-        <aside className="legal-toc" aria-label={`${title} contents`}>
-          <p>In this document</p>
-          <nav>
-            {sections.map((section, index) => (
-              <Link href={`#${section.id}`} key={section.id}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {section.title}
-              </Link>
-            ))}
-          </nav>
-        </aside>
+        <LegalContents title={title} sections={sections.map(({id, title}) => ({id, title}))} />
 
         <article className="legal-content">
           {sections.map((section, index) => (
-            <section className="legal-section" id={section.id} key={section.id}>
+            <section className="legal-section" aria-labelledby={section.id} key={section.id}>
               <p className="legal-section__number">
                 {String(index + 1).padStart(2, "0")}
               </p>
-              <h2>{section.title}</h2>
+              <h2 id={section.id}>{section.title}</h2>
               {section.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
