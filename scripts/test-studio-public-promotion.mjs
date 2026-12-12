@@ -2,15 +2,15 @@ import test from 'node:test';import assert from 'node:assert/strict';import {exi
 import {PUBLIC_STUDIO_ORGANS,PUBLIC_ADDITIONS_SHA256,PUBLIC_STUDIO_RELEASE}from'../src/lib/anatomy-studio/public-registry.mjs';
 import {PRIVATE_STUDIO_MODELS}from'../src/lib/anatomy-studio/studio-model-catalog.mjs';
 import {publicStudioHostAllowed,createOrganLoader}from'../src/lib/anatomy-studio/loader.mjs';
-const ids=['internal-heart-cutaway','normal-rbc','lymphocyte','eosinophil','platelet-resting','platelet-activated'];
-test('only exact six pinned additions promoted, original private records are untouched',()=>{
+const ids=['internal-heart-cutaway','normal-rbc','lymphocyte','eosinophil','bronchial-tree','platelet-resting','platelet-activated','alveolar-acinus'];
+test('only exact eight pinned additions promoted, original private records are untouched',()=>{
  assert.deepEqual(Object.keys(PUBLIC_ADDITIONS_SHA256),ids);
  for(const id of ids){const a=PUBLIC_STUDIO_ORGANS.find(x=>x.id===id),p=PRIVATE_STUDIO_MODELS.find(x=>x.id===id);assert.notEqual(a,p);assert.equal(a.sourceSHA256,p.sourceSHA256);assert.equal(a.deliveryURL,p.deliveryURL);assert.equal(a.bytes,p.bytes);assert.equal(a.preserveMaterials,true);assert.equal(a.publicationApproved,true);assert.equal(a.rights.publicWebsiteUseAuthorized,true);assert.equal(p.publicationApproved,false);assert.equal(p.deliveryScope,'loopback-admin-only');}
  assert.equal(PUBLIC_STUDIO_RELEASE.scientificValidationClaimed,false);
  for(const id of ['neutrophil','monocyte','sickled-rbc','basophil','artery','macrophage'])assert(!PUBLIC_STUDIO_ORGANS.some(a=>a.id===id));
 });
-test('public labels are 15 distinct entries with preserved heart constraints',()=>{
- assert.deepEqual(PUBLIC_STUDIO_ORGANS.map(x=>x.label),['Brain','Eosinophil','Eye','Heart','Heart cutaway','Intestine','Kidneys','Liver','Lungs','Lymphocyte','Pancreas','Platelet (resting)','Platelet (activated)','Red blood cell','Skin']);
+test('public labels are 17 distinct entries with preserved heart constraints',()=>{
+ assert.deepEqual(PUBLIC_STUDIO_ORGANS.map(x=>x.label),['Alveoli','Brain','Bronchial tree','Eosinophil','Eye','Heart','Heart cutaway','Intestine','Kidneys','Liver','Lungs','Lymphocyte','Pancreas','Platelet (resting)','Platelet (activated)','Red blood cell','Skin']);
  const a=PUBLIC_STUDIO_ORGANS.find(a=>a.id==='internal-heart-cutaway');assert.equal(a.viewMode,'front-cutaway-orbit');assert.equal(a.viewProfile.enableZoom,false);assert.equal(a.viewProfile.enablePan,false);
 });
 test('only known production and same-project PR preview hosts pass',()=>{

@@ -4,6 +4,9 @@ import HeroSection from "@/components/sections/HeroSection";
 import HomeComputingFeature from "@/components/sections/HomeComputingFeature";
 import Featured from "@/components/sections/Featured";
 import HomeLearnFeature from "@/components/sections/HomeLearnFeature";
+import HomeModelOfDay from "@/components/sections/HomeModelOfDay";
+import { HOME_MODEL_ROSTER } from "@/lib/anatomy-studio/home-model-roster.mjs";
+import { getModelOfTheDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
 import CurrentResearch from "@/components/sections/CurrentResearch";
 import WorkWithNas from "@/components/sections/WorkWithNas";
 import Footer from "@/components/Footer";
@@ -38,6 +41,7 @@ export default function Home() {
       </section>
       <HomeComputingFeature />
       <HomeLearnFeature />
+      <HomeModelOfDay models={HOME_MODEL_ROSTER} initialModel={getModelOfTheDay(HOME_MODEL_ROSTER)} />
       <Featured />
       <CurrentResearch />
       <WorkWithNas />
