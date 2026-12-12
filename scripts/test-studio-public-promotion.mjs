@@ -1,5 +1,7 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {existsSync}from'node:fs';
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync,readFileSync}from'node:fs';
+import {createHash} from 'node:crypto';
 import {PUBLIC_STUDIO_ORGANS,PUBLIC_ADDITIONS_SHA256,PUBLIC_STUDIO_RELEASE}from'../src/lib/anatomy-studio/public-registry.mjs';
+import {STUDIO_LIBRARY_THUMBNAILS} from '../src/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {PRIVATE_STUDIO_MODELS}from'../src/lib/anatomy-studio/studio-model-catalog.mjs';
 import {publicStudioHostAllowed,createOrganLoader}from'../src/lib/anatomy-studio/loader.mjs';
 const ids=['internal-heart-cutaway','normal-rbc','lymphocyte','eosinophil','bronchial-tree','platelet-resting','platelet-activated','alveolar-acinus'];
@@ -39,4 +41,17 @@ test('legacy private Studio route remains absent from the public website',()=>{
 test('public preview still rejects cross-origin model URLs before fetching',async()=>{
  globalThis.window={location:{origin:'https://deploy-preview-123--nasresearch.netlify.app',hostname:'deploy-preview-123--nasresearch.netlify.app'}};let fetches=0;const events=[];const loader=createOrganLoader({fetcher:async()=>{fetches++;},parse:async()=>({}),dispose:()=>{},notify:e=>events.push(e)});
  await loader.load({...PUBLIC_STUDIO_ORGANS[0],deliveryURL:'https://elsewhere.invalid/model.glb'});assert.equal(fetches,0);assert.equal(events.at(-1).status,'error');delete globalThis.window;
+});
+
+test('public library thumbnails are complete, fingerprinted and separate from shared stills', () => {
+ const ids = PUBLIC_STUDIO_ORGANS.map(({id}) => id);
+ assert.deepEqual(Object.keys(STUDIO_LIBRARY_THUMBNAILS).sort(), ids.sort());
+ for (const {id, thumbnailURL} of PUBLIC_STUDIO_ORGANS) {
+  const url = STUDIO_LIBRARY_THUMBNAILS[id];
+  const bytes = readFileSync(new URL('../public' + url, import.meta.url));
+  const fingerprint = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  assert.equal(url, `/studio/anatomy/library-thumbnails/${id}-${fingerprint}.webp`);
+  assert.notEqual(url, thumbnailURL);
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+ }
 });

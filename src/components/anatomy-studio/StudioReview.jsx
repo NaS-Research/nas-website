@@ -4,6 +4,7 @@ import {useCallback, useEffect, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_ORGANS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
 import {disposeModel,parseModel} from '@/lib/anatomy-studio/model-scene.mjs';
@@ -60,7 +61,18 @@ export default function StudioReview({publicAccess=false}) {
   <div className={styles.workspace}>
    <aside className={styles.library} aria-label="Model library">
     <div className={styles.panelHeading}><h2>Model library</h2><Icon name="book" size={16}/></div>
-    <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>{visibleOrgans.map(item=><button key={item.id} type="button" aria-pressed={item.id===organId} onClick={()=>choose(item.id)} className={styles.organItem}>{item.thumbnailURL?<img src={item.thumbnailURL} alt="" width="44" height="44" loading="lazy"/>:<span className={styles.modelIcon} aria-hidden="true"><Icon name="grid"/></span>}<span><strong>{item.label}</strong><small>{item.studioInfo.system}</small></span><span className={styles.selectedDot} aria-hidden="true"/></button>)}</nav>
+    <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
+     {visibleOrgans.map(item=>{
+      const thumbnail = publicAccess ? STUDIO_LIBRARY_THUMBNAILS[item.id] : item.thumbnailURL;
+      return <button key={item.id} type="button" aria-pressed={item.id===organId} onClick={()=>choose(item.id)} className={styles.organItem}>
+       {thumbnail
+        ? <img src={thumbnail} alt="" width="44" height="44" loading="lazy" style={publicAccess ? {backgroundColor:'#000'} : undefined}/>
+        : <span className={styles.modelIcon} aria-hidden="true"><Icon name="grid"/></span>}
+       <span><strong>{item.label}</strong><small>{item.studioInfo.system}</small></span>
+       <span className={styles.selectedDot} aria-hidden="true"/>
+      </button>;
+     })}
+    </nav>
     {!visibleOrgans.length&&<p className={styles.empty} role="status">No models match your search.</p>}
    </aside>
    <div className={styles.stage} ref={stage} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>

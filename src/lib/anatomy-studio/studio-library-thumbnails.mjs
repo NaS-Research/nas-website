@@ -1,0 +1,20 @@
+// Still images of the published models, cropped for the Studio library.
+export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'alveolar-acinus': '/studio/anatomy/library-thumbnails/alveolar-acinus-8242028aaaf442e0.webp',
+  'brain': '/studio/anatomy/library-thumbnails/brain-96572f5a7a8043c6.webp',
+  'bronchial-tree': '/studio/anatomy/library-thumbnails/bronchial-tree-54294d7c1de08784.webp',
+  'eosinophil': '/studio/anatomy/library-thumbnails/eosinophil-5d280475b27af755.webp',
+  'eyeball': '/studio/anatomy/library-thumbnails/eyeball-fe4d59dd13c0c89b.webp',
+  'heart': '/studio/anatomy/library-thumbnails/heart-f15c08804265232b.webp',
+  'internal-heart-cutaway': '/studio/anatomy/library-thumbnails/internal-heart-cutaway-84f791de84679e9a.webp',
+  'intestine': '/studio/anatomy/library-thumbnails/intestine-4e3b293cea487989.webp',
+  'kidneys': '/studio/anatomy/library-thumbnails/kidneys-79fe164a1f217e60.webp',
+  'liver': '/studio/anatomy/library-thumbnails/liver-c9f2ad7fa0398dfe.webp',
+  'lungs': '/studio/anatomy/library-thumbnails/lungs-d2a5c427940af2c3.webp',
+  'lymphocyte': '/studio/anatomy/library-thumbnails/lymphocyte-25dc2a54a0a37884.webp',
+  'pancreas': '/studio/anatomy/library-thumbnails/pancreas-9adc06e65cff0589.webp',
+  'platelet-resting': '/studio/anatomy/library-thumbnails/platelet-resting-8e044d23469a5393.webp',
+  'platelet-activated': '/studio/anatomy/library-thumbnails/platelet-activated-d38367de4d52e1bc.webp',
+  'normal-rbc': '/studio/anatomy/library-thumbnails/normal-rbc-5d67a822534d2e3a.webp',
+  'skin': '/studio/anatomy/library-thumbnails/skin-9af2812230e4b64c.webp',
+});
