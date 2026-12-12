@@ -47,6 +47,14 @@
   text-decoration-color: currentColor;
 }
 
+.saved-learning__cards-heading {
+  margin: 0 0 1rem;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+
 .saved-learning__cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -74,7 +82,7 @@
 
 .saved-learning__cover img { object-fit: cover; }
 
-.saved-learning__card h3 {
+.saved-learning__card h4 {
   margin: .85rem 0 .4rem;
   font-size: clamp(1.03rem, 1.6vw, 1.25rem);
   letter-spacing: -.025em;
@@ -82,7 +90,7 @@
   line-height: 1.25;
 }
 
-.saved-learning__card:hover h3 { color: #edd3a8; }
+.saved-learning__card:hover h4 { color: #edd3a8; }
 .saved-learning a:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
 
 .saved-learning__cards--rail {

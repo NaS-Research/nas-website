@@ -6,6 +6,7 @@ import useWorkspaceRail from './useWorkspaceRail';
 import './workspace-saved-learning.css';
 
 const trackId = 'workspace-saved-learning-cards';
+const cardsHeadingId = 'workspace-lesson-cards-heading';
 
 function Chevron({direction}) {
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -23,7 +24,7 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
     <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
       <header className="saved-learning__intro">
         <div>
-          <h2 id="workspace-modules-heading">{saved.length ? 'Saved learning' : 'Find your next lesson'}</h2>
+          <h2 id="workspace-modules-heading">Find your next lesson</h2>
           <p>{saved.length
             ? 'Search for something new or pick up a lesson you’ve saved.'
             : 'Search for a topic or start with a recommended lesson.'}</p>
@@ -35,9 +36,12 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
         </div>
       </header>
       <WorkspaceDiscovery index={learningIndex}>
-        {cards.length > 0 && (
+        {cards.length > 0 && <>
+          <h3 id={cardsHeadingId} className="saved-learning__cards-heading">
+            {saved.length ? 'Saved lessons' : 'Recommended lessons'}
+          </h3>
           <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
-            id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby="workspace-modules-heading"
+            id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
             tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
             {cards.map(({href, title, description, cover}) => (
               <li key={href}>
@@ -45,13 +49,13 @@ export default function SavedLearning({rows, recommendations, learningIndex}) {
                   <div className="saved-learning__cover" aria-hidden="true">
                     {cover && <Image src={cover.src} alt="" fill sizes="(max-width: 660px) 90vw, (max-width: 900px) 44vw, 30vw" />}
                   </div>
-                  <h3>{title}</h3>
+                  <h4>{title}</h4>
                   <p>{description}</p>
                 </Link>
               </li>
             ))}
           </ul>
-        )}
+        </>}
         {hasOverflow && <div className="saved-learning__arrows">
           <button type="button" aria-label="Previous saved lesson" aria-controls={trackId}
             aria-disabled={!position.previous} onClick={() => move(-1)}><Chevron direction={-1}/></button>
