@@ -30,7 +30,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[],watchSection}) {
+export default function MemberHome({initialTab='In progress',initialSavedType='all',displayName='',accountName=displayName,accountControls,openCollections=false,practiceQuestions,learningIndex,readingIndex={},learningRecommendations=[],watchSection,anatomyPreview}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  const resume = member.status === 'ready'
@@ -42,7 +42,7 @@ export default function MemberHome({initialTab='In progress',initialSavedType='a
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}/>
   <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
   {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
@@ -100,7 +100,7 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection}) {
+function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection, anatomyPreview}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -126,23 +126,9 @@ function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learning
    <SavedLearning rows={lists.saved} recommendations={learningRecommendations}
     savedHref="/account?tab=saved&kind=module#my-learning"/>
    {watchSection}
-   <AnatomyStudioFeature/>
+   {anatomyPreview}
   </>}
  </div>;
-}
-
-function AnatomyStudioFeature() {
- const art = publicationArtwork['introducing-anatomy-studio'];
- return <section className="workspace-editorial workspace-studio-feature" aria-labelledby="workspace-anatomy-studio">
-   <div className="workspace-studio-feature__art">
-    <Image src={art.src} alt={art.alt} fill sizes="(max-width:767px) 100vw, 59vw"/>
-   </div>
-   <div className="workspace-studio-feature__copy">
-    <h2 id="workspace-anatomy-studio">Anatomy Studio</h2>
-    <p>Explore interactive 3D anatomy. Rotate organs and cells to see their structures and select landmarks to learn more.</p>
-    <Link className="workspace-editorial__more" href="/learn/anatomy">Open Anatomy Studio</Link>
-   </div>
- </section>;
 }
 
 const collectionTypes = {

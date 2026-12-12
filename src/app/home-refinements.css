@@ -200,19 +200,6 @@
   }
 }
 
-.home-model-viewport { position: absolute; inset: 0; cursor: grab; }
-.home-model-viewport:active { cursor: grabbing; }
-.home-model-viewport:focus-visible { outline: 2px solid #f4d2a3; outline-offset: -5px; }
-.home-model-viewport canvas { touch-action: pan-y !important; }
-.home-model-view-status {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 0.65rem;
-  background: #100e0cea;
-  color: #fbf3ed;
-  text-align: center;
-}
-
 /* Match the article cover reveal using native scrolling. */
 .home-feature-reveal {
   isolation: isolate;

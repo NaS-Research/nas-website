@@ -1,0 +1,12 @@
+.inline-studio-viewport { position: absolute; inset: 0; cursor: grab; }
+.inline-studio-viewport:active { cursor: grabbing; }
+.inline-studio-viewport:focus-visible { outline: 2px solid #f4d2a3; outline-offset: -5px; }
+.inline-studio-viewport canvas { touch-action: pan-y !important; }
+.inline-studio-view-status {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.65rem;
+  background: #100e0cea;
+  color: #fbf3ed;
+  text-align: center;
+}

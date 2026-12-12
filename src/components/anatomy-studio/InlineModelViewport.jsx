@@ -11,7 +11,7 @@ const noRegions = [];
 const ignoreSelection = () => {};
 const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
-export default function HomeFeaturedModelViewer({ asset, poster }) {
+export default function InlineModelViewport({ asset, poster }) {
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -35,7 +35,7 @@ export default function HomeFeaturedModelViewer({ asset, poster }) {
     const failed = ["error", "context-lost", "blocked"].includes(load.status);
     return <>
       {poster}
-      {failed && <p role="status" className="home-model-view-status">3D preview unavailable.</p>}
+      {failed && <p role="status" className="inline-studio-view-status">3D preview unavailable.</p>}
     </>;
   }
 
@@ -48,7 +48,7 @@ export default function HomeFeaturedModelViewer({ asset, poster }) {
 
   return (
     <div
-      className="home-model-viewport"
+      className="inline-studio-viewport"
       tabIndex={0}
       role="group"
       aria-label={`${asset.label}. Drag or use the arrow keys to rotate.`}

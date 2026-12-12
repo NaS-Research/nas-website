@@ -203,48 +203,76 @@
 .workspace-studio-feature {
   display: grid;
   align-items: center;
-  gap: clamp(1.35rem, 4.5vw, 4rem);
+  gap: clamp(1.35rem, 5vw, 4.5rem);
   border-top: 0;
   padding-block: clamp(2rem, 5vw, 4.5rem);
+  background: #000;
 }
 
 .workspace-studio-feature__art {
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: 6px;
-  background: #e7dbc5;
+  aspect-ratio: 5 / 4;
 }
 
-.workspace-studio-feature__art img {
-  object-fit: cover;
-  object-position: center;
+.workspace-studio-feature__art img { object-fit: contain; }
+
+.workspace-studio-feature__hint {
+  display: none;
+  position: absolute;
+  inset: auto 0 .5rem;
+  margin: 0;
+  color: #bcb7ae;
+  font-size: .78rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.workspace-studio-feature__art:has(canvas) + .workspace-studio-feature__hint {
+  display: block;
+}
+
+.workspace-studio-feature__figure {
+  position: relative;
+  margin: 0;
+  padding-bottom: 2rem;
 }
 
 .workspace-studio-feature__copy {
   display: grid;
   justify-items: start;
-  gap: .9rem;
+  gap: 1rem;
+}
+
+.workspace-studio-feature__label {
+  margin: 0;
+  color: var(--nas-gold);
+  font-size: .85rem;
+  font-weight: 550;
 }
 
 .workspace-studio-feature__copy h2 {
   margin: 0;
   color: #f3f0e9;
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-  font-weight: 450;
-  letter-spacing: -.024em;
+  font-size: clamp(2.25rem, 4.55vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
-.workspace-studio-feature__copy p {
+.workspace-studio-feature__description {
   max-width: 36ch;
   margin: 0;
   color: #bcb7ae;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
   line-height: 1.55;
 }
 
 .workspace-studio-feature__copy .workspace-editorial__more {
-  margin-block: 0;
-  font-size: .9rem;
+  margin-top: .25rem;
+  font-size: .95rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
 }
 
 @media (min-width: 640px) {
@@ -259,10 +287,6 @@
 
 @media (min-width: 768px) {
   .workspace-studio-feature { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-}
-
-@media (max-width: 767px) {
-  .workspace-studio-feature__art { aspect-ratio: 8 / 5; }
 }
 
 @media (max-width: 859px) {

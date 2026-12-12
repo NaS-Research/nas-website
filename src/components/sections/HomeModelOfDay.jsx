@@ -1,39 +1,12 @@
 "use client";
 
-import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
 import { getModelOfTheDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
 
-const HomeFeaturedModelViewer = lazy(() => import("./HomeFeaturedModelViewer"));
-
-class ModelPreviewBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return <>{this.props.poster}<p role="status" className="home-model-view-status">3D preview unavailable.</p></>;
-  }
-}
-
 function ModelCard({ model }) {
-  const preview = useRef(null);
-  const [inRange, setInRange] = useState(false);
-  useEffect(() => {
-    if (!preview.current || inRange) return;
-    if (typeof IntersectionObserver !== "function") {
-      setInRange(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInRange(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "400px 0px" });
-    observer.observe(preview.current);
-    return () => observer.disconnect();
-  }, [inRange]);
   const poster = <Image src={model.image} alt={model.alt} fill sizes="(max-width: 760px) 90vw, 55vw" unoptimized />;
   return (
     <section className="nas-shell home-model-of-day" aria-labelledby="home-model-title" data-model={model.id}>
@@ -49,15 +22,7 @@ function ModelCard({ model }) {
             <Link className="home-model-library" href="/learn/anatomy">Browse the full library</Link>
           </div>
         </div>
-        <div className="home-model-art" ref={preview}>
-          {inRange ? (
-            <ModelPreviewBoundary poster={poster}>
-              <Suspense fallback={poster}>
-                <HomeFeaturedModelViewer asset={model.asset} poster={poster} />
-              </Suspense>
-            </ModelPreviewBoundary>
-          ) : poster}
-        </div>
+        <InlineModelPreview className="home-model-art" asset={model.asset} poster={poster} />
       </div>
     </section>
   );
