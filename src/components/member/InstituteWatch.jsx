@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import {FaYoutube} from 'react-icons/fa';
 import {useEffect, useId, useRef, useState} from 'react';
 import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
 import {formatWatchDuration} from '@/lib/instituteWatchProgramming.mjs';
@@ -131,8 +132,10 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
           <h2 id="workspace-watch">See how the body works.</h2>
           <p className="institute-watch__description">Explore anatomy, physiology, and how medicines work.</p>
         </div>
-        <a href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
-          Visit our YouTube channel <span aria-hidden="true">↗</span>
+        <a className="institute-watch__channel" href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
+          <span className="institute-watch__youtube-mark" aria-hidden="true"><FaYoutube focusable="false"/></span>
+          <span>View YouTube channel</span>
+          <span className="institute-watch__external" aria-hidden="true">↗</span>
         </a>
       </header>
 
