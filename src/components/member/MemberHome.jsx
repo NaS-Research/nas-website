@@ -42,8 +42,8 @@ export default function MemberHome({initialTab='In progress',initialSavedType='a
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}/>
-  <WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>
+  <WorkspacePersonalLibrary member={member} lists={lists} resume={resume} readingIndex={readingIndex} learningRecommendations={learningRecommendations} watchSection={watchSection} anatomyPreview={anatomyPreview}
+   discovery={<WorkspaceDiscovery index={learningIndex} activePath={resume?.path} Link={Link}/>}/>
   {openCollections && <WorkspaceCollections key={initialTab + initialSavedType} initialSavedType={initialSavedType} member={member} lists={lists} initialTab={initialTab} practiceQuestions={practiceQuestions} />}
   <WorkspaceRecommendations/>
  </div>;
@@ -100,7 +100,7 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection, anatomyPreview}) {
+function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learningRecommendations, watchSection, anatomyPreview, discovery}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -119,10 +119,11 @@ function WorkspacePersonalLibrary({member, lists, resume, readingIndex, learning
       {member.status === 'loading' ? 'Loading your modules…' : ready ? 'Modules you start will appear here.' : 'Your learning activity is unavailable.'}
     </p>}
   </section>
-  {ready && <>
-   {reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
+  {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse={savedReading.length ? savedLearning : '/research'} browseLabel={savedReading.length ? 'All saved' : 'Browse research'}
     rows={reading}/>}
+  {discovery}
+  {ready && <>
    <SavedLearning rows={lists.saved} recommendations={learningRecommendations}
     savedHref="/account?tab=saved&kind=module#my-learning"/>
    {watchSection}
