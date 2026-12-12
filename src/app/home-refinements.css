@@ -236,5 +236,12 @@
     z-index: 0;
   }
 
+  /* Keep the sticky layer inside its parent until the cover reaches the navigation. */
+  .home-feature-reveal__surface {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - 4rem);
+  }
+
   .home-feature-reveal__pinned:has(:focus-visible) { z-index: 2; }
 }
