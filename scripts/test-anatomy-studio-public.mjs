@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {PUBLIC_STUDIO_ORGANS} from '../src/lib/anatomy-studio/public-registry.mjs';import {createOrganLoader} from '../src/lib/anatomy-studio/loader.mjs';
+import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {filterStudioModels,studioModelTaxonomy} from '../src/lib/anatomy-studio/library-taxonomy.mjs';
+import {PUBLIC_STUDIO_ORGANS,PUBLIC_STUDIO_MODELS} from '../src/lib/anatomy-studio/public-registry.mjs';import {createOrganLoader} from '../src/lib/anatomy-studio/loader.mjs';
 const origin='https://nasresearch.bio';function h(asset,hostname='nasresearch.bio'){globalThis.window={location:{origin,hostname}};const events=[];let fetches=0,parsed=0;const loader=createOrganLoader({notify:e=>events.push(e),dispose:()=>{},digest:async()=>asset.sourceSHA256,parse:async()=>{parsed++;return {};},fetcher:async()=>{fetches++;return {ok:true,body:new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2,3]));c.close();}})};}});return {loader,events,counts:()=>({fetches,parsed})};}
 test('Exactly seventeen explicit identities are released with verified payload hashes',()=>{assert.equal(PUBLIC_STUDIO_ORGANS.length,17);for(const a of PUBLIC_STUDIO_ORGANS){const bytes=readFileSync(new URL('../public'+a.deliveryURL,import.meta.url));assert.ok(bytes.length<10_000_000 && bytes.length<=a.byteBudget && a.byteBudget-bytes.length<=1024);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sourceSHA256);assert.equal(a.publicationApproved,true);assert.equal(a.deliveryScope,'nas-public-website');if(ATELIER_ORGANS.some(o=>o.id===a.id)){assert.equal(a.rights.licenseVerified,false);assert.equal(a.rights.userProvidedLicense,'MIT');}}});
 test('Private registry permissions are preserved',()=>{for(const a of ATELIER_ORGANS){assert.equal(a.deliveryScope,'loopback-admin-only');assert.equal(a.publicationApproved,false);assert.equal(a.rights.publicWebsiteUseAuthorized,undefined);}});
@@ -28,4 +29,28 @@ test('Alveoli use the exact efficient BioBank identity and one whole-model selec
  assert.equal(a.preserveMaterials,true);
  const bytes=readFileSync(new URL('../public'+a.deliveryURL,import.meta.url));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sourceSHA256);
+});
+
+test('Respiratory spans human anatomy, tissue, and both approved medication models',()=>{
+ const respiratory=filterStudioModels(PUBLIC_STUDIO_MODELS,{biologicalGroup:'human',system:'Respiratory'});
+ assert.deepEqual(respiratory.map(model=>model.id).sort(),[
+  'alveolar-acinus','bronchial-tree','generic-capped-inhaler','lungs','perrigo-8-5-g-carton',
+ ]);
+ assert.deepEqual(filterStudioModels(respiratory,{scale:'microscopic'}).map(model=>model.id),['alveolar-acinus']);
+ const devices=filterStudioModels(respiratory,{collection:'medications',scale:'macroscopic',query:'albuterol'});
+ assert.deepEqual(devices.map(model=>studioModelTaxonomy(model).subcollection),['Inhalers','Packaging']);
+ for(const model of devices){
+  const bytes=readFileSync(new URL('../public'+model.deliveryURL,import.meta.url));
+  assert.equal(deliveryBlock(model),null);
+  assert.equal(bytes.length,model.byteBudget);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),model.sourceSHA256);
+ }
+});
+
+test('Biological group, scale, and collection remain independent',()=>{
+ const example={label:'Example enzyme',taxonomy:{collection:'molecules',biologicalGroups:['bacterium'],
+  systems:[],scale:'molecular',subcollection:'Enzymes'}};
+ const models=[...PUBLIC_STUDIO_MODELS,example];
+ assert.deepEqual(filterStudioModels(models,{biologicalGroup:'bacterium',collection:'molecules',scale:'molecular',query:'enzyme'}),[example]);
+ assert.deepEqual(filterStudioModels(models,{biologicalGroup:'human',collection:'molecules'}),[]);
 });

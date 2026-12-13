@@ -1,9 +1,11 @@
 "use client";
+import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import {useCallback, useEffect, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
-import {PUBLIC_STUDIO_ORGANS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,filterStudioModels,studioModelTaxonomy} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
@@ -16,9 +18,9 @@ function Icon({name,size=20}) {
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.grid}</svg>;
 }
 export default function StudioReview({publicAccess=false}) {
- const catalog=publicAccess?PUBLIC_STUDIO_ORGANS:PRIVATE_STUDIO_MODELS;
+ const catalog=publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
  const modelParam=useSearchParams()?.get('model');
- const initialModel=publicAccess&&PUBLIC_STUDIO_ORGANS.some(model=>model.id===modelParam)?modelParam:'heart';
+ const initialModel=publicAccess&&PUBLIC_STUDIO_MODELS.some(model=>model.id===modelParam)?modelParam:'heart';
  const [organId,setOrganId]=useState(initialModel);
  useEffect(()=>{
   if(publicAccess)setOrganId(initialModel);
@@ -27,6 +29,8 @@ export default function StudioReview({publicAccess=false}) {
  const [load,setLoad]=useState({status:'idle',message:'Preparing the explorer…'});
  const [selection,setSelection]=useState(initialSelection);
  const [query,setQuery]=useState('');
+ const [filters,setFilters]=useState({});
+ const taxonomy=studioModelTaxonomy(organ);
  const [reducedMotion,setReducedMotion]=useState(true);
  const [autoRotate,setAutoRotate]=useState(false);
  const [regionId,setRegionId]=useState(null);
@@ -40,7 +44,7 @@ export default function StudioReview({publicAccess=false}) {
  const stage=useRef(null),libraryList=useRef(null);
  const reportView=useCallback(view=>{if(stage.current)stage.current.dataset.viewState=JSON.stringify(view);},[]);
  useEffect(()=>{if(stage.current)delete stage.current.dataset.viewState;},[organId]);
- useEffect(()=>{const list=libraryList.current,selected=list?.querySelector('[aria-pressed="true"]');if(!list||!selected)return;const viewport=list.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.top<viewport.top)list.scrollTop-=viewport.top-item.top;else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;},[organId,query]);
+ useEffect(()=>{const list=libraryList.current,selected=list?.querySelector('[aria-pressed="true"]');if(!list||!selected)return;const viewport=list.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.top<viewport.top)list.scrollTop-=viewport.top-item.top;else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;},[organId,query,filters]);
  const loader=useMemo(()=>createOrganLoader({parse:parseModel,dispose:disposeModel,notify:setLoad}),[]);
  const ids=useMemo(()=>new Set(organ.structures.map(part=>part.id)),[organ]);
  const dispatch=useCallback(event=>setSelection(state=>reduceSelection(state,event,ids)),[ids]);
@@ -51,29 +55,61 @@ export default function StudioReview({publicAccess=false}) {
  const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
  const command=type=>setCameraCommand({type,serial:Date.now()+Math.random()});
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
- const visibleOrgans=sortStudioModels(catalog).filter(item=>`${item.label} ${item.studioInfo.system}`.toLowerCase().includes(query.trim().toLowerCase()));
+ const visibleModels=filterStudioModels(sortStudioModels(catalog),{...filters,query});
+ const availableTags=catalog.map(studioModelTaxonomy);
+ const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
+ const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
+ const setFilter=(name,value)=>setFilters(current=>({...current,[name]:value}));
+ const filterFields=[
+  ['collection','Collection',Object.entries(MODEL_COLLECTIONS)],
+  ['biologicalGroup','Biological group',Object.entries(BIOLOGICAL_GROUPS).filter(([value])=>groups.has(value))],
+  ['system','Body system',systems.map(value=>[value,value])],
+  ['scale','Scale',Object.entries(MODEL_SCALES)],
+ ];
  const hidden=selection.hidden.includes(organ.id);
  return <section className={styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
    <div className={styles.brand}><h1 id="studio-title">The Anatomy Studio</h1></div>
-   <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search models or systems</span><input value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="Search models, systems…"/></label>
+   <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="Search models…"/></label>
   </header>
   <div className={styles.workspace}>
-   <aside className={styles.library} aria-label="Model library">
-    <div className={styles.panelHeading}><h2>Model library</h2><Icon name="book" size={16}/></div>
+   <aside className={styles.library} aria-label="3D library">
+    <div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>
+    <details className={styles.libraryFilters}>
+     <summary><Icon name="sliders" size={16}/>Filter models{Object.values(filters).some(Boolean)&&<><i aria-hidden="true"/><span className={styles.srOnly}>Filters active</span></>}</summary>
+     <div className={styles.libraryFilterFields}>
+      {filterFields.map(([key,label,options])=>(
+       <label key={key}>{label}
+        <select value={filters[key]||''} onChange={event=>setFilter(key,event.target.value)}>
+         <option value="">All</option>
+         {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
+        </select>
+       </label>
+      ))}
+      {Object.values(filters).some(Boolean)&&<button type="button" onClick={()=>setFilters({})}>Clear filters</button>}
+     </div>
+    </details>
     <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
-     {visibleOrgans.map(item=>{
-      const thumbnail = publicAccess ? STUDIO_LIBRARY_THUMBNAILS[item.id] : item.thumbnailURL;
-      return <button key={item.id} type="button" aria-pressed={item.id===organId} onClick={()=>choose(item.id)} className={styles.organItem}>
-       {thumbnail
-        ? <img src={thumbnail} alt="" width="44" height="44" loading="lazy" style={publicAccess ? {backgroundColor:'#000'} : undefined}/>
-        : <span className={styles.modelIcon} aria-hidden="true"><Icon name="grid"/></span>}
-       <span><strong>{item.label}</strong><small>{item.studioInfo.system}</small></span>
-       <span className={styles.selectedDot} aria-hidden="true"/>
-      </button>;
+     {Object.entries(MODEL_COLLECTIONS).map(([id,label])=>{
+      const entries=visibleModels.filter(item=>studioModelTaxonomy(item).collection===id);
+      return entries.length>0&&<section key={id} className={styles.libraryGroup} aria-label={label}>
+       <h3>{label}</h3>
+       {entries.map(item=>{
+        const thumbnail=publicAccess ? STUDIO_LIBRARY_THUMBNAILS[item.id] : item.thumbnailURL;
+        const itemTaxonomy=studioModelTaxonomy(item);
+        return <button key={item.id} type="button" aria-pressed={item.id===organId}
+         onClick={()=>choose(item.id)} className={styles.organItem}>
+         {thumbnail
+          ? <img src={thumbnail} alt="" width="44" height="44" loading="lazy" style={publicAccess ? {backgroundColor:'#000'} : undefined}/>
+          : <span className={styles.modelIcon} aria-hidden="true"><Icon name="grid"/></span>}
+         <span><strong>{item.label}</strong><small>{itemTaxonomy.subcollection||item.studioInfo.system||MODEL_SCALES[itemTaxonomy.scale]}</small></span>
+         <span className={styles.selectedDot} aria-hidden="true"/>
+        </button>;
+       })}
+      </section>;
      })}
+     {!visibleModels.length&&<p className={styles.empty} role="status">No models match. Try a different search or filter.</p>}
     </nav>
-    {!visibleOrgans.length&&<p className={styles.empty} role="status">No models match your search.</p>}
    </aside>
    <div className={styles.stage} ref={stage} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}><span><i/>3D explorer</span><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
@@ -89,15 +125,16 @@ export default function StudioReview({publicAccess=false}) {
     <div className={styles.viewport}>
      {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:<div className={styles.message}><span className={styles.loadingMark} aria-hidden="true">✦</span><h2>{['error','context-lost','blocked'].includes(load.status)?'The model is unavailable.':`Preparing the ${organ.label.toLowerCase()}…`}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>}
     </div>
-    <div className={styles.stageBottom}><div><span>Select a dot to explore</span><strong>{organ.label}</strong></div><button className={styles.autoRotate} type="button" role="switch" aria-checked={autoRotate} disabled={!ready||reducedMotion||organ.viewMode==='front-cutaway-orbit'} title={reducedMotion?'Reduced motion is enabled':'Slowly rotate the organ'} onClick={()=>setAutoRotate(value=>!value)}><Icon name="rotate" size={14}/><span>Auto rotate</span><i/></button></div>
+    <div className={styles.stageBottom}><div><span>{regions.length?'Select a dot to explore':'Rotate to explore'}</span><strong>{organ.label}</strong></div><button className={styles.autoRotate} type="button" role="switch" aria-checked={autoRotate} disabled={!ready||reducedMotion||organ.viewMode==='front-cutaway-orbit'} title={reducedMotion?'Reduced motion is enabled':'Slowly rotate the model'} onClick={()=>setAutoRotate(value=>!value)}><Icon name="rotate" size={14}/><span>Auto rotate</span><i/></button></div>
    </div>
    <aside className={styles.details} aria-label="About this model">
-    <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':`The ${organ.label.toLowerCase()}`}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
+    <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':MODEL_COLLECTIONS[taxonomy.collection]}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
     <p className={styles.description}>{selectedRegion?.description||info.description}</p>
+    {info.href&&<Link className={styles.referenceLink} href={info.href}>View in the Drug Library <span aria-hidden="true">↗</span></Link>}
     {selectedRegion&&<a className={styles.referenceLink} href={selectedRegion.sourceURL} target="_blank" rel="noreferrer">{selectedRegion.sourceLabel} <span aria-hidden="true">↗</span></a>}
     {regions.length>0&&<div className={styles.regionIndex}><h3>Explore this organ</h3><nav aria-label={`Regions of ${organ.label}`}>{regions.map(region=><button type="button" key={region.id} aria-pressed={region.id===regionId} onClick={()=>selectRegion(region.id)}><i aria-hidden="true"/><span>{region.label}</span><span aria-hidden="true">↗</span></button>)}</nav></div>}
-    <div className={styles.facts}><h3>At a glance</h3><div><span>System</span><strong>{info.system}</strong></div><div><span>View</span><strong>{info.view||'Illustrative surface model'}</strong></div></div>
-    <div className={styles.detailNote}><Icon name="eye" size={18}/><p>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':'Rotate the model to examine its visible form. This illustration does not simulate cell function or physiology.'}</p></div>
+    <div className={styles.facts}><h3>At a glance</h3>{info.system&&<div><span>System</span><strong>{info.system}</strong></div>}<div><span>Scale</span><strong>{MODEL_SCALES[taxonomy.scale]}</strong></div><div><span>View</span><strong>{info.view||'Illustrative surface model'}</strong></div></div>
+    <div className={styles.detailNote}><Icon name="eye" size={18}/><p>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p></div>
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"Anatomy Studio":"Private preview"}</span></div>
    </aside>
   </div>

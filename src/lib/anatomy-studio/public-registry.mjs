@@ -1,3 +1,4 @@
+import {ALBUTEROL_MODELS} from '../albuterol-models.mjs';
 import {ATELIER_ORGANS} from './registry.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from './studio-model-catalog.mjs';
 // Explicit original-nine identity allowlist; unrelated private records never inherit public use.
@@ -59,3 +60,33 @@ const additions = PRIVATE_STUDIO_MODELS.filter(asset =>
 if(originalNine.length!==9||additions.length!==8)throw Error('The public Studio model identities do not match this release.');
 export const PUBLIC_STUDIO_RELEASE=Object.freeze({version:'1.2.0',dateISO:'2026-11-17',addedModelIDs:Object.freeze(Object.keys(PUBLIC_ADDITIONS_SHA256)),scientificValidationClaimed:false});
 export const PUBLIC_STUDIO_ORGANS=Object.freeze(sortStudioModels([...originalNine,...additions]));
+
+const medicationInfo = {
+ 'generic-capped-inhaler': {
+  subcollection:'Inhalers',
+  description:'A generic capped albuterol inhaler showing the exterior of a metered-dose device.',
+  view:'Device model',
+ },
+ 'perrigo-8-5-g-carton': {
+  subcollection:'Packaging',
+  description:'The exterior carton for Perrigo’s 8.5 g albuterol sulfate inhalation aerosol.',
+  view:'Packaging model',
+ },
+};
+
+const medicationModels = ALBUTEROL_MODELS.filter(asset =>
+ Object.hasOwn(medicationInfo, asset.id) &&
+ asset.deliveryScope === 'nas-public-website' && asset.deliveryApproved === true &&
+ asset.publicationApproved === true && asset.rights?.publicWebsiteUseAuthorized === true
+).map(asset => {
+ const {subcollection, description, view} = medicationInfo[asset.id];
+ return Object.freeze({
+  ...asset,
+  taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
+   scale:'macroscopic', systems:Object.freeze(['Respiratory']), subcollection}),
+  studioInfo:Object.freeze({system:'Respiratory system', subtitle:'Albuterol', description, view,
+   href:'/learn/pharmacy/drugs/albuterol#albuterol-3d'}),
+ });
+});
+
+export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([...PUBLIC_STUDIO_ORGANS, ...medicationModels]));

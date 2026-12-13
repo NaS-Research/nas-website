@@ -19,3 +19,16 @@
 @media(min-width:851px){.workspace{grid-template-rows:minmax(0,1fr)}}
 @media(min-width:601px) and (max-width:850px){.library{max-height:590px}}
 @media(max-width:600px){.library{max-height:min(360px,42svh)}.organList{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding-bottom:0}.organItem{width:100%;min-width:0;min-height:54px;scroll-snap-align:none}.organItem strong{font-size:14px}.organItem small{font-size:9px}.modelIcon{width:30px;height:30px}}
+
+.libraryFilters{flex-shrink:0;margin:0 3px 7px;border-bottom:1px solid var(--line);color:#c8bba5}
+.libraryFilters summary{display:flex;align-items:center;gap:7px;min-height:35px;padding:4px 7px 8px;list-style:none;font-size:12px;cursor:pointer}
+.libraryFilters summary::-webkit-details-marker{display:none}
+.libraryFilters summary i{width:5px;height:5px;margin-left:auto;border-radius:50%;background:var(--gold)}
+.libraryFilterFields{display:grid;gap:8px;padding:0 6px 10px}
+.libraryFilterFields label{display:grid;gap:3px;color:#b7aa94;font-size:10px}
+.libraryFilterFields select{width:100%;min-width:0;min-height:29px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#171612;color:#eee8dd;color-scheme:dark;font-size:11px}
+.libraryFilterFields :is(select,button):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.libraryFilterFields button{justify-self:start;padding:3px 0;border:0;background:none;color:var(--gold);font-size:11px}
+.libraryGroup h3{margin:10px 9px 4px;color:#c1ac88;font-size:10px;line-height:1.4;font-weight:550}
+.libraryGroup .organItem + .organItem{margin-top:3px}
+@media(max-width:600px){.library{max-height:none}.organList{max-height:min(270px,34svh)}.libraryFilterFields{grid-template-columns:repeat(2,minmax(0,1fr))}.libraryFilterFields select{font-size:16px}.libraryFilters summary{min-height:40px}}

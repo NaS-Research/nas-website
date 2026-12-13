@@ -17,7 +17,7 @@ export function createOrganLoader({fetcher = fetch, readBytes, onBytesRejected, 
   const blocked = deliveryBlock(asset);
   if (blocked) { notify({status:'blocked', message:blocked}); return; }
   request = new AbortController(); const signal = request.signal;
-  notify({status:'loading', message:`Loading ${asset.label.toLowerCase()} anatomy…`});
+  notify({status:'loading', message:`Loading ${asset.label.toLowerCase()}…`});
   try {
    if (asset.deliveryScope === 'loopback-admin-only' && !['127.0.0.1','localhost','[::1]'].includes(window.location.hostname)) throw new Error('These assets are admitted for local private review only.');
    if(asset.deliveryScope==='nas-public-website' && !publicStudioHostAllowed(window.location.hostname)) throw new Error('This release is configured for the NaS website.');
@@ -46,7 +46,7 @@ export function createOrganLoader({fetcher = fetch, readBytes, onBytesRejected, 
    if(readBytes)notify({status:'preparing',message:'Preparing model…'});
    const model = await parse(bytes.buffer, asset);
    if (token !== generation) { dispose(model); return; }
-   current = model; notify({status:'ready', assetId:asset.id, model, message:`${asset.label} anatomy loaded.`});
+   current = model; notify({status:'ready', assetId:asset.id, model, message:`${asset.label} loaded.`});
   } catch (error) {
    if (token !== generation || signal.aborted) return;
    notify({status:'error', message:error instanceof Error ? error.message : 'Unable to load the model.'});
