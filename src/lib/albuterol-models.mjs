@@ -8,7 +8,7 @@ export const ALBUTEROL_MODELS = [
   },
   {
     "id": "perrigo-8-5-g-carton",
-    "label": "Perrigo Albuterol Carton",
+    "label": "Albuterol Inhaler Packaging",
     "deliveryURL": "/learn/pharmacy/models/albuterol/perrigo-8-5-g-carton-9ffde19eb5e2e10d.glb",
     "sourceSHA256": "9ffde19eb5e2e10d9bdec0bc871de78e8abe12a8f8a6500575a64baa9416e433",
     "byteBudget": 1199284
