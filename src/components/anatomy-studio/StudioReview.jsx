@@ -55,6 +55,7 @@ export default function StudioReview({publicAccess=false}) {
  const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
  const command=type=>setCameraCommand({type,serial:Date.now()+Math.random()});
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
+ const filterSignature=JSON.stringify([query.trim(),filters]);
  const visibleModels=filterStudioModels(sortStudioModels(catalog),{...filters,query});
  const availableTags=catalog.map(studioModelTaxonomy);
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
@@ -92,8 +93,8 @@ export default function StudioReview({publicAccess=false}) {
     <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
      {Object.entries(MODEL_COLLECTIONS).map(([id,label])=>{
       const entries=visibleModels.filter(item=>studioModelTaxonomy(item).collection===id);
-      return entries.length>0&&<section key={id} className={styles.libraryGroup} aria-label={label}>
-       <h3>{label}</h3>
+      return entries.length>0&&<details key={`${id}:${filterSignature}`} className={styles.libraryGroup} open>
+       <summary><span>{label}</span><Icon name="arrow" size={14}/></summary>
        {entries.map(item=>{
         const thumbnail=publicAccess ? STUDIO_LIBRARY_THUMBNAILS[item.id] : item.thumbnailURL;
         const itemTaxonomy=studioModelTaxonomy(item);
@@ -106,7 +107,7 @@ export default function StudioReview({publicAccess=false}) {
          <span className={styles.selectedDot} aria-hidden="true"/>
         </button>;
        })}
-      </section>;
+      </details>;
      })}
      {!visibleModels.length&&<p className={styles.empty} role="status">No models match. Try a different search or filter.</p>}
     </nav>

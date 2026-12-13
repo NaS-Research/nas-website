@@ -29,6 +29,29 @@
 .libraryFilterFields select{width:100%;min-width:0;min-height:29px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#171612;color:#eee8dd;color-scheme:dark;font-size:11px}
 .libraryFilterFields :is(select,button):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .libraryFilterFields button{justify-self:start;padding:3px 0;border:0;background:none;color:var(--gold);font-size:11px}
-.libraryGroup h3{margin:10px 9px 4px;color:#c1ac88;font-size:10px;line-height:1.4;font-weight:550}
+.library .panelHeading h2{font-size:11px}
+.libraryGroup{flex:none}
+.libraryGroup summary{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-height:40px;
+ padding:8px 9px;
+ border-radius:8px;
+ color:#d0bc99;
+ font-size:13px;
+ line-height:1.35;
+ font-weight:550;
+ cursor:pointer;
+ list-style:none;
+}
+.libraryGroup summary::-webkit-details-marker{display:none}
+.libraryGroup summary:hover{background:#201c15}
+.libraryGroup summary:focus-visible{outline-offset:-2px}
+.libraryGroup summary svg{flex:none;color:var(--gold)}
+.libraryGroup[open] summary svg{transform:rotate(90deg)}
+.libraryGroup .organItem strong{font-size:16px;overflow-wrap:anywhere}
+.libraryGroup .organItem small{font-size:11px}
 .libraryGroup .organItem + .organItem{margin-top:3px}
 @media(max-width:600px){.library{max-height:none}.organList{max-height:min(270px,34svh)}.libraryFilterFields{grid-template-columns:repeat(2,minmax(0,1fr))}.libraryFilterFields select{font-size:16px}.libraryFilters summary{min-height:40px}}

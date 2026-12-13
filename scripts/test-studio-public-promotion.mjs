@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {existsSync,readFileSync}from'node:fs';
 import {createHash} from 'node:crypto';
-import {PUBLIC_STUDIO_ORGANS,PUBLIC_ADDITIONS_SHA256,PUBLIC_STUDIO_RELEASE}from'../src/lib/anatomy-studio/public-registry.mjs';
+import {PUBLIC_STUDIO_ORGANS,PUBLIC_STUDIO_MODELS,PUBLIC_ADDITIONS_SHA256,PUBLIC_STUDIO_RELEASE}from'../src/lib/anatomy-studio/public-registry.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '../src/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {PRIVATE_STUDIO_MODELS}from'../src/lib/anatomy-studio/studio-model-catalog.mjs';
 import {publicStudioHostAllowed,createOrganLoader}from'../src/lib/anatomy-studio/loader.mjs';
@@ -44,9 +44,9 @@ test('public preview still rejects cross-origin model URLs before fetching',asyn
 });
 
 test('public library thumbnails are complete, fingerprinted and separate from shared stills', () => {
- const ids = PUBLIC_STUDIO_ORGANS.map(({id}) => id);
+ const ids = PUBLIC_STUDIO_MODELS.map(({id}) => id);
  assert.deepEqual(Object.keys(STUDIO_LIBRARY_THUMBNAILS).sort(), ids.sort());
- for (const {id, thumbnailURL} of PUBLIC_STUDIO_ORGANS) {
+ for (const {id, thumbnailURL} of PUBLIC_STUDIO_MODELS) {
   const url = STUDIO_LIBRARY_THUMBNAILS[id];
   const bytes = readFileSync(new URL('../public' + url, import.meta.url));
   const fingerprint = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
