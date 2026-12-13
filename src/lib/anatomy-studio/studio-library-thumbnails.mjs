@@ -17,6 +17,6 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'platelet-activated': '/studio/anatomy/library-thumbnails/platelet-activated-d38367de4d52e1bc.webp',
   'normal-rbc': '/studio/anatomy/library-thumbnails/normal-rbc-5d67a822534d2e3a.webp',
   'skin': '/studio/anatomy/library-thumbnails/skin-9af2812230e4b64c.webp',
-  'generic-capped-inhaler': '/studio/anatomy/library-thumbnails/generic-capped-inhaler-359fc5f17ec349a4.webp',
+  'generic-capped-inhaler': '/studio/anatomy/library-thumbnails/generic-capped-inhaler-aa4344ed12d2f520.webp',
   'perrigo-8-5-g-carton': '/studio/anatomy/library-thumbnails/perrigo-8-5-g-carton-b35ec1e4d808bf01.webp',
 });

@@ -2,9 +2,9 @@ export const ALBUTEROL_MODELS = [
   {
     "id": "generic-capped-inhaler",
     "label": "Albuterol Metered-Dose Inhaler",
-    "deliveryURL": "/learn/pharmacy/models/albuterol/generic-capped-inhaler-c29785605373f19f.glb",
-    "sourceSHA256": "c29785605373f19f3dddc191e9237a88baf6339fb1d5bd06ddc663d5d6f2d65b",
-    "byteBudget": 3192200
+    "deliveryURL": "/learn/pharmacy/models/albuterol/generic-capped-inhaler-v02-a50ff0b728656853.glb",
+    "sourceSHA256": "a50ff0b728656853057220e416869f9e881e69944c61e6686a06ecc86c1b0cb7",
+    "byteBudget": 4822916
   },
   {
     "id": "perrigo-8-5-g-carton",
