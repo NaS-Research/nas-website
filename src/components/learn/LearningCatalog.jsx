@@ -11,11 +11,16 @@ import './learning-catalog.css';
 export default function LearningCatalog({entries, syncUrl = false}) {
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState('');
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const id = useId();
   const input = useRef(null);
+  const categoryToggle = useRef(null);
   const results = useRef(null);
-  const subjects = [...new Set(entries.map(entry => entry.subject).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, 'en'));
+  const categoryCounts = new Map();
+  for (const {subject: category} of entries) {
+    if (category) categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+  }
+  const categories = [...categoryCounts].sort(([a], [b]) => a.localeCompare(b, 'en', {sensitivity: 'base'}));
   const modules = orderLearningEntries(entries, {query, subject});
 
   useEffect(() => {
@@ -23,8 +28,9 @@ export default function LearningCatalog({entries, syncUrl = false}) {
     function restoreFilters() {
       const params = new URLSearchParams(window.location.search);
       const requestedSubject = params.get('subject');
+      const category = requestedSubject === 'Pulmonary Conditions' ? 'Respiratory' : requestedSubject;
       setQuery(params.get('q')?.slice(0, MAX_QUERY_LENGTH) || '');
-      setSubject(entries.some(entry => entry.subject === requestedSubject) ? requestedSubject : '');
+      setSubject(entries.some(entry => entry.subject === category) ? category : '');
     }
     restoreFilters();
     window.addEventListener('popstate', restoreFilters);
@@ -43,13 +49,25 @@ export default function LearningCatalog({entries, syncUrl = false}) {
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
 
+  function chooseCategory(category) {
+    updateFilters(query, category);
+    if (categoriesOpen) setCategoriesOpen(false);
+  }
+
+  function dismissCategories(event) {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing || !categoriesOpen) return;
+    event.preventDefault();
+    setCategoriesOpen(false);
+    categoryToggle.current?.focus();
+  }
+
   function clearSearch() {
     updateFilters('', subject);
     input.current?.focus();
   }
 
   function handleKeys(event) {
-    if (event.nativeEvent.isComposing || (event.target !== input.current && !results.current?.contains(event.target))) return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing || (event.target !== input.current && !results.current?.contains(event.target))) return;
     if (event.key === 'Escape' && query) {
       event.preventDefault();
       clearSearch();
@@ -80,12 +98,33 @@ export default function LearningCatalog({entries, syncUrl = false}) {
           {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
         </div>
       </form>
-      {subjects.length > 0 && (
-        <div className="learning-library__subjects" role="group" aria-label="Filter modules by subject">
-          {['', ...subjects].map(option => (
-            <button key={option} type="button" aria-pressed={subject === option} aria-controls={id + '-results'}
-              onClick={() => updateFilters(query, option)}>{option || 'All modules'}</button>
-          ))}
+      {categories.length > 0 && (
+        <div className="learning-library__filters" role="group" aria-label="Filter modules by category" onKeyDown={dismissCategories}>
+          <div className="learning-library__filter-bar">
+            <button type="button" aria-pressed={!subject} aria-controls={id + '-results'}
+              onClick={() => chooseCategory('')}>All modules</button>
+            <button ref={categoryToggle} type="button" className={subject ? 'learning-library__category-current' : undefined}
+              aria-label={subject ? `Browse categories, ${subject} selected` : undefined}
+              aria-expanded={categoriesOpen} aria-controls={id + '-categories'} onClick={() => setCategoriesOpen(open => !open)}>
+              {subject || 'Browse categories'} <span aria-hidden="true">⌄</span>
+            </button>
+          </div>
+          <div id={id + '-categories'} hidden={!categoriesOpen}>
+            <ul className="learning-library__category-list" aria-label="Categories A to Z">
+              {categories.map(([category, count]) => (
+                <li key={category}>
+                  <button type="button" aria-pressed={subject === category} aria-controls={id + '-results'}
+                    aria-label={`${category}, ${count} ${count === 1 ? 'module' : 'modules'}`}
+                    onClick={() => {
+                      chooseCategory(category);
+                      categoryToggle.current?.focus();
+                    }}>
+                    <span>{category}</span><span className="learning-library__category-count" aria-hidden="true">{count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
       <div id={id + '-results'} ref={results}>

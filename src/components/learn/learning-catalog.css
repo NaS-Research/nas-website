@@ -17,15 +17,21 @@
 .learning-library .learner-search button { color: #d0d0d0; }
 .learning-library .learner-search button:focus-visible { outline-color: #a0a0a0; }
 
-.learning-library__subjects {
+.learning-library__filters {
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.learning-library__filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0 clamp(1rem, 3vw, 2rem);
-  margin-bottom: clamp(1.25rem, 3vw, 2rem);
   border-bottom: 1px solid #ffffff26;
 }
 
-.learning-library__subjects button {
+.learning-library__filter-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
   min-height: 44px;
   padding: 0 .15rem;
   border: 0;
@@ -37,9 +43,48 @@
   cursor: pointer;
 }
 
-.learning-library__subjects button:hover,
-.learning-library__subjects button[aria-pressed="true"] { color: #f0d5ab; }
-.learning-library__subjects button[aria-pressed="true"] { border-bottom-color: #c7a069; }
+.learning-library__filter-bar button span { font-size: 1rem; }
+.learning-library__filter-bar button[aria-expanded="true"] span { transform: rotate(180deg); }
+
+.learning-library__filter-bar button:is(:hover, [aria-pressed="true"], .learning-library__category-current) { color: #f0d5ab; }
+.learning-library__filter-bar button:is([aria-pressed="true"], .learning-library__category-current) { border-bottom-color: #c7a069; }
+
+.learning-library__category-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: .35rem .75rem;
+  margin: .75rem 0 0;
+  padding: .5rem;
+  list-style: none;
+  border: 1px solid #ffffff26;
+  border-radius: .75rem;
+  background: #101010;
+}
+
+.learning-library__category-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border: 0;
+  border-radius: .35rem;
+  background: none;
+  color: #ded9cf;
+  text-align: start;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.learning-library__category-list button:is(:hover, [aria-pressed="true"]) {
+  background: #242019;
+  color: #f0d5ab;
+}
+
+.learning-library__category-count { color: #b8a785; font-variant-numeric: tabular-nums; }
 
 .learning-module-grid {
   list-style: none;
