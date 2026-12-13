@@ -140,29 +140,46 @@ function WorkspaceRecommendations({cards}) {
 
 const drugLibraryPath = '/learn/pharmacy/drugs';
 const exampleDrugs = [
- {name:'Atorvastatin',slug:'atorvastatin'},
- {name:'Lisinopril',slug:'lisinopril'},
- {name:'Metformin',slug:'metformin'},
+ {name:'Atorvastatin',slug:'atorvastatin',group:'Cholesterol'},
+ {name:'Lisinopril',slug:'lisinopril',group:'Blood pressure'},
+ {name:'Metformin',slug:'metformin',group:'Diabetes'},
 ];
 
 function WorkspaceDrugLibrary() {
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
-   <div>
+   <div className="workspace-drug-library__intro">
     <h2 id="workspace-drug-library-heading">Drug Library</h2>
-    <p>Look up medicines by name and explore how they work, what they’re used for, and key safety information.</p>
+    <p>Study hundreds of medicines. Explore how they work, what they’re used for, and what to know about their safety.</p>
     <Link className="workspace-text-link" href={drugLibraryPath}>Browse the Drug Library <Arrow/></Link>
    </div>
-   <div>
-    <Form action={drugLibraryPath} className="workspace-drug-library__search" role="search" aria-label="Drug Library">
-     <label htmlFor="workspace-drug-search" className="sr-only">Search by generic or brand name</label>
-     <input id="workspace-drug-search" name="q" type="search" autoComplete="off" required maxLength={160}
-       placeholder="Search by generic or brand name"/>
-     <button type="submit" aria-label="Search the Drug Library"><Arrow/></button>
-    </Form>
-    <ul className="workspace-drug-library__examples" aria-label="Example medication profiles">
-     {exampleDrugs.map(({name,slug}) => <li key={slug}><Link href={`${drugLibraryPath}/${slug}`}>{name}</Link></li>)}
-    </ul>
+   <div className="workspace-drug-library__panels">
+    <div className="workspace-drug-library__lookup">
+     <h3>Find a medication</h3>
+     <Form action={drugLibraryPath} className="workspace-drug-library__search" role="search" aria-label="Drug Library">
+      <label htmlFor="workspace-drug-search" className="sr-only">Search by generic or brand name</label>
+      <input id="workspace-drug-search" name="q" type="search" autoComplete="off" required maxLength={160}
+        placeholder="Search by generic or brand name"/>
+      <button type="submit" aria-label="Search the Drug Library"><Arrow/></button>
+     </Form>
+     <ul className="workspace-drug-library__examples" aria-label="Example medication profiles">
+      {exampleDrugs.map(({name,slug,group}) => (
+       <li key={slug}>
+        <Link href={`${drugLibraryPath}/${slug}`}><span><strong>{name}</strong><small>{group}</small></span><Arrow/></Link>
+       </li>
+      ))}
+     </ul>
+    </div>
+    <div className="workspace-drug-library__lesson">
+     <Image src="/learn/respiratory/lungs-cover.webp" alt="" width={960} height={960} sizes="200px" />
+     <div>
+      <p className="workspace-drug-library__eyebrow">Connected lesson</p>
+      <h3>Airway narrowing and bronchodilators</h3>
+      <p>Pair the airways lesson with the albuterol profile to connect lung physiology with how a medicine works.</p>
+      <Link className="workspace-text-link" href="/learn/respiratory#graduate/airways">Open the airways lesson <Arrow/></Link>
+      <Link className="workspace-text-link" href={drugLibraryPath+'/albuterol'}>View the albuterol profile <Arrow/></Link>
+     </div>
+    </div>
    </div>
   </section>
  );

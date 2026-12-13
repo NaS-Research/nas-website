@@ -114,6 +114,11 @@ function Lesson({level, course, section, track, questions, art, base, go, play, 
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
       <Anatomy art={art} base={base} level={level} activity={track.activity} update={update}/>
+      {level === "graduate" && <aside className="rs-note">
+        <h3>Drug Library</h3>
+        <p>Explore how albuterol relaxes airway smooth muscle.</p>
+        <a className="rs-link" href="/learn/pharmacy/drugs/albuterol">Read the albuterol profile <Icon/></a>
+      </aside>}
     </>}
     {section === "ventilation" && <Breathing art={art} level={level} activity={track.activity} update={update}/>}
     {section === "exchange" && <Exchange art={art} level={level} activity={track.activity} update={update}/>}

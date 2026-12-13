@@ -249,14 +249,53 @@
 @media(prefers-reduced-motion:reduce){.member-home--personal *{transition:none!important}}
 
 .workspace-drug-library {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.5rem, 5vw, 5rem);
   margin-top: var(--workspace-section-gap);
-  padding-block: clamp(1.5rem, 4vw, 3.25rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem) 0;
   border-top: 1px solid #ffffff1c;
 }
+.workspace-drug-library__intro { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.workspace-drug-library__intro p { max-width: 50ch; }
+.workspace-drug-library__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+.workspace-drug-library__lookup,
+.workspace-drug-library__lesson {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #ffffff22;
+  border-radius: 16px;
+  background: #101010;
+}
+.workspace-drug-library__lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0 1rem;
+  background: #15120e;
+  border-color: #c9a77542;
+}
+.workspace-drug-library__lesson > img {
+  width: min(100%, 9rem);
+  height: auto;
+  align-self: center;
+  border-radius: 8px;
+}
+.workspace-drug-library__lesson > div { flex: 1 1 12rem; }
+.workspace-drug-library h3 {
+  margin: 0 0 .8rem;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 540;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.workspace-drug-library p.workspace-drug-library__eyebrow {
+  margin: .2rem 0 .6rem;
+  color: #d7b988;
+  font-size: .8rem;
+}
+.workspace-drug-library__lesson .workspace-text-link { display: flex; width: fit-content; }
 .workspace-drug-library h2 {
   margin: 0;
   font-size: clamp(1.9rem, 3.5vw, 2.75rem);
@@ -265,7 +304,7 @@
   letter-spacing: -.045em;
 }
 .workspace-drug-library p {
-  max-width: 35ch;
+  max-width: 50ch;
   margin: .85rem 0 .65rem;
   color: #bdb5a8;
   line-height: 1.55;
@@ -307,24 +346,29 @@
 .member-home--personal .workspace-drug-library__search button:focus-visible { outline-offset: -4px; }
 .workspace-drug-library__search button svg { width: 20px; height: 20px; }
 .workspace-drug-library__examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem 1.1rem;
-  margin: .4rem 0 0;
+  margin: .85rem 0 0;
   padding: 0;
   list-style: none;
 }
 .workspace-drug-library__examples a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  color: #d7c29f;
-  font-size: .875rem;
-  text-decoration: underline;
-  text-underline-offset: .25em;
-  text-decoration-color: #d7c29f70;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 56px;
+  padding: .6rem .15rem;
+  border-bottom: 1px solid #ffffff18;
+  color: #f3f0e9;
 }
+.workspace-drug-library__examples strong { font-weight: 550; }
+.workspace-drug-library__examples small {
+  display: block;
+  margin-top: .2rem;
+  color: #bdb5a8;
+  font-size: .8rem;
+}
+.workspace-drug-library__examples a svg { width: 17px; height: 17px; color: #d7c29f; }
 .workspace-drug-library :is(.workspace-text-link,.workspace-drug-library__examples a):hover { color: #f3dfbf; }
-@media (max-width: 680px) {
-  .workspace-drug-library { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 720px) {
+  .workspace-drug-library__panels { grid-template-columns: minmax(0, 1fr); }
 }
