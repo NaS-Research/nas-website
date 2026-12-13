@@ -3,7 +3,8 @@
 import PublicationArtwork from "./PublicationArtwork";
 import "./publication-artwork.css";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import CatalogMenus from "@/components/CatalogMenus";
+import { useEffect, useMemo, useState } from "react";
 
 import { matchesResearchType, researchTypeGroup, researchAreaGroup } from "@/data/researchTaxonomy.mjs";
 
@@ -19,7 +20,6 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
   const [view, setView] = useState("grid");
 
   const [limit, setLimit] = useState(6);
-  const toolbar = useRef(null);
   useEffect(() => {
     setActiveType(validType(initialType)); setArea(validArea(initialArea)); setLimit(viewPageSizes[view]);
   }, [initialType, initialArea]);
@@ -35,19 +35,6 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
   };
 
-  useEffect(() => {
-    const close = (event) => {
-      if (event.type === "keydown" && event.key !== "Escape") return;
-      if (event.type !== "keydown" && toolbar.current?.contains(event.target)) return;
-      toolbar.current?.querySelectorAll("details[open]").forEach(detail => {
-        detail.open = false;
-        if (event.type === "keydown") detail.querySelector("summary")?.focus();
-      });
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
-  }, []);
   const change = (setter, value) => { setter(value); setLimit(viewPageSizes[view]); if (setter === setActiveType) updateURL(value, area); if (setter === setArea) updateURL(activeType, value); };
   const areas = [...new Set(items.map((item) => item.area))].sort();
 
@@ -95,21 +82,10 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
         ))}
       </div>
 
-      <div className="research-toolbar research-toolbar--minimal" ref={toolbar}>
-        <div className="research-menu-actions">
-          <details className="research-menu" name="research-tools">
-            <summary>Filter <span aria-hidden="true">☷</span>{area !== "All areas" && <span className="research-filter-dot" />}</summary>
-            <fieldset className="research-popover"><legend>Research area</legend>
-              {["All areas", ...areas].map(option => <label key={option}><input type="radio" name="area" aria-label={option} checked={area === option} onChange={() => change(setArea, option)} />{option}</label>)}
-            </fieldset>
-          </details>
-          <details className="research-menu" name="research-tools">
-            <summary>Sort <span className="research-menu-chevron" aria-hidden="true">⌄</span></summary>
-            <fieldset className="research-popover"><legend className="sr-only">Sort order</legend>
-              {[["newest", "Newest → Oldest"], ["oldest", "Oldest → Newest"], ["title", "Alphabetical (A–Z)"], ["title-desc", "Alphabetical (Z–A)"]].map(([value, label]) => <label key={value}><input type="radio" name="sort" aria-label={label} checked={sort === value} onChange={event => { change(setSort, value); const detail = event.currentTarget.closest("details"); detail.open = false; detail.querySelector("summary").focus(); }} />{label}</label>)}
-            </fieldset>
-          </details>
-        </div>
+      <div className="research-toolbar research-toolbar--minimal">
+        <CatalogMenus filterLabel="Research area" allLabel="All areas" filterOptions={areas}
+          filter={area} onFilter={value => change(setArea, value)}
+          sort={sort} onSort={value => change(setSort, value)} />
         <label className="research-search"><span className="sr-only">Search research</span><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={event => change(setQuery, event.target.value)} placeholder="Search" /></label>
         <div className="research-layout-icons" role="group" aria-label="Publication layout">
           {[{id: "grid", label: "Cards", path: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"}, {id: "compact", label: "Compact", path: "M3 5h18 M3 12h18 M3 19h18"}, {id: "preview", label: "Preview", path: "M3 3h18v18H3z M3 14h18 M7 18h10"}].map(option => <button key={option.id} type="button" title={option.label} aria-label={option.label} aria-pressed={view === option.id} onClick={() => { setView(option.id); setLimit(viewPageSizes[option.id]); }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d={option.path} /></svg></button>)}

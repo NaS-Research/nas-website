@@ -2,26 +2,28 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
 import {useEffect, useId, useRef, useState} from 'react';
 import {orderLearningEntries} from '@/lib/learningCatalogOrder.mjs';
 import {MAX_QUERY_LENGTH} from '@/lib/site-search/engine.mjs';
 import '@/components/member/workspace-discovery.css';
 import './learning-catalog.css';
 
+const allCategories = 'All categories';
+const searchSortOptions = [['relevance', 'Relevance'], ...catalogSortOptions];
+
 export default function LearningCatalog({entries, syncUrl = false}) {
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState('');
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [sort, setSort] = useState('');
   const id = useId();
   const input = useRef(null);
-  const categoryToggle = useRef(null);
   const results = useRef(null);
-  const categoryCounts = new Map();
-  for (const {subject: category} of entries) {
-    if (category) categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
-  }
-  const categories = [...categoryCounts].sort(([a], [b]) => a.localeCompare(b, 'en', {sensitivity: 'base'}));
-  const modules = orderLearningEntries(entries, {query, subject});
+  const categories = [...new Set(entries.map(entry => entry.subject).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'}));
+  const searching = Boolean(query.trim());
+  const activeSort = sort || (searching ? 'relevance' : 'newest');
+  const modules = orderLearningEntries(entries, {query, subject, sort: activeSort});
 
   useEffect(() => {
     if (!syncUrl) return;
@@ -29,6 +31,8 @@ export default function LearningCatalog({entries, syncUrl = false}) {
       const params = new URLSearchParams(window.location.search);
       const requestedSubject = params.get('subject');
       const category = requestedSubject === 'Pulmonary Conditions' ? 'Respiratory' : requestedSubject;
+      const requestedSort = params.get('sort');
+      setSort(catalogSortOptions.some(([value]) => value === requestedSort) ? requestedSort : '');
       setQuery(params.get('q')?.slice(0, MAX_QUERY_LENGTH) || '');
       setSubject(entries.some(entry => entry.subject === category) ? category : '');
     }
@@ -37,28 +41,19 @@ export default function LearningCatalog({entries, syncUrl = false}) {
     return () => window.removeEventListener('popstate', restoreFilters);
   }, [entries, syncUrl]);
 
-  function updateFilters(nextQuery, nextSubject) {
+  function updateFilters(nextQuery, nextSubject, nextSort = sort) {
     setQuery(nextQuery);
     setSubject(nextSubject);
+    setSort(nextSort);
     if (!syncUrl) return;
     const url = new URL(window.location.href);
     if (nextQuery.trim()) url.searchParams.set('q', nextQuery.trim());
     else url.searchParams.delete('q');
     if (nextSubject) url.searchParams.set('subject', nextSubject);
     else url.searchParams.delete('subject');
+    if (nextSort) url.searchParams.set('sort', nextSort);
+    else url.searchParams.delete('sort');
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
-  }
-
-  function chooseCategory(category) {
-    updateFilters(query, category);
-    if (categoriesOpen) setCategoriesOpen(false);
-  }
-
-  function dismissCategories(event) {
-    if (event.key !== 'Escape' || event.nativeEvent.isComposing || !categoriesOpen) return;
-    event.preventDefault();
-    setCategoriesOpen(false);
-    categoryToggle.current?.focus();
   }
 
   function clearSearch() {
@@ -98,39 +93,19 @@ export default function LearningCatalog({entries, syncUrl = false}) {
           {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
         </div>
       </form>
-      {categories.length > 0 && (
-        <div className="learning-library__filters" role="group" aria-label="Filter modules by category" onKeyDown={dismissCategories}>
-          <div className="learning-library__filter-bar">
-            <button type="button" aria-pressed={!subject} aria-controls={id + '-results'}
-              onClick={() => chooseCategory('')}>All modules</button>
-            <button ref={categoryToggle} type="button" className={subject ? 'learning-library__category-current' : undefined}
-              aria-label={subject ? `Browse categories, ${subject} selected` : undefined}
-              aria-expanded={categoriesOpen} aria-controls={id + '-categories'} onClick={() => setCategoriesOpen(open => !open)}>
-              {subject || 'Browse categories'} <span aria-hidden="true">⌄</span>
-            </button>
-          </div>
-          <div id={id + '-categories'} hidden={!categoriesOpen}>
-            <ul className="learning-library__category-list" aria-label="Categories A to Z">
-              {categories.map(([category, count]) => (
-                <li key={category}>
-                  <button type="button" aria-pressed={subject === category} aria-controls={id + '-results'}
-                    aria-label={`${category}, ${count} ${count === 1 ? 'module' : 'modules'}`}
-                    onClick={() => {
-                      chooseCategory(category);
-                      categoryToggle.current?.focus();
-                    }}>
-                    <span>{category}</span><span className="learning-library__category-count" aria-hidden="true">{count}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+      {entries.length > 0 && (
+        <div className="learning-library__toolbar">
+          <CatalogMenus filterLabel="Module category" allLabel={allCategories} filterOptions={categories}
+            filter={subject || allCategories} onFilter={value => updateFilters(query, value === allCategories ? '' : value)}
+            sort={activeSort} sortOptions={searching ? searchSortOptions : catalogSortOptions}
+            onSort={value => updateFilters(query, subject, value === 'relevance' ? '' : value)} />
+          {subject && <span className="learning-library__active-category">{subject}</span>}
         </div>
       )}
       <div id={id + '-results'} ref={results}>
         <p className={modules.length ? 'sr-only' : 'learner-results-status'} role="status">
           {modules.length ? `${modules.length} ${modules.length === 1 ? 'module' : 'modules'}` :
-            entries.length ? 'No modules match. Try a different search or select All modules.' : 'No modules are available yet.'}
+            entries.length ? 'No modules match. Try a different search or select All categories.' : 'No modules are available yet.'}
         </p>
         {modules.length > 0 && (
           <ul className="learning-module-grid" aria-label="Published modules">

@@ -29,10 +29,21 @@ function relevance(entry, query) {
 }
 const alphabetically = (a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }) || a.href.localeCompare(b.href);
 const timestamp = entry => Date.parse(entry.updatedAt || "") || 0;
-export function orderLearningEntries(entries, { query = "", subject = "", type = "" } = {}) {
+const created = entry => Date.parse(entry.createdAt || "") || 0;
+const bySort = {
+  newest: (a, b) => timestamp(b) - timestamp(a) || created(b) - created(a) || alphabetically(a, b),
+  oldest: (a, b) => (timestamp(a) || Infinity) - (timestamp(b) || Infinity) ||
+    (created(a) || Infinity) - (created(b) || Infinity) || alphabetically(a, b),
+  title: alphabetically,
+  "title-desc": (a, b) => alphabetically(b, a),
+};
+export function orderLearningEntries(entries, { query = "", subject = "", type = "", sort } = {}) {
   const normalizedQuery = normalize(query);
   const filtered = entries.filter(entry => (!subject || entry.subject === subject) && (!type || entry.type === type));
-  if (!normalizedQuery) return [...filtered].sort((a, b) => timestamp(b) - timestamp(a) || (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0) || alphabetically(a, b));
-  return filtered.map(entry => ({ entry, score: relevance(entry, normalizedQuery) })).filter(result => result.score > 0)
-    .sort((a, b) => b.score - a.score || alphabetically(a.entry, b.entry)).map(result => result.entry);
+  const compare = Object.hasOwn(bySort, sort) ? bySort[sort] : null;
+  if (!normalizedQuery) return filtered.sort(compare || bySort.newest);
+  const matches = filtered.map(entry => ({ entry, score: relevance(entry, normalizedQuery) })).filter(result => result.score > 0);
+  matches.sort(compare ? (a, b) => compare(a.entry, b.entry) :
+    (a, b) => b.score - a.score || alphabetically(a.entry, b.entry));
+  return matches.map(result => result.entry);
 }
