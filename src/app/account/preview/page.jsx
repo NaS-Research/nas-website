@@ -1,6 +1,7 @@
 import {researchItems} from '@/data/researchLibrary';
 import {researchProjects} from '@/data/researchProjects';
 import {researchReadingIndex} from '@/lib/researchSummaries.mjs';
+import {researchHighlightCards} from '@/lib/member/research-highlights.mjs';
 import {publicSearchIndex} from '@/lib/site-search/catalog.mjs';
 import {learnerTopicIndex} from '@/lib/member/learning-discovery.mjs';
 import {notFound} from 'next/navigation';
@@ -15,5 +16,5 @@ export default function Preview() {
  const sampleLearning = [memberCatalog.get('/learn/pharmacy/drug-formulations-and-routes')];
  return <MemberPreview watchSection={<InstituteWatchSection preview/>} anatomyPreview={<InstituteAnatomyPreview/>} sampleLearning={sampleLearning}
   learningIndex={learnerTopicIndex(publicSearchIndex)}
-  readingIndex={researchReadingIndex(researchItems, researchProjects)}/>;
+  readingIndex={researchReadingIndex(researchItems, researchProjects)} researchHighlights={researchHighlightCards(researchItems)}/>;
 }

@@ -2,22 +2,19 @@
 import Form from 'next/form';
 import Image from 'next/image';
 import Link from 'next/link';
+import {useEffect, useRef, useState} from 'react';
 import useWorkspaceRail from './useWorkspaceRail';
 import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
 import {workspaceLists} from '@/lib/member/presentation.mjs';
+import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
 import SavedLearning from './SavedLearning';
 import './workspace-home.css';
 import './workspace-editorial.css';
 
-const explore = [
- {path:'/research/clinvar-conflict-atlas', title:'The ClinVar Conflict Atlas', label:'Research', description:'Follow a question through the evidence.'},
- {path:'/research/introducing-anatomy-studio', title:'Introducing Anatomy Studio', label:'Tools & learning', description:'A new perspective on the structures of life.'},
- {path:'/research/building-the-next-stage-of-nas-computing', title:'Building the next stage of NaS computing', label:'Inside NaS', description:'The infrastructure behind what comes next.'},
-];
 function Arrow(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>}
 function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px'}) {
  const slug=path.startsWith('/research/')?path.split('/')[2]:null;
@@ -27,7 +24,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({displayName='',accountName=displayName,accountControls,learningIndex,readingIndex={},watchSection,anatomyPreview}) {
+export default function MemberHome({displayName='',accountName=displayName,accountControls,learningIndex,readingIndex={},researchHighlights=[],watchSection,anatomyPreview}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  return <div className="member-home member-home--personal">
@@ -38,8 +35,8 @@ export default function MemberHome({displayName='',accountName=displayName,accou
   </div>
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningIndex={learningIndex}
    watchSection={watchSection} anatomyPreview={anatomyPreview}/>
-  <WorkspaceRecommendations/>
   <WorkspaceDrugLibrary/>
+  <WorkspaceRecommendations cards={researchHighlights}/>
  </div>;
 }
 
@@ -101,19 +98,31 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningIndex, w
  </div>;
 }
 
-function WorkspaceRecommendations() {
- const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, explore.length);
+function WorkspaceRecommendations({cards}) {
+ const [highlights, setHighlights] = useState(() => nextResearchHighlights(cards));
+ const initialized = useRef(false);
+ useEffect(() => {
+  if (initialized.current || !cards.length) return;
+  initialized.current = true;
+  const storageKey = 'nas-institute-last-research-highlight';
+  let previousLastPath;
+  try { previousLastPath = localStorage.getItem(storageKey); }
+  catch { previousLastPath = cards[Math.floor(Math.random() * cards.length)].path; }
+  const next = nextResearchHighlights(cards, previousLastPath);
+  setHighlights(next);
+  try { localStorage.setItem(storageKey, next.at(-1).path); } catch {}
+ }, [cards]);
 
+ if (!highlights.length) return null;
  return (
   <section className="workspace-explore" aria-labelledby="workspace-explore-heading">
    <div className="workspace-section-heading">
     <h2 id="workspace-explore-heading">Research highlights</h2>
    </div>
-   <div id="workspace-recommendations" ref={track} className="workspace-explore__track" role="group"
-    tabIndex={scrollable ? 0 : undefined} aria-label="Research articles" onKeyDown={onKeyDown}>
-    {explore.map(item => (
-     <Link href={item.path} className="workspace-card" key={item.path} onFocus={revealFocusedCard}>
-      <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1119px) 50vw, 420px"/>
+   <div id="workspace-recommendations" className="workspace-explore__grid">
+    {highlights.map(item => (
+     <Link href={item.path} className="workspace-card" key={item.path}>
+      <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), 50vw"/>
       <div className="workspace-card__copy">
        <span className="workspace-label">{item.label}</span>
        <h3>{item.title}</h3>
@@ -124,12 +133,6 @@ function WorkspaceRecommendations() {
    </div>
    <div className="workspace-explore__controls">
     <Link className="workspace-text-link" href="/research">Explore research <Arrow/></Link>
-    <div className="workspace-explore__arrows" hidden={!scrollable}>
-     <button type="button" aria-label="Previous recommendation" aria-controls="workspace-recommendations"
-      aria-disabled={!position.previous} onClick={() => move(-1)}><Arrow/></button>
-     <button type="button" aria-label="Next recommendation" aria-controls="workspace-recommendations"
-      aria-disabled={!position.next} onClick={() => move(1)}><Arrow/></button>
-    </div>
    </div>
   </section>
  );
