@@ -79,29 +79,31 @@ export default function LearningCatalog({entries, syncUrl = false}) {
   }
 
   return (
-    <section className="learning-library learner-discovery" aria-label="Browse available modules" onKeyDown={handleKeys}>
-      <form className="learner-search" role="search" aria-label="Search published modules" onSubmit={event => {
-        event.preventDefault();
-        if (query.trim()) results.current?.querySelector('a')?.click();
-      }}>
-        <label htmlFor={id} className="sr-only">Search modules</label>
-        <div className="learner-search__field">
-          <span className="learner-search__icon" aria-hidden="true" />
-          <input id={id} ref={input} type="search" autoComplete="off" value={query} maxLength={MAX_QUERY_LENGTH}
-            placeholder="Search modules" aria-controls={id + '-results'}
-            onChange={event => updateFilters(event.target.value, subject)} />
-          {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
-        </div>
-      </form>
-      {entries.length > 0 && (
-        <div className="learning-library__toolbar">
-          <CatalogMenus filterLabel="Module category" allLabel={allCategories} filterOptions={categories}
-            filter={subject || allCategories} onFilter={value => updateFilters(query, value === allCategories ? '' : value)}
-            sort={activeSort} sortOptions={searching ? searchSortOptions : catalogSortOptions}
-            onSort={value => updateFilters(query, subject, value === 'relevance' ? '' : value)} />
-          {subject && <span className="learning-library__active-category">{subject}</span>}
-        </div>
-      )}
+    <section className="module-catalog learner-discovery" aria-label="Browse available modules" onKeyDown={handleKeys}>
+      <div className="module-catalog__toolbar">
+        {entries.length > 0 && (
+          <div className="module-catalog__controls">
+            <CatalogMenus filterLabel="Module category" allLabel={allCategories} filterOptions={categories}
+              filter={subject || allCategories} onFilter={value => updateFilters(query, value === allCategories ? '' : value)}
+              sort={activeSort} sortOptions={searching ? searchSortOptions : catalogSortOptions}
+              onSort={value => updateFilters(query, subject, value === 'relevance' ? '' : value)} />
+            {subject && <span className="module-catalog__active-category">{subject}</span>}
+          </div>
+        )}
+        <form className="learner-search" role="search" aria-label="Search published modules" onSubmit={event => {
+          event.preventDefault();
+          if (query.trim()) results.current?.querySelector('a')?.click();
+        }}>
+          <label htmlFor={id} className="sr-only">Search modules</label>
+          <div className="learner-search__field">
+            <span className="learner-search__icon" aria-hidden="true" />
+            <input id={id} ref={input} type="search" autoComplete="off" value={query} maxLength={MAX_QUERY_LENGTH}
+              placeholder="Search modules" aria-controls={id + '-results'}
+              onChange={event => updateFilters(event.target.value, subject)} />
+            {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
+          </div>
+        </form>
+      </div>
       <div id={id + '-results'} ref={results}>
         <p className={modules.length ? 'sr-only' : 'learner-results-status'} role="status">
           {modules.length ? `${modules.length} ${modules.length === 1 ? 'module' : 'modules'}` :
@@ -113,7 +115,7 @@ export default function LearningCatalog({entries, syncUrl = false}) {
               <li key={href}>
                 <Link href={href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
                   {cover && <span className="learning-module-cover" aria-hidden="true">
-                    <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 176px" />
+                    <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 128px" />
                   </span>}
                   <div className="learning-module-copy">
                     <span className="learning-module-subject">{subject}</span>
