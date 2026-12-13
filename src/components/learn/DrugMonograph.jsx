@@ -29,7 +29,7 @@ function Detail({ block, sources }) {
   </details>;
 }
 
-export default function DrugMonograph({ monograph }) {
+export default function DrugMonograph({ monograph, modelGallery }) {
   const checkedDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${monograph.checked}T00:00:00Z`));
   const contents = monograph.sections.map(({ id, title, takeaway }) => ({ id, title, takeaway }));
   contents.push({ id: "references", title: "References", takeaway: "Follow the original sources for current product-specific information." });
@@ -47,6 +47,7 @@ export default function DrugMonograph({ monograph }) {
       <div className={styles.layout}>
         <article className={styles.article} aria-label={`${monograph.name} reference`}>
           <div className={styles.essential}><span className={styles.eyebrow}>Essential safety</span><h2>{monograph.essential.title}</h2><p>{monograph.essential.text}</p><a href={`#${monograph.essential.section}`}>{monograph.essential.link} <span aria-hidden="true">↓</span></a></div>
+          {modelGallery}
           {monograph.sections.map((section, index) => <section key={section.id} id={section.id} data-monograph-section className={styles.section} aria-labelledby={`${section.id}-title`}>
             <header className={styles.sectionHeader}><span className={styles.sectionNumber}>{String(index + 1).padStart(2, "0")}</span><div><h2 id={`${section.id}-title`}>{section.title}</h2><p>{section.summary}</p></div></header>
             <div className={styles.details}>{section.blocks.map(block => <Detail key={block.title} block={block} sources={monograph.sources} />)}</div>

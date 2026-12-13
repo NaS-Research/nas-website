@@ -1,3 +1,4 @@
+import AlbuterolModelGallery from "@/components/learn/AlbuterolModelGallery";
 import Link from "next/link";
 import DrugMonograph from "@/components/learn/DrugMonograph";
 import { acetaminophen } from "@/data/drugMonographs/acetaminophen";
@@ -42,7 +43,7 @@ export default async function DrugProfilePage({ params }) {
   if (!drug) notFound();
   if (slug === acetaminophen.slug) return <DrugMonograph monograph={acetaminophen} />;
   const monograph = reviewedDrugMonographs[slug];
-  if (monograph) return <DrugMonograph monograph={monograph} />;
+  if (monograph) return <DrugMonograph monograph={monograph} modelGallery={slug === "albuterol" ? <AlbuterolModelGallery /> : undefined} />;
   const hasReviewedCard = Boolean(drug.brand);
   const classification = drug.className || (drug.therapeuticClass !== "Miscellaneous agents" ? drug.therapeuticClass : null);
   const groups = drugPageGroups.filter(group => group.id === 'overview' || group.sections.some(([key]) => drug[key]?.length));
