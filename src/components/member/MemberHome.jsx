@@ -8,6 +8,7 @@ import {useMember} from './MemberProvider';
 import {NicoleEntry} from '@/components/nicole/NicoleProvider';
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import {publicationArtwork} from '@/data/publicationArtwork';
+import {albuterol} from '@/data/drugMonographs/albuterol';
 import {workspaceLists} from '@/lib/member/presentation.mjs';
 import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
@@ -139,48 +140,58 @@ function WorkspaceRecommendations({cards}) {
 }
 
 const drugLibraryPath = '/learn/pharmacy/drugs';
-const exampleDrugs = [
- {name:'Atorvastatin',slug:'atorvastatin',group:'Cholesterol'},
- {name:'Lisinopril',slug:'lisinopril',group:'Blood pressure'},
- {name:'Metformin',slug:'metformin',group:'Diabetes'},
-];
+const previewTopics = [
+ {id:'indications', label:'Uses'},
+ {id:'pharmacology', label:'How it works'},
+ {id:'safety', label:'Safety'},
+].map(({id, label}) => ({...albuterol.sections.find(section => section.id === id), label}));
 
 function WorkspaceDrugLibrary() {
+ const [topicIndex, setTopicIndex] = useState(0);
+ const topic = previewTopics[topicIndex];
+ const profilePath = `${drugLibraryPath}/${albuterol.slug}`;
+
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
    <div className="workspace-drug-library__intro">
     <h2 id="workspace-drug-library-heading">Drug Library</h2>
-    <p>Study hundreds of medicines. Explore how they work, what they’re used for, and what to know about their safety.</p>
-    <Link className="workspace-text-link" href={drugLibraryPath}>Browse the Drug Library <Arrow/></Link>
+    <p>Explore how medicines work, what they’re used for, and the safety details that matter.</p>
+    <Link className="workspace-drug-library__browse" href={drugLibraryPath}>Open the Drug Library <Arrow/></Link>
+    <Form action={drugLibraryPath} className="workspace-drug-library__search" role="search" aria-label="Drug Library">
+     <label htmlFor="workspace-drug-search" className="sr-only">Search by generic or brand name</label>
+     <input id="workspace-drug-search" name="q" type="search" autoComplete="off" required maxLength={160}
+       placeholder="Search by generic or brand name"/>
+     <button type="submit" aria-label="Search the Drug Library"><Arrow/></button>
+    </Form>
    </div>
-   <div className="workspace-drug-library__panels">
-    <div className="workspace-drug-library__lookup">
-     <h3>Find a medication</h3>
-     <Form action={drugLibraryPath} className="workspace-drug-library__search" role="search" aria-label="Drug Library">
-      <label htmlFor="workspace-drug-search" className="sr-only">Search by generic or brand name</label>
-      <input id="workspace-drug-search" name="q" type="search" autoComplete="off" required maxLength={160}
-        placeholder="Search by generic or brand name"/>
-      <button type="submit" aria-label="Search the Drug Library"><Arrow/></button>
-     </Form>
-     <ul className="workspace-drug-library__examples" aria-label="Example medication profiles">
-      {exampleDrugs.map(({name,slug,group}) => (
-       <li key={slug}>
-        <Link href={`${drugLibraryPath}/${slug}`}><span><strong>{name}</strong><small>{group}</small></span><Arrow/></Link>
-       </li>
+   <article className="workspace-drug-library__profile" aria-labelledby="workspace-drug-preview-name">
+    <header className="workspace-drug-library__profile-header">
+     <span className="workspace-drug-library__eyebrow">Drug profile preview</span>
+     <h3 id="workspace-drug-preview-name">{albuterol.name}</h3>
+     <p>{albuterol.synonym}</p>
+     <dl className="workspace-drug-library__facts">
+      {albuterol.facts.slice(0, 2).map(([label, value]) => (
+       <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
       ))}
-     </ul>
+     </dl>
+    </header>
+    <div className="workspace-drug-library__topics" role="group" aria-label="Explore albuterol">
+     {previewTopics.map(({id, label}, index) => (
+      <button key={id} type="button" aria-pressed={index === topicIndex} aria-controls="workspace-drug-preview-detail"
+       onClick={() => setTopicIndex(index)}>{label}</button>
+     ))}
     </div>
-    <div className="workspace-drug-library__lesson">
-     <Image src="/learn/respiratory/lungs-cover.webp" alt="" width={960} height={960} sizes="200px" />
-     <div>
-      <p className="workspace-drug-library__eyebrow">Connected lesson</p>
-      <h3>Airway narrowing and bronchodilators</h3>
-      <p>Pair the airways lesson with the albuterol profile to connect lung physiology with how a medicine works.</p>
-      <Link className="workspace-text-link" href="/learn/respiratory#graduate/airways">Open the airways lesson <Arrow/></Link>
-      <Link className="workspace-text-link" href={drugLibraryPath+'/albuterol'}>View the albuterol profile <Arrow/></Link>
-     </div>
+    <div className="workspace-drug-library__detail" id="workspace-drug-preview-detail" aria-live="polite">
+     <h4>{topic.title}</h4>
+     <p>{topic.summary}</p>
     </div>
-   </div>
+    <footer className="workspace-drug-library__profile-footer">
+     <Link className="workspace-text-link" href={`${profilePath}#${topic.id}`}>View full profile <Arrow/></Link>
+     <Link className="workspace-text-link workspace-drug-library__related" href="/learn/respiratory#graduate/airways">
+      Related lesson · Airways <Arrow/>
+     </Link>
+    </footer>
+   </article>
   </section>
  );
 }
