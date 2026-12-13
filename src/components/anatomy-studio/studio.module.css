@@ -20,15 +20,80 @@
 @media(min-width:601px) and (max-width:850px){.library{max-height:590px}}
 @media(max-width:600px){.library{max-height:min(360px,42svh)}.organList{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding-bottom:0}.organItem{width:100%;min-width:0;min-height:54px;scroll-snap-align:none}.organItem strong{font-size:14px}.organItem small{font-size:9px}.modelIcon{width:30px;height:30px}}
 
-.libraryFilters{flex-shrink:0;margin:0 3px 7px;border-bottom:1px solid var(--line);color:#c8bba5}
-.libraryFilters summary{display:flex;align-items:center;gap:7px;min-height:35px;padding:4px 7px 8px;list-style:none;font-size:12px;cursor:pointer}
+.libraryFilters{
+ flex:none;
+ margin:0 3px 8px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ color:#e0d2bc;
+ background:#171613;
+}
+.libraryFilters summary{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:7px 9px;
+ list-style:none;
+ cursor:pointer;
+}
 .libraryFilters summary::-webkit-details-marker{display:none}
-.libraryFilters summary i{width:5px;height:5px;margin-left:auto;border-radius:50%;background:var(--gold)}
-.libraryFilterFields{display:grid;gap:8px;padding:0 6px 10px}
-.libraryFilterFields label{display:grid;gap:3px;color:#b7aa94;font-size:10px}
-.libraryFilterFields select{width:100%;min-width:0;min-height:29px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#171612;color:#eee8dd;color-scheme:dark;font-size:11px}
-.libraryFilterFields :is(select,button):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.libraryFilterFields button{justify-self:start;padding:3px 0;border:0;background:none;color:var(--gold);font-size:11px}
+.libraryFilters summary:focus-visible{outline-offset:-2px}
+.libraryFilters summary svg{flex:none;color:var(--gold)}
+.libraryFilters summary svg:last-child{margin-left:auto}
+.libraryFilters[open]>summary>svg:last-child,
+.filterCategory[open]>summary>svg:last-child{transform:rotate(90deg)}
+.libraryFilters>summary{min-height:42px;border-radius:9px;font-size:13px;font-weight:550}
+.libraryFilters>summary:hover,
+.filterCategory summary:hover,
+.filterOption:hover{background:#262118}
+.filterCount{
+ display:grid;
+ place-items:center;
+ min-width:19px;
+ min-height:19px;
+ padding:0 4px;
+ border-radius:99px;
+ background:#dbc090;
+ color:#241b10;
+ font-size:11px;
+}
+.libraryFilterPanel{
+ max-height:min(320px,36svh);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#514632 transparent;
+ padding:0 6px 4px;
+ border-top:1px solid var(--line);
+}
+.filterCategory{border-bottom:1px solid var(--line);padding:2px 0}
+.filterCategory summary{
+ min-height:39px;
+ justify-content:space-between;
+ border-radius:6px;
+ font-size:13px;
+ line-height:1.35;
+}
+.filterCategory summary small{display:block;margin-top:2px;color:var(--gold);font-size:11px;overflow-wrap:anywhere}
+.filterOptions{min-width:0;margin:0 0 4px;padding:0 3px;border:0}
+.filterOption{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ min-height:34px;
+ padding:5px 6px;
+ border-radius:6px;
+ color:#c9bfaf;
+ font-size:12px;
+ line-height:1.35;
+ cursor:pointer;
+}
+.filterOption:has(:checked){background:#2b241a;color:#f0dbb6}
+.filterOption input{flex:none;width:13px;height:13px;margin:0;accent-color:var(--gold);color-scheme:dark}
+.libraryFilters .clearFilters{min-height:36px;padding:4px 9px;border:0;background:none;color:var(--gold);font-size:12px}
+@media(max-width:600px){
+ .filterCategory summary,.filterOption{min-height:44px}
+}
 .library .panelHeading h2{font-size:11px}
 .libraryGroup{flex:none}
 .libraryGroup summary{
@@ -54,4 +119,4 @@
 .libraryGroup .organItem strong{font-size:16px;overflow-wrap:anywhere}
 .libraryGroup .organItem small{font-size:11px}
 .libraryGroup .organItem + .organItem{margin-top:3px}
-@media(max-width:600px){.library{max-height:none}.organList{max-height:min(270px,34svh)}.libraryFilterFields{grid-template-columns:repeat(2,minmax(0,1fr))}.libraryFilterFields select{font-size:16px}.libraryFilters summary{min-height:40px}}
+@media(max-width:600px){.library{max-height:none}.organList{max-height:min(270px,34svh)}}

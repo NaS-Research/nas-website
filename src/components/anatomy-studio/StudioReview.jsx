@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {useCallback, useEffect, useMemo, useState, useRef} from 'react';
+import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
@@ -30,6 +30,8 @@ export default function StudioReview({publicAccess=false}) {
  const [selection,setSelection]=useState(initialSelection);
  const [query,setQuery]=useState('');
  const [filters,setFilters]=useState({});
+ const filterGroupId=useId();
+ const activeFilterCount=Object.values(filters).filter(Boolean).length;
  const taxonomy=studioModelTaxonomy(organ);
  const [reducedMotion,setReducedMotion]=useState(true);
  const [autoRotate,setAutoRotate]=useState(false);
@@ -77,17 +79,35 @@ export default function StudioReview({publicAccess=false}) {
    <aside className={styles.library} aria-label="3D library">
     <div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>
     <details className={styles.libraryFilters}>
-     <summary><Icon name="sliders" size={16}/>Filter models{Object.values(filters).some(Boolean)&&<><i aria-hidden="true"/><span className={styles.srOnly}>Filters active</span></>}</summary>
-     <div className={styles.libraryFilterFields}>
-      {filterFields.map(([key,label,options])=>(
-       <label key={key}>{label}
-        <select value={filters[key]||''} onChange={event=>setFilter(key,event.target.value)}>
-         <option value="">All</option>
-         {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
-        </select>
-       </label>
-      ))}
-      {Object.values(filters).some(Boolean)&&<button type="button" onClick={()=>setFilters({})}>Clear filters</button>}
+     <summary>
+      <Icon name="sliders" size={16}/>
+      <span>Filter models</span>
+      {activeFilterCount>0&&<span className={styles.filterCount} aria-label={`${activeFilterCount} active filters`}>{activeFilterCount}</span>}
+      <Icon name="arrow" size={14}/>
+     </summary>
+     <div className={styles.libraryFilterPanel}>
+      {filterFields.map(([key,label,options])=>{
+       const selected=filters[key]||'';
+       const selectedLabel=options.find(([value])=>value===selected)?.[1];
+       return <details key={key} name={filterGroupId} className={styles.filterCategory}>
+        <summary>
+         <span>{label}{selectedLabel&&<small>{selectedLabel}</small>}</span>
+         <Icon name="arrow" size={14}/>
+        </summary>
+        <fieldset className={styles.filterOptions}>
+         <legend className={styles.srOnly}>{label}</legend>
+         {[['','All'],...options].map(([value,name])=>(
+          <label key={value} className={styles.filterOption}>
+           <input type="radio" name={`${filterGroupId}-${key}`} checked={selected===value}
+            onChange={()=>setFilter(key,value)}/>
+           <span>{name}</span>
+          </label>
+         ))}
+        </fieldset>
+       </details>;
+      })}
+      <button className={styles.clearFilters} type="button" disabled={!activeFilterCount}
+       onClick={()=>setFilters({})}>Clear filters</button>
      </div>
     </details>
     <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
