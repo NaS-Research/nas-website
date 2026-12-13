@@ -1,29 +1,109 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import WorkspaceDiscovery from '@/components/member/WorkspaceDiscovery';
+import {useEffect, useId, useRef, useState} from 'react';
 import {orderLearningEntries} from '@/lib/learningCatalogOrder.mjs';
-import {createSearchIndex} from '@/lib/site-search/engine.mjs';
+import {MAX_QUERY_LENGTH} from '@/lib/site-search/engine.mjs';
+import '@/components/member/workspace-discovery.css';
+import './learning-catalog.css';
 
-export default function LearningCatalog({entries}) {
-  const modules = orderLearningEntries(entries);
-  const index = createSearchIndex(modules.map(entry => ({
-    ...entry, category: entry.subject, keywords: entry.topics,
-  })));
+export default function LearningCatalog({entries, syncUrl = false}) {
+  const [query, setQuery] = useState('');
+  const [subject, setSubject] = useState('');
+  const id = useId();
+  const input = useRef(null);
+  const results = useRef(null);
+  const subjects = [...new Set(entries.map(entry => entry.subject).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'en'));
+  const modules = orderLearningEntries(entries, {query, subject});
+
+  useEffect(() => {
+    if (!syncUrl) return;
+    function restoreFilters() {
+      const params = new URLSearchParams(window.location.search);
+      const requestedSubject = params.get('subject');
+      setQuery(params.get('q')?.slice(0, MAX_QUERY_LENGTH) || '');
+      setSubject(entries.some(entry => entry.subject === requestedSubject) ? requestedSubject : '');
+    }
+    restoreFilters();
+    window.addEventListener('popstate', restoreFilters);
+    return () => window.removeEventListener('popstate', restoreFilters);
+  }, [entries, syncUrl]);
+
+  function updateFilters(nextQuery, nextSubject) {
+    setQuery(nextQuery);
+    setSubject(nextSubject);
+    if (!syncUrl) return;
+    const url = new URL(window.location.href);
+    if (nextQuery.trim()) url.searchParams.set('q', nextQuery.trim());
+    else url.searchParams.delete('q');
+    if (nextSubject) url.searchParams.set('subject', nextSubject);
+    else url.searchParams.delete('subject');
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }
+
+  function clearSearch() {
+    updateFilters('', subject);
+    input.current?.focus();
+  }
+
+  function handleKeys(event) {
+    if (event.nativeEvent.isComposing || (event.target !== input.current && !results.current?.contains(event.target))) return;
+    if (event.key === 'Escape' && query) {
+      event.preventDefault();
+      clearSearch();
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    const links = Array.from(results.current?.querySelectorAll('a') || []);
+    if (!links.length) return;
+    const active = links.indexOf(document.activeElement);
+    if (active === -1 && event.target !== input.current) return;
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = active === -1 && step < 0 ? links.length - 1 : active + step;
+    event.preventDefault();
+    (links[next] || input.current)?.focus();
+  }
 
   return (
-    <section className="learning-library" aria-label="Public modules">
-      <WorkspaceDiscovery index={index} queryParam="q" label="Search the Learning Library" placeholder="Search modules">
+    <section className="learning-library learner-discovery" aria-label="Browse available modules" onKeyDown={handleKeys}>
+      <form className="learner-search" role="search" aria-label="Search published modules" onSubmit={event => {
+        event.preventDefault();
+        if (query.trim()) results.current?.querySelector('a')?.click();
+      }}>
+        <label htmlFor={id} className="sr-only">Search modules</label>
+        <div className="learner-search__field">
+          <span className="learner-search__icon" aria-hidden="true" />
+          <input id={id} ref={input} type="search" autoComplete="off" value={query} maxLength={MAX_QUERY_LENGTH}
+            placeholder="Search modules" aria-controls={id + '-results'}
+            onChange={event => updateFilters(event.target.value, subject)} />
+          {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
+        </div>
+      </form>
+      {subjects.length > 0 && (
+        <div className="learning-library__subjects" role="group" aria-label="Filter modules by subject">
+          {['', ...subjects].map(option => (
+            <button key={option} type="button" aria-pressed={subject === option} aria-controls={id + '-results'}
+              onClick={() => updateFilters(query, option)}>{option || 'All modules'}</button>
+          ))}
+        </div>
+      )}
+      <div id={id + '-results'} ref={results}>
+        <p className={modules.length ? 'sr-only' : 'learner-results-status'} role="status">
+          {modules.length ? `${modules.length} ${modules.length === 1 ? 'module' : 'modules'}` :
+            entries.length ? 'No modules match. Try a different search or select All modules.' : 'No modules are available yet.'}
+        </p>
         {modules.length > 0 && (
           <ul className="learning-module-grid" aria-label="Published modules">
             {modules.map(({href, title, subject, description, detail, cover}) => (
               <li key={href}>
-                <Link href={href} className="learning-module-link">
+                <Link href={href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
                   {cover && <span className="learning-module-cover" aria-hidden="true">
-                    <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 90vw, 400px" />
+                    <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 176px" />
                   </span>}
                   <div className="learning-module-copy">
                     <span className="learning-module-subject">{subject}</span>
-                    <h2>{title}</h2>
+                    <h3>{title}</h3>
                     <p>{description}</p>
                     <span className="learning-module-detail">{detail}</span>
                   </div>
@@ -33,7 +113,7 @@ export default function LearningCatalog({entries}) {
             ))}
           </ul>
         )}
-      </WorkspaceDiscovery>
+      </div>
     </section>
   );
 }

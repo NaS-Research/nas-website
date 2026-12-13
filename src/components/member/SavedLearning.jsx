@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {PATH as respiratoryPath, cardDescription, entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
-import WorkspaceDiscovery from './WorkspaceDiscovery';
+import LearningCatalog from '@/components/learn/LearningCatalog';
 import useWorkspaceRail from './useWorkspaceRail';
 import './workspace-saved-learning.css';
 
@@ -16,7 +16,7 @@ function Chevron({direction}) {
   </svg>;
 }
 
-export default function SavedLearning({rows, status, learningIndex}) {
+export default function SavedLearning({rows, status, learningModules}) {
   const respiratory = useRespiratoryProgress();
   const accountCards = savedLearningCards(rows);
   const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
@@ -30,8 +30,8 @@ export default function SavedLearning({rows, status, learningIndex}) {
     <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
       <header className="saved-learning__intro">
         <div>
-          <h2 id="workspace-modules-heading">Find your next lesson</h2>
-          <p>Search for a topic or return to a bookmarked module.</p>
+          <h2 id="workspace-modules-heading">Browse modules</h2>
+          <p>Explore available modules by topic, or pick up a module you’ve bookmarked.</p>
         </div>
         <div className="saved-learning__actions">
           <Link href="/learn/library">
@@ -39,7 +39,8 @@ export default function SavedLearning({rows, status, learningIndex}) {
           </Link>
         </div>
       </header>
-      <WorkspaceDiscovery index={learningIndex}>
+      <LearningCatalog entries={learningModules} />
+      <div className="saved-learning__bookmarks">
         <h3 id={cardsHeadingId} className="saved-learning__cards-heading">Bookmarked modules</h3>
         {saved.length > 0 ? (
           <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
@@ -71,7 +72,7 @@ export default function SavedLearning({rows, status, learningIndex}) {
           <button type="button" aria-label="Next saved lesson" aria-controls={trackId}
             aria-disabled={!position.next} onClick={() => move(1)}><Chevron direction={1}/></button>
         </div>}
-      </WorkspaceDiscovery>
+      </div>
     </section>
   );
 }

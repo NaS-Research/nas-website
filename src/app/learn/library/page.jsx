@@ -20,7 +20,8 @@ export default function LearningLibraryPage() {
       </div>
     </header>
     <div className="nas-shell">
-      <LearningCatalog entries={publicLearningModules} />
+      <h2 className="sr-only">Browse modules</h2>
+      <LearningCatalog entries={publicLearningModules} syncUrl />
       <RespiratoryReturn/>
     </div>
     <Footer />
