@@ -384,7 +384,7 @@ export default async function PharmacyModulePage({ params }) {
   const next = pharmacyModules[currentIndex + 1];
 
   return (
-    <div className="nas-page pharmacy-module-page">
+    <div className="nas-page pharmacy-module-page" data-module-page>
       <header className="pharmacy-module-hero">
         <div className="nas-shell">
           <Link href="/account/admin/modules" className="learning-back">← Module archive</Link>
@@ -400,7 +400,7 @@ export default async function PharmacyModulePage({ params }) {
       <div data-page-main className="nas-shell pharmacy-module-layout">
         <ModuleContents sections={module.submodules.map(({ slug, title }) => ({ slug, title }))} />
 
-        <article className="pharmacy-module-content">
+        <article className="pharmacy-module-content" data-module-reading>
           {module.submodules.map((submodule, index) => (
             <section className="pharmacy-submodule" id={submodule.slug} key={submodule.slug}>
               {(() => {

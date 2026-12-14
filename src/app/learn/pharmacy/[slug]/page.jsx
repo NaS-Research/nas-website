@@ -69,7 +69,7 @@ export default async function PharmacyLessonPage({ params }) {
   };
 
   return (
-    <div className="nas-page pharmacy-lesson-page">
+    <div className="nas-page pharmacy-lesson-page" data-module-page>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(learningResourceJsonLd).replace(/</g, "\\u003c") }} />
       <header className="lesson-hero">
         <div className="nas-shell lesson-hero__inner">
@@ -95,7 +95,7 @@ export default async function PharmacyLessonPage({ params }) {
           </nav>
         </aside>
 
-        <article className="lesson-body">
+        <article className="lesson-body" data-module-reading>
           <section id="objectives" className="lesson-objectives">
             <p className="nas-section-label">Learning objectives</p>
             <h2>By the end of this guide, you should be able to:</h2>

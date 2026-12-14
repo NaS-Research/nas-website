@@ -109,7 +109,7 @@ export function Review({track, questions, course, go, repeat}) {
   return <section className="rs-review">
     <h1 tabIndex={-1}>Your breath in review.</h1>
     <p className="rs-lead">{course.takeaway}</p>
-    <div className="rs-review-line">
+    <div className="rs-review-line" data-module-reading>
       <div><strong>{result.reviewed} of {result.total}</strong><span>Answers checked</span></div>
       <div><strong>{result.correct}</strong><span>Correct on last check</span></div>
       <div><strong>{remaining}</strong><span>Still to check</span></div>

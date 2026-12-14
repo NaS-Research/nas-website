@@ -38,8 +38,9 @@ export default function PersonalTools(){
  if(!item||(!isModule&&(!isArticle||!member.pathname?.startsWith('/research/'))))return null;
  async function saveNote(){if(await member.save(item.path,'note',{section,text:draft}))setDirty(false);}
  const saved=optimisticSaved??Boolean(record?.saved);
+ const dockHidden=articleDocks.active&&!articleDocks.visible;
  async function toggleBookmark(){const operation=++bookmarkOperation.current;setOptimisticSaved(!saved);try{await member.save(item.path,'save',{saved:!saved});}finally{if(operation===bookmarkOperation.current)setOptimisticSaved(null);}}
- return <aside className={isModule?"personal-tools personal-tools--module":"personal-tools personal-tools--article"} data-module-dock={isModule||undefined} data-article-dock-visible={!isModule?articleDocks.visible:undefined} inert={!isModule&&!articleDocks.visible} aria-hidden={!isModule&&!articleDocks.visible} aria-label={isModule?"Module controls":"Article bookmark"}>
+ return <aside className={isModule?"personal-tools personal-tools--module":"personal-tools personal-tools--article"} data-module-dock={isModule||undefined} data-reading-dock-visible={articleDocks.active?articleDocks.visible:undefined} inert={dockHidden} aria-hidden={dockHidden} aria-label={isModule?"Module controls":"Article bookmark"}>
   {member.status==='guest'?<Link href={`/login?next=${encodeURIComponent(item.path)}`} aria-label={isModule?"Sign in to save module progress":"Sign in to bookmark this article"} title={isModule?"Sign in to save":"Sign in to bookmark"}><BookmarkIcon aria-hidden="true"/></Link>:<>
    <button className="personal-tools-save" type="button" disabled={member.status!=='ready'||member.saving} aria-pressed={saved} aria-busy={member.saving}
     aria-label={isModule?(saved?'Remove saved module':'Save module for later'):(saved?'Remove article bookmark':'Bookmark this article')} title={isModule?(saved?'Remove saved module':'Save for later'):(saved?'Remove bookmark':'Bookmark article')}

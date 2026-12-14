@@ -1,6 +1,9 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
+import {BookmarkIcon} from "@heroicons/react/24/outline";
+import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
+import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibility";
 import {TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
 import {classes, references, readings, films, watch} from "./course.mjs";
 import {initial, MODULE_TRACK, STORAGE_KEY, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
@@ -51,7 +54,7 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly, rel
       </figure>
     </section>
     <RespiratoryVideos current="tree" choose={film=>go("airways", {film, play:true})}/>
-    <section className="rs-path" aria-labelledby="rs-path-title">
+    <section className="rs-path" data-module-reading aria-labelledby="rs-path-title">
       <div className="rs-split">
         <div>
           <p className="rs-eyebrow">Lessons {lessonNumber(0)}–{lessonNumber(sections.length - 1)}</p>
@@ -105,6 +108,7 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
       <p className="rs-lecture">{course.intro[index]}</p>
       <p className="rs-prompt"><Icon name="arrow" size={18}/> {course.prompts[index]}</p>
     </header>
+    <div data-module-reading aria-hidden="true"/>
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
       <Anatomy art={art} acinus={acinus} level={MODULE_TRACK} activity={track.activity} update={update}/>
@@ -122,6 +126,7 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
 }
 
 export default function Journey({art, acinus, practice, relatedModules = [], base = "", library = "/learn/library", linkOnly = false}) {
+  const dock = useArticleDockVisibility();
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
   const [persistent,setPersistent] = useState(true), [play,setPlay] = useState(false);
   const [message,setMessage] = useState("");
@@ -200,7 +205,9 @@ export default function Journey({art, acinus, practice, relatedModules = [], bas
   }
   const answer = (question,choice,submitted) => commit(changeAnswer(model.current,question,choice,submitted));
   const update = patch => commit(changeActivity(model.current,patch));
-  return <div className="respiratory" ref={root}>
+  const Bookmark = data.saved ? SavedBookmarkIcon : BookmarkIcon;
+  const bookmarkLabel = data.saved ? "Remove saved module" : "Save module for later";
+  return <div className="respiratory" ref={root} data-module-page>
     <div className="rs-wrap">
       <div className="rs-tools">
         <a href={library} className="rs-library"><Icon name="back" size={18}/>Learning library</a>
@@ -209,6 +216,13 @@ export default function Journey({art, acinus, practice, relatedModules = [], bas
           <Icon name="bookmark" size={18}/>{data.saved ? (persistent ? "Saved" : "Kept for now") : "Save"}
         </button>
       </div>
+      {!linkOnly && <aside className="personal-tools personal-tools--module-bookmark"
+        data-reading-dock-visible={dock.active&&dock.visible} inert={!dock.active||!dock.visible}
+        aria-hidden={!dock.active||!dock.visible} aria-label="Module bookmark">
+        <button type="button" onClick={bookmark} aria-pressed={data.saved} aria-label={bookmarkLabel} title={bookmarkLabel}>
+          <Bookmark aria-hidden="true"/>
+        </button>
+      </aside>}
       <div role="status" className="rs-sr">{message}</div>
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your place and answers will last only for this visit.</p>}
       {!section ? <Overview {...{course,track,questions,art,go,linkOnly,relatedModules}} anchorState={current}/> :

@@ -3,12 +3,17 @@ import {createContext,useContext,useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {observeArticleDocks} from '@/lib/articleDockVisibility.mjs';
 import './article-docks.css';
-const Context=createContext({article:false,visible:true});
+import {PATH as respiratoryPath} from '@/app/learn/respiratory/catalog.mjs';
+const Context=createContext({active:false,visible:true});
 export const useArticleDockVisibility=()=>useContext(Context);
 export default function ArticleDockVisibility({children}){
- const path=usePathname();const pendingArticle=path.startsWith('/research/');
- const [state,setState]=useState({path,article:pendingArticle,visible:!pendingArticle});
- useEffect(()=>{if(!path.startsWith('/research/')){setState({path,article:false,visible:true});return;}return observeArticleDocks(window,document,next=>setState(old=>old.path===path&&old.article===next.article&&old.visible===next.visible?old:{path,...next}));},[path]);
- const value=state.path===path?state:{article:pendingArticle,visible:!pendingArticle};
+ const path=usePathname();
+ const pending=path.startsWith('/research/')||path===respiratoryPath||path.startsWith('/learn/pharmacy/');
+ const [state,setState]=useState({path,active:pending,visible:!pending});
+ useEffect(()=>{
+  if(!pending){setState({path,active:false,visible:true});return;}
+  return observeArticleDocks(window,document,next=>setState(old=>old.path===path&&old.active===next.active&&old.visible===next.visible?old:{path,...next}));
+ },[path,pending]);
+ const value=state.path===path?state:{active:pending,visible:!pending};
  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
