@@ -58,3 +58,9 @@ previous.addEventListener("click", () => move(-1));
 next.addEventListener("click", () => move(1));
 for (const study of studies) observer.observe(study);
 observer.observe(stages[0]);
+
+for (const surface of document.querySelectorAll(".announcement-model__surface")) {
+  surface.addEventListener("pointerdown", () => { surface.dataset.pointerFocus = ""; }, { capture: true });
+  surface.addEventListener("keydown", () => { delete surface.dataset.pointerFocus; }, { capture: true });
+  surface.addEventListener("blur", () => { delete surface.dataset.pointerFocus; });
+}

@@ -10819,3 +10819,10 @@ summary:focus-visible {
     font-size: 12px;
   }
 }
+
+/* Keep pointer focus quiet while retaining a neutral keyboard focus indicator. */
+:where(html) { -webkit-tap-highlight-color: transparent; }
+:where(a,button,input,select,textarea,summary,[tabindex]):focus:not(:focus-visible) { outline: none; }
+@media (forced-colors: none) {
+  :focus-visible { outline-color: #808080 !important; }
+}

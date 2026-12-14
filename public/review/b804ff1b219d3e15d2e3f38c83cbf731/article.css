@@ -12451,8 +12451,11 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
   aspect-ratio: 1;
   height: auto;
 }
+.announcement-study-pair .gallery_studyFigure__XMDF_:first-child {
+  margin-top: clamp(6rem, 12vw, 10rem);
+}
 .announcement-study-pair .gallery_studyFigure__XMDF_:nth-child(2) {
-  margin-top: clamp(-3rem, -4vw, -2rem);
+  margin-top: -1.25rem;
 }
 @media (max-width: 600px) {
   .announcement-study-pair {
@@ -12460,7 +12463,18 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
     justify-content: center;
     margin-top: 2rem;
   }
+  .announcement-study-pair .gallery_studyFigure__XMDF_:first-child,
   .announcement-study-pair .gallery_studyFigure__XMDF_:nth-child(2) {
     margin-top: 0;
   }
 }
+
+/* Keep pointer focus quiet while retaining a neutral keyboard focus indicator. */
+:where(html) { -webkit-tap-highlight-color: transparent; }
+:where(a,button,input,select,textarea,summary,[tabindex]):focus:not(:focus-visible) { outline: none; }
+@media (forced-colors: none) {
+  :focus-visible { outline-color: #808080 !important; }
+}
+
+/* The viewer takes DOM focus for keyboard orbit after a drag. Do not outline a pointer drag. */
+.announcement-model__surface[data-pointer-focus]:focus { outline: none; }
