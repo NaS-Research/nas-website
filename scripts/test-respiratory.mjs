@@ -151,12 +151,12 @@ test("The airway stops use the published acinus and gas exchange keeps its barri
   }
   const airways = readFileSync(new URL("../src/app/learn/respiratory/Airways.jsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/app/learn/respiratory/page.jsx", import.meta.url), "utf8");
-  assert.match(page, /HOME_MODEL_ROSTER\.find\(model => model\.id === "alveolar-acinus"\)/);
-  assert.match(airways, /<InlineModelPreview[^>]+asset=\{acinus\.asset\}/);
+  assert.match(page, /\/learn\/respiratory\/acinus-studio-[a-f0-9]{16}\.webp/);
+  assert.doesNotMatch(airways, /InlineModelPreview|Rotate in 3D/);
   assert.match(airways, /<img src=\{acinus\.image\}/);
   assert.doesNotMatch(airways, /art\.route/);
   assert.deepEqual(landmarks.slice(-2).map(({name,x,y})=>[name,x,y]), [
-    ["Bronchioles",26,20.5], ["Alveoli",70,74.2]
+    ["Bronchioles",29,22], ["Alveoli",65,65]
   ]);
 });
 

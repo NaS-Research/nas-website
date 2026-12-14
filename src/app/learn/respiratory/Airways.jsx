@@ -1,5 +1,4 @@
-import {useId, useRef, useState} from "react";
-import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
+import {useRef, useState} from "react";
 import {films, watch, landmarks} from "./course.mjs";
 import {RespiratoryVideos} from "./RespiratoryVideos";
 import {transcript, lungTranscript} from "./captions.mjs";
@@ -72,9 +71,6 @@ export function Anatomy({art, acinus, base, level, activity, update}) {
   const selected = landmarks[active];
   const tier = levels.indexOf(level);
   const microscopic = active >= 3;
-  const [rotating, setRotating] = useState(false);
-  const viewId = useId();
-  const showingModel = microscopic && rotating && acinus;
   const poster = acinus && <img src={acinus.image} width={960} height={720}
     alt={acinus.alt}/>;
   const select = i => update({node:i});
@@ -84,11 +80,10 @@ export function Anatomy({art, acinus, base, level, activity, update}) {
     <p>Choose a label or a point on the image. Stops 4 and 5 use a close-up of the smallest airways and air sacs.</p>
     <div className="rs-landmarks">
       <figure>
-        <div className="rs-anatomy-view" id={viewId}>
+        <div className="rs-anatomy-view">
           <div className={microscopic ? "rs-inset" : "rs-tree-view"}>
-            {showingModel ? <InlineModelPreview className="rs-acinus-3d" asset={acinus.asset} poster={poster}/> :
-              microscopic ? poster : <Tree art={art}/>}
-            {!showingModel && (!microscopic || acinus) && landmarks.map((point,i) => (i >= 3) === microscopic &&
+            {microscopic ? poster : <Tree art={art}/>}
+            {(!microscopic || acinus) && landmarks.map((point,i) => (i >= 3) === microscopic &&
               <button type="button" className="rs-pin" key={point.name} aria-pressed={i === active}
                 aria-label={(i + 1) + " · Locate " + point.name} onClick={() => select(i)} style={{left:point.x + "%",top:point.y + "%"}}>
                 <span>{i+1}</span>
@@ -97,11 +92,6 @@ export function Anatomy({art, acinus, base, level, activity, update}) {
         </div>
         <figcaption>
           {microscopic ? "NaS alveolar acinus cutaway. A small airway leads into clusters of air sacs." : "NaS bronchial tree. The smallest airways and sacs are outside this view."}
-          {microscopic && acinus && <button type="button" className="rs-link rs-acinus-toggle" aria-controls={viewId}
-            onClick={() => setRotating(value => !value)}>
-            <Icon name={showingModel ? "back" : "rotate"} size={16}/>
-            {showingModel ? "Show numbered landmarks" : "Rotate in 3D"}
-          </button>}
         </figcaption>
       </figure>
       <div className="rs-index">
@@ -126,7 +116,7 @@ export function Anatomy({art, acinus, base, level, activity, update}) {
       <div><h3>See the lungs in context</h3><p>In the companion film, compare the left and right lungs. The model shows their overall shape. Its surface grooves only approximate the lobe boundaries.</p>
         <Away href={watch(films.lungs)}>{films.lungs.title}</Away>
       </div>
-      <div><h3>Rotate a model</h3><p>Open the existing 3D models in Anatomy Studio.</p>
+      <div><h3>Anatomy Studio</h3><p>Explore the full models in Anatomy Studio.</p>
         <div className="rs-inline"><Away href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away><Away href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away><Away href={base + "/learn/anatomy?model=lungs"}>Lungs</Away></div>
       </div>
     </div>

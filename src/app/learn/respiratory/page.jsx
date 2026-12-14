@@ -1,4 +1,3 @@
-import { HOME_MODEL_ROSTER } from "@/lib/anatomy-studio/home-model-roster.mjs";
 import { relatedLearningModules } from "@/lib/publicLearningModules.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import Footer from "@/components/Footer";
@@ -22,8 +21,11 @@ export const metadata = completePageMetadata({
   },
 });
 
-// Reuse the same public cutaway and still already delivered on the homepage.
-const acinus = HOME_MODEL_ROSTER.find(model => model.id === "alveolar-acinus");
+// Still from the published alveolar acinus model with Anatomy Studio lighting.
+const acinus = {
+  image: "/learn/respiratory/acinus-studio-fd89e1c86067df2f.webp",
+  alt: "Alveolar acinus cutaway showing the inlet bronchiole, air sacs, and surrounding blood vessels.",
+};
 
 export default function RespiratoryPage() {
   // Only the selected practice items cross the server / client boundary.

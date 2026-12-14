@@ -1,4 +1,4 @@
-import {references} from "./course.mjs";
+import {landmarks, references} from "./course.mjs";
 import {useRef, useState} from "react";
 import {recallMatches} from "./on-site-questions.mjs";
 import {anatomyLessons} from "../../../data/anatomyLessons.js";
@@ -6,10 +6,16 @@ import {Away, Icon, LessonNumber} from "./UI";
 import {sectionTitles, sections} from "./catalog.mjs";
 import {checkState} from "./progress.mjs";
 
+const acinusQuestionMarkers = {
+  "identify-bronchiole": landmarks[3],
+  "identify-alveolus": landmarks[4],
+};
+
 function Check({question: q, number, total, track, answer, acinus}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
   const right = choice === q.answer;
+  const marker = acinusQuestionMarkers[q.id];
   const [response, setResponse] = useState("");
   const [ordered, setOrdered] = useState([]);
   const recall = q.kind === "recall";
@@ -36,9 +42,9 @@ function Check({question: q, number, total, track, answer, acinus}) {
     {q.context && <p className="rs-context">{q.context}</p>}
     <fieldset>
       <legend>{q.question}</legend>
-      {q.marker && acinus && <figure className="rs-question-model">
+      {marker && acinus && <figure className="rs-question-model">
         <img src={acinus.image} width={960} height={720} loading="lazy" alt={q.imageDescription}/>
-        <span className="rs-question-marker" aria-hidden="true" style={{left: q.marker.x + "%", top: q.marker.y + "%"}}/>
+        <span className="rs-question-marker" aria-hidden="true" style={{left: marker.x + "%", top: marker.y + "%"}}/>
       </figure>}
       {recall && !submitted && <label className="rs-recall">
         <span>Your answer</span>
