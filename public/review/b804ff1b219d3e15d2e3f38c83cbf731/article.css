@@ -12411,9 +12411,12 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
 .announcement-pair__figure figcaption {
   display: grid;
   gap: .25rem;
-  margin-top: .875rem;
+  max-inline-size: 36rem;
+  margin: .875rem auto 0;
   color: #d9d3c9;
   line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .announcement-pair__figure figcaption strong {
   color: #efece6;
