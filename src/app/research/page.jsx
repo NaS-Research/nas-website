@@ -15,7 +15,7 @@ export default async function ResearchPage({ searchParams }) {
   const filters = await searchParams;
   return (
     <div className="nas-page research-index-page">
-      <header className="research-index-header research-index-header--minimal"><div className="nas-shell research-heading-row"><h1>Research</h1><Link href="/research/areas">Research areas <span aria-hidden="true">↗</span></Link></div></header>
+      <header className="research-index-header research-index-header--minimal"><div className="nas-shell research-heading-row"><h1>Research</h1><Link href="/research/areas">Research areas</Link></div></header>
 
       <div data-page-main className="nas-shell research-index-main">
         <ResearchLibrary items={researchSummaries(researchItems)} types={researchTypes} initialArea={typeof filters.area === "string" ? filters.area : "All areas"} initialType={typeof filters.type === "string" ? filters.type : "All"} />

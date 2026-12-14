@@ -16,9 +16,9 @@ export default function Footer() {
       <div className="site-closing__inner">
         <div className="site-closing__social">
           <span>Follow NaS</span>
-          <a href="https://www.instagram.com/nasresearch/">Instagram ↗</a>
-          <a href="https://www.linkedin.com/company/nasresearch/">LinkedIn ↗</a>
-          <a href="https://x.com/NaSResearch?s=20" aria-label="NaS Research on X">X <span aria-hidden="true">↗</span></a>
+          <a href="https://www.instagram.com/nasresearch/">Instagram</a>
+          <a href="https://www.linkedin.com/company/nasresearch/">LinkedIn</a>
+          <a href="https://x.com/NaSResearch?s=20" aria-label="NaS Research on X">X</a>
         </div>
         <div className="site-closing__main">
           <div className="site-closing__identity">
