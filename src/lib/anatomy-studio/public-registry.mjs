@@ -136,6 +136,21 @@ const metforminBottle = Object.freeze({
   view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
 });
 
+const lipidBilayer = Object.freeze({
+ id:'lipid-bilayer', label:'Lipid bilayer',
+ sourceSHA256:'960f15c097f4e49ae87eeb3cccf100c2896aa766d2a2aef2550df33bb16622f6',
+ bytes:1988028, byteBudget:1988028,
+ deliveryURL:'/studio/anatomy/nas/lipid-bilayer-960f15c097f4e49a.glb',
+ structures:Object.freeze([{id:'lipid-bilayer', label:'Lipid bilayer'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze([]), scale:'molecular', subcollection:'Cell membranes'}),
+ studioInfo:Object.freeze({system:'Cell biology', subtitle:'Cell membranes',
+  description:'Two layers of phospholipids make up this model. Their heads face the fluid on either side, and their tails point inward. The two colors mark the layers.',
+  view:'Membrane cutaway'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer,
 ]));
