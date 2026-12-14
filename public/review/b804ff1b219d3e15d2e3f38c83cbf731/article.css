@@ -12397,33 +12397,15 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.announcement-pair {
-  --model-gap: clamp(1.25rem, 3vw, 2.75rem);
-  position: relative;
-  display: flex;
-  gap: var(--model-gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.announcement-pair::-webkit-scrollbar {
-  display: none;
-}
-.announcement-pair__figure,
-.announcement-pair::after {
-  flex: 0 0 calc((100% - var(--model-gap)) / 2);
-}
-.announcement-pair::after {
-  content: "";
-}
 .announcement-pair__figure {
   min-width: 0;
   margin: 0;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+}
+.announcement-pair__figure[hidden] {
+  display: none;
 }
 .announcement-pair__figure .announcement-model {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
   height: auto;
 }
 .announcement-pair__figure figcaption {
@@ -12441,11 +12423,8 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
   .announcement-carousel {
     width: calc(100% - var(--gutter) * 2);
   }
-  .announcement-pair__figure {
-    flex-basis: 100%;
-  }
-  .announcement-pair::after {
-    display: none;
+  .announcement-pair__figure .announcement-model {
+    aspect-ratio: 4 / 3;
   }
 }
 
