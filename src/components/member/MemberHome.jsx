@@ -152,7 +152,7 @@ function WorkspaceDrugLibrary() {
      <h2 id="workspace-drug-library-heading">Drug Library</h2>
      <p>Explore how medicines work, what they treat, and key safety information.</p>
     </div>
-    <Link className="workspace-text-link" href={drugLibraryPath}>Open the Drug Library <Arrow/></Link>
+    <Link className="workspace-text-link" href={drugLibraryPath}>Open the Drug Library</Link>
    </header>
    <ul className="workspace-drug-library__lineup" aria-label="Featured drug profiles">
     {featuredDrugs.map(({slug, name, category, description, cover}) => (
@@ -168,7 +168,7 @@ function WorkspaceDrugLibrary() {
        </div>
        <div className="workspace-drug-library__caption">
         <span>{category}</span>
-        <h3>{name} <Arrow/></h3>
+        <h3>{name}</h3>
         <p>{description}</p>
        </div>
       </Link>
