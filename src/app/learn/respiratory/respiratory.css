@@ -372,12 +372,3 @@
 .rs-order-options button {display:flex;align-items:center;gap:.65rem;min-height:2.75rem;padding:.55rem .7rem;border:1px solid var(--rs-rule);border-radius:.4rem;background:#171513;color:#f2eee7;text-align:left;font:inherit;cursor:pointer}
 .rs-order-options button[aria-disabled=true] {border-color:var(--rs-gold);color:var(--rs-gold);cursor:default}
 .rs-order-number {display:grid;place-items:center;flex:0 0 1.35rem;min-height:1.35rem;border:1px solid currentColor;border-radius:50%;font-size:.8rem}
-
-.rs-practice .rs-study-cards {margin-top:1.5rem}
-.rs-review .rs-study-cards + .rs-recap {margin-top:0}
-.rs-card-select {display:grid;gap:.4rem;width:min(100%,27rem);margin-bottom:1rem;color:var(--rs-subtle)}
-.rs-card-select select {width:100%;padding:.65rem;border:1px solid var(--rs-rule);border-radius:.4rem;background:#171513;color:#fff;color-scheme:dark;font:inherit}
-.rs-card-face {padding:1rem 1.15rem;margin-bottom:1rem;border:1px solid var(--rs-rule);border-radius:.6rem;background:#111}
-.rs-card-text {white-space:pre-line;margin:.5rem 0;line-height:1.55}
-.rs-card-answer {margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rs-rule)}
-.rs-card-answer strong {color:var(--rs-gold)}

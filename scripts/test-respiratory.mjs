@@ -351,8 +351,10 @@ test("One learning path accepts earlier lesson links and resumes with existing b
 test("The public lessons include on-site question formats and retain saved answers", () => {
   const modulePractice = buildModulePractice();
   const questions = Object.values(modulePractice.school).flat();
-  assert.equal(questions.length, 20);
-  assert.equal(new Set(questions.map(q => q.id)).size, 20);
+  assert.equal(questions.length, 36);
+  assert.deepEqual(Object.values(modulePractice.school).map(lesson => lesson.length), [9, 9, 9, 9]);
+  assert.equal(new Set(questions.map(q => q.id)).size, questions.length);
+  for (const q of questions) assert.ok(q.choices[q.answer] && q.rationale);
   assert.ok(questions.some(q => q.marker));
   assert.ok(questions.some(q => q.kind === "order"));
   assert.ok(questions.some(q => q.origin === "True or false"));
@@ -368,17 +370,6 @@ test("The public lessons include on-site question formats and retain saved answe
   const answered = changeAnswer(migrated, term, 0, true);
   const reloaded = readModuleProgress(JSON.stringify(answered), modulePractice);
   assert.deepEqual(checkState(reloaded.tracks.school, [term]), {reviewed: 1, correct: 1, total: 1});
-});
-
-test("Flashcards are grouped by the four lessons in the public module", () => {
-  const cards = JSON.parse(readFileSync(new URL("../src/app/learn/respiratory/study-cards.json", import.meta.url), "utf8"));
-  assert.deepEqual(Object.keys(cards), sections);
-  const prompts = Object.values(cards).flat();
-  assert.equal(new Set(prompts.map(card => card.front)).size, prompts.length);
-  for (const lesson of sections) {
-    assert.equal(cards[lesson].length, 5);
-    assert.ok(cards[lesson].every(card => card.front.trim() && card.back.trim()));
-  }
 });
 
 test("Related modules rank shared tags and exclude the current and unpublished modules", async () => {

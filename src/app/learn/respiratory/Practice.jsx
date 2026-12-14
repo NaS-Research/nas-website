@@ -5,7 +5,6 @@ import {anatomyLessons} from "../../../data/anatomyLessons.js";
 import {Away, Icon, LessonNumber} from "./UI";
 import {sectionTitles, sections} from "./catalog.mjs";
 import {checkState} from "./progress.mjs";
-import StudyCards from "./StudyCards";
 
 function Check({question: q, number, total, track, answer, acinus}) {
   const snapshot = track.practices[q.id];
@@ -83,7 +82,7 @@ function Check({question: q, number, total, track, answer, acinus}) {
   </form>;
 }
 
-export function Practice({questions, track, answer, isCase, debrief, acinus, section}) {
+export function Practice({questions, track, answer, isCase, debrief, acinus}) {
   return <section className="rs-practice" id="rs-practice" tabIndex={-1} aria-labelledby="rs-check-title">
     <p className="rs-eyebrow">Practice only · Ungraded</p>
     <h2 id="rs-check-title">{isCase ? "Work through the case." : "Check your understanding."}</h2>
@@ -92,7 +91,6 @@ export function Practice({questions, track, answer, isCase, debrief, acinus, sec
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
-    <StudyCards section={section}/>
   </section>;
 }
 
@@ -124,7 +122,6 @@ export function Review({track, questions, course, go, repeat}) {
       {review && <button className="rs-button" onClick={() => go(review, {focusCheck:true})}>{remaining ? "Continue practice" : "Revisit an answer"}<Icon/></button>}
       <button className="rs-link" onClick={() => go(null)}>Return to overview <Icon/></button>
     </div>
-    <StudyCards/>
     <details className="rs-details rs-recap">
       <summary>Can you explain a breath in three steps?</summary>
       <div>

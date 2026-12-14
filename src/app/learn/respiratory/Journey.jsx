@@ -116,7 +116,7 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
     </>}
     {section === "ventilation" && <Breathing art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
     {section === "exchange" && <Exchange art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
-    <Practice section={section} acinus={acinus} questions={questions[section]} isCase={isCase} debrief={course.debrief} track={track} answer={answer}/>
+    <Practice acinus={acinus} questions={questions[section]} isCase={isCase} debrief={course.debrief} track={track} answer={answer}/>
     <Reading index={index}/>
     <div className="rs-next">
       <button className="rs-link" onClick={() => go(sections[index-1] || null)}><Icon name="back"/> {index ? sectionTitles[index-1] : "Overview"}</button>
