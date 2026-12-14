@@ -35,7 +35,7 @@ const PREVIOUS_PUBLIC_ADDITIONS_SHA256=Object.freeze({
 // The public viewer has its own compact transports; private and article records retain their identities.
 const COMPACT_DELIVERIES = Object.freeze({
  'alveolar-acinus': Object.freeze({sourceSHA256:'2818916c7903939b1217e7e367f2587040b0e78d1cb6e3dd4d3024f20fa02af7',bytes:5495644}),
- 'bronchial-tree': Object.freeze({sourceSHA256:'ea8e291853e19336fd9499182c3791cd30afc8551a9bf4ee9fb40280b8898245',bytes:5204908}),
+ 'bronchial-tree': Object.freeze({sourceSHA256:'2fda8948e0dd8d405ff5a9017715f82ea093c5d316d142df870fd9892eab1917',bytes:5863604}),
  'internal-heart-cutaway': Object.freeze({sourceSHA256:'707c4f6d2ec437dad61dcf55e5a055c43f9d40e2442f60c145f9e6e548cd9cca',bytes:5122124}),
  'platelet-resting': Object.freeze({sourceSHA256:'2cad150ef1d4091624a5e682afe9155b27fdd086ea037fb47079399a1f8b16c5',bytes:3642004}),
  'platelet-activated': Object.freeze({sourceSHA256:'85153b6a5f4a6b8c92a8230566d647717496bb9b06c9d786bbeb6a70193f0339',bytes:3892852}),
