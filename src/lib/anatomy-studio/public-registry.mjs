@@ -63,11 +63,15 @@ export const PUBLIC_STUDIO_ORGANS=Object.freeze(sortStudioModels([...originalNin
 
 const medicationInfo = {
  'generic-capped-inhaler': {
+  label:'Albuterol Metered-Dose Inhaler',
+  subtitle:'Generic device model',
   subcollection:'Inhalers',
   description:'A generic capped albuterol inhaler showing the exterior of a metered-dose device.',
   view:'Device model',
  },
  'perrigo-8-5-g-carton': {
+  label:'Albuterol Metered-Dose Inhaler — Carton',
+  subtitle:'Perrigo · 8.5 g carton',
   subcollection:'Packaging',
   description:'The exterior carton for Perrigo’s 8.5 g albuterol sulfate inhalation aerosol.',
   view:'Packaging model',
@@ -79,12 +83,12 @@ const medicationModels = ALBUTEROL_MODELS.filter(asset =>
  asset.deliveryScope === 'nas-public-website' && asset.deliveryApproved === true &&
  asset.publicationApproved === true && asset.rights?.publicWebsiteUseAuthorized === true
 ).map(asset => {
- const {subcollection, description, view} = medicationInfo[asset.id];
+ const {label, subtitle, subcollection, description, view} = medicationInfo[asset.id];
  return Object.freeze({
-  ...asset,
+  ...asset, label,
   taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
    scale:'macroscopic', systems:Object.freeze(['Respiratory']), subcollection}),
-  studioInfo:Object.freeze({system:'Respiratory system', subtitle:'Albuterol', description, view,
+  studioInfo:Object.freeze({system:'Respiratory system', subtitle, description, view,
    href:'/learn/pharmacy/drugs/albuterol#albuterol-3d'}),
  });
 });
@@ -123,7 +127,7 @@ const oralAnatomyModels = [
 }));
 
 const metforminBottle = Object.freeze({
- id:'metformin-bottle', label:'Heritage Metformin 500 mg Bottle',
+ id:'metformin-bottle', label:'Metformin 500 mg Tablet — Bottle',
  deliveryURL:'/learn/pharmacy/models/metformin/heritage-metformin-bottle-v03-2473dee553ebbfb6.glb',
  sourceSHA256:'2473dee553ebbfb6732c7eaeb3f082ad37b791956dcc5163fc23767159095f46', byteBudget:1048668,
  structures:[{id:'metformin-bottle', label:'Metformin bottle'}],
@@ -131,7 +135,7 @@ const metforminBottle = Object.freeze({
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
   scale:'macroscopic', systems:Object.freeze(['Endocrine']), subcollection:'Packaging'}),
- studioInfo:Object.freeze({system:'Endocrine system', subtitle:'Metformin',
+ studioInfo:Object.freeze({system:'Endocrine system', subtitle:'Heritage · 500 tablets',
   description:'The exterior of a Heritage bottle labeled for 500 mg metformin hydrochloride tablets (500 tablets).',
   view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
 });
