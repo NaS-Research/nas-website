@@ -11,7 +11,7 @@ import {classes, landmarks, readings, references, films, watch} from "../src/app
 import {breathAt, ventilation, remainingFraction, exchangeGas} from "../src/app/learn/respiratory/physics.mjs";
 import {buildPractice} from "../src/app/learn/respiratory/questions.mjs";
 import {cues, transcript, lungCues, lungTranscript} from "../src/app/learn/respiratory/captions.mjs";
-import {initial, levels, STORAGE_KEY, anchor, parseAnchor, readProgress, summary, mutate, changeActivity, changeAnswer, checkState} from "../src/app/learn/respiratory/progress.mjs";
+import {initial, levels, STORAGE_KEY, anchor, parseAnchor, readProgress, summary, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "../src/app/learn/respiratory/progress.mjs";
 import {publicLearningModules} from "../src/lib/publicLearningModules.mjs";
 import {orderLearningEntries} from "../src/lib/learningCatalogOrder.mjs";
 import {anatomyLessons} from "../src/data/anatomyLessons.js";
@@ -66,7 +66,7 @@ test("One result under the existing Pulmonary Conditions subject", () => {
   assert.deepEqual(orderLearningEntries([entry], {subject:"Across pharmacy"}),[]);
 });
 
-test("Shared learning levels stay ordered, searchable and independent of stable route IDs", () => {
+test("The public module lists one path and legacy route IDs stay valid", () => {
   assert.equal(learningLevelLabel, "Learning level");
   assert.deepEqual(Object.entries(levelNames), [
     ["school", "Foundations"], ["undergraduate", "Undergraduate"], ["graduate", "Graduate"]
@@ -74,15 +74,15 @@ test("Shared learning levels stay ordered, searchable and independent of stable 
   assert.deepEqual(Object.keys(learningLevels), levels);
   assert.match(learningLevels.school.audience, /middle and high school/i);
   assert.match(learningLevels.graduate.audience, /master’s and doctoral/i);
-  assert.equal(entry.detail, "4 lessons per level · 3 levels");
+  assert.equal(entry.detail, "4 lessons");
   assert.deepEqual(sections, ["airways", "ventilation", "exchange", "case"]);
   assert.deepEqual(sections.map((_, i) => lessonNumber(i)), ["01", "02", "03", "04"]);
   assert.equal(lessonPosition(1), "Lesson 2 of 4");
   assert.equal(lessonProgress(2), "2 of 4 lessons visited");
   assert.deepEqual(levels.map(id => flat(id).length), [5, 6, 7]);
   for (const [id, name] of Object.entries(levelNames)) {
-    assert.ok(entry.description.includes(name));
-    assert.deepEqual(orderLearningEntries([entry], {query: name}), [entry]);
+    assert.ok(!entry.description.includes(name));
+    assert.deepEqual(orderLearningEntries([entry], {query: name}), []);
     for (const section of [...sections, "review"]) {
       assert.equal(anchor(id, section), "#" + id + "/" + section);
       assert.deepEqual(parseAnchor(anchor(id, section)), {level:id, section});
@@ -324,4 +324,20 @@ test("No remote save, scoring endpoint or model download in the local client", (
     const source=readFileSync(new URL("../src/app/learn/respiratory/"+name,import.meta.url),"utf8");
     assert.doesNotMatch(source,/\/api\/|fetch\s*\(|\.glb\b|supabase|sendBeacon|\.from\(["']members/);
   }
+});
+
+test("One learning path accepts earlier lesson links and resumes with existing browser progress", () => {
+  assert.equal(parseModuleAnchor("#exchange"), "exchange");
+  for (const id of levels) assert.equal(parseModuleAnchor("#" + id + "/exchange"), "exchange");
+  assert.equal(parseModuleAnchor("#school/not-a-lesson"), null);
+  const raw = readFileSync(new URL("./fixtures/respiratory-progress-v1.json", import.meta.url), "utf8");
+  const legacy = {...JSON.parse(raw), latest: "graduate"};
+  const migrated = readModuleProgress(JSON.stringify(legacy), practice);
+  assert.equal(migrated.level, "school");
+  assert.deepEqual(moduleProgressSummary(migrated), {
+    saved: true, last: "case", visited: 4, href: PATH + "#case"
+  });
+  assert.equal(checkState(migrated.tracks.school, flat("school")).reviewed, 1);
+  assert.deepEqual(migrated.tracks.graduate, legacy.tracks.graduate);
+  assert.deepEqual(readModuleProgress(JSON.stringify(migrated), practice), migrated);
 });

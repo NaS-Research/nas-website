@@ -50,9 +50,6 @@
 .rs-overview,.rs-save,.rs-link,.rs-away {color:var(--rs-gold)}
 .rs-tools .rs-save {color:var(--rs-ink);padding-inline:4px}
 .rs-save[aria-pressed=true],.rs-save[aria-pressed=true] svg {color:var(--rs-gold);fill:var(--rs-gold)}
-.rs-choose select {min-width:0;font-size:.92rem;min-height:2.85rem;color:#e4e1dc;background:#000}
-.rs-choose {display:inline-flex;align-items:center;justify-content:space-between;gap:.7rem;min-width:0}
-.rs-choose span {font-size:.875rem;color:var(--rs-subtle)}
 .rs-link:hover,.rs-away:hover,.rs-overview:hover,.rs-tools .rs-library:hover,.rs-tools .rs-save:hover {color:#fff;text-decoration:underline;text-underline-offset:.24rem}
 .rs-link,.rs-away {text-align:left}
 .rs-button,.rs-outline {border:1px solid transparent;min-height:3.2rem;border-radius:100px;font-weight:600;padding:.8rem 1.45rem;gap:.8rem;letter-spacing:-.015em}
@@ -66,16 +63,13 @@
 .rs-eyebrow {display:flex;align-items:center;gap:.55rem;color:var(--rs-gold);font-weight:600;font-size:.785rem;line-height:1.5;letter-spacing:.112em;text-transform:uppercase}
 .rs-hero h1 {font-size:clamp(3.75rem,6.5vw,5.9rem);max-width:12ch;line-height:.995;letter-spacing:-.064em;margin-block:1.3rem 1.5rem}
 .rs-lead {font-size:clamp(1.1rem,1.6vw,1.33rem);line-height:1.48;color:#c6c4c0;max-width:48ch;letter-spacing:-.022em}
-.rs-level {margin-block:2.2rem 1.8rem}
 .rs-small,.rs-resume,.rs-footnote,.respiratory figcaption {font-size:.9rem;color:var(--rs-subtle);line-height:1.56;letter-spacing:-.005em}
 .rs-switches {display:flex;max-width:100%;flex-wrap:wrap;gap:.42rem}
 .rs-switches button {font-size:.94rem;min-height:2.8rem;border-radius:2rem;padding:.65rem 1.1rem;color:#c8c6c2;background:#080808;border:1px solid #454442;line-height:1.25;white-space:normal}
 .rs-switches button:hover {color:#fff;border-color:#81796f}
 .rs-switches button[aria-pressed=true] {background:#241e15;color:#ffe2b2;border-color:#d0a671}
-.rs-level-label {color:#e4e1dc;font-size:.95rem;font-weight:500;margin-bottom:.64rem}
-.rs-level .rs-small {color:var(--rs-muted);font-size:.875rem;margin-top:.6rem}
-.rs-levels button {padding-inline:.95rem;font-size:.89rem}
 .rs-resume {margin-top:.8rem}
+.rs-hero-body .rs-actions {margin-top:clamp(1.25rem, 3vw, 2rem)}
 .rs-actions .rs-link {color:#ede8df}
 .rs-art {position:relative;width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;isolation:isolate}
 .rs-art .rs-lungs {height:100%;width:100%;object-fit:cover}
@@ -261,17 +255,14 @@
   .rs-hero {padding-block:2.15rem 3.2rem}
   .rs-hero h1 {font-size:clamp(3.65rem,6vw,5.35rem);margin-block:1.15rem}
   .rs-hero-figure .rs-art {max-width:29rem}
-  .rs-level {margin-block:1.65rem 1.35rem}
 }
 @media (max-width:1120px) {
   .rs-hero {grid-template-columns:1.35fr 1fr;gap:1.25rem}
-  .rs-levels button {padding-inline:.68rem;font-size:.845rem}
   .rs-landmarks,.rs-demogrid,.rs-gas-grid {gap:2.1rem}
 }
 @media (max-width:960px) {
   .rs-hero {grid-template-columns:1.25fr 1fr}
   .rs-hero h1 {font-size:clamp(3.25rem,6.5vw,4.2rem)}
-  .rs-levels button {flex:1 0 auto;padding-inline:.55rem}
   .rs-film {grid-template-columns:1.12fr 1fr;gap:1.5rem}
   .rs-actions {gap:.8rem 1rem}
   .rs-actions .rs-button {padding-inline:1.15rem}
@@ -284,16 +275,12 @@
   .rs-wrap {padding-top:4.6rem;max-width:39rem}
   .rs-tools {gap:.15rem .9rem;min-height:3rem;font-size:.865rem}
   .rs-tools .rs-library {margin-right:auto}
-  .rs-tools .rs-choose {width:100%;order:5;border-top:1px solid var(--rs-rule);padding:.15rem 0}
-  .rs-choose select {max-width:60%;padding-right:.4rem;font-size:1rem;min-height:2.8rem}
   .rs-hero {display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-top:1.65rem}
   .rs-hero-body {min-width:0}
   .rs-hero h1 {font-size:clamp(2.95rem,10.6vw,4.6rem);margin:1rem 0 1.1rem;max-width:13ch}
   .rs-lead {font-size:1.075rem;line-height:1.48}
   .rs-hero-figure {margin-top:1.65rem;display:flex;flex-direction:column;align-items:center;align-self:center}
   .rs-art {max-width:min(17.5rem,70vw)}
-  .rs-level {margin-block:1.35rem 1.1rem}
-  .rs-levels button {font-size:.875rem;line-height:1.3;padding:.68rem .45rem}
   .rs-actions {gap:.7rem 1.25rem}
   .rs-actions .rs-link {font-size:.94rem}
   .rs-review-line {gap:1rem 1.6rem}
@@ -348,8 +335,6 @@
   .rs-footnote {display:grid;gap:.35rem}
 }
 @media (max-width:420px) {
-  .rs-levels {gap:.32rem}
-  .rs-levels button {padding-inline:.35rem}
   .rs-tools {column-gap:.72rem}
   .rs-actions,.rs-next {gap:.65rem}
   .rs-actions .rs-button,.rs-next .rs-button {font-size:.9rem;padding-inline:.95rem;gap:.45rem}
@@ -363,7 +348,6 @@
 @media (max-width:360px) {
   .rs-wrap {width:calc(100% - 2rem)}
   .rs-hero h1 {font-size:2.6rem}
-  .rs-levels button {font-size:.82rem;padding-inline:.28rem}
   .rs-tools {column-gap:.5rem}
   .rs-tools .rs-library,.rs-tools .rs-save,.rs-tools .rs-overview {font-size:.8rem;gap:.25rem}
   .rs-actions,.rs-next {display:grid;grid-template-columns:1fr}

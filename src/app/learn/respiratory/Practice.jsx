@@ -2,7 +2,7 @@ import {references} from "./course.mjs";
 import {useRef} from "react";
 import {anatomyLessons} from "../../../data/anatomyLessons.js";
 import {Away, Icon, LessonNumber} from "./UI";
-import {sectionTitles, sections, levelNames} from "./catalog.mjs";
+import {sectionTitles, sections} from "./catalog.mjs";
 import {checkState} from "./progress.mjs";
 
 function Check({question: q, number, total, track, answer}) {
@@ -63,13 +63,13 @@ export function Practice({questions, track, answer, isCase, debrief}) {
 
 const lungsGuide = anatomyLessons.find(lesson => lesson.id === "lungs");
 
-export function Review({level, track, questions, course, go, repeat}) {
+export function Review({track, questions, course, go, repeat}) {
   const all = Object.values(questions).flat(), result = checkState(track, all);
   const remaining = result.total - result.reviewed;
   const review = sections.find(s => questions[s].some(q => !track.practices[q.id]?.submitted))
     || sections.find(s => questions[s].some(q => track.practices[q.id].answers[q.id] !== q.answer));
   return <section className="rs-review">
-    <p className="rs-eyebrow">{levelNames[level]} · Practice only</p>
+    <p className="rs-eyebrow">Practice only</p>
     <h1 tabIndex={-1}>Your breath in review.</h1>
     <p className="rs-lead">{course.takeaway}</p>
     <div className="rs-review-line">
@@ -89,7 +89,7 @@ export function Review({level, track, questions, course, go, repeat}) {
       {review && <button className="rs-button" onClick={() => go(review, {focusCheck:true})}>{remaining ? "Continue practice" : "Revisit an answer"}<Icon/></button>}
       <button className="rs-link" onClick={() => go(null)}>Return to overview <Icon/></button>
     </div>
-    {level === "school" && <details className="rs-details rs-recap">
+    <details className="rs-details rs-recap">
       <summary>Can you explain a breath in three steps?</summary>
       <div>
         <p className="rs-small">From the NaS body atlas · Lungs</p>
@@ -97,9 +97,9 @@ export function Review({level, track, questions, course, go, repeat}) {
           <li key={name}><strong>{name}</strong><p>{copy}</p></li>)}</ol>
         <Away href={lungsGuide.source}>How the Lungs Work · NHLBI</Away>
       </div>
-    </details>}
+    </details>
     <details className="rs-details"><summary>Start a fresh practice set</summary>
-      <div><p>Clear the answers and explanations for {levelNames[level]} only. The questions stay the same. Your bookmark, visited lessons and other levels are kept.</p>
+      <div><p>Clear your practice answers and start again. Your bookmark and visited lessons are kept.</p>
         <button className="rs-outline" onClick={repeat}>Clear these answers and restart</button></div>
     </details>
   </section>;

@@ -1,35 +1,21 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
-import {learningLevelLabel, learningLevels} from "../../../lib/learningLevels.mjs";
-import {TITLE, levelNames, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
+import {TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
 import {classes, references, readings, films, watch} from "./course.mjs";
-import {initial, levels, STORAGE_KEY, anchor, parseAnchor, readProgress, summary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
-import {Icon, Switches, LessonNumber} from "./UI";
+import {initial, MODULE_TRACK, STORAGE_KEY, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
+import {Icon, LessonNumber} from "./UI";
 import {Film, Anatomy} from "./Airways";
 import {RespiratoryVideos} from "./RespiratoryVideos";
 import {Breathing} from "./Mechanics";
-import {Exchange, DiseaseLinks} from "./Exchange";
+import {Exchange} from "./Exchange";
 import {Practice, Review} from "./Practice";
 
-function LevelPicker({level, choose, compact}) {
-  if (compact) return <label className="rs-choose"><span>{learningLevelLabel}</span>
-    <select value={level} onChange={e=>choose(e.target.value)}>
-      {levels.map(id => <option key={id} value={id}>{levelNames[id]}</option>)}
-    </select>
-  </label>;
-  return <div className="rs-level">
-    <p className="rs-level-label">{learningLevelLabel}</p>
-    <Switches label={learningLevelLabel} options={Object.entries(levelNames)} value={level} choose={choose} className="rs-levels"/>
-    <p className="rs-small" aria-live="polite">{learningLevels[level].audience}</p>
-  </div>;
-}
-
-function Reading({level, index}) {
+function Reading({index}) {
   return <details className="rs-details rs-sources">
     <summary>Sources and further reading</summary>
     <div>
-      <ul>{readings[level][index].map(name => {
+      <ul>{readings[MODULE_TRACK][index].map(name => {
         const [source, title, url] = references[name];
         return <li key={name}><a href={url} target="_blank" rel="noopener noreferrer">{title} <Icon name="open" size={14}/><span className="rs-sr"> (opens in a new tab)</span></a><span>{source}</span></li>;
       })}</ul>
@@ -38,7 +24,7 @@ function Reading({level, index}) {
   </details>;
 }
 
-function Overview({level, course, track, questions, art, choose, go, anchorState, linkOnly}) {
+function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
   const counts = checkState(track, Object.values(questions).flat());
   const started = !!anchorState.last;
   return <>
@@ -47,7 +33,6 @@ function Overview({level, course, track, questions, art, choose, go, anchorState
         <p className="rs-eyebrow">Respiratory <span>·</span> {course.time}</p>
         <h1 tabIndex={-1}>{TITLE}</h1>
         <p className="rs-lead" aria-live="polite">{course.lead}</p>
-        <LevelPicker level={level} choose={choose}/>
         <div className="rs-actions">
           <button className="rs-button" onClick={() => go(anchorState.last || sections[0])}>
             {started ? "Continue learning" : "Start learning"} <Icon/>
@@ -69,7 +54,7 @@ function Overview({level, course, track, questions, art, choose, go, anchorState
     <section className="rs-path" aria-labelledby="rs-path-title">
       <div className="rs-split">
         <div>
-          <p className="rs-eyebrow">{levelNames[level]} · Lessons {lessonNumber(0)}–{lessonNumber(sections.length - 1)}</p>
+          <p className="rs-eyebrow">Lessons {lessonNumber(0)}–{lessonNumber(sections.length - 1)}</p>
           <h2 id="rs-path-title">What you’ll learn</h2>
         </div>
         <p className="rs-small">{lessonProgress(anchorState.visited)} · {counts.total} practice questions</p>
@@ -87,16 +72,16 @@ function Overview({level, course, track, questions, art, choose, go, anchorState
         })}
       </div>
       {started && <button className="rs-link" onClick={()=>go("review")}>Review my practice <Icon/></button>}
-      <p className="rs-small rs-disclaimer">Practice only. Your place and answers stay on this browser, separately for each level. No account grade or credit is issued.</p>
+      <p className="rs-small rs-disclaimer">Practice only. Your place and answers stay on this browser. No account grade or credit is issued.</p>
     </section>
   </>;
 }
 
-function Lesson({level, course, section, track, questions, art, base, go, play, update, answer, linkOnly}) {
+function Lesson({course, section, track, questions, art, base, go, play, update, answer, linkOnly}) {
   const index = sections.indexOf(section), isCase = section === "case";
   const counts = checkState(track, Object.values(questions).flat());
   return <article className="rs-lesson">
-    <nav className="rs-steps" aria-label={levelNames[level] + " lessons"}>
+    <nav className="rs-steps" aria-label="Lessons">
       {sections.map((id, n) => <button key={id} aria-current={id === section ? "step" : undefined} onClick={() => go(id)}>
         <LessonNumber index={n}/>{sectionTitles[n]}
       </button>)}
@@ -113,22 +98,17 @@ function Lesson({level, course, section, track, questions, art, base, go, play, 
     </header>
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
-      <Anatomy art={art} base={base} level={level} activity={track.activity} update={update}/>
-      {level === "graduate" && <aside className="rs-note">
+      <Anatomy art={art} base={base} level={MODULE_TRACK} activity={track.activity} update={update}/>
+      <aside className="rs-note">
         <h3>Drug Library</h3>
         <p>Explore how albuterol relaxes airway smooth muscle.</p>
         <a className="rs-link" href="/learn/pharmacy/drugs/albuterol">Read the albuterol profile <Icon/></a>
-      </aside>}
+      </aside>
     </>}
-    {section === "ventilation" && <Breathing art={art} level={level} activity={track.activity} update={update}/>}
-    {section === "exchange" && <Exchange art={art} level={level} activity={track.activity} update={update}/>}
-    {isCase && level === "graduate" && <aside className="rs-note">
-      <h2>What the measurements mean</h2>
-      <p>Inspiratory capacity is how much more air can be inhaled after a normal breath out. At stable total lung capacity, a fall in inspiratory capacity means that end-expiratory volume has risen. Oxygen saturation measures a different property, the fraction of hemoglobin binding sites carrying oxygen.</p>
-    </aside>}
+    {section === "ventilation" && <Breathing art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
+    {section === "exchange" && <Exchange art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
     <Practice questions={questions[section]} isCase={isCase} debrief={course.debrief} track={track} answer={answer}/>
-    {isCase && level === "graduate" && <DiseaseLinks/>}
-    <Reading level={level} index={index}/>
+    <Reading index={index}/>
     <div className="rs-next">
       <button className="rs-link" onClick={() => go(sections[index-1] || null)}><Icon name="back"/> {index ? sectionTitles[index-1] : "Overview"}</button>
       <button className="rs-button" onClick={() => go(sections[index+1] || "review")}>{isCase ? "Review my practice" : "Next · " + sectionTitles[index+1]}<Icon/></button>
@@ -163,8 +143,8 @@ export default function Journey({art, practice, base = "", library = "/learn/lib
     setPlay(!!options.play);
     setMessage("");
     if (options.push !== false) {
-      const hash = anchor(next.level, id);
-      if (location.hash !== hash) history.pushState(null, "", hash);
+      const hash = id ? "#" + id : "";
+      if (location.hash !== hash) history.pushState(null, "", hash || location.pathname + location.search);
     }
     if (options.focus === false) return;
     requestAnimationFrame(() => {
@@ -181,16 +161,15 @@ export default function Journey({art, practice, base = "", library = "/learn/lib
       let prior = model.current;
       // Keep the current tab's answers on Back even if a quota error prevented a write.
       if (!focus && durable.current) {
-        try { prior = readProgress(localStorage.getItem(STORAGE_KEY), practice); }
+        try { prior = readModuleProgress(localStorage.getItem(STORAGE_KEY), practice); }
         catch { durable.current = false; setPersistent(false); }
       }
-      const route = parseAnchor(location.hash);
-      const next = {...prior, level: route?.level || (storageEvent ? model.current.level : prior.level)};
+      const lesson = parseModuleAnchor(location.hash);
       // Simply reopening the overview must leave existing browser records untouched.
-      if (storageEvent || (!focus && !route?.section)) {
-        model.current = next; setData(next); return;
+      if (storageEvent || (!focus && !lesson)) {
+        model.current = prior; setData(prior); return;
       }
-      show(next, route?.section || null, {push:false, focus});
+      show(prior, lesson, {push:false, focus});
     }
     load(false);
     const back = () => load(true);
@@ -202,20 +181,16 @@ export default function Journey({art, practice, base = "", library = "/learn/lib
       window.removeEventListener("storage", remote);
     };
   }, [practice]);
-  const level = data.level, course = classes[level], questions = practice[level], track = data.tracks[level];
-  const current = summary(data,level);
+  const course = classes[MODULE_TRACK], questions = practice[MODULE_TRACK], track = data.tracks[MODULE_TRACK];
+  const current = moduleProgressSummary(data);
   function go(id, options) {show(model.current, id, options);}
-  function choose(nextLevel) {
-    if (nextLevel === level) return;
-    show({...model.current, level:nextLevel}, section === "review" ? null : section, {focus:!!section});
-  }
   function bookmark() {
     const saved = !model.current.saved;
     const wrote = commit(mutate(model.current, "save", {saved}));
     setMessage(saved ? (wrote ? "Saved to this browser." : "Kept for this visit only.") : "Bookmark removed.");
   }
   function repeat() {
-    const next = {...data, tracks:{...data.tracks,[level]:{...track,practices:{}}}};
+    const next = {...data, tracks:{...data.tracks,[MODULE_TRACK]:{...track,practices:{}}}};
     show(next,sections[0]);
   }
   const answer = (question,choice,submitted) => commit(changeAnswer(model.current,question,choice,submitted));
@@ -225,19 +200,18 @@ export default function Journey({art, practice, base = "", library = "/learn/lib
       <div className="rs-tools">
         <a href={library} className="rs-library"><Icon name="back" size={18}/>Learning library</a>
         {!!section && <button className="rs-overview" onClick={()=>go(null)}>Overview</button>}
-        {!!section && <LevelPicker compact level={level} choose={choose}/>}
         <button className="rs-save" type="button" onClick={bookmark} aria-pressed={data.saved} aria-label={data.saved ? (persistent ? "Remove saved module" : "Kept for now · remove bookmark") : "Save module for later"}>
           <Icon name="bookmark" size={18}/>{data.saved ? (persistent ? "Saved" : "Kept for now") : "Save"}
         </button>
       </div>
       <div role="status" className="rs-sr">{message}</div>
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your place and answers will last only for this visit.</p>}
-      {!section ? <Overview {...{level,course,track,questions,art,choose,go,linkOnly}} anchorState={current}/> :
-        section === "review" ? <Review {...{level,track,questions,course,go,repeat}}/> :
-          <Lesson key={level+"-"+section} {...{level,course,section,track,questions,art,base,go,play,update,answer,linkOnly}}/>}
+      {!section ? <Overview {...{course,track,questions,art,go,linkOnly}} anchorState={current}/> :
+        section === "review" ? <Review {...{track,questions,course,go,repeat}}/> :
+          <Lesson key={section} {...{course,section,track,questions,art,base,go,play,update,answer,linkOnly}}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Respiratory module</span>
-        <span>{persistent ? "On this browser only" : "This visit only"} · {levelNames[level]} · {lessonProgress(current.visited)}</span>
+        <span>{persistent ? "On this browser only" : "This visit only"} · {lessonProgress(current.visited)}</span>
       </aside>
     </div>
   </div>;

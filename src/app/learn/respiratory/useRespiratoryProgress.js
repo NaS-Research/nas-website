@@ -1,14 +1,14 @@
 "use client";
 
 import {useEffect, useState} from "react";
-import {STORAGE_KEY, readProgress, summary} from "./progress.mjs";
+import {STORAGE_KEY, readModuleProgress, moduleProgressSummary} from "./progress.mjs";
 
 export default function useRespiratoryProgress() {
   const [row, setRow] = useState(null);
 
   useEffect(() => {
     function read() {
-      try { setRow(summary(readProgress(localStorage.getItem(STORAGE_KEY)))); }
+      try { setRow(moduleProgressSummary(readModuleProgress(localStorage.getItem(STORAGE_KEY)))); }
       catch { setRow(null); }
     }
     read();

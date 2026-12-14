@@ -6,8 +6,9 @@ import { item, sections, levelNames, PATH } from "./catalog.mjs";
 // This local adapter deliberately has no member client, user identifier, completed flag or grade.
 export const STORAGE_KEY = "nas.learn.preview.respiratory.v1";
 export const levels = Object.keys(levelNames);
+export const MODULE_TRACK = "school";
 export const blankTrack = () => ({progress: {visited: []}, practices: {}, activity: {}, notes: {}});
-export const initial = () => ({version: 1, saved: false, level: "school", latest: null,
+export const initial = () => ({version: 1, saved: false, level: MODULE_TRACK, latest: null,
   tracks: Object.fromEntries(levels.map(id => [id, blankTrack()]))});
 const inRange = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
 export function parseAnchor(hash) {
@@ -98,4 +99,28 @@ export function checkState(track, questions) {
   const reviewed = questions.filter(q => track.practices[q.id]?.submitted);
   const correct = reviewed.filter(q => track.practices[q.id].answers[q.id] === q.answer);
   return {reviewed: reviewed.length, correct: correct.length, total: questions.length};
+}
+
+export function parseModuleAnchor(hash) {
+  const section = hash.replace(/^#/, "");
+  if (sections.includes(section) || section === "review") return section;
+  return parseAnchor(hash)?.section ?? null;
+}
+
+export function readModuleProgress(raw, practice) {
+  const state = readProgress(raw, practice);
+  const track = state.tracks[MODULE_TRACK];
+  const resumed = state.tracks[state.latest]?.progress.lastSection ?? track.progress.lastSection;
+  // Earlier tracks share lesson IDs but have different practice questions.
+  // Carry over visited lessons and resume position without mixing answer sets.
+  const visited = sections.filter(section => levels.some(id => state.tracks[id].progress.visited.includes(section)));
+  track.progress = resumed ? {visited, lastSection: resumed} : {visited};
+  state.level = MODULE_TRACK;
+  state.latest = resumed ? MODULE_TRACK : null;
+  return state;
+}
+
+export function moduleProgressSummary(state) {
+  const {saved, last, visited} = summary(state, MODULE_TRACK);
+  return {saved, last, visited, href: last ? PATH + "#" + last : PATH};
 }
