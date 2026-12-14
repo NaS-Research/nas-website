@@ -1,5 +1,6 @@
 "use client";
 import dynamic from 'next/dynamic';
+import StudioLoading from './StudioLoading';
 const Studio = dynamic(() => import('./StudioReview'), {ssr:false,
- loading:() => <p role="status">Preparing 3D Studio…</p>});
+ loading:() => <StudioLoading/>});
 export default function StudioClient({publicAccess=false}) { return <Studio publicAccess={publicAccess} />; }

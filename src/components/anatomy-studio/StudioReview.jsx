@@ -11,6 +11,7 @@ import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
 import {disposeModel,parseModel} from '@/lib/anatomy-studio/model-scene.mjs';
 import StudioViewport from './StudioViewport';
+import StudioLoading from './StudioLoading';
 import styles from './studio.module.css';
 
 function Icon({name,size=20}) {
@@ -69,6 +70,7 @@ export default function StudioReview({publicAccess=false}) {
   ['scale','Scale',Object.entries(MODEL_SCALES)],
  ];
  const hidden=selection.hidden.includes(organ.id);
+ const loadFailed=['error','context-lost','blocked'].includes(load.status);
  return <section className={styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
    <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
@@ -143,7 +145,7 @@ export default function StudioReview({publicAccess=false}) {
      <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
     </div>
     <div className={styles.viewport}>
-     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:<div className={styles.message}><span className={styles.loadingMark} aria-hidden="true">✦</span><h2>{['error','context-lost','blocked'].includes(load.status)?'The model is unavailable.':`Preparing the ${organ.label.toLowerCase()}…`}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>}
+     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}><div><span>{regions.length?'Select a dot to explore':'Rotate to explore'}</span><strong>{organ.label}</strong></div><button className={styles.autoRotate} type="button" role="switch" aria-checked={autoRotate} disabled={!ready||reducedMotion||organ.viewMode==='front-cutaway-orbit'} title={reducedMotion?'Reduced motion is enabled':'Slowly rotate the model'} onClick={()=>setAutoRotate(value=>!value)}><Icon name="rotate" size={14}/><span>Auto rotate</span><i/></button></div>
    </div>
