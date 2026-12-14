@@ -17,10 +17,6 @@ export default function mountAnnouncementModel(host) {
   const surface = host.querySelector(".announcement-model__surface");
   const status = host.querySelector(".announcement-model__status span");
   const fallback = host.querySelector(".announcement-model__fallback");
-  const tools = host.querySelector(".announcement-model__tools");
-  const disable = disabled => {
-    for (const button of tools.querySelectorAll("button")) button.disabled = disabled;
-  };
   let renderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, powerPreference: "low-power" });
@@ -41,7 +37,9 @@ export default function mountAnnouncementModel(host) {
   const camera = new PerspectiveCamera(36, 1, .01, 100);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.enableZoom = false;
+  // Keep native vertical scrolling and browser zoom. OrbitControls handles a two-finger pinch.
+  const keepPageWheel = event => event.stopImmediatePropagation();
+  canvas.addEventListener("wheel", keepPageWheel, { capture: true, passive: true });
 
   let disposed = false;
   let model;
@@ -66,6 +64,8 @@ export default function mountAnnouncementModel(host) {
     // Fit the model without altering its geometry, including on a portrait viewport.
     const tangent = Math.tan(camera.fov * Math.PI / 360);
     fitDistance = 1.22 * Math.max(size.y / 2, size.x / (2 * camera.aspect)) / tangent + size.z / 2;
+    controls.minDistance = fitDistance * .42;
+    controls.maxDistance = fitDistance * 2.2;
     controls.target.copy(center);
     camera.position.copy(center).addScaledVector(direction, fitDistance);
     controls.update();
@@ -75,8 +75,8 @@ export default function mountAnnouncementModel(host) {
     if (!model) return;
     if (action === "reset") { reset(); return; }
     offset.copy(camera.position).sub(controls.target);
-    if (action === "rotate") {
-      offset.applyAxisAngle(camera.up, Math.PI / 9);
+    if (action === "left" || action === "right") {
+      offset.applyAxisAngle(camera.up, (action === "right" ? 1 : -1) * Math.PI / 9);
     } else {
       const next = offset.length() * (action === "in" ? .82 : 1 / .82);
       offset.setLength(Math.max(fitDistance * .42, Math.min(fitDistance * 2.2, next)));
@@ -85,21 +85,17 @@ export default function mountAnnouncementModel(host) {
     controls.update();
     draw();
   }
-  const onClick = event => {
-    const button = event.target.closest("button[data-model-action]");
-    if (button) command(button.dataset.modelAction);
-  };
   const focusSurface = () => surface.focus({ preventScroll: true });
   surface.addEventListener("pointerdown", focusSurface);
   const onKey = event => {
     if (event.target !== surface || event.altKey || event.ctrlKey || event.metaKey) return;
-    const action = { ArrowRight: "rotate", "+": "in", "=": "in", "-": "out", Home: "reset" }[event.key];
+    const action = { ArrowLeft: "left", ArrowRight: "right", "+": "in", "=": "in", "-": "out", Home: "reset" }[event.key];
     if (!action) return;
     event.preventDefault();
     command(action);
   };
   controls.addEventListener("change", draw);
-  tools.addEventListener("click", onClick);
+
   surface.addEventListener("keydown", onKey);
   const sizeObserver = new ResizeObserver(resize);
   sizeObserver.observe(surface);
@@ -118,13 +114,13 @@ export default function mountAnnouncementModel(host) {
         host.dataset.modelReady = "true";
         status.textContent = "";
         fallback.hidden = true;
-        disable(false);
+
       } else if (["error", "context-lost", "blocked"].includes(load.status)) {
         if (model) scene.remove(model);
         model = undefined;
         canvas.remove();
         delete host.dataset.modelReady;
-        disable(true);
+
         status.textContent = "3D preview is unavailable here.";
         fallback.hidden = false;
       } else if (load.status === "loading") {
@@ -141,10 +137,11 @@ export default function mountAnnouncementModel(host) {
     if (model) scene.remove(model);
     loader.dispose();
     sizeObserver.disconnect();
-    tools.removeEventListener("click", onClick);
+
     surface.removeEventListener("keydown", onKey);
     surface.removeEventListener("pointerdown", focusSurface);
     canvas.removeEventListener("webglcontextlost", onContextLost);
+    canvas.removeEventListener("wheel", keepPageWheel, true);
     controls.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -152,6 +149,6 @@ export default function mountAnnouncementModel(host) {
     delete host.dataset.modelReady;
     status.textContent = "";
     fallback.hidden = true;
-    disable(true);
+
   };
 }
