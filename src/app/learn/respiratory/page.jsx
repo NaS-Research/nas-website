@@ -1,3 +1,4 @@
+import { HOME_MODEL_ROSTER } from "@/lib/anatomy-studio/home-model-roster.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import Footer from "@/components/Footer";
 import { entry } from "./catalog.mjs";
@@ -8,7 +9,6 @@ import detailedTree from "./tree-1440.webp";
 import breathing from "./quiet-breath.webp";
 import rest from "./quiet-rest.jpg";
 import barrier from "./air-blood-barrier.webp";
-import route from "./airway-cutaway.webp";
 import "./respiratory.css";
 
 export const metadata = completePageMetadata({
@@ -21,15 +21,18 @@ export const metadata = completePageMetadata({
   },
 });
 
+// Reuse the same public cutaway and still already delivered on the homepage.
+const acinus = HOME_MODEL_ROSTER.find(model => model.id === "alveolar-acinus");
+
 export default function RespiratoryPage() {
   // Only the selected practice items cross the server / client boundary.
   const art = {
     tree: compactTree.src, detail: detailedTree.src,
-    route: route.src, barrier: barrier.src, breathing: breathing.src, rest: rest.src,
+    barrier: barrier.src, breathing: breathing.src, rest: rest.src,
     lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
   };
   return <div className="nas-page">
-    <Journey art={art} practice={buildPractice()} />
+    <Journey art={art} acinus={acinus} practice={buildPractice()} />
     <Footer />
   </div>;
 }

@@ -77,7 +77,7 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
   </>;
 }
 
-function Lesson({course, section, track, questions, art, base, go, play, update, answer, linkOnly}) {
+function Lesson({course, section, track, questions, art, acinus, base, go, play, update, answer, linkOnly}) {
   const index = sections.indexOf(section), isCase = section === "case";
   const counts = checkState(track, Object.values(questions).flat());
   return <article className="rs-lesson">
@@ -98,7 +98,7 @@ function Lesson({course, section, track, questions, art, base, go, play, update,
     </header>
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
-      <Anatomy art={art} base={base} level={MODULE_TRACK} activity={track.activity} update={update}/>
+      <Anatomy art={art} acinus={acinus} base={base} level={MODULE_TRACK} activity={track.activity} update={update}/>
       <aside className="rs-note">
         <h3>Drug Library</h3>
         <p>Explore how albuterol relaxes airway smooth muscle.</p>
@@ -116,7 +116,7 @@ function Lesson({course, section, track, questions, art, base, go, play, update,
   </article>;
 }
 
-export default function Journey({art, practice, base = "", library = "/learn/library", linkOnly = false}) {
+export default function Journey({art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
   const [persistent,setPersistent] = useState(true), [play,setPlay] = useState(false);
   const [message,setMessage] = useState("");
@@ -208,7 +208,7 @@ export default function Journey({art, practice, base = "", library = "/learn/lib
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your place and answers will last only for this visit.</p>}
       {!section ? <Overview {...{course,track,questions,art,go,linkOnly}} anchorState={current}/> :
         section === "review" ? <Review {...{track,questions,course,go,repeat}}/> :
-          <Lesson key={section} {...{course,section,track,questions,art,base,go,play,update,answer,linkOnly}}/>}
+          <Lesson key={section} {...{course,section,track,questions,art,acinus,base,go,play,update,answer,linkOnly}}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Respiratory module</span>
         <span>{persistent ? "On this browser only" : "This visit only"} · {lessonProgress(current.visited)}</span>

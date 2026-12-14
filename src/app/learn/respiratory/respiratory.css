@@ -150,7 +150,9 @@
 .rs-landmarks,.rs-demogrid,.rs-gas-grid {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:2.5rem 4rem;margin-block:2.5rem}
 .rs-anatomy-view {display:grid;align-items:center;width:100%;max-width:490px;aspect-ratio:1;margin:auto}
 .rs-tree-view,.rs-inset {position:relative;width:100%;aspect-ratio:1}
-.rs-inset {aspect-ratio:1280/896}
+.rs-inset {aspect-ratio:4/3}
+.rs-acinus-3d {position:relative;width:100%;height:100%}
+.rs-acinus-toggle {margin:0.35rem auto 0}
 .rs-anatomy-view img {width:100%;height:100%;object-fit:contain}
 .rs-pin {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
 .rs-pin span {display:grid;place-items:center;width:29px;height:29px;background:#0d0b0bfa;color:#fff;border-radius:50%;border:1px solid #fff9;font-size:.85rem;font-weight:600;box-shadow:0 0 0 4px #0003}

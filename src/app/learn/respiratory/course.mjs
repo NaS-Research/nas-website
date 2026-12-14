@@ -84,12 +84,12 @@ export const landmarks = [
     "A lobar bronchus supplies a lobe. A segmental bronchus supplies a smaller bronchopulmonary segment within a lobe.",
     "Lobar and segmental bronchi distribute air to different territories. Narrowing in one branch can reduce distal ventilation while its blood supply continues.",
   ]},
-  {name: "Bronchioles", short: "Narrow airways", x: 22.87, y: 51.05, info: [
+  {name: "Bronchioles", short: "Narrow airways", x: 26, y: 20.5, info: [
     "The branches become tiny tubes called bronchioles. Muscle in their walls can tighten and make the opening smaller.",
     "Bronchioles lack cartilage. Terminal bronchioles end the conducting zone. Respiratory bronchioles have alveoli along their walls.",
     "Small airways depend partly on outward traction from surrounding lung tissue. Wall thickening, luminal mucus and loss of support can all limit expiratory flow.",
   ]},
-  {name: "Alveoli", short: "Air sacs", x: 84.27, y: 26.66, info: [
+  {name: "Alveoli", short: "Air sacs", x: 70, y: 74.2, info: [
     "Air reaches clusters of tiny air sacs called alveoli. Here, oxygen can cross into the blood.",
     "Alveolar ducts lead into clusters of alveoli. Their large combined surface and thin air–blood barrier favor diffusion.",
     "An intact alveolar surface and a perfused capillary network both matter. Destruction of alveolar walls can lower gas-transfer capacity as well as recoil.",

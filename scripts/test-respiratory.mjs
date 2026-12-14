@@ -141,16 +141,21 @@ test("The shared overview shows one lung image without an artwork switcher", () 
   assert.doesNotMatch(source, /Compare anatomy/);
 });
 
-test("The two cutaways have distinct, verified roles and the original learning stops", () => {
+test("The airway stops use the published acinus and gas exchange keeps its barrier cutaway", () => {
   for (const [asset,expected] of [
-    ["airway-cutaway.webp", "a97f560c93eb961e607d32064506944d1ee93b532ca91ae09d2e10dd31b11c13"],
     ["air-blood-barrier.webp", "417aa52e8d681d1dfe1a59e33631fdde0af610d1c5bf27caa641a2ba02212386"],
   ]) {
     const bytes = readFileSync(new URL("../src/app/learn/respiratory/"+asset, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), expected);
   }
+  const airways = readFileSync(new URL("../src/app/learn/respiratory/Airways.jsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/app/learn/respiratory/page.jsx", import.meta.url), "utf8");
+  assert.match(page, /HOME_MODEL_ROSTER\.find\(model => model\.id === "alveolar-acinus"\)/);
+  assert.match(airways, /<InlineModelPreview[^>]+asset=\{acinus\.asset\}/);
+  assert.match(airways, /<img src=\{acinus\.image\}/);
+  assert.doesNotMatch(airways, /art\.route/);
   assert.deepEqual(landmarks.slice(-2).map(({name,x,y})=>[name,x,y]), [
-    ["Bronchioles",22.87,51.05], ["Alveoli",84.27,26.66]
+    ["Bronchioles",26,20.5], ["Alveoli",70,74.2]
   ]);
 });
 
