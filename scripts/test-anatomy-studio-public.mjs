@@ -54,3 +54,28 @@ test('Biological group, scale, and collection remain independent',()=>{
  assert.deepEqual(filterStudioModels(models,{biologicalGroup:'bacterium',collection:'molecules',scale:'molecular',query:'enzyme'}),[example]);
  assert.deepEqual(filterStudioModels(models,{biologicalGroup:'human',collection:'molecules'}),[]);
 });
+
+test('Oral Anatomy Studio entries use the exact compact GLBs and preserve daily rotation',()=>{
+ const expected=[
+  ['parotid-acinus-and-duct-cutaway','cells-tissues','microscopic',3816984,'74f6e8fb1ceba05f49bfc5aa9a8a60e88ec11d36b76ea7fe4f6682ebafc93fe3'],
+  ['taste-bud-cutaway','cells-tissues','microscopic',2318992,'917e70edafb88880f124dcbb5104aae08209ffe73789c1b39913693ed5a1b972'],
+  ['whole-tongue','anatomy','macroscopic',2544700,'5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552'],
+ ];
+ for(const [id,collection,scale,size,sha] of expected){
+  const model=PUBLIC_STUDIO_MODELS.find(entry=>entry.id===id);
+  assert.ok(model);
+  assert.ok(!PUBLIC_STUDIO_ORGANS.some(entry=>entry.id===id));
+  assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{
+   biologicalGroup:'human',system:'Digestive',collection,scale,query:'oral anatomy '+model.label,
+  }),[model]);
+  assert.equal(model.deliveryURL,`/studio/anatomy/nas/${id}-${sha.slice(0,16)}.glb`);
+  assert.equal(deliveryBlock(model),null);
+  assert.equal(model.preserveMaterials,true);
+  assert.equal(model.byteBudget,size);
+  assert.equal(model.sourceSHA256,sha);
+  assert.deepEqual(model.structures,[{id,label:model.label}]);
+  const bytes=readFileSync(new URL('../public'+model.deliveryURL,import.meta.url));
+  assert.equal(bytes.length,size);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha);
+ }
+});

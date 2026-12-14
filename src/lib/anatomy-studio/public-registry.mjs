@@ -89,4 +89,53 @@ const medicationModels = ALBUTEROL_MODELS.filter(asset =>
  });
 });
 
-export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([...PUBLIC_STUDIO_ORGANS, ...medicationModels]));
+// These compact oral models are exclusive to the Studio library.
+const oralAnatomyModels = [
+ {
+  id:'parotid-acinus-and-duct-cutaway', label:'Parotid acinus and duct cutaway',
+  sourceSHA256:'74f6e8fb1ceba05f49bfc5aa9a8a60e88ec11d36b76ea7fe4f6682ebafc93fe3', bytes:3816984,
+  collection:'cells-tissues', scale:'microscopic',
+  description:'A cutaway of a parotid salivary gland acinus and its adjoining duct, showing the exposed duct recess and visible lining.',
+ },
+ {
+  id:'taste-bud-cutaway', label:'Taste bud cutaway',
+  sourceSHA256:'917e70edafb88880f124dcbb5104aae08209ffe73789c1b39913693ed5a1b972', bytes:2318992,
+  collection:'cells-tissues', scale:'microscopic',
+  description:'A single taste bud in cutaway, with the modeled cell bundle and basal fibers visible.',
+ },
+ {
+  id:'whole-tongue', label:'Whole tongue',
+  sourceSHA256:'5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552', bytes:2544700,
+  collection:'anatomy', scale:'macroscopic',
+  description:'A whole-tongue surface model showing the visible papillae and surrounding contours.',
+ },
+].map(({id, label, sourceSHA256, bytes, collection, scale, description}) => Object.freeze({
+ id, label, sourceSHA256, bytes, byteBudget:bytes,
+ deliveryURL:`/studio/anatomy/nas/${id}-${sourceSHA256.slice(0,16)}.glb`,
+ structures:Object.freeze([{id, label}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),
+ preserveMaterials:true,
+ taxonomy:Object.freeze({collection, biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Digestive']), scale, subcollection:'Oral anatomy'}),
+ studioInfo:Object.freeze({system:'Digestive system', subtitle:'Oral anatomy', description,
+  view:'Illustrative model'}),
+}));
+
+const metforminBottle = Object.freeze({
+ id:'metformin-bottle', label:'Heritage Metformin 500 mg Bottle',
+ deliveryURL:'/learn/pharmacy/models/metformin/heritage-metformin-bottle-v03-2473dee553ebbfb6.glb',
+ sourceSHA256:'2473dee553ebbfb6732c7eaeb3f082ad37b791956dcc5163fc23767159095f46', byteBudget:1048668,
+ structures:[{id:'metformin-bottle', label:'Metformin bottle'}],
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic', systems:Object.freeze(['Endocrine']), subcollection:'Packaging'}),
+ studioInfo:Object.freeze({system:'Endocrine system', subtitle:'Metformin',
+  description:'The exterior of a Heritage bottle labeled for 500 mg metformin hydrochloride tablets (500 tablets).',
+  view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
+});
+
+export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle,
+]));

@@ -19,4 +19,8 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'skin': '/studio/anatomy/library-thumbnails/skin-9af2812230e4b64c.webp',
   'generic-capped-inhaler': '/studio/anatomy/library-thumbnails/generic-capped-inhaler-aa4344ed12d2f520.webp',
   'perrigo-8-5-g-carton': '/studio/anatomy/library-thumbnails/perrigo-8-5-g-carton-b35ec1e4d808bf01.webp',
+  'parotid-acinus-and-duct-cutaway': '/studio/anatomy/library-thumbnails/parotid-acinus-and-duct-cutaway-9ee6ae9ee9b06c6a.webp',
+  'taste-bud-cutaway': '/studio/anatomy/library-thumbnails/taste-bud-cutaway-2fc270294dbfb1ae.webp',
+  'whole-tongue': '/studio/anatomy/library-thumbnails/whole-tongue-3c22c9dfa5869f8c.webp',
+  'metformin-bottle': '/studio/anatomy/library-thumbnails/metformin-bottle-45a0e7447187b1d9.webp',
 });
