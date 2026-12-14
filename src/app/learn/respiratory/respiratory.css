@@ -106,7 +106,7 @@
 .rs-prompt svg {transform:translateY(.23rem)}
 .rs-marker {color:#14100c;background:var(--rs-gold);width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;font-size:.73rem;letter-spacing:0;margin-right:.15rem}
 .rs-feature,.rs-practice {padding-block:var(--rs-block)}
-.rs-feature>h2,.rs-practice>h2 {margin-top:1rem}
+.rs-feature>h2 {margin-top:1rem}
 .rs-next {padding:2.5rem 0}
 .rs-review-line {margin:2.6rem 0 1rem;display:flex;flex-wrap:wrap;gap:2.6rem;padding-block:1.5rem;border-block:1px solid var(--rs-rule)}
 .rs-review-line strong,.rs-review-line span {display:block}
@@ -236,6 +236,7 @@
 .rs-practice>p.rs-small {margin-top:1rem}
 .rs-question {width:min(100%,51rem);margin:2rem 0 0;padding-bottom:.5rem}
 .rs-question+.rs-question {padding-top:2rem;border-top:1px solid var(--rs-rule)}
+.rs-question-number {color:var(--rs-gold);font-size:.875rem;font-weight:600;letter-spacing:.015em;font-variant-numeric:tabular-nums}
 .rs-question .rs-context {margin-top:.6rem;color:#c4c2bf}
 .rs-question fieldset {min-inline-size:0;width:100%;margin:.75rem 0 1.3rem}
 .rs-question legend {font-size:clamp(1.17rem,1.8vw,1.45rem);font-weight:500;letter-spacing:-.025em;line-height:1.36;max-width:100%}
@@ -250,7 +251,14 @@
 .rs-answers strong {display:block;font-size:.84rem;font-weight:600;margin-top:.45rem}
 .rs-feedback {border-left:2px solid var(--rs-gold);margin-top:1.75rem;padding:.15rem 0 .15rem 1.25rem}
 .rs-feedback .rs-inline {margin-top:.6rem}
-.rs-practice+.rs-sources {border-bottom:1px solid var(--rs-rule)}
+.rs-practice+.rs-sources,.rs-airway-resources+.rs-sources {border-bottom:1px solid var(--rs-rule)}
+.rs-airway-resources {border-top:1px solid var(--rs-rule);padding-block:clamp(2rem,5vw,3.5rem)}
+.rs-airway-resources h2 {font-size:clamp(1.55rem,2.65vw,2.15rem)}
+.rs-airway-resources .rs-related {border:0;padding:0;margin-top:1.6rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rs-airway-resources .rs-link {margin-top:.6rem}
+@media (max-width: 760px) {
+  .rs-airway-resources .rs-related {grid-template-columns:1fr}
+}
 
 /* Keep controls reachable at phone sizes and when zoomed. */
 @media (min-width:961px) and (max-height:820px) {
@@ -363,6 +371,7 @@
 
 .rs-question-model {position:relative;width:min(100%,25rem);margin:1rem 0;aspect-ratio:4/3}
 .rs-question-model img {display:block;width:100%;height:auto}
+.rs-inset img,.rs-question-model img {filter:brightness(.82)}
 .rs-question-marker {position:absolute;width:1rem;height:1rem;transform:translate(-50%,-50%);border:2px solid #fff1d6;border-radius:50%;background:#1a1109;box-shadow:0 0 0 4px #2011079e}
 .rs-recall {display:grid;gap:.5rem;width:min(100%,28rem);margin:1rem 0}
 .rs-recall span {color:var(--rs-subtle)}

@@ -5,7 +5,7 @@ import {TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProg
 import {classes, references, readings, films, watch} from "./course.mjs";
 import {initial, MODULE_TRACK, STORAGE_KEY, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
 import {Icon, LessonNumber} from "./UI";
-import {Film, Anatomy} from "./Airways";
+import {Film, Anatomy, AirwayResources} from "./Airways";
 import {RespiratoryVideos} from "./RespiratoryVideos";
 import {Breathing} from "./Mechanics";
 import {Exchange} from "./Exchange";
@@ -72,7 +72,7 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly, rel
         })}
       </div>
       {started && <button className="rs-link" onClick={()=>go("review")}>Review my practice <Icon/></button>}
-      <p className="rs-small rs-disclaimer">Practice only. Your place and answers stay on this browser. No account grade or credit is issued.</p>
+      <p className="rs-small rs-disclaimer">Your place and answers stay on this browser.</p>
     </section>
     {relatedModules.length > 0 && <section className="rs-path" aria-labelledby="rs-related-modules">
       <h2 id="rs-related-modules">Related modules</h2>
@@ -107,16 +107,12 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
     </header>
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
-      <Anatomy art={art} acinus={acinus} base={base} level={MODULE_TRACK} activity={track.activity} update={update}/>
-      <aside className="rs-note">
-        <h3>Drug Library</h3>
-        <p>Explore how albuterol relaxes airway smooth muscle.</p>
-        <a className="rs-link" href="/learn/pharmacy/drugs/albuterol">Read the albuterol profile <Icon/></a>
-      </aside>
+      <Anatomy art={art} acinus={acinus} level={MODULE_TRACK} activity={track.activity} update={update}/>
     </>}
     {section === "ventilation" && <Breathing art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
     {section === "exchange" && <Exchange art={art} level={MODULE_TRACK} activity={track.activity} update={update}/>}
     <Practice acinus={acinus} questions={questions[section]} isCase={isCase} debrief={course.debrief} track={track} answer={answer}/>
+    {section === "airways" && <AirwayResources base={base}/>}
     <Reading index={index}/>
     <div className="rs-next">
       <button className="rs-link" onClick={() => go(sections[index-1] || null)}><Icon name="back"/> {index ? sectionTitles[index-1] : "Overview"}</button>

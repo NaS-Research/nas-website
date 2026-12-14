@@ -11,7 +11,7 @@ const acinusQuestionMarkers = {
   "identify-alveolus": landmarks[4],
 };
 
-function Check({question: q, number, total, track, answer, acinus}) {
+function Check({question: q, number, track, answer, acinus}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
   const right = choice === q.answer;
@@ -38,7 +38,7 @@ function Check({question: q, number, total, track, answer, acinus}) {
     requestAnimationFrame(() => feedback.current?.focus({preventScroll:false}));
   }
   return <form ref={ref} className="rs-question" data-question={q.id} onSubmit={check}>
-    <p className="rs-small">{q.origin} · {number} of {total}</p>
+    <p className="rs-question-number">Question {number}</p>
     {q.context && <p className="rs-context">{q.context}</p>}
     <fieldset>
       <legend>{q.question}</legend>
@@ -90,10 +90,9 @@ function Check({question: q, number, total, track, answer, acinus}) {
 
 export function Practice({questions, track, answer, isCase, debrief, acinus}) {
   return <section className="rs-practice" id="rs-practice" tabIndex={-1} aria-labelledby="rs-check-title">
-    <p className="rs-eyebrow">Practice only · Ungraded</p>
     <h2 id="rs-check-title">{isCase ? "Work through the case." : "Check your understanding."}</h2>
     {isCase && <p className="rs-small">A fictional situation for learning. These questions don’t give individual medical advice.</p>}
-    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} total={questions.length} track={track} answer={answer} acinus={acinus}/>)}
+    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} track={track} answer={answer} acinus={acinus}/>)}
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
@@ -108,7 +107,6 @@ export function Review({track, questions, course, go, repeat}) {
   const review = sections.find(s => questions[s].some(q => !track.practices[q.id]?.submitted))
     || sections.find(s => questions[s].some(q => track.practices[q.id].answers[q.id] !== q.answer));
   return <section className="rs-review">
-    <p className="rs-eyebrow">Practice only</p>
     <h1 tabIndex={-1}>Your breath in review.</h1>
     <p className="rs-lead">{course.takeaway}</p>
     <div className="rs-review-line">
@@ -116,7 +114,6 @@ export function Review({track, questions, course, go, repeat}) {
       <div><strong>{result.correct}</strong><span>Correct on last check</span></div>
       <div><strong>{remaining}</strong><span>Still to check</span></div>
     </div>
-    <p>These are practice results. No grade, credit or mastery status is recorded.</p>
     <div className="rs-outcomes">{sections.map((s,i) => {
       const counts = checkState(track, questions[s]);
       return <button key={s} onClick={() => go(s,{focusCheck:true})}>

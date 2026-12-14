@@ -66,7 +66,7 @@ export function Film({art, activity, update, autoplay = false, linkOnly = false}
   </section>;
 }
 
-export function Anatomy({art, acinus, base, level, activity, update}) {
+export function Anatomy({art, acinus, level, activity, update}) {
   const active = activity.node ?? 0;
   const selected = landmarks[active];
   const tier = levels.indexOf(level);
@@ -112,12 +112,31 @@ export function Anatomy({art, acinus, base, level, activity, update}) {
         <p>On the way out, air follows the route in reverse.</p>
       </div>
     </details>
+  </section>;
+}
+
+export function AirwayResources({base}) {
+  return <section className="rs-airway-resources" aria-labelledby="rs-airway-resources-title">
+    <h2 id="rs-airway-resources-title">Explore further</h2>
     <div className="rs-related">
-      <div><h3>See the lungs in context</h3><p>In the companion film, compare the left and right lungs. The model shows their overall shape. Its surface grooves only approximate the lobe boundaries.</p>
+      <div>
+        <h3>See the lungs in context</h3>
+        <p>Compare the shape and lobes of the left and right lungs in the companion film.</p>
         <Away href={watch(films.lungs)}>{films.lungs.title}</Away>
       </div>
-      <div><h3>Anatomy Studio</h3><p>Explore the full models in Anatomy Studio.</p>
-        <div className="rs-inline"><Away href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away><Away href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away><Away href={base + "/learn/anatomy?model=lungs"}>Lungs</Away></div>
+      <div>
+        <h3>Anatomy Studio</h3>
+        <p>Explore the full models in Anatomy Studio.</p>
+        <div className="rs-inline">
+          <Away href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away>
+          <Away href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away>
+          <Away href={base + "/learn/anatomy?model=lungs"}>Lungs</Away>
+        </div>
+      </div>
+      <div>
+        <h3>Drug Library</h3>
+        <p>Explore how albuterol relaxes airway smooth muscle.</p>
+        <a className="rs-link" href={base + "/learn/pharmacy/drugs/albuterol"}>Read the albuterol profile <Icon/></a>
       </div>
     </div>
   </section>;
