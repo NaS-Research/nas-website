@@ -151,6 +151,20 @@ const lipidBilayer = Object.freeze({
   view:'Membrane cutaway'}),
 });
 
+const sun = Object.freeze({
+ id:'sun', label:'Sun',
+ sourceSHA256:'0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541', bytes:7981188, byteBudget:7981188,
+ deliveryURL:'/studio/anatomy/nas/sun-0431e9cdaf899bf1.glb',
+ structures:Object.freeze([{id:'sun', label:'Sun'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
+  systems:Object.freeze(['Solar system']), scale:'stellar', subcollection:'Star'}),
+ studioInfo:Object.freeze({system:'Solar system', subtitle:'Star',
+  description:'Rotate the Sun to explore its textured surface and the glowing loops of plasma rising above it. Colors are illustrative.',
+  view:'Surface and solar prominences'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun,
 ]));

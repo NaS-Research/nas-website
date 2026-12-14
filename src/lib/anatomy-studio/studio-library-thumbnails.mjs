@@ -9,6 +9,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'internal-heart-cutaway': '/studio/anatomy/library-thumbnails/internal-heart-cutaway-84f791de84679e9a.webp',
   'intestine': '/studio/anatomy/library-thumbnails/intestine-4e3b293cea487989.webp',
   'kidneys': '/studio/anatomy/library-thumbnails/kidneys-79fe164a1f217e60.webp',
+  sun: '/studio/anatomy/library-thumbnails/sun-7db3569233300f80.jpg',
   'lipid-bilayer': '/studio/anatomy/library-thumbnails/lipid-bilayer-672e8be6a80d9a57.jpg',
   'liver': '/studio/anatomy/library-thumbnails/liver-c9f2ad7fa0398dfe.webp',
   'lungs': '/studio/anatomy/library-thumbnails/lungs-d2a5c427940af2c3.webp',

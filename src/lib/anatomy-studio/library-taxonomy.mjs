@@ -3,6 +3,7 @@ export const MODEL_COLLECTIONS = Object.freeze({
  'cells-tissues':'Cells & Tissues',
  medications:'Medications & Devices',
  molecules:'Molecules',
+ astronomy:'Astronomy',
 });
 
 export const BIOLOGICAL_GROUPS = Object.freeze({
@@ -20,6 +21,7 @@ export const MODEL_SCALES = Object.freeze({
  macroscopic:'Macroscopic',
  microscopic:'Microscopic',
  molecular:'Molecular',
+ stellar:'Stellar',
 });
 
 const legacyMicroscopic = new Set([
