@@ -139,7 +139,7 @@ function WorkspaceRecommendations({cards}) {
 
 const drugLibraryPath = '/learn/pharmacy/drugs';
 const featuredDrugs = [
- {slug:'albuterol', name:'Albuterol', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
+ {slug:'albuterol', name:'Albuterol', cover:'/learn/albuterol-drug-library-902689b418561e9e.webp', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
  {slug:'metformin', name:'Metformin', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
  {slug:'atorvastatin', name:'Atorvastatin', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.'},
 ];
@@ -155,12 +155,16 @@ function WorkspaceDrugLibrary() {
     <Link className="workspace-text-link" href={drugLibraryPath}>Open the Drug Library <Arrow/></Link>
    </header>
    <ul className="workspace-drug-library__lineup" aria-label="Featured drug profiles">
-    {featuredDrugs.map(({slug, name, category, description}) => (
+    {featuredDrugs.map(({slug, name, category, description, cover}) => (
      <li key={slug}>
       <Link className="workspace-drug-library__drug" href={`${drugLibraryPath}/${slug}`}>
        <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden="true">
-        <Image src="/learn/drug-library-lineup.png" alt="" width={2172} height={724}
-         sizes="(max-width: 680px) 225vw, 100vw" />
+        {cover ? (
+         <Image src={cover} alt="" fill sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
+        ) : (
+         <Image src="/learn/drug-library-lineup.png" alt="" width={2172} height={724}
+          sizes="(max-width: 680px) 225vw, 100vw" />
+        )}
        </div>
        <div className="workspace-drug-library__caption">
         <span>{category}</span>
