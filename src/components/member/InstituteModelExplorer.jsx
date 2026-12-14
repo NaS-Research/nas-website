@@ -1,7 +1,6 @@
 'use client';
 
 import {useEffect, useId, useRef, useState} from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {getModelOfTheDay, getNextChicagoMidnight} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
@@ -28,8 +27,7 @@ export default function InstituteModelExplorer({models, initialModel}) {
   return model && <ModelExplorer key={model.id} model={model}/>;
 }
 
-function ModelExplorer({model: {asset, image, alt, description, category, regions}}) {
-  const poster = <Image src={image} alt={alt} fill sizes="(max-width: 767px) 92vw, 55vw" unoptimized/>;
+function ModelExplorer({model: {asset, description, category, regions}}) {
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [isRotating, setIsRotating] = useState(false);
   const idleTimer = useRef(null);
@@ -52,7 +50,7 @@ function ModelExplorer({model: {asset, image, alt, description, category, region
   return (
     <div className="workspace-studio-feature__explorer" data-model={asset.id}>
       <figure className="workspace-studio-feature__figure" onPointerMoveCapture={trackRotation}>
-        <InlineModelPreview className="workspace-studio-feature__art" asset={asset} poster={poster}
+        <InlineModelPreview className="workspace-studio-feature__art" asset={asset}
           exploration={{regions, selectedRegion, onSelectRegion: toggleRegion}}/>
         <figcaption className="workspace-studio-feature__hint" data-rotating={isRotating}>Drag to rotate{regions.length > 0 && ' · Select a marker to explore'}</figcaption>
       </figure>
