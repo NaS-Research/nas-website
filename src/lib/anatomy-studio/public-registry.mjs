@@ -165,6 +165,20 @@ const sun = Object.freeze({
   view:'Surface and solar prominences'}),
 });
 
+const beta2Receptor = Object.freeze({
+ id:'beta2-adrenergic-receptor', label:'Beta-2 adrenergic receptor',
+ sourceSHA256:'0ed9f3d70f609b88e2e14c6176e0ad628f86af4037e1e34941541f51b9beada0', bytes:3341644, byteBudget:3341644,
+ deliveryURL:'/studio/anatomy/nas/beta2-adrenergic-receptor-0ed9f3d70f609b88.glb',
+ structures:Object.freeze([{id:'beta2-adrenergic-receptor', label:'Beta-2 adrenergic receptor'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Cellular signaling']), scale:'molecular', subcollection:'Cell signaling'}),
+ studioInfo:Object.freeze({system:'Cellular signaling', subtitle:'β₂ adrenergic receptor',
+  description:'Explore the seven helices that cross the membrane in this teaching model of the β₂ adrenergic receptor, a G protein-coupled receptor.',
+  view:'Receptor in a lipid bilayer'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor,
 ]));
