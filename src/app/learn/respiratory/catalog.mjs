@@ -13,6 +13,7 @@ export const cardDescription = "Explore respiratory physiology from the airways 
 export const entry = {
   title: TITLE, href: PATH, subject: "Pulmonary Conditions", type: "Module",
   description: cardDescription,
+  recommendationTags: ["respiratory-system", "airway-anatomy", "ventilation", "gas-exchange", "exercise-physiology"],
   topics: ["Respiratory system", "Lungs", "Breathing", "Airways", "Bronchial tree", "Bronchi", "Alveoli", "Diaphragm",
     "Ventilation", "Gas exchange", "Oxygen", "Anatomy", "Physiology", "Pressure", "Asthma", "COPD"],
   detail: `${sections.length} lessons`,

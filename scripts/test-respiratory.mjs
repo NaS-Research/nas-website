@@ -369,3 +369,32 @@ test("The public lessons include on-site question formats and retain saved answe
   const reloaded = readModuleProgress(JSON.stringify(answered), modulePractice);
   assert.deepEqual(checkState(reloaded.tracks.school, [term]), {reviewed: 1, correct: 1, total: 1});
 });
+
+test("Flashcards are grouped by the four lessons in the public module", () => {
+  const cards = JSON.parse(readFileSync(new URL("../src/app/learn/respiratory/study-cards.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(cards), sections);
+  const prompts = Object.values(cards).flat();
+  assert.equal(new Set(prompts.map(card => card.front)).size, prompts.length);
+  for (const lesson of sections) {
+    assert.equal(cards[lesson].length, 5);
+    assert.ok(cards[lesson].every(card => card.front.trim() && card.back.trim()));
+  }
+});
+
+test("Related modules rank shared tags and exclude the current and unpublished modules", async () => {
+  const {relatedLearningModules} = await import("../src/lib/publicLearningModules.mjs");
+  const current = {...entry, recommendationTags: ["ventilation", "gas-exchange"]};
+  const item = (title, tags, visibility) => ({
+    type: "Module", title, href: "/learn/" + title.toLowerCase(), description: title, recommendationTags: tags, visibility,
+  });
+  const related = relatedLearningModules(current, [
+    current,
+    item("Ventilation", ["ventilation", "ventilation"]),
+    item("Exchange", ["ventilation", "gas-exchange"]),
+    item("Renal", ["kidneys"]),
+    item("Draft", ["ventilation", "gas-exchange"], "draft"),
+  ]);
+  assert.deepEqual(related.map(module => module.title), ["Exchange", "Ventilation"]);
+  assert.deepEqual(relatedLearningModules(current, [current]), []);
+  assert.deepEqual(Object.keys(related[0]), ["title", "href", "description"]);
+});

@@ -92,7 +92,7 @@ export function Practice({questions, track, answer, isCase, debrief, acinus, sec
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
-    <StudyCards initialSet={sections.indexOf(section)}/>
+    <StudyCards section={section}/>
   </section>;
 }
 

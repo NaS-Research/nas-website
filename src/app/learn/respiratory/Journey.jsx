@@ -24,7 +24,7 @@ function Reading({index}) {
   </details>;
 }
 
-function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
+function Overview({course, track, questions, art, go, anchorState, linkOnly, relatedModules}) {
   const counts = checkState(track, Object.values(questions).flat());
   const started = !!anchorState.last;
   return <>
@@ -74,6 +74,15 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
       {started && <button className="rs-link" onClick={()=>go("review")}>Review my practice <Icon/></button>}
       <p className="rs-small rs-disclaimer">Practice only. Your place and answers stay on this browser. No account grade or credit is issued.</p>
     </section>
+    {relatedModules.length > 0 && <section className="rs-path" aria-labelledby="rs-related-modules">
+      <h2 id="rs-related-modules">Related modules</h2>
+      <div className="rs-related">
+        {relatedModules.map(module => <div key={module.href}>
+          <h3><a className="rs-link" href={module.href}>{module.title} <Icon/></a></h3>
+          <p>{module.description}</p>
+        </div>)}
+      </div>
+    </section>}
   </>;
 }
 
@@ -116,7 +125,7 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
   </article>;
 }
 
-export default function Journey({art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
+export default function Journey({art, acinus, practice, relatedModules = [], base = "", library = "/learn/library", linkOnly = false}) {
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
   const [persistent,setPersistent] = useState(true), [play,setPlay] = useState(false);
   const [message,setMessage] = useState("");
@@ -206,7 +215,7 @@ export default function Journey({art, acinus, practice, base = "", library = "/l
       </div>
       <div role="status" className="rs-sr">{message}</div>
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your place and answers will last only for this visit.</p>}
-      {!section ? <Overview {...{course,track,questions,art,go,linkOnly}} anchorState={current}/> :
+      {!section ? <Overview {...{course,track,questions,art,go,linkOnly,relatedModules}} anchorState={current}/> :
         section === "review" ? <Review {...{track,questions,course,go,repeat}}/> :
           <Lesson key={section} {...{course,section,track,questions,art,acinus,base,go,play,update,answer,linkOnly}}/>}
       <aside className="rs-footnote" aria-label="Progress details">

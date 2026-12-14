@@ -1,4 +1,5 @@
 import { HOME_MODEL_ROSTER } from "@/lib/anatomy-studio/home-model-roster.mjs";
+import { relatedLearningModules } from "@/lib/publicLearningModules.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import Footer from "@/components/Footer";
 import { entry } from "./catalog.mjs";
@@ -32,7 +33,7 @@ export default function RespiratoryPage() {
     lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
   };
   return <div className="nas-page">
-    <Journey art={art} acinus={acinus} practice={buildModulePractice()} />
+    <Journey art={art} acinus={acinus} practice={buildModulePractice()} relatedModules={relatedLearningModules(entry)} />
     <Footer />
   </div>;
 }

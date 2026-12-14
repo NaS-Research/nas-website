@@ -1,7 +1,22 @@
 import {cardDescription, entry as respiratoryEntry} from '../app/learn/respiratory/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
 
+const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) && safeSearchHref(entry.href);
+
 // Add modules here when they are ready for the public Learning Library.
 export const publicLearningModules = [
   {...respiratoryEntry, subject: 'Respiratory', description: cardDescription},
-].filter(entry => entry.type === 'Module' && publicRecord(entry) && safeSearchHref(entry.href));
+].filter(isPublicModule);
+
+export function relatedLearningModules(current, entries = publicLearningModules) {
+  const tags = new Set(current.recommendationTags ?? []);
+  return entries.filter(entry => entry.href !== current.href && isPublicModule(entry))
+    .map(entry => ({
+      entry,
+      shared: [...new Set(entry.recommendationTags ?? [])].filter(tag => tags.has(tag)).length,
+    }))
+    .filter(result => result.shared > 0)
+    .sort((a, b) => b.shared - a.shared || a.entry.title.localeCompare(b.entry.title))
+    .slice(0, 3)
+    .map(({entry: {title, href, description}}) => ({title, href, description}));
+}
