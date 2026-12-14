@@ -1,43 +1,35 @@
 import {references} from "./course.mjs";
-import {useRef} from "react";
+import {useRef, useState} from "react";
+import {recallMatches} from "./on-site-questions.mjs";
 import {anatomyLessons} from "../../../data/anatomyLessons.js";
 import {Away, Icon, LessonNumber} from "./UI";
 import {sectionTitles, sections} from "./catalog.mjs";
 import {checkState} from "./progress.mjs";
+import StudyCards from "./StudyCards";
 
-const respiratoryStudySets = [
-  ["Respiratory Physiology 1", "https://quizlet.com/1227110112/respiratory-physiology-1-flash-cards", 56],
-  ["Respiratory Physiology 2", "https://quizlet.com/1227420132/respiratory-physiology-2-flash-cards", 70],
-  ["Respiratory Physiology 3", "https://quizlet.com/1227423223/respiratory-physiology-3-flash-cards", 72],
-  ["Respiratory Physiology 4", "https://quizlet.com/1227425318/respiratory-physiology-4-flash-cards", 64],
-  ["Respiratory Physiology 5", "https://quizlet.com/1227427175/respiratory-physiology-5-flash-cards", 46],
-];
-
-function RespiratoryStudySets() {
-  return <details className="rs-details rs-sources rs-study-sets">
-    <summary>Study on Quizlet</summary>
-    <div>
-      <p>Supplemental flashcards from the Pharm Physiology collection.</p>
-      <ul>{respiratoryStudySets.map(([title, href, count]) =>
-        <li key={href}><Away href={href}>{title}</Away><span>{count} flashcards</span></li>
-      )}</ul>
-    </div>
-  </details>;
-}
-
-function Check({question: q, number, total, track, answer}) {
+function Check({question: q, number, total, track, answer, acinus}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
   const right = choice === q.answer;
+  const [response, setResponse] = useState("");
+  const [ordered, setOrdered] = useState([]);
+  const recall = q.kind === "recall";
+  const sequence = q.kind === "order";
+  const ready = recall ? Boolean(response.trim()) : sequence ? ordered.length === q.steps.length : choice !== undefined;
   const ref = useRef(null), feedback = useRef(null);
   function retry() {
+    setResponse("");
+    setOrdered([]);
     answer(q, null);
-    requestAnimationFrame(() => ref.current?.querySelector("input")?.focus());
+    requestAnimationFrame(() => ref.current?.querySelector("input, .rs-order button")?.focus());
   }
   function check(e) {
     e.preventDefault();
-    if (choice === undefined || submitted) return;
-    answer(q, choice, true);
+    if (!ready || submitted) return;
+    let result = choice;
+    if (recall) result = recallMatches(response, q.accepted) ? 0 : 1;
+    if (sequence) result = ordered.every((step, index) => step === q.correct[index]) ? 0 : 1;
+    answer(q, result, true);
     requestAnimationFrame(() => feedback.current?.focus({preventScroll:false}));
   }
   return <form ref={ref} className="rs-question" data-question={q.id} onSubmit={check}>
@@ -45,7 +37,27 @@ function Check({question: q, number, total, track, answer}) {
     {q.context && <p className="rs-context">{q.context}</p>}
     <fieldset>
       <legend>{q.question}</legend>
-      <div className="rs-answers">
+      {q.marker && acinus && <figure className="rs-question-model">
+        <img src={acinus.image} width={960} height={720} loading="lazy" alt={q.imageDescription}/>
+        <span className="rs-question-marker" aria-hidden="true" style={{left: q.marker.x + "%", top: q.marker.y + "%"}}/>
+      </figure>}
+      {recall && !submitted && <label className="rs-recall">
+        <span>Your answer</span>
+        <input value={response} onChange={event => setResponse(event.target.value)} autoComplete="off" spellCheck={false} maxLength={100}/>
+      </label>}
+      {sequence && !submitted && <div className="rs-order">
+        <p className="rs-small">Select each step in order.</p>
+        <div className="rs-order-options">{q.steps.map((step, index) => {
+          const position = ordered.indexOf(index);
+          return <button key={step} type="button" aria-disabled={position >= 0}
+            onClick={() => setOrdered(current => current.includes(index) ? current : [...current, index])}>
+            <span className="rs-order-number" aria-hidden={position < 0}>{position >= 0 ? position + 1 : ""}</span>
+            {step}
+          </button>;
+        })}</div>
+        {ordered.length > 0 && <button type="button" className="rs-link" onClick={() => setOrdered([])}>Reset order</button>}
+      </div>}
+      {!recall && !sequence && <div className="rs-answers">
         {q.choices.map((text, i) => {
           const mark = submitted ? i === q.answer ? "correct" : choice === i ? "wrong" : "" : "";
           return <label key={text} data-answer={mark} data-selected={choice === i}>
@@ -53,12 +65,14 @@ function Check({question: q, number, total, track, answer}) {
             <span>{text}{mark && <strong>{mark === "correct" ? (choice === i ? "Your answer · Correct" : "Correct answer") : "Your answer · Review"}</strong>}</span>
           </label>;
         })}
-      </div>
+      </div>}
     </fieldset>
-    {!submitted ? <button type="submit" className="rs-button" disabled={choice === undefined}>Check answer <Icon name="arrow" size={16}/></button> :
+    {!submitted ? <button type="submit" className="rs-button" disabled={!ready}>Check answer <Icon name="arrow" size={16}/></button> :
       <div className="rs-feedback" role="status" tabIndex={-1} ref={feedback}>
         <h3>{right ? "That’s right." : "Look at the mechanism."}</h3>
-        {!right && <p>{q.why[choice]}</p>}
+        {!right && q.why[choice] && <p>{q.why[choice]}</p>}
+        {recall && <p><strong>Answer</strong> {q.accepted[0]}</p>}
+        {sequence && <ol className="rs-plain-route">{q.correct.map(index => <li key={index}>{q.steps[index]}</li>)}</ol>}
         <p>{q.rationale}</p>
         {q.id === "asthma-004" && <p>Relaxing airway smooth muscle can widen the lumen quickly. Inflammation involves the airway wall and can persist even while the person feels relief.</p>}
         <div className="rs-inline">
@@ -69,16 +83,16 @@ function Check({question: q, number, total, track, answer}) {
   </form>;
 }
 
-export function Practice({questions, track, answer, isCase, debrief}) {
+export function Practice({questions, track, answer, isCase, debrief, acinus, section}) {
   return <section className="rs-practice" id="rs-practice" tabIndex={-1} aria-labelledby="rs-check-title">
     <p className="rs-eyebrow">Practice only · Ungraded</p>
     <h2 id="rs-check-title">{isCase ? "Work through the case." : "Check your understanding."}</h2>
     {isCase && <p className="rs-small">A fictional situation for learning. These questions don’t give individual medical advice.</p>}
-    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} total={questions.length} track={track} answer={answer}/>)}
+    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} total={questions.length} track={track} answer={answer} acinus={acinus}/>)}
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
-    <RespiratoryStudySets/>
+    <StudyCards initialSet={sections.indexOf(section)}/>
   </section>;
 }
 
@@ -110,7 +124,7 @@ export function Review({track, questions, course, go, repeat}) {
       {review && <button className="rs-button" onClick={() => go(review, {focusCheck:true})}>{remaining ? "Continue practice" : "Revisit an answer"}<Icon/></button>}
       <button className="rs-link" onClick={() => go(null)}>Return to overview <Icon/></button>
     </div>
-    <RespiratoryStudySets/>
+    <StudyCards/>
     <details className="rs-details rs-recap">
       <summary>Can you explain a breath in three steps?</summary>
       <div>

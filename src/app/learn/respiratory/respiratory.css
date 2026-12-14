@@ -113,8 +113,7 @@
 .rs-review-line strong,.rs-numeric {color:var(--rs-gold);font-size:clamp(2.2rem,3.6vw,3.65rem);letter-spacing:-.05em;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .rs-review-line span {color:var(--rs-muted);font-size:.94rem;margin-top:.35rem}
 .rs-review .rs-details {margin-top:3rem}
-.rs-review .rs-study-sets + .rs-recap,.rs-review .rs-recap + .rs-details {margin-top:0}
-.rs-practice .rs-study-sets {margin-top:1.5rem}
+.rs-review .rs-recap + .rs-details {margin-top:0}
 
 /* Film, transcript and anatomy */
 .rs-film {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:2.1rem 3rem;padding-bottom:var(--rs-block)}
@@ -361,3 +360,24 @@
   .respiratory [aria-pressed=true],.respiratory [aria-current=step],.respiratory [data-selected=true] {outline:2px solid Highlight}
   .respiratory .rs-button,.respiratory .rs-switches button {border:1px solid ButtonText}
 }
+
+.rs-question-model {position:relative;width:min(100%,25rem);margin:1rem 0;aspect-ratio:4/3}
+.rs-question-model img {display:block;width:100%;height:auto}
+.rs-question-marker {position:absolute;width:1rem;height:1rem;transform:translate(-50%,-50%);border:2px solid #fff1d6;border-radius:50%;background:#1a1109;box-shadow:0 0 0 4px #2011079e}
+.rs-recall {display:grid;gap:.5rem;width:min(100%,28rem);margin:1rem 0}
+.rs-recall span {color:var(--rs-subtle)}
+.rs-recall input {width:100%;padding:.8rem 1rem;border:1px solid var(--rs-rule);border-radius:.4rem;background:#171513;color:#fff;font:inherit}
+.rs-order {margin:1rem 0;max-width:37rem}
+.rs-order-options {display:grid;gap:.45rem;margin:.75rem 0}
+.rs-order-options button {display:flex;align-items:center;gap:.65rem;min-height:2.75rem;padding:.55rem .7rem;border:1px solid var(--rs-rule);border-radius:.4rem;background:#171513;color:#f2eee7;text-align:left;font:inherit;cursor:pointer}
+.rs-order-options button[aria-disabled=true] {border-color:var(--rs-gold);color:var(--rs-gold);cursor:default}
+.rs-order-number {display:grid;place-items:center;flex:0 0 1.35rem;min-height:1.35rem;border:1px solid currentColor;border-radius:50%;font-size:.8rem}
+
+.rs-practice .rs-study-cards {margin-top:1.5rem}
+.rs-review .rs-study-cards + .rs-recap {margin-top:0}
+.rs-card-select {display:grid;gap:.4rem;width:min(100%,27rem);margin-bottom:1rem;color:var(--rs-subtle)}
+.rs-card-select select {width:100%;padding:.65rem;border:1px solid var(--rs-rule);border-radius:.4rem;background:#171513;color:#fff;color-scheme:dark;font:inherit}
+.rs-card-face {padding:1rem 1.15rem;margin-bottom:1rem;border:1px solid var(--rs-rule);border-radius:.6rem;background:#111}
+.rs-card-text {white-space:pre-line;margin:.5rem 0;line-height:1.55}
+.rs-card-answer {margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rs-rule)}
+.rs-card-answer strong {color:var(--rs-gold)}

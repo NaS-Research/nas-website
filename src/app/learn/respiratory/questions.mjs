@@ -1,4 +1,5 @@
 // Imported on the server. A deliberate short practice set, independent of official assessments.
+import {onSiteQuestions} from "./on-site-questions.mjs";
 import { asthmaModule } from "../../../data/modules/asthma.js";
 import { chronicObstructivePulmonaryDiseaseModule as copdModule } from "../../../data/modules/chronicObstructivePulmonaryDisease.js";
 
@@ -115,4 +116,12 @@ export function buildPractice() {
       ],
     },
   };
+}
+
+export function buildModulePractice() {
+  const practice = buildPractice();
+  for (const [section, questions] of Object.entries(onSiteQuestions)) {
+    practice.school[section] = [...practice.school[section], ...questions];
+  }
+  return practice;
 }

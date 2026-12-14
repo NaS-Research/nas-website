@@ -9,7 +9,8 @@ import {learningLevelLabel, learningLevels} from "../src/lib/learningLevels.mjs"
 import {entry, PATH, sections, levelNames, TITLE, lessonNumber, lessonPosition, lessonProgress} from "../src/app/learn/respiratory/catalog.mjs";
 import {classes, landmarks, readings, references, films, watch} from "../src/app/learn/respiratory/course.mjs";
 import {breathAt, ventilation, remainingFraction, exchangeGas} from "../src/app/learn/respiratory/physics.mjs";
-import {buildPractice} from "../src/app/learn/respiratory/questions.mjs";
+import {recallMatches} from "../src/app/learn/respiratory/on-site-questions.mjs";
+import {buildPractice, buildModulePractice} from "../src/app/learn/respiratory/questions.mjs";
 import {cues, transcript, lungCues, lungTranscript} from "../src/app/learn/respiratory/captions.mjs";
 import {initial, levels, STORAGE_KEY, anchor, parseAnchor, readProgress, summary, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "../src/app/learn/respiratory/progress.mjs";
 import {publicLearningModules} from "../src/lib/publicLearningModules.mjs";
@@ -345,4 +346,26 @@ test("One learning path accepts earlier lesson links and resumes with existing b
   assert.equal(checkState(migrated.tracks.school, flat("school")).reviewed, 1);
   assert.deepEqual(migrated.tracks.graduate, legacy.tracks.graduate);
   assert.deepEqual(readModuleProgress(JSON.stringify(migrated), practice), migrated);
+});
+
+test("The public lessons include on-site question formats and retain saved answers", () => {
+  const modulePractice = buildModulePractice();
+  const questions = Object.values(modulePractice.school).flat();
+  assert.equal(questions.length, 20);
+  assert.equal(new Set(questions.map(q => q.id)).size, 20);
+  assert.ok(questions.some(q => q.marker));
+  assert.ok(questions.some(q => q.kind === "order"));
+  assert.ok(questions.some(q => q.origin === "True or false"));
+  const term = questions.find(q => q.id === "term-trachea");
+  assert.ok(recallMatches(" THE TRACHEA! ", term.accepted));
+  assert.ok(!recallMatches("bronchus", term.accepted));
+  for (const q of questions.filter(q => q.kind === "order")) {
+    assert.deepEqual([...q.correct].sort(), q.steps.map((_, i) => i));
+  }
+  const raw = readFileSync(new URL("./fixtures/respiratory-progress-v1.json", import.meta.url), "utf8");
+  const migrated = readModuleProgress(raw, modulePractice);
+  assert.ok(migrated.tracks.school.practices.dome.submitted);
+  const answered = changeAnswer(migrated, term, 0, true);
+  const reloaded = readModuleProgress(JSON.stringify(answered), modulePractice);
+  assert.deepEqual(checkState(reloaded.tracks.school, [term]), {reviewed: 1, correct: 1, total: 1});
 });
