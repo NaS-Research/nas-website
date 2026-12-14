@@ -39,7 +39,7 @@ const COMPACT_DELIVERIES = Object.freeze({
  'internal-heart-cutaway': Object.freeze({sourceSHA256:'707c4f6d2ec437dad61dcf55e5a055c43f9d40e2442f60c145f9e6e548cd9cca',bytes:5122124}),
  'platelet-resting': Object.freeze({sourceSHA256:'2cad150ef1d4091624a5e682afe9155b27fdd086ea037fb47079399a1f8b16c5',bytes:3642004}),
  'platelet-activated': Object.freeze({sourceSHA256:'85153b6a5f4a6b8c92a8230566d647717496bb9b06c9d786bbeb6a70193f0339',bytes:3892852}),
- 'normal-rbc': Object.freeze({sourceSHA256:'47cb37de296e76eae1b486a90228a88de645aa03968d338f99374145ba1858d6',bytes:2551028}),
+ 'normal-rbc': Object.freeze({sourceSHA256:'6c4568800bda58068c3d1f838612d53abadd7916c2bbee5877d1d53e841e55be',bytes:2551080}),
  'eosinophil': Object.freeze({sourceSHA256:'a1358556326af3d1c6980eb130543025cbe7afa562dc520b3e86824d9948dab4',bytes:3810768}),
  'lymphocyte': Object.freeze({sourceSHA256:'2a9fd757297fd5495c922c02611ec368f7db5bee7ef968e6351276b29382711c',bytes:3984808}),
 });
