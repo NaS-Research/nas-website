@@ -113,7 +113,8 @@
 .rs-review-line strong,.rs-numeric {color:var(--rs-gold);font-size:clamp(2.2rem,3.6vw,3.65rem);letter-spacing:-.05em;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .rs-review-line span {color:var(--rs-muted);font-size:.94rem;margin-top:.35rem}
 .rs-review .rs-details {margin-top:3rem}
-.rs-review .rs-recap + .rs-details {margin-top:0}
+.rs-review .rs-study-sets + .rs-recap,.rs-review .rs-recap + .rs-details {margin-top:0}
+.rs-practice .rs-study-sets {margin-top:1.5rem}
 
 /* Film, transcript and anatomy */
 .rs-film {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:2.1rem 3rem;padding-bottom:var(--rs-block)}

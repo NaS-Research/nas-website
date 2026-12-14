@@ -5,6 +5,26 @@ import {Away, Icon, LessonNumber} from "./UI";
 import {sectionTitles, sections} from "./catalog.mjs";
 import {checkState} from "./progress.mjs";
 
+const respiratoryStudySets = [
+  ["Respiratory Physiology 1", "https://quizlet.com/1227110112/respiratory-physiology-1-flash-cards", 56],
+  ["Respiratory Physiology 2", "https://quizlet.com/1227420132/respiratory-physiology-2-flash-cards", 70],
+  ["Respiratory Physiology 3", "https://quizlet.com/1227423223/respiratory-physiology-3-flash-cards", 72],
+  ["Respiratory Physiology 4", "https://quizlet.com/1227425318/respiratory-physiology-4-flash-cards", 64],
+  ["Respiratory Physiology 5", "https://quizlet.com/1227427175/respiratory-physiology-5-flash-cards", 46],
+];
+
+function RespiratoryStudySets() {
+  return <details className="rs-details rs-sources rs-study-sets">
+    <summary>Study on Quizlet</summary>
+    <div>
+      <p>Supplemental flashcards from the Pharm Physiology collection.</p>
+      <ul>{respiratoryStudySets.map(([title, href, count]) =>
+        <li key={href}><Away href={href}>{title}</Away><span>{count} flashcards</span></li>
+      )}</ul>
+    </div>
+  </details>;
+}
+
 function Check({question: q, number, total, track, answer}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
@@ -58,6 +78,7 @@ export function Practice({questions, track, answer, isCase, debrief}) {
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
+    <RespiratoryStudySets/>
   </section>;
 }
 
@@ -89,6 +110,7 @@ export function Review({track, questions, course, go, repeat}) {
       {review && <button className="rs-button" onClick={() => go(review, {focusCheck:true})}>{remaining ? "Continue practice" : "Revisit an answer"}<Icon/></button>}
       <button className="rs-link" onClick={() => go(null)}>Return to overview <Icon/></button>
     </div>
+    <RespiratoryStudySets/>
     <details className="rs-details rs-recap">
       <summary>Can you explain a breath in three steps?</summary>
       <div>
