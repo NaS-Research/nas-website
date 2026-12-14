@@ -77,7 +77,7 @@ function ModelExplorer({model: {asset, description, category, regions}}) {
           </div>
         </div>}
         <Link className="workspace-studio-feature__open" href={`/learn/anatomy?model=${asset.id}`}>
-          Open in Anatomy Studio <span aria-hidden="true">↗</span>
+          Open in 3D Studio <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </div>

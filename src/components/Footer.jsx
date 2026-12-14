@@ -6,7 +6,7 @@ import "./footer.css";
 
 const groups = [
   { title: "Research", links: [["Research library", "/research"], ["Research areas", "/research/areas"], ["Products", "/products"], ["NaS Cortex", "/research/introducing-nas-cortex"], ["NaS Denials", "/research/introducing-nas-denials"]] },
-  { title: "NaS Institute", links: [["Learning Library", "/learn/library"], ["Watch", "/learn/watch"], ["Anatomy Studio", "/learn/anatomy"], ["Drug Library", "/learn/pharmacy/drugs"]] },
+  { title: "NaS Institute", links: [["Learning Library", "/learn/library"], ["Watch", "/learn/watch"], ["3D Studio", "/learn/anatomy"], ["Drug Library", "/learn/pharmacy/drugs"]] },
   { title: "About NaS", links: [["Our purpose", "/about"], ["Work with NaS", "/support"], ["Page directory", "/sitemap"]] },
 ];
 

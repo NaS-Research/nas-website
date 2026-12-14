@@ -12,7 +12,7 @@ const pages = [
   {href:"/products",title:"Products",category:"Products",description:"Tools for research and healthcare, including NaS Denials."},
   {href:"/products#denials",title:"NaS Denials",category:"Products",description:"An evidence-linked workbench in development for specialty denial cases and human-reviewed appeals.",keywords:["hospital billing","insurance","healthcare operations"]},
   {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},
-  {href:"/learn/anatomy",title:"Anatomy Studio",category:"Models",description:"Explore organ models and selected anatomical landmarks in an interactive viewer.",keywords:["anatomy","human atlas","biobank","organs","biological models","heart","brain"]},
+  {href:"/learn/anatomy",title:"3D Studio",category:"Models",description:"Explore anatomy, medicines, and devices in 3D.",keywords:["anatomy studio","anatomy","human atlas","medicines","devices","biobank","organs","biological models","heart","brain"]},
   {href:"/learn/resources#interactive-library",title:"Interactive Library",category:"Learning",description:"Preview visual learning experiences in cardiac conduction, receptor action, and DNA.",keywords:["interactive modules","agonist antagonist","activate block","electrical system","models"]},
   {href:"/learn/pharmacy/drugs",title:"Drug Library",category:"Learning",description:"Explore medicines, mechanisms, uses, and safety.",keywords:["pharmacology","receptors"]},
   {href:"/learn/pharmacy/review",title:"Pharmacy Knowledge Review",category:"Learning",description:"Practice mechanisms, clinical reasoning, calculations, and counseling."},

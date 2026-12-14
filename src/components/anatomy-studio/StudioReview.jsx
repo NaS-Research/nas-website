@@ -72,7 +72,7 @@ export default function StudioReview({publicAccess=false}) {
  const hidden=selection.hidden.includes(organ.id);
  return <section className={styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
-   <div className={styles.brand}><h1 id="studio-title">The Anatomy Studio</h1></div>
+   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="Search models…"/></label>
   </header>
   <div className={styles.workspace}>
@@ -156,7 +156,7 @@ export default function StudioReview({publicAccess=false}) {
     {regions.length>0&&<div className={styles.regionIndex}><h3>Explore this organ</h3><nav aria-label={`Regions of ${organ.label}`}>{regions.map(region=><button type="button" key={region.id} aria-pressed={region.id===regionId} onClick={()=>selectRegion(region.id)}><i aria-hidden="true"/><span>{region.label}</span><span aria-hidden="true">↗</span></button>)}</nav></div>}
     <div className={styles.facts}><h3>At a glance</h3>{info.system&&<div><span>System</span><strong>{info.system}</strong></div>}<div><span>Scale</span><strong>{MODEL_SCALES[taxonomy.scale]}</strong></div><div><span>View</span><strong>{info.view||'Illustrative surface model'}</strong></div></div>
     <div className={styles.detailNote}><Icon name="eye" size={18}/><p>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p></div>
-    <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"Anatomy Studio":"Private preview"}</span></div>
+    <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>
    </aside>
   </div>
   <footer className={styles.credit}><span>{organ.viewMode==='front-cutaway-orbit'?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>

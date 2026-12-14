@@ -17,7 +17,7 @@ const primaryLinks = [
 const sections = [
  { title:"Discover", links:[["Research library","/research"],["Research areas","/research/areas"],["Product overview","/products"]] },
  { title:"The institution", links:[["Our purpose","/about"],["Work with NaS","/support"]] },
- { title:"Learning resources", links:[["Anatomy Studio", "/learn/anatomy"],["Drug Library","/learn/pharmacy/drugs"],["Knowledge Review","/learn/pharmacy/review"]] },
+ { title:"Learning resources", links:[["3D Studio", "/learn/anatomy"],["Drug Library","/learn/pharmacy/drugs"],["Knowledge Review","/learn/pharmacy/review"]] },
 ];
 
 function isActivePath(pathname, href) {

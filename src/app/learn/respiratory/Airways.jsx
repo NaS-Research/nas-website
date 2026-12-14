@@ -123,8 +123,8 @@ export function AirwayResources({base}) {
         <Away href={watch(films.lungs)}>{films.lungs.title}</Away>
       </div>
       <div>
-        <h3>Anatomy Studio</h3>
-        <p>Explore the full models in Anatomy Studio.</p>
+        <h3>3D Studio</h3>
+        <p>Explore the full models in 3D Studio.</p>
         <div className="rs-inline">
           <Away href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away>
           <Away href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away>

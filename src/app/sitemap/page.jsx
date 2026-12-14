@@ -43,7 +43,7 @@ const groups = [
       { label: "Watch", href: "/learn/watch", detail: "Films on life sciences, pharmacology, and therapeutics" },
       { label: "Learning Library", href: "/learn/library", detail: "Study guides across the life sciences" },
       { label: respiratoryEntry.title, href: respiratoryEntry.href, detail: respiratoryEntry.detail },
-      { label: "Anatomy Studio", href: "/learn/anatomy", detail: "Interactive organ and cell models with anatomical landmarks" },
+      { label: "3D Studio", href: "/learn/anatomy", detail: "Interactive anatomy, medicine, and device models" },
       { label: "Drug Library", href: "/learn/pharmacy/drugs", detail: "Alphabetical medication profiles and current RxNorm search" },
       { label: "Knowledge Review", href: "/learn/pharmacy/review", detail: "Direct questions and patient cases across the full sequence" },
       ...coreDrugs.map((drug) => ({

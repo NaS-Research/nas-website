@@ -9,7 +9,7 @@ export default function InstituteAnatomyPreview() {
   return (
     <section className="workspace-editorial workspace-studio-feature" aria-labelledby="workspace-anatomy-studio">
       <header className="workspace-studio-feature__copy">
-        <p className="workspace-studio-feature__label">Anatomy Studio</p>
+        <p className="workspace-studio-feature__label">3D Studio</p>
         <h2 id="workspace-anatomy-studio">Model of the Day</h2>
         <p className="workspace-studio-feature__description">Explore a different 3D model every day.</p>
       </header>

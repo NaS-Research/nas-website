@@ -10,10 +10,10 @@ export default function LearnAnatomyStudio() {
     <section className={styles.section} id="anatomy-studio" aria-labelledby="learn-anatomy-title">
       <div className={`nas-shell learning-discipline ${styles.layout}`}>
         <div className="learning-discipline__body">
-          <p className="nas-section-label">Anatomy Studio</p>
+          <p className="nas-section-label">3D Studio</p>
           <h2 id="learn-anatomy-title">See anatomy in three dimensions.</h2>
           <p>Rotate models of organs and cells, and select landmarks to learn about the structures you see.</p>
-          <Link href="/learn/anatomy" className="learning-primary-link">Open Anatomy Studio <span aria-hidden="true">↗</span></Link>
+          <Link href="/learn/anatomy" className="learning-primary-link">Open 3D Studio <span aria-hidden="true">↗</span></Link>
         </div>
         <figure className={styles.model}>
           <InteractiveModel asset={kidneyModel} />

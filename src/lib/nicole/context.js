@@ -34,7 +34,7 @@ const instituteOverview = {
  passages:[
   'The Learning Library contains public learning modules, including Where Your Next Breath Goes, a guided study of respiratory physiology.',
   'NaS on YouTube offers English-language explainers about anatomy, physiology, and medicines.',
-  'Anatomy Studio lets learners rotate 3D organ models and explore landmarks. The Institute includes an interactive preview of the lungs.',
+  '3D Studio lets learners rotate anatomy, medicine, and device models and explore anatomical landmarks. The Institute includes an interactive preview of the lungs.',
  ],
 };
 
