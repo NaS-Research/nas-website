@@ -5,7 +5,7 @@ function loadViewer(host) {
   if (viewers.has(host)) return;
   const ticket = {};
   viewers.set(host, ticket);
-  bundle ??= import("./announcement-model.js?v=model-carousel");
+  bundle ??= import("./announcement-model.js?v=companion-study");
   bundle.then(({ default: start }) => {
     if (viewers.get(host) === ticket) ticket.dispose = start(host);
   }).catch(() => {
@@ -18,7 +18,7 @@ function loadViewer(host) {
 const carousel = document.querySelector(".announcement-carousel");
 const cards = [...document.querySelectorAll("#announcement-model-rail figure")];
 const stages = cards.map(card => card.querySelector("[data-announcement-model]"));
-const study = document.querySelector(".gallery_studyFigure__XMDF_ [data-announcement-model]");
+const studies = new Set(document.querySelectorAll(".gallery_studyFigure__XMDF_ [data-announcement-model]"));
 const previous = carousel.querySelector("[data-model-previous]");
 const next = carousel.querySelector("[data-model-next]");
 const position = carousel.querySelector("[aria-live]");
@@ -31,7 +31,7 @@ function unloadViewer(target) {
 
 const observer = new IntersectionObserver(entries => {
   for (const { target, isIntersecting, intersectionRatio } of entries) {
-    if (target !== study && target !== stages[active]) continue;
+    if (!studies.has(target) && target !== stages[active]) continue;
     if (isIntersecting && intersectionRatio >= .6) {
       loadViewer(target);
     } else {
@@ -56,5 +56,5 @@ function move(offset) {
 
 previous.addEventListener("click", () => move(-1));
 next.addEventListener("click", () => move(1));
-observer.observe(study);
+for (const study of studies) observer.observe(study);
 observer.observe(stages[0]);
