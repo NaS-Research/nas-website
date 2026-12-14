@@ -5,7 +5,7 @@ function loadViewer(host) {
   if (viewers.has(host)) return;
   const ticket = {};
   viewers.set(host, ticket);
-  bundle ??= import("./announcement-model.js?v=companion-study");
+  bundle ??= import("./announcement-model.js?v=seven-models");
   bundle.then(({ default: start }) => {
     if (viewers.get(host) === ticket) ticket.dispose = start(host);
   }).catch(() => {
