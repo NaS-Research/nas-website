@@ -34,16 +34,15 @@ export function Film({art, activity, update, autoplay = false, linkOnly = false}
   }
   return <section className="rs-film" aria-labelledby="rs-film-title">
     <div className="rs-cinema">
-      {start == null ? <Play ref={poster} {...controls(0)} aria-label={"Play " + film.title + ", full English film, " + film.length + (linkOnly ? " on YouTube (opens in a new tab)" : "")}>
+      {start == null ? <Play ref={poster} {...controls(0)} aria-label={"Play " + film.title + ", " + film.length + (linkOnly ? " on YouTube (opens in a new tab)" : "")}>
         {companion ? <img className="rs-cinema-lungs" width="1612" height="1210" alt="" src={art.lungs}/> : <Tree art={art}/>}
         <span className="rs-film-play"><Icon name="play" size={29}/></span>
-        <span className="rs-runtime">English · {film.length}</span>
-      </Play> : <iframe ref={player} title={film.title + " · English"}
+        <span className="rs-runtime">{film.length}</span>
+      </Play> : <iframe ref={player} title={film.title}
         src={"https://www.youtube-nocookie.com/embed/" + film.id + "?rel=0&playsinline=1&cc_lang_pref=en&cc_load_policy=1&autoplay=1&start=" + start}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
     </div>
     <div className="rs-film-info">
-      <p className="rs-eyebrow">{companion ? "Companion" : "NaS film"} · English · {film.length}</p>
       <h2 id="rs-film-title" aria-live="polite">{film.title}</h2>
       <p>{companion ? "At 1:16, hear where the base of each lung rests. At 2:19, listen for the lobe count on each side." :
         "Watch the first split at 0:39 and follow the branches to individual lobes at 1:28."}</p>
@@ -51,11 +50,10 @@ export function Film({art, activity, update, autoplay = false, linkOnly = false}
         <Away href={watch(film, start || 0)}>Open on YouTube</Away>
         {start != null && <button onClick={close} className="rs-link">Close player</button>}
       </div>
-      <p className="rs-small">{linkOnly ? "Films open on YouTube in a new tab." : "Loading the player connects to YouTube."} The full transcript works without video.</p>
     </div>
     <RespiratoryVideos section="airways" current={id} choose={film=>{setStart(null); update({film}); requestAnimationFrame(()=>poster.current?.focus());}}/>
     <details className="rs-details rs-transcript">
-      <summary><Icon name="book" />Read the English transcript</summary>
+      <summary><Icon name="book" />Read the transcript</summary>
       <div>
         {chapters.map(part => <div className="rs-cue" key={part.seconds}>
           <Play className="rs-link" {...controls(part.seconds)} aria-label={"Play from " + at(part.seconds) + " · " + part.title + (linkOnly ? " on YouTube (opens in a new tab)" : "")}>{at(part.seconds)} <Icon name="play" size={12}/></Play>

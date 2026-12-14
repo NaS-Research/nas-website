@@ -21,7 +21,7 @@ export function RespiratoryVideos({section, current, choose}) {
               {video.inline && choose ?
                 <button type="button" className="rs-link" onClick={() => choose(key)}>{video.title}</button> :
                 <Away href={watch(video)}>{video.title}</Away>}
-              <p className="rs-small">{[video.format, video.languages.join(", "), video.length].filter(Boolean).join(" · ")}</p>
+              {video.length && <p className="rs-small">{video.length}</p>}
             </li>)}</ul>
         </section>;
       })}
