@@ -6,6 +6,9 @@ export const MODEL_COLLECTIONS = Object.freeze({
  astronomy:'Astronomy',
 });
 
+export const SORTED_MODEL_COLLECTIONS = Object.freeze(Object.entries(MODEL_COLLECTIONS)
+ .sort(([,left],[,right])=>left.localeCompare(right,'en')).map(entry=>Object.freeze(entry)));
+
 export const BIOLOGICAL_GROUPS = Object.freeze({
  human:'Humans',
  animal:'Other animals',

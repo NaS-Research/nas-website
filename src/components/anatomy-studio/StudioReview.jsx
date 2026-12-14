@@ -5,7 +5,7 @@ import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
-import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,filterStudioModels,studioModelTaxonomy} from '@/lib/anatomy-studio/library-taxonomy.mjs';
+import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioModelTaxonomy} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
@@ -57,14 +57,13 @@ export default function StudioReview({publicAccess=false}) {
  const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
  const command=type=>setCameraCommand({type,serial:Date.now()+Math.random()});
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
- const filterSignature=JSON.stringify([query.trim(),filters]);
  const visibleModels=filterStudioModels(sortStudioModels(catalog),{...filters,query});
  const availableTags=catalog.map(studioModelTaxonomy);
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
  const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
  const setFilter=(name,value)=>setFilters(current=>({...current,[name]:value}));
  const filterFields=[
-  ['collection','Collection',Object.entries(MODEL_COLLECTIONS)],
+  ['collection','Collection',SORTED_MODEL_COLLECTIONS],
   ['biologicalGroup','Biological group',Object.entries(BIOLOGICAL_GROUPS).filter(([value])=>groups.has(value))],
   ['system','Body system',systems.map(value=>[value,value])],
   ['scale','Scale',Object.entries(MODEL_SCALES)],
@@ -111,9 +110,9 @@ export default function StudioReview({publicAccess=false}) {
      </div>
     </details>
     <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
-     {Object.entries(MODEL_COLLECTIONS).map(([id,label])=>{
+     {SORTED_MODEL_COLLECTIONS.map(([id,label])=>{
       const entries=visibleModels.filter(item=>studioModelTaxonomy(item).collection===id);
-      return entries.length>0&&<details key={`${id}:${filterSignature}`} className={styles.libraryGroup} open>
+      return entries.length>0&&<details key={id} className={styles.libraryGroup}>
        <summary><span>{label}</span><Icon name="arrow" size={14}/></summary>
        {entries.map(item=>{
         const thumbnail=publicAccess ? STUDIO_LIBRARY_THUMBNAILS[item.id] : item.thumbnailURL;
