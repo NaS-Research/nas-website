@@ -277,11 +277,14 @@ export default async function ResearchPublicationPage({ params }) {
           ))}
 
           {isStudioAnnouncement && (
-            <p className="studio-announcement-cta">
-              <Link href="/learn/anatomy" className="studio-announcement-cta__link">
+            <div className="studio-announcement-cta">
+              <Link href="/learn/anatomy" className="studio-announcement-cta__link" aria-describedby="studio-access-note">
                 Explore 3D Studio <span aria-hidden="true">→</span>
               </Link>
-            </p>
+              <p id="studio-access-note" className="studio-announcement-cta__note">
+                Create an account or sign in to access the full 3D Studio.
+              </p>
+            </div>
           )}
 
           {item.sources?.length > 0 && (
