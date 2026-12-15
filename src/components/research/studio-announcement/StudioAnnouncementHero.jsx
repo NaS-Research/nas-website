@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-const orbit = "/research/3d-studio/octopus-orbit-4k-v1.mp4";
+const nativeOrbit = "/research/3d-studio/octopus-orbit-native-5k-v2.mp4";
+const compatibleOrbit = "/research/3d-studio/octopus-orbit-4k-v1.mp4";
 
 export default function StudioAnnouncementHero({ poster }) {
   const videoRef = useRef(null);
-  const manuallyPaused = useRef(false);
-  const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -31,8 +29,10 @@ export default function StudioAnnouncementHero({ poster }) {
       visible = showing;
       if (!showing) {
         video.pause();
-      } else if (!manuallyPaused.current) {
-        if (!video.hasAttribute("src")) video.src = orbit;
+      } else {
+        if (!video.hasAttribute("src")) {
+          video.src = video.canPlayType('video/mp4; codecs="avc1.64003C"') ? nativeOrbit : compatibleOrbit;
+        }
         video.muted = true;
         video.play().catch(() => {});
       }
@@ -42,12 +42,20 @@ export default function StudioAnnouncementHero({ poster }) {
       if (!frame) frame = window.requestAnimationFrame(update);
     }
 
+    function tryCompatibleOrbit() {
+      if (video.getAttribute("src") !== nativeOrbit) return;
+      video.src = compatibleOrbit;
+      if (visible) video.play().catch(() => {});
+    }
+
+    video.addEventListener("error", tryCompatibleOrbit);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
     reducedMotion.addEventListener("change", scheduleUpdate);
     scheduleUpdate();
 
     return () => {
+      video.removeEventListener("error", tryCompatibleOrbit);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
       reducedMotion.removeEventListener("change", scheduleUpdate);
@@ -56,13 +64,6 @@ export default function StudioAnnouncementHero({ poster }) {
       video.pause();
     };
   }, []);
-
-  function togglePlayback() {
-    const video = videoRef.current;
-    manuallyPaused.current = !video.paused;
-    if (manuallyPaused.current) video.pause();
-    else video.play().catch(() => {});
-  }
 
   return <>
     <div className="publication-immersive-image" aria-hidden="true">
@@ -74,15 +75,9 @@ export default function StudioAnnouncementHero({ poster }) {
         loop
         muted
         playsInline
-        onCanPlay={() => setReady(true)}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
       />
     </div>
     <div className="publication-immersive-shade" aria-hidden="true" />
-    {ready && <button type="button" className="studio-announcement-hero__pause" onClick={togglePlayback}>
-      {playing ? "Pause video" : "Play video"}
-    </button>}
     <div className="studio-announcement-hero__fade" aria-hidden="true" />
   </>;
 }

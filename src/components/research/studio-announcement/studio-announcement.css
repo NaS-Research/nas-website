@@ -16,21 +16,6 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
   opacity: var(--studio-hero-darkness, 0);
   pointer-events: none;
 }
-.studio-announcement-hero__pause {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 1;
-  min-height: 44px;
-  padding: .5rem .8rem;
-  border: 1px solid #ffffff65;
-  border-radius: 999px;
-  background: #000b;
-  color: #fff;
-  font: inherit;
-  font-size: .875rem;
-  cursor: pointer;
-}
 .publication-page[data-article-slug="introducing-nas-3d-studio"] :is(
   .publication-summary,
   .publication-section,
@@ -38,8 +23,7 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
 ) { border-block: 0; }
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-toc { border: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .studio-announcement-hero__fade,
-  .studio-announcement-hero__pause { display: none; }
+  .studio-announcement-hero__fade { display: none; }
 }
 .studio-announcement-gallery { margin-block: clamp(2.5rem, 6vw, 5rem); color: #d9d3c9; }
 .studio-announcement-gallery figure { margin: 0; min-width: 0; }
