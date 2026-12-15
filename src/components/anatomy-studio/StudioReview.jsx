@@ -295,13 +295,14 @@ export default function StudioReview({publicAccess=false}) {
     <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
      {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
-    <p
-     className={styles.rotationHint}
-     data-visible={autoRotate && ready}
-     aria-hidden={!(autoRotate && ready)}
-    >Drag to explore</p>
     <div className={styles.stageBottom}>
-     <div><span>{regions.length?'Select a dot to explore':'Rotate to explore'}</span><strong>{organ.label}</strong></div>
+     <div className={styles.stageCaption}>
+      <div className={styles.stageHints}>
+       <span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>Rotate to explore</span>
+       {regions.length > 0 && <span className={styles.rotationHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
+      </div>
+      <strong>{organ.label}</strong>
+     </div>
      <button
       className={styles.autoRotate}
       ref={autoRotateButton}
