@@ -271,7 +271,13 @@ export default async function ResearchPublicationPage({ params }) {
             </section>
           ))}
 
-          {isStudioAnnouncement && <p className="publication-section"><Link href="/learn/anatomy">Explore 3D Studio</Link></p>}
+          {isStudioAnnouncement && (
+            <p className="studio-announcement-cta">
+              <Link href="/learn/anatomy" className="studio-announcement-cta__link">
+                Explore 3D Studio <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          )}
 
           {item.sources?.length > 0 && (
             <section id="sources" className="publication-section publication-sources">

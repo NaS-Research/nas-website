@@ -71,6 +71,24 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .studio-announcement-hero__fade { display: none; }
 }
+.studio-announcement-cta { margin: 0; }
+.studio-announcement-cta__link {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
+  padding: .65rem 1.15rem;
+  border-radius: 999px;
+  background: #f5f5f5;
+  color: #141414;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.studio-announcement-cta__link:hover { background: #dedede; }
+.studio-announcement-cta__link:focus-visible { outline: 2px solid #f5f5f5; outline-offset: 4px; }
+
 .studio-announcement-gallery { margin-block: clamp(2.5rem, 6vw, 5rem); color: #d9d3c9; }
 .studio-announcement-gallery figure { margin: 0; min-width: 0; }
 .studio-announcement-gallery [data-model-rail] { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
