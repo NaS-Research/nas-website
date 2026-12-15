@@ -50,11 +50,35 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
   const id = index.resolve(event.object); if (id) {event.stopPropagation();onSelect(id);}
  }} onPointerCancel={() => {pointer.current=null;}} />;
 }
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', onViewState}) {
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', onViewState}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
  useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
+ const rotating = heldRotation && !reducedMotion;
+ const heldOffset = useMemo(() => new Vector3(), []);
+ const heldOrbit = useMemo(() => new Spherical(), []);
+
+ useEffect(() => {
+  const orbit = controls.current;
+  if (!rotating || !orbit) return;
+  orbit.dispatchEvent({type:'start'});
+  return () => orbit.dispatchEvent({type:'end'});
+ }, [rotating]);
+
+ useFrame((_, delta) => {
+  const orbit = controls.current;
+  if (!rotating || !orbit) return;
+  heldOrbit.setFromVector3(heldOffset.copy(camera.position).sub(orbit.target));
+  // About 17 degrees per second. Cap the delta after a suspended frame.
+  heldOrbit.theta += .3 * Math.min(delta, .05);
+  const limited = clampFrontOrbit(heldOrbit, frontWindow);
+  heldOrbit.theta = limited.theta;
+  heldOrbit.phi = limited.phi;
+  camera.position.copy(heldOffset.setFromSpherical(heldOrbit).add(orbit.target));
+  orbit.update();
+ }, -.5);
+
  const viewScale=useMemo(()=>new Vector3(),[]),viewFrame=useRef(0);
  useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray()});}});
  useEffect(() => {
@@ -83,10 +107,10 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ambientLight intensity={.65}/><directionalLight position={[2,3,4]} intensity={1.6}/><directionalLight position={[-3,1,-2]} intensity={.5}/><Heart preserveMaterials={preserveMaterials} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ambientLight intensity={.65}/><directionalLight position={[2,3,4]} intensity={1.6}/><directionalLight position={[-3,1,-2]} intensity={.5}/><Heart preserveMaterials={preserveMaterials} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
 export default function StudioViewport(props) {
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={props.autoRotate && !props.reducedMotion ? "always" : "demand"} dpr={[1,1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}><Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} dpr={[1,1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}><Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
 }
