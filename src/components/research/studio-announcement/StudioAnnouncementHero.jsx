@@ -66,7 +66,7 @@ export default function StudioAnnouncementHero({ poster }) {
   }, []);
 
   return <>
-    <div className="publication-immersive-image" aria-hidden="true">
+    <div className="studio-announcement-hero__media" aria-hidden="true">
       <video
         ref={videoRef}
         className="studio-announcement-hero__video"
@@ -77,7 +77,6 @@ export default function StudioAnnouncementHero({ poster }) {
         playsInline
       />
     </div>
-    <div className="publication-immersive-shade" aria-hidden="true" />
     <div className="studio-announcement-hero__fade" aria-hidden="true" />
   </>;
 }
