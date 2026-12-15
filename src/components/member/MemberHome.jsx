@@ -71,8 +71,8 @@ export function InstituteGuestHome({learningModules, readingIndex, watchSection,
     </header>
     <LearningModuleCards modules={learningModules} guestPreview/>
    </section>
-   {watchSection}
    {anatomyPreview}
+   {watchSection}
   </div>
   <WorkspaceDrugLibrary guestPreview/>
  </div>;
@@ -124,8 +124,8 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
     rows={reading}/>}
   <SavedLearning rows={ready ? lists.saved : []} status={member.status} learningModules={learningModules}/>
   {ready && <>
-   {watchSection}
    {anatomyPreview}
+   {watchSection}
   </>}
  </div>;
 }
