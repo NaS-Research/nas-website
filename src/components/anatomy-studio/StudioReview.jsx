@@ -333,9 +333,10 @@ export default function StudioReview({publicAccess=false}) {
       ref={autoRotateButton}
       type="button"
       disabled={!ready || reducedMotion || organ.viewMode==='front-cutaway-orbit'}
+      aria-label={autoRotate ? 'Stop rotation' : 'Rotate automatically'}
       title={reducedMotion?'Reduced motion is enabled':undefined}
       onClick={() => setAutoRotate(rotating => !rotating)}
-     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop rotation' : 'Auto rotate'}</span></button>
+     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop' : 'Rotate'}</span></button>
     </div>
    </div>
    <aside className={styles.details} aria-label="About this model">
