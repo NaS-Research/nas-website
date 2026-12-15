@@ -1,3 +1,7 @@
+/* Preserve viewport-relative sticky positioning on this article. */
+html:has([data-article-slug="introducing-nas-3d-studio"]),
+body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
+
 .publication-immersive-image[data-studio-cover] img { object-fit: contain; object-position: center 30%; }
 .studio-announcement-gallery { margin-block: clamp(2.5rem, 6vw, 5rem); color: #d9d3c9; }
 .studio-announcement-gallery figure { margin: 0; min-width: 0; }

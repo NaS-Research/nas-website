@@ -12,6 +12,7 @@ import { bbbRelease } from "@/data/bbbRelease";
 import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 
 export const researchItems = [
+  studioAnnouncement,
   computingMilestoneRelease,
   anatomyStudioReleasePublic,
   cvaRelease,
@@ -537,7 +538,7 @@ export const researchItems = [
 ];
 
 // Editorial previews can be read directly without entering public directories.
-export const researchDrafts = [studioAnnouncement];
+export const researchDrafts = [];
 
 validateResearchTaxonomy(researchItems);
 
