@@ -12376,7 +12376,7 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
 }
 
 /* Keep loading progress available to screen readers. Show errors and the fallback link. */
-#announcement-model-rail .announcement-model__status:has(> .announcement-model__fallback[hidden]) {
+.announcement-carousel .announcement-model__status:has(> .announcement-model__fallback[hidden]) {
   clip-path: inset(50%);
 }
 
@@ -12535,4 +12535,22 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
 }
 @media (max-width: 600px) {
   .announcement-carousel--editorial { --feature-width: 88%; --feature-gap: .55rem; }
+}
+
+/* Share one footprint so changing caption lengths never move the article. */
+.announcement-carousel [data-model-rail] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  overflow: clip;
+}
+.announcement-carousel .announcement-pair__figure {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+.announcement-carousel .announcement-pair__figure[aria-hidden="true"]:not([data-arriving]) {
+  visibility: hidden;
+}
+.announcement-carousel .announcement-pair__figure[inert] {
+  pointer-events: none;
 }
