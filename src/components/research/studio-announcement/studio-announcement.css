@@ -17,17 +17,20 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
 }
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-back,
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-meta-line {
+  color: #c8c8c8;
+}
+.publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-back:is(:hover, :focus-visible) {
   color: var(--nas-gold, #c7a069);
 }
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-hero h1 {
-  color: var(--nas-gold, #c7a069);
+  color: #f5f5f5;
   font-size: clamp(2rem, 4.6vw, 4.5rem);
   line-height: 1.07;
   text-wrap: balance;
 }
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-abstract {
   margin-block-start: clamp(.75rem, 2vw, 1.25rem);
-  color: #e5d7c3;
+  color: #d4d4d4;
 }
 .studio-announcement-hero__media {
   grid-area: 2 / 1;
