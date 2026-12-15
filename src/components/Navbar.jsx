@@ -42,7 +42,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const member = useMember();
   const signedIn = authEnabled && member?.authenticated === true;
   const showLogin = !authEnabled || member?.status === "guest";
-  const instituteHref = signedIn ? "/account" : (showLogin ? "/learn/library" : "/institute");
+  const instituteHref = signedIn ? "/account" : "/institute";
   const navigation = [...primaryLinks, { label: "Institute", href: instituteHref, institute: true }];
   const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
     root => pathname === root || pathname.startsWith(root + "/")

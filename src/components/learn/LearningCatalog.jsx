@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
 import {useEffect, useId, useRef, useState} from 'react';
+import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {orderLearningEntries} from '@/lib/learningCatalogOrder.mjs';
 import {MAX_QUERY_LENGTH} from '@/lib/site-search/engine.mjs';
 import '@/components/member/workspace-discovery.css';
@@ -110,26 +111,32 @@ export default function LearningCatalog({entries, syncUrl = false}) {
             entries.length ? 'No modules match. Try a different search or select All categories.' : 'No modules are available yet.'}
         </p>
         {modules.length > 0 && (
-          <ul className="learning-module-grid" aria-label="Published modules">
-            {modules.map(({href, title, subject, description, detail, cover}) => (
-              <li key={href}>
-                <Link href={href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
-                  {cover && <span className="learning-module-cover" aria-hidden="true">
-                    <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 128px" />
-                  </span>}
-                  <div className="learning-module-copy">
-                    <span className="learning-module-subject">{subject}</span>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                    <span className="learning-module-detail">{detail}</span>
-                  </div>
-                  <span className="learning-module-arrow" aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <LearningModuleCards modules={modules}/>
         )}
       </div>
     </section>
   );
+}
+
+export function LearningModuleCards({modules, guestPreview = false}) {
+ return (
+  <ul className="learning-module-grid" aria-label="Published modules">
+    {modules.map(({href, title, subject, description, detail, cover}) => (
+      <li key={href}>
+        <Link href={guestPreview ? instituteSignInHref(href) : href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
+          {cover && <span className="learning-module-cover" aria-hidden="true">
+            <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 128px" />
+          </span>}
+          <div className="learning-module-copy">
+            <span className="learning-module-subject">{subject}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <span className="learning-module-detail">{detail}</span>
+          </div>
+          <span className="learning-module-arrow" aria-hidden="true">→</span>
+        </Link>
+      </li>
+    ))}
+  </ul>
+ );
 }

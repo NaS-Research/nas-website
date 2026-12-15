@@ -9,8 +9,9 @@ async function LatestWatch() {
   return <InstituteWatch {...instituteWatchProgramming(videos.length ? videos : learningVideos)}/>;
 }
 
-export default function InstituteWatchSection({preview = false}) {
+export default function InstituteWatchSection({preview = false, guestPreview = false}) {
   const fallback = instituteWatchProgramming(learningVideos);
+  if (guestPreview) return <InstituteWatch {...fallback} staticPreview guestPreview/>;
   if (preview) return <InstituteWatch {...fallback}/>;
   return (
     <Suspense fallback={<InstituteWatch {...fallback} staticPreview/>}>

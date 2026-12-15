@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {FaYoutube} from 'react-icons/fa';
 import {useEffect, useId, useRef, useState} from 'react';
 import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
@@ -11,6 +13,7 @@ import './institute-watch.css';
 const rollPixelsPerSecond = 22;
 const thumbnail = id => `https://i.ytimg.com/vi/${id}/hq720.jpg`;
 
+const guestWatchHref = instituteSignInHref('/learn/watch');
 const embedOrigin = 'https://www.youtube-nocookie.com';
 
 function FeaturedPlayer({feature}) {
@@ -59,7 +62,7 @@ function FeaturedPlayer({feature}) {
     allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
 }
 
-function FilmBatch({films, repeat = false, batchRef}) {
+function FilmBatch({films, repeat = false, batchRef, guestPreview = false}) {
   return (
     <ul ref={batchRef} className={repeat ? 'institute-watch__batch institute-watch__batch--repeat' : 'institute-watch__batch'}
       aria-label={repeat ? undefined : 'Featured videos'} aria-hidden={repeat || undefined}>
@@ -67,7 +70,7 @@ function FilmBatch({films, repeat = false, batchRef}) {
         const metadata = [video.playlistTitle, formatWatchDuration(video.duration)].filter(Boolean);
         return (
           <li key={video.id}>
-            <a href={videoWatchUrl(video.id)} target="_blank" rel="noopener noreferrer"
+            <a href={guestPreview ? guestWatchHref : videoWatchUrl(video.id)} target={guestPreview ? undefined : '_blank'} rel={guestPreview ? undefined : 'noopener noreferrer'}
               tabIndex={repeat ? -1 : undefined}>
               <div className="institute-watch__thumbnail">
                 <Image src={thumbnail(video.id)} fill alt="" draggable={false}
@@ -83,7 +86,7 @@ function FilmBatch({films, repeat = false, batchRef}) {
   );
 }
 
-export default function InstituteWatch({feature, films, staticPreview = false}) {
+export default function InstituteWatch({feature, films, staticPreview = false, guestPreview = false}) {
   const [reducedMotion, setReducedMotion] = useState(true);
   const [approached, setApproached] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -132,16 +135,17 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
           <h2 id="workspace-watch">See how the body works.</h2>
           <p className="institute-watch__description">Explore anatomy, physiology, and how medicines work.</p>
         </div>
-        <a className="institute-watch__channel" href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
+        {guestPreview ? <Link className="institute-watch__channel" href={guestWatchHref}>Explore Watch</Link> : <a className="institute-watch__channel" href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
           <span className="institute-watch__youtube-mark" aria-hidden="true"><FaYoutube focusable="false"/></span>
           <span>View YouTube channel</span>
           <span className="institute-watch__external" aria-hidden="true">↗</span>
-        </a>
+        </a>}
       </header>
 
       <div ref={stage} className="institute-watch__stage">
         {playing ? <FeaturedPlayer key={feature.id} feature={feature}/> : <>
           <Image src={thumbnail(feature.id)} fill alt="" sizes="100vw"/>
+          {guestPreview && <Link href={guestWatchHref} className="institute-watch__play">Watch {feature.title}</Link>}
           {!staticPreview && <button type="button" className="institute-watch__play"
             onClick={() => setRequested(true)} aria-label={`Play ${feature.title}`}>
             <span aria-hidden="true">▶</span> Play video
@@ -153,7 +157,7 @@ export default function InstituteWatch({feature, films, staticPreview = false}) 
         <div className="institute-watch__rail">
           <div className="institute-watch__track" data-moving={canRoll && batchWidth > 0}
             style={{'--watch-roll-time': `${batchWidth / rollPixelsPerSecond}s`}}>
-            <FilmBatch films={films} batchRef={firstBatch}/>
+            <FilmBatch films={films} batchRef={firstBatch} guestPreview={guestPreview}/>
             {canRoll && <FilmBatch films={films} repeat/>}
           </div>
         </div>

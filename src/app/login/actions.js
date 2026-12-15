@@ -1,10 +1,19 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { instituteReturnCookie, instituteReturnPath } from '@/lib/auth/institute-access.mjs';
 import { authClient } from '@/lib/auth/server';
 import { providerEnabled,siteOrigin,emailEnabled } from '@/lib/auth/config.mjs';
+async function rememberReturn(path) {
+ const store=await cookies();
+ if(!path){store.delete(instituteReturnCookie);return;}
+ store.set(instituteReturnCookie,path,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:1800});
+}
+
 export async function authenticate(previous,form) {
  if (!emailEnabled()) return {error:'Sign-in is not available yet. Please check back soon.'};
  const mode=String(form.get('mode')||'login');
+ const next=instituteReturnPath(form.get('next'));
  if (!['login','signup','reset','update'].includes(mode)) return {error:'Please try again.'};
  const email=String(form.get('email')||'').trim();
  const password=String(form.get('password')||'');
@@ -19,6 +28,7 @@ export async function authenticate(previous,form) {
    if(form.get('consent')!=='yes') return {error:'Please accept the terms before creating an account.'};
    const {error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName,affiliation},emailRedirectTo:`${siteOrigin()}/auth/callback`}});
    if(error) return {error:'We could not complete signup. Try again later, or use password recovery if you already have an account.'};
+   await rememberReturn(next);
    return {message:'Check your email to continue. If you already have an account, sign in or reset your password.'};
   }
   if(mode==='reset') {
@@ -36,7 +46,7 @@ export async function authenticate(previous,form) {
   const {error}=await client.auth.signInWithPassword({email,password});
   if(error) return {error:'Unable to sign in. Check your email and password, and confirm your email if needed.'};
  } catch { return {error:'Sign-in is temporarily unavailable. Please try again later.'}; }
- redirect('/account');
+ redirect(next || '/account');
 }
 export async function socialSignIn(form) {
  const provider=String(form.get('provider'));
@@ -44,6 +54,7 @@ export async function socialSignIn(form) {
  const client=await authClient();
  const {data,error}=await client.auth.signInWithOAuth({provider,options:{scopes:'openid email profile',redirectTo:`${siteOrigin()}/auth/callback`}});
  if(error||!data.url) redirect('/login?error=oauth');
+ await rememberReturn(instituteReturnPath(form.get('next')));
  redirect(data.url);
 }
 export async function signOut() {

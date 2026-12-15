@@ -11,6 +11,8 @@ import {workspaceLists} from '@/lib/member/presentation.mjs';
 import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
 import SavedLearning from './SavedLearning';
+import { LearningModuleCards } from '@/components/learn/LearningCatalog';
+import { instituteSignInHref } from '@/lib/auth/institute-access.mjs';
 import './workspace-home.css';
 import './workspace-editorial.css';
 
@@ -45,7 +47,38 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-function ReadingRows({id, title, browse, browseLabel, rows}) {
+export function InstituteGuestHome({learningModules, readingIndex, watchSection, anatomyPreview}) {
+ const reading = featuredReading.flatMap(path =>
+  Object.hasOwn(readingIndex, path) ? [{path, href:path, ...readingIndex[path]}] : []);
+ return <div className="member-home member-home--personal">
+  <div className="workspace-nicole-hero workspace-nicole-hero--guest">
+   <header className="workspace-welcome"><h1>NaS Institute</h1></header>
+   <p>Learn how living systems and medicines work, with lessons, films, and interactive models.</p>
+   <Link className="workspace-text-link" href={instituteSignInHref('/account')}>Sign in or create an account</Link>
+  </div>
+  <div className="workspace-personal-library" id="workspace-collections">
+   {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
+    browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
+   <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
+    <header className="saved-learning__intro">
+     <div>
+      <h2 id="workspace-modules-heading">Browse modules</h2>
+      <p>Preview available topics. Sign in to open a module.</p>
+     </div>
+     <div className="saved-learning__actions">
+      <Link href={instituteSignInHref('/learn/library')}>Browse the Learning Library</Link>
+     </div>
+    </header>
+    <LearningModuleCards modules={learningModules} guestPreview/>
+   </section>
+   {watchSection}
+   {anatomyPreview}
+  </div>
+  <WorkspaceDrugLibrary guestPreview/>
+ </div>;
+}
+
+function ReadingRows({id, title, browse, browseLabel, rows, stillOnly = false}) {
  const trackId = id + '-cards';
  const {track, position, scrollable, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(true, rows.length);
  return <section id={id} className="workspace-editorial workspace-editorial--covers workspace-editorial--reading" aria-labelledby={id + '-heading'}>
@@ -67,7 +100,7 @@ function ReadingRows({id, title, browse, browseLabel, rows}) {
     {rows.map(row => <li key={row.href}>
       <Link className="workspace-editorial__row" href={row.href}
         onFocus={revealFocusedCard}>
-       <Artwork path={row.path} type={row.type} cover={row.cover} film={row.film} sizes="(max-width:859px) 34vw, 20vw"/>
+       <Artwork path={row.path} type={row.type} cover={row.cover} film={stillOnly ? null : row.film} sizes="(max-width:859px) 34vw, 20vw"/>
        <span className="workspace-editorial__copy">
         <span className="workspace-editorial__area">{row.area}</span>
         <span className="workspace-editorial__category">{row.category}</span>
@@ -144,7 +177,7 @@ const featuredDrugs = [
  {slug:'atorvastatin', name:'Atorvastatin', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.'},
 ];
 
-function WorkspaceDrugLibrary() {
+function WorkspaceDrugLibrary({guestPreview = false}) {
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
    <header className="workspace-drug-library__header">
@@ -152,12 +185,12 @@ function WorkspaceDrugLibrary() {
      <h2 id="workspace-drug-library-heading">Drug Library</h2>
      <p>Explore how medicines work, what they treat, and key safety information.</p>
     </div>
-    <Link className="workspace-text-link" href={drugLibraryPath}>Open the Drug Library</Link>
+    <Link className="workspace-text-link" href={guestPreview ? instituteSignInHref(drugLibraryPath) : drugLibraryPath}>Open the Drug Library</Link>
    </header>
    <ul className="workspace-drug-library__lineup" aria-label="Featured drug profiles">
     {featuredDrugs.map(({slug, name, category, description, cover}) => (
      <li key={slug}>
-      <Link className="workspace-drug-library__drug" href={`${drugLibraryPath}/${slug}`}>
+      <Link className="workspace-drug-library__drug" href={guestPreview ? instituteSignInHref(drugLibraryPath + '/' + slug) : drugLibraryPath + '/' + slug}>
        <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden="true">
         {cover ? (
          <Image src={cover} alt="" fill sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />

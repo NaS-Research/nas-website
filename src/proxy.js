@@ -1,8 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
+import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
 export async function proxy(request) {
+ const {pathname, search} = request.nextUrl;
+ const protectedPage = instituteToolPath(pathname);
+ const protectedApi = instituteToolApi(pathname);
  let response = NextResponse.next({request});
+ // The article and signed-in Studio share these public web GLBs.
+ if (pathname === '/learn/pharmacy/models' || pathname.startsWith('/learn/pharmacy/models/')) return response;
+ let authenticated = false;
  if (authReady()) {
   const client = createServerClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{
    cookieOptions:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/'},
@@ -12,10 +19,22 @@ export async function proxy(request) {
     values.forEach(({name,value,options})=>response.cookies.set(name,value,options));
    }}
   });
-  await client.auth.getUser();
+  try {
+   const {data, error} = await client.auth.getUser();
+   authenticated = !error && Boolean(data?.user?.id) && !data.user.is_anonymous;
+  } catch (error) {
+   if (!protectedPage && !protectedApi) throw error;
+  }
+ }
+ if ((protectedPage || protectedApi) && !authenticated) {
+  const denied = protectedApi
+   ? NextResponse.json({error:'Sign in to use the Drug Library.'}, {status:401})
+   : NextResponse.redirect(new URL(instituteSignInHref(pathname + search), request.url));
+  response.cookies.getAll().forEach(cookie => denied.cookies.set(cookie));
+  response = denied;
  }
  response.headers.set('Cache-Control','private, no-store');
- if (request.nextUrl.pathname.startsWith('/learn/pharmacy/modules/')) response.headers.set('X-Robots-Tag','noindex, nofollow');
+ if (protectedPage) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/account/:path*','/learn/pharmacy/modules/:path*','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/account/:path*','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
