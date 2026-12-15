@@ -72,6 +72,18 @@ export default function StudioReview({publicAccess=false}) {
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
  const filterGroupId=useId();
+ const filterDisclosure = useRef(null);
+ useEffect(() => {
+  if (!publicAccess) return;
+
+  function closeFiltersOnOutsidePress(event) {
+   const panel = filterDisclosure.current;
+   if (panel?.open && !panel.contains(event.target)) panel.open = false;
+  }
+
+  document.addEventListener('pointerdown', closeFiltersOnOutsidePress, true);
+  return () => document.removeEventListener('pointerdown', closeFiltersOnOutsidePress, true);
+ }, [publicAccess]);
  const activeFilterCount=Object.values(filters).filter(Boolean).length;
  const taxonomy=studioModelTaxonomy(organ);
  const [reducedMotion,setReducedMotion]=useState(true);
@@ -136,6 +148,8 @@ export default function StudioReview({publicAccess=false}) {
  const quickResults=publicAccess&&query.trim()?filterStudioModels(sortedModels,{query}):[];
  const shelves=SORTED_MODEL_COLLECTIONS.map(([id,label])=>({id,label,entries:visibleModels.filter(item=>studioModelTaxonomy(item).collection===id)})).filter(({entries})=>entries.length);
  const availableTags=catalog.map(studioModelTaxonomy);
+ const availableCollections = new Set(availableTags.map(tags => tags.collection));
+ const shelfCategories = SORTED_MODEL_COLLECTIONS.filter(([id]) => availableCollections.has(id));
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
  const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
  const setFilter=(name,value)=>setFilters(current=>({...current,[name]:value}));
@@ -147,7 +161,7 @@ export default function StudioReview({publicAccess=false}) {
  ];
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
- const modelFilters = <details className={styles.libraryFilters} onKeyDown={event => {
+ const modelFilters = <details ref={filterDisclosure} className={styles.libraryFilters} onKeyDown={event => {
   if (!publicAccess || event.key !== 'Escape' || !event.currentTarget.open) return;
   event.preventDefault();
   event.currentTarget.open = false;
@@ -180,15 +194,27 @@ export default function StudioReview({publicAccess=false}) {
         </fieldset>
        </details>;
       })}
-      <button className={styles.clearFilters} type="button" disabled={!activeFilterCount}
-       onClick={()=>setFilters({})}>Clear filters</button>
+      {!publicAccess && <button className={styles.clearFilters} type="button" disabled={!activeFilterCount}
+       onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
  const library=<aside id={publicAccess?'studio-library':undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div className={styles.shelfToolbar}>
      {modelFilters}
-     {shelves.length>0&&<nav className={styles.shelfIndex} aria-label="Model categories">{shelves.map(({id,label})=><a key={id} href={'#studio-shelf-'+id}>{label}</a>)}</nav>}
+     <div className={styles.shelfIndex} role="group" aria-label="Model categories">
+      {shelfCategories.map(([id, label]) => <button
+       key={id}
+       type="button"
+       aria-pressed={filters.collection === id}
+       onClick={() => setFilters(current => ({
+        ...current,
+        collection: current.collection === id ? '' : id,
+       }))}
+      >{label}</button>)}
+     </div>
+     <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
+      onClick={() => setFilters({})}>Clear filters</button>
     </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups}>
      {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
@@ -325,6 +351,6 @@ export default function StudioReview({publicAccess=false}) {
    </aside>
   </div>
   {publicAccess&&<><a className={styles.shelfLink} href="#studio-library">Explore the model library <span aria-hidden="true">↓</span></a>{library}</>}
-  <footer className={styles.credit}><span>{organ.viewMode==='front-cutaway-orbit'?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>
+  {!publicAccess && <footer className={styles.credit}><span>{organ.viewMode==='front-cutaway-orbit'?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>}
  </section>;
 }
