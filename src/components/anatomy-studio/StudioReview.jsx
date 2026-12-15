@@ -30,6 +30,7 @@ export default function StudioReview({publicAccess=false}) {
  const [load,setLoad]=useState({status:'idle',message:'Preparing the explorer…'});
  const [selection,setSelection]=useState(initialSelection);
  const [query,setQuery]=useState('');
+ const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
  const filterGroupId=useId();
  const activeFilterCount=Object.values(filters).filter(Boolean).length;
@@ -44,10 +45,10 @@ export default function StudioReview({publicAccess=false}) {
  const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setAutoRotate(false);};
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
  const [cameraCommand,setCameraCommand]=useState(null);
- const stage=useRef(null),libraryList=useRef(null);
+ const stage=useRef(null),libraryList=useRef(null),quickSearchInput=useRef(null);
  const reportView=useCallback(view=>{if(stage.current)stage.current.dataset.viewState=JSON.stringify(view);},[]);
  useEffect(()=>{if(stage.current)delete stage.current.dataset.viewState;},[organId]);
- useEffect(()=>{const list=libraryList.current,selected=list?.querySelector('[aria-pressed="true"]');if(!list||!selected)return;const viewport=list.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.top<viewport.top)list.scrollTop-=viewport.top-item.top;else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;},[organId,query,filters]);
+ useEffect(()=>{const list=libraryList.current,selected=list?.querySelector('[aria-pressed="true"]');if(publicAccess||!list||!selected)return;const viewport=list.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.top<viewport.top)list.scrollTop-=viewport.top-item.top;else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;},[organId,query,filters,publicAccess]);
  const loader=useMemo(()=>createOrganLoader({parse:parseModel,dispose:disposeModel,notify:setLoad}),[]);
  const ids=useMemo(()=>new Set(organ.structures.map(part=>part.id)),[organ]);
  const dispatch=useCallback(event=>setSelection(state=>reduceSelection(state,event,ids)),[ids]);
@@ -56,9 +57,20 @@ export default function StudioReview({publicAccess=false}) {
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=load.status==='ready' && load.assetId===organ.id;
  const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
+ const openShelfModel=id=>{
+  choose(id);
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('model')!==id||url.hash){url.searchParams.set('model',id);url.hash='';window.history.pushState(null,'',url);}
+  setQuickSearchOpen(false);setQuery('');
+  stage.current?.focus({preventScroll:true});
+  stage.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});
+ };
  const command=type=>setCameraCommand({type,serial:Date.now()+Math.random()});
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
- const visibleModels=filterStudioModels(sortStudioModels(catalog),{...filters,query});
+ const sortedModels=sortStudioModels(catalog);
+ const visibleModels=filterStudioModels(sortedModels,{...filters,query:publicAccess?'':query});
+ const quickResults=publicAccess&&query.trim()?filterStudioModels(sortedModels,{query}):[];
+ const shelves=SORTED_MODEL_COLLECTIONS.map(([id,label])=>({id,label,entries:visibleModels.filter(item=>studioModelTaxonomy(item).collection===id)})).filter(({entries})=>entries.length);
  const availableTags=catalog.map(studioModelTaxonomy);
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
  const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
@@ -71,14 +83,9 @@ export default function StudioReview({publicAccess=false}) {
  ];
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
- return <section className={styles.studio} aria-labelledby="studio-title">
-  <header className={styles.appbar}>
-   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
-   <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input value={query} onChange={e=>setQuery(e.target.value)} type="search" placeholder="Search models…"/></label>
-  </header>
-  <div className={styles.workspace}>
-   <aside className={styles.library} aria-label="3D library">
-    <div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>
+ const library=<aside id={publicAccess?'studio-library':undefined} className={styles.library} aria-label="3D library">
+    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
+    {publicAccess&&shelves.length>0&&<nav className={styles.shelfIndex} aria-label="Model categories">{shelves.map(({id,label})=><a key={id} href={'#studio-shelf-'+id}>{label}</a>)}</nav>}
     <details className={styles.libraryFilters}>
      <summary>
       <Icon name="sliders" size={16}/>
@@ -111,7 +118,13 @@ export default function StudioReview({publicAccess=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>
      </div>
     </details>
-    <nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
+    {publicAccess?<div className={styles.shelfGroups}>
+     {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
+      <h3 id={'studio-shelf-'+id}>{label}</h3><p className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</p>
+      <ul>{entries.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===organId} onClick={()=>openShelfModel(item.id)}>{item.label}<span aria-hidden="true">›</span></button></li>)}</ul>
+     </section>)}
+     {!visibleModels.length&&<p role="status" className={styles.empty}>No models match. Try a different filter.</p>}
+    </div>:<nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
      {SORTED_MODEL_COLLECTIONS.map(([id,label])=>{
       const entries=visibleModels.filter(item=>studioModelTaxonomy(item).collection===id);
       return entries.length>0&&<details key={id} className={styles.libraryGroup}>
@@ -131,9 +144,21 @@ export default function StudioReview({publicAccess=false}) {
       </details>;
      })}
      {!visibleModels.length&&<p className={styles.empty} role="status">No models match. Try a different search or filter.</p>}
-    </nav>
-   </aside>
-   <div className={styles.stage} ref={stage} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+    </nav>}
+   </aside>;
+ return <section className={publicAccess?styles.studio+' '+styles.editorialStudio:styles.studio} aria-labelledby="studio-title">
+  <header className={styles.appbar}>
+   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
+   <div className={styles.searchWrap} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setQuickSearchOpen(false);}} onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}>
+    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
+    {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
+     {quickResults.length?<ul>{quickResults.map(item=><li key={item.id}><button type="button" onClick={()=>openShelfModel(item.id)}>{item.label}</button></li>)}</ul>:<p role="status">No models match that search.</p>}
+    </div>}
+   </div>
+  </header>
+  <div className={styles.workspace}>
+   {!publicAccess&&library}
+   <div className={styles.stage} ref={stage} tabIndex={publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}><span><i/>3D explorer</span><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
      <button type="button" disabled={!ready} onClick={()=>command('right')} aria-label="Rotate right"><Icon name="rotate"/><span>Rotate</span></button>
@@ -160,6 +185,7 @@ export default function StudioReview({publicAccess=false}) {
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>
    </aside>
   </div>
+  {publicAccess&&<><a className={styles.shelfLink} href="#studio-library">Explore the model library <span aria-hidden="true">↓</span></a>{library}</>}
   <footer className={styles.credit}><span>{organ.viewMode==='front-cutaway-orbit'?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>
  </section>;
 }
