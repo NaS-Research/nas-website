@@ -76,6 +76,17 @@ export default function StudioReview({publicAccess=false}) {
  const taxonomy=studioModelTaxonomy(organ);
  const [reducedMotion,setReducedMotion]=useState(true);
  const [autoRotate,setAutoRotate]=useState(false);
+ const autoRotateButton = useRef(null);
+ useEffect(() => {
+  if (!autoRotate) return;
+
+  function stopForPointer(event) {
+   if (!autoRotateButton.current?.contains(event.target)) setAutoRotate(false);
+  }
+
+  document.addEventListener('pointerdown', stopForPointer, true);
+  return () => document.removeEventListener('pointerdown', stopForPointer, true);
+ }, [autoRotate]);
  const [regionId,setRegionId]=useState(null);
  const [showRegions,setShowRegions]=useState(true);
  const regions=REGIONS[organId]||[];
@@ -115,7 +126,10 @@ export default function StudioReview({publicAccess=false}) {
   stage.current?.focus({preventScroll:true});
   stage.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});
  };
- const command=type=>setCameraCommand({type,serial:Date.now()+Math.random()});
+ const command=type=>{
+  setAutoRotate(false);
+  setCameraCommand({type,serial:Date.now()+Math.random()});
+ };
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=sortStudioModels(catalog);
  const visibleModels=filterStudioModels(sortedModels,{...filters,query:publicAccess?'':query});
@@ -278,10 +292,25 @@ export default function StudioReview({publicAccess=false}) {
      <span className={styles.railRule}/>
      <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
     </div>
-    <div className={styles.viewport}>
+    <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
      {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
-    <div className={styles.stageBottom}><div><span>{regions.length?'Select a dot to explore':'Rotate to explore'}</span><strong>{organ.label}</strong></div><button className={styles.autoRotate} type="button" role="switch" aria-checked={autoRotate} disabled={!ready||reducedMotion||organ.viewMode==='front-cutaway-orbit'} title={reducedMotion?'Reduced motion is enabled':'Slowly rotate the model'} onClick={()=>setAutoRotate(value=>!value)}><Icon name="rotate" size={14}/><span>Auto rotate</span><i/></button></div>
+    <p
+     className={styles.rotationHint}
+     data-visible={autoRotate && ready}
+     aria-hidden={!(autoRotate && ready)}
+    >Drag to explore</p>
+    <div className={styles.stageBottom}>
+     <div><span>{regions.length?'Select a dot to explore':'Rotate to explore'}</span><strong>{organ.label}</strong></div>
+     <button
+      className={styles.autoRotate}
+      ref={autoRotateButton}
+      type="button"
+      disabled={!ready || reducedMotion || organ.viewMode==='front-cutaway-orbit'}
+      title={reducedMotion?'Reduced motion is enabled':undefined}
+      onClick={() => setAutoRotate(rotating => !rotating)}
+     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop rotation' : 'Auto rotate'}</span></button>
+    </div>
    </div>
    <aside className={styles.details} aria-label="About this model">
     <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':MODEL_COLLECTIONS[taxonomy.collection]}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
