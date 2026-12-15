@@ -89,7 +89,7 @@ export const studioAnnouncementModels = {
     {
       "id": "metformin-bottle",
       "title": "Metformin hydrochloride tablets",
-      "caption": "On this Heritage label, “500 mg” in the red box is the strength of one tablet. The “500” below it is the number of tablets in the bottle."
+      "caption": "Metformin hydrochloride 500 mg tablet packaging. The bottle is labeled for 500 tablets and carries the Heritage name."
     },
     {
       "id": "generic-capped-inhaler",

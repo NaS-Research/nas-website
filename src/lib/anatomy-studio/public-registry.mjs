@@ -135,8 +135,8 @@ const metforminBottle = Object.freeze({
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
   scale:'macroscopic', systems:Object.freeze(['Endocrine']), subcollection:'Packaging'}),
- studioInfo:Object.freeze({system:'Endocrine system', subtitle:'Heritage · 500 tablets',
-  description:'The exterior of a Heritage bottle labeled for 500 mg metformin hydrochloride tablets (500 tablets).',
+ studioInfo:Object.freeze({system:'Endocrine system', subtitle:'500 tablets · Heritage',
+  description:'Metformin hydrochloride 500 mg tablet packaging. The bottle is labeled for 500 tablets and carries the Heritage name.',
   view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
 });
 
