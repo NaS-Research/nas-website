@@ -4,6 +4,24 @@ import {
   instituteReturnPath, instituteReturnWithAnchor, instituteSignInHref, instituteToolApi, instituteToolPath,
 } from '../../src/lib/auth/institute-access.mjs';
 
+import { reserveGuestModel, studioGuestHref } from '../../src/lib/anatomy-studio/guest-preview.mjs';
+
+test('allows any three published models per guest preview history and reopens seen models', () => {
+  const known = new Set(['sun', 'whole-tongue', 'octopus-arm-cutaway', 'bronchial-tree']);
+  const first = reserveGuestModel([], 'bronchial-tree', known);
+  const second = reserveGuestModel(first.models, 'sun', known);
+  const third = reserveGuestModel(second.models, 'octopus-arm-cutaway', known);
+  assert.deepEqual(third, {status: 'allowed', models: ['bronchial-tree', 'sun', 'octopus-arm-cutaway']});
+  assert.deepEqual(reserveGuestModel(third.models, 'sun', known), third);
+  assert.deepEqual(reserveGuestModel(third.models, 'whole-tongue', known), {status: 'limit', models: third.models});
+  assert.deepEqual(reserveGuestModel([null, 'private', 'sun', 'sun'], 'private', known), {status: 'unknown', models: ['sun']});
+  assert.equal(studioGuestHref('octopus-arm-cutaway'), '/institute/3d-studio?model=octopus-arm-cutaway');
+  assert.equal(studioGuestHref('//external.example'), '/institute/3d-studio');
+  assert.equal(instituteToolPath('/institute/3d-studio'), false);
+  assert.equal(instituteToolPath('/learn/anatomy'), true);
+  assert.equal(new URL(instituteSignInHref('/learn/anatomy?model=whole-tongue'), 'https://nasresearch.bio').searchParams.get('next'), '/learn/anatomy?model=whole-tongue');
+});
+
 test('protects known Institute pages, static tools and Drug Library APIs', () => {
   for (const path of [
     '/learn/library', '/learn/anatomy', '/learn/resources', '/learn/respiratory',

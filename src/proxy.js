@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
+import { studioGuestHref } from './lib/anatomy-studio/guest-preview.mjs';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
  const protectedPage = instituteToolPath(pathname);
@@ -27,9 +28,10 @@ export async function proxy(request) {
   }
  }
  if ((protectedPage || protectedApi) && !authenticated) {
+  const guestPage = pathname === '/learn/anatomy' ? studioGuestHref(request.nextUrl.searchParams.get('model')) : null;
   const denied = protectedApi
    ? NextResponse.json({error:'Sign in to use the Drug Library.'}, {status:401})
-   : NextResponse.redirect(new URL(instituteSignInHref(pathname + search), request.url));
+   : NextResponse.redirect(new URL(guestPage ?? instituteSignInHref(pathname + search), request.url));
   response.cookies.getAll().forEach(cookie => denied.cookies.set(cookie));
   response = denied;
  }
