@@ -14,10 +14,10 @@ const previewModels = PUBLIC_STUDIO_MODELS
   .filter(model => model.deliveryScope === 'nas-public-website' && model.deliveryApproved === true &&
     model.publicationApproved === true && model.rights?.publicWebsiteUseAuthorized === true)
   .map(({ id, label, deliveryURL, deliveryScope, deliveryApproved, publicationApproved, sourceSHA256,
-    byteBudget, structures, preserveMaterials, viewProfile, studioInfo }) => ({
+    byteBudget, structures, preserveMaterials, viewProfile, lighting, studioInfo }) => ({
     id, label, description: studioInfo.description, poster: STUDIO_LIBRARY_THUMBNAILS[id],
     asset: { id, label, deliveryURL, deliveryScope, deliveryApproved, publicationApproved, sourceSHA256,
-      byteBudget, structures, preserveMaterials, viewProfile, rights: { publicWebsiteUseAuthorized: true } },
+      byteBudget, structures, preserveMaterials, viewProfile, lighting, rights: { publicWebsiteUseAuthorized: true } },
   }));
 
 export default async function GuestStudioPage({ searchParams }) {

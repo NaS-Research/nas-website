@@ -45,7 +45,7 @@ export default function GuestStudioPreview({ models, requestedModel }) {
   }, [openModel, requestedModel]);
 
   useEffect(() => {
-    if (locked) prompt.current?.focus();
+    if (locked) prompt.current?.focus({ preventScroll: true });
   }, [locked]);
 
   const next = locked ? '/learn/anatomy?model=' + encodeURIComponent(locked.id) : null;
@@ -66,18 +66,24 @@ export default function GuestStudioPreview({ models, requestedModel }) {
       <p role="status">{used !== null && `${used} of ${STUDIO_GUEST_LIMIT} models explored`}</p>
     </form>
 
-    {locked && <section className="guest-studio__notice" aria-labelledby="guest-studio-access">
-      <h2 id="guest-studio-access" tabIndex={-1} ref={prompt}>You’ve explored three models</h2>
-      <p>Sign in or create an account to open {locked.label} and explore the full 3D Studio.</p>
-      <div className="guest-studio__controls">
-        <Link href={instituteSignInHref(next)}>Sign in</Link>
-        <Link href={instituteSignInHref(next, 'signup')}>Create an account</Link>
+    {locked && <section className="guest-studio__notice" data-artwork={Boolean(locked.poster)} aria-labelledby="guest-studio-access">
+      <div className="guest-studio__notice-copy">
+        <p className="guest-studio__eyebrow">Guest preview complete</p>
+        <h2 id="guest-studio-access" tabIndex={-1} ref={prompt}>Keep exploring in 3D.</h2>
+        <p>Sign in or create an account to open <strong>{locked.label}</strong> and explore the full model library.</p>
+        <div className="guest-studio__actions">
+          <Link href={instituteSignInHref(next, 'signup')}>Create an account <span aria-hidden="true">→</span></Link>
+          <Link href={instituteSignInHref(next)}>Sign in</Link>
+        </div>
       </div>
+      {locked.poster && <div className="guest-studio__artwork" aria-hidden="true">
+        <Image src={locked.poster} alt="" fill sizes="(max-width: 640px) 100vw, 320px"/>
+      </div>}
     </section>}
 
-    {active && <section aria-labelledby="guest-studio-active">
+    {active && !locked && <section aria-labelledby="guest-studio-active">
       <h2 id="guest-studio-active">{active.label}</h2>
-      <InlineModelPreview key={active.id} asset={active.asset} className="guest-studio__viewport"
+      <InlineModelPreview enableZoom key={active.id} asset={active.asset} className="guest-studio__viewport"
         poster={active.poster && <Image src={active.poster} alt={active.label} fill sizes="(max-width: 760px) 100vw, 760px"/>}/>
       <p>{active.description}</p>
     </section>}

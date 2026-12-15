@@ -50,7 +50,20 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
   const id = index.resolve(event.object); if (id) {event.stopPropagation();onSelect(id);}
  }} onPointerCancel={() => {pointer.current=null;}} />;
 }
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', onViewState}) {
+function ModelLights({lighting}) {
+ if (lighting === 'balanced') return <>
+  <hemisphereLight color="#fff7ef" groundColor="#b1a9a7" intensity={2.2}/>
+  <directionalLight position={[2,3,4]} intensity={2.7}/>
+  <directionalLight position={[-3,2,-4]} intensity={2.2}/>
+ </>;
+ return <>
+  <ambientLight intensity={lighting === 'focus' ? .22 : .65}/>
+  <directionalLight position={[2,3,4]} intensity={lighting === 'focus' ? 2.25 : 1.6}/>
+  <directionalLight position={[-3,1,-2]} intensity={lighting === 'focus' ? .12 : .5}/>
+ </>;
+}
+
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, onViewState}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
@@ -98,8 +111,8 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   if (command.type==='right') spherical.theta+=.15;
   if (command.type==='up') spherical.phi=Math.max(.08,spherical.phi-.15);
   if (command.type==='down') spherical.phi=Math.min(Math.PI-.08,spherical.phi+.15);
-  if (command.type==='in') spherical.radius=Math.max(.01,spherical.radius*.85);
-  if (command.type==='out') spherical.radius=Math.min(100,spherical.radius/ .85);
+  if (command.type==='in') spherical.radius*=.85;
+  if (command.type==='out') spherical.radius/=.85;
   const limited=clampFrontOrbit(spherical,frontWindow);spherical.theta=limited.theta;spherical.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(spherical).add(orbit.target));
   if (command.type.startsWith('pan-')) {
    const right=new Vector3().setFromMatrixColumn(camera.matrix,0).multiplyScalar(spherical.radius*.06*(command.type==='pan-left'?-1:1));
@@ -107,7 +120,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ambientLight intensity={.65}/><directionalLight position={[2,3,4]} intensity={1.6}/><directionalLight position={[-3,1,-2]} intensity={.5}/><Heart preserveMaterials={preserveMaterials} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting}/><Heart preserveMaterials={preserveMaterials} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}

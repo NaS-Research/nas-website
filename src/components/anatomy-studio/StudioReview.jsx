@@ -16,7 +16,7 @@ import StudioLoading from './StudioLoading';
 import styles from './studio.module.css';
 
 function Icon({name,size=20}) {
- const paths={search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>,rotate:<><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.3 7a7 7 0 0 1 11.8-1L20 9M4 15l1.9 3a7 7 0 0 0 11.8-1"/></>,zoom:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></>,minus:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6"/></>,reset:<><path d="M4 4v6h6M4.5 10a8 8 0 1 1 1 7"/></>,eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,expand:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,grid:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,arrow:<path d="m9 5 7 7-7 7"/>,book:<><path d="M12 5v15M3 4c4-1 6-1 9 1 3-2 5-2 9-1v15c-4-1-6-1-9 1-3-2-5-2-9-1Z"/></>,sliders:<><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>};
+ const paths={light:<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>,rotate:<><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.3 7a7 7 0 0 1 11.8-1L20 9M4 15l1.9 3a7 7 0 0 0 11.8-1"/></>,zoom:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></>,minus:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6"/></>,reset:<><path d="M4 4v6h6M4.5 10a8 8 0 1 1 1 7"/></>,eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,expand:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,grid:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,arrow:<path d="m9 5 7 7-7 7"/>,book:<><path d="M12 5v15M3 4c4-1 6-1 9 1 3-2 5-2 9-1v15c-4-1-6-1-9 1-3-2-5-2-9-1Z"/></>,sliders:<><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>};
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.grid}</svg>;
 }
 function useRotatePress(reducedMotion, modelKey) {
@@ -108,6 +108,7 @@ export default function StudioReview({publicAccess=false}) {
  const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setAutoRotate(false);};
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
  const [cameraCommand,setCameraCommand]=useState(null);
+ const [focusLighting,setFocusLighting]=useState(false);
  const stage=useRef(null),libraryList=useRef(null),quickSearchInput=useRef(null);
  const quickSearchWrap = useRef(null);
  useEffect(() => {
@@ -130,7 +131,7 @@ export default function StudioReview({publicAccess=false}) {
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=load.status==='ready' && load.assetId===organ.id;
  const rotatePress = useRotatePress(reducedMotion, ready ? organ.id : null);
- const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
+ const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setFocusLighting(false);setOrganId(id);};
  const [viewerScrollRequest, setViewerScrollRequest] = useState(null);
  useEffect(() => {
   if (viewerScrollRequest === null) return;
@@ -165,6 +166,7 @@ export default function StudioReview({publicAccess=false}) {
   ['system','Body system',systems.map(value=>[value,value])],
   ['scale','Scale',Object.entries(MODEL_SCALES)],
  ];
+ const uprightOrbit=organ.viewProfile?.kind==='upright-orbit';
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
@@ -279,8 +281,14 @@ export default function StudioReview({publicAccess=false}) {
   </header>
   <div className={styles.workspace}>
    {!publicAccess&&library}
-   <div className={styles.stage} ref={stage} tabIndex={yawOnly?0:publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!yawOnly||!ready||event.target!==event.currentTarget)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();command(event.key==='ArrowLeft'?'left':'right');}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
-    <div className={styles.stageTop}><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
+   <div className={styles.stage} ref={stage} tabIndex={yawOnly||uprightOrbit?0:publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!(yawOnly||uprightOrbit)||!ready||event.target!==event.currentTarget)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();command(event.key==='ArrowLeft'?'left':'right');}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+    <div className={styles.stageTop}>
+     <button className={styles.lightingButton} type="button" disabled={!ready} aria-pressed={focusLighting}
+      aria-label="Focus lighting" title={focusLighting?'Restore studio lighting':'Switch to focus lighting'}
+      onClick={()=>setFocusLighting(current=>!current)}>
+      <Icon name="light" size={17}/><span>Lighting</span>
+     </button>
+     <button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
      <button
       type="button"
@@ -328,7 +336,7 @@ export default function StudioReview({publicAccess=false}) {
      <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
     </div>
     <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
-     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={focusLighting ? 'focus' : organ.lighting} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>

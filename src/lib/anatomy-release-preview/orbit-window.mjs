@@ -1,3 +1,38 @@
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-export function frontOrbitWindow(profile){if(profile?.kind!=='front-cutaway-orbit')return null;const d=profile.frontDirection;if(!Array.isArray(d)||d.length!==3||!d.every(Number.isFinite)||Math.hypot(...d)===0)throw Error('A verified nonzero front direction is required.');const radius=Math.hypot(...d),theta=Math.atan2(d[0],d[2]),phi=Math.acos(clamp(d[1]/radius,-1,1)),horizontal=profile.horizontalHalfAngle,vertical=profile.verticalHalfAngle;if(!(horizontal>0&&horizontal<=Math.PI/6&&vertical>=0&&vertical<=Math.PI/18))throw Error('Front-only orbit exceeds its admitted range.');return Object.freeze({theta,phi,minTheta:theta-horizontal,maxTheta:theta+horizontal,minPhi:Math.max(.01,phi-vertical),maxPhi:Math.min(Math.PI-.01,phi+vertical)});}
-export function clampFrontOrbit(spherical,window){if(!window)return spherical;return {...spherical,theta:clamp(spherical.theta,window.minTheta,window.maxTheta),phi:clamp(spherical.phi,window.minPhi,window.maxPhi)};}
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+export function frontOrbitWindow(profile) {
+ const fullYaw = profile?.kind === 'upright-orbit';
+ if (!fullYaw && profile?.kind !== 'front-cutaway-orbit') return null;
+
+ const direction = profile.frontDirection;
+ if (!Array.isArray(direction) || direction.length !== 3 ||
+     !direction.every(Number.isFinite) || Math.hypot(...direction) === 0) {
+  throw Error('A verified nonzero front direction is required.');
+ }
+
+ const theta = Math.atan2(direction[0], direction[2]);
+ const phi = Math.acos(clamp(direction[1] / Math.hypot(...direction), -1, 1));
+ const horizontal = profile.horizontalHalfAngle;
+ const vertical = fullYaw ? 0 : profile.verticalHalfAngle;
+ if (!fullYaw && !(horizontal > 0 && horizontal <= Math.PI / 6 && vertical >= 0 && vertical <= Math.PI / 18)) {
+  throw Error('Front-only orbit exceeds its admitted range.');
+ }
+
+ return Object.freeze({
+  theta,
+  phi,
+  minTheta: fullYaw ? -Infinity : theta - horizontal,
+  maxTheta: fullYaw ? Infinity : theta + horizontal,
+  minPhi: Math.max(.01, phi - vertical),
+  maxPhi: Math.min(Math.PI - .01, phi + vertical),
+ });
+}
+
+export function clampFrontOrbit(spherical, window) {
+ if (!window) return spherical;
+ return {
+  ...spherical,
+  theta: clamp(spherical.theta, window.minTheta, window.maxTheta),
+  phi: clamp(spherical.phi, window.minPhi, window.maxPhi),
+ };
+}

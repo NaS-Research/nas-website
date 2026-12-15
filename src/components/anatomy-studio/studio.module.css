@@ -232,3 +232,12 @@
 .details .detailFoot{font-size:.9375rem}
 .shelfHeader>p:last-child{font-size:1.125rem;line-height:1.6}
 .shelfLink,.shelfCount,.shelfGroups button,.editorialStudio .libraryFilters{font-size:1rem;line-height:1.5}
+
+.studio .stageTop { gap: .5rem; }
+.studio .lightingButton {
+ display: inline-flex; align-items: center; gap: .4rem; min-height: 36px;
+ padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 9px;
+ background: #15140fbf; color: #d4c5ac; font-size: .8125rem;
+}
+.studio .lightingButton:hover:not(:disabled),
+.studio .lightingButton[aria-pressed=true] { background: #302719; color: #f2d8a8; }

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createOrganLoader} from '../src/lib/anatomy-studio/loader.mjs';
 import {initialSelection,reduceSelection,searchStructures,indexScene} from '../src/lib/anatomy-studio/selection.mjs';
+import {PUBLIC_STUDIO_MODELS} from '../src/lib/anatomy-studio/public-registry.mjs';
+import {frontOrbitWindow,clampFrontOrbit} from '../src/lib/anatomy-release-preview/orbit-window.mjs';
 const FIXTURE=Object.freeze({id:'synthetic-organ',label:'Synthetic organ',rights:{adaptationPermitted:true},structures:Array.from({length:14},(_,i)=>({id:`fixture-${i}`,label:`Synthetic part ${i}`,ontologyId:`TEST:${i}`}))});
 globalThis.window={location:{origin:'http://127.0.0.1:4388'}};
 const asset={...FIXTURE,deliveryURL:'/heart.glb',deliveryApproved:true,byteBudget:10,sourceSHA256:'good'};
@@ -20,3 +22,20 @@ test('unknown or missing mesh identities fail closed',()=>{assert.throws(()=>ind
 test('search finds mapped ontology IDs without invented structures',()=>{const part=FIXTURE.structures[0];assert(searchStructures(FIXTURE.structures,part.ontologyId).some(x=>x.id===part.id));assert.equal(searchStructures(FIXTURE.structures,'does-not-exist').length,0);});
 
 test('organ replacement publishes only the new asset identity while disposing late previous geometry',async()=>{let finishOld;const h=harness({parse:async(bytes,source)=>source.id==='old-organ'?new Promise(done=>{finishOld=done;}):({id:source.id})});const old=h.loader.load({...asset,id:'old-organ'});while(!finishOld)await new Promise(done=>setTimeout(done,0));await h.loader.load({...asset,id:'new-organ'});finishOld({id:'old-organ'});await old;const ready=h.events.filter(event=>event.status==='ready');assert.deepEqual(ready.map(event=>event.assetId),['new-organ']);assert.equal(ready[0].model.id,'new-organ');assert(h.disposed.some(model=>model.id==='old-organ'));h.loader.dispose();});
+
+
+test('the wrist can orbit through the back without tilting or disabling zoom', () => {
+ const wrist = PUBLIC_STUDIO_MODELS.find(model => model.id === 'human-wrist-cutaway');
+ assert.notEqual(wrist.viewProfile.enableZoom, false);
+ assert.equal(wrist.viewProfile.enablePan, false);
+ const window = frontOrbitWindow(wrist.viewProfile);
+ for (const theta of [-Math.PI, 0, Math.PI, 2 * Math.PI]) {
+  assert.deepEqual(clampFrontOrbit({theta, phi: .2, radius: 2}, window), {theta, phi: Math.PI / 2, radius: 2});
+ }
+});
+
+test('article cutaways retain their narrow front orbit', () => {
+ const profile = {kind: 'front-cutaway-orbit', frontDirection: [0, 0, 1], horizontalHalfAngle: Math.PI / 6, verticalHalfAngle: 0};
+ assert.equal(clampFrontOrbit({theta: Math.PI, phi: .2}, frontOrbitWindow(profile)).theta, Math.PI / 6);
+ assert.throws(() => frontOrbitWindow({...profile, horizontalHalfAngle: Math.PI}));
+});

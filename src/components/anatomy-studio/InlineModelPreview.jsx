@@ -14,7 +14,7 @@ class ModelPreviewBoundary extends Component {
   }
 }
 
-export default function InlineModelPreview({ asset, poster, className, exploration }) {
+export default function InlineModelPreview({ asset, poster, className, exploration, enableZoom = false }) {
   const preview = useRef(null);
   const [inRange, setInRange] = useState(false);
 
@@ -37,7 +37,7 @@ export default function InlineModelPreview({ asset, poster, className, explorati
       {inRange ? (
         <ModelPreviewBoundary poster={poster}>
           <Suspense fallback={poster}>
-            <InlineModelViewport asset={asset} poster={poster} exploration={exploration} />
+            <InlineModelViewport asset={asset} poster={poster} exploration={exploration} enableZoom={enableZoom} />
           </Suspense>
         </ModelPreviewBoundary>
       ) : poster}

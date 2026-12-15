@@ -11,12 +11,12 @@ const noRegions = [];
 const ignoreSelection = () => {};
 const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
-export default function InlineModelViewport({ asset, poster, exploration }) {
+export default function InlineModelViewport({ asset, poster, exploration, enableZoom }) {
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
   const loader = useMemo(() => createOrganLoader({ parse: parseModel, dispose: disposeModel, notify: setLoad }), []);
-  const orbitOptions = useMemo(() => ({ ...asset.viewProfile, enableZoom: false, enablePan: false }), [asset]);
+  const orbitOptions = useMemo(() => ({ ...asset.viewProfile, enableZoom, enablePan: false }), [asset, enableZoom]);
 
   useEffect(() => {
     loader.load(asset);
@@ -40,8 +40,9 @@ export default function InlineModelViewport({ asset, poster, exploration }) {
   }
 
   function onKeyDown(event) {
-    const type = directions[event.key];
-    if (!type || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const zoomCommand = event.key === '-' ? 'out' : ['+', '='].includes(event.key) ? 'in' : null;
+    const type = directions[event.key] ?? (enableZoom ? zoomCommand : null);
+    if (!type || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== '+')) return;
     event.preventDefault();
     setCommand({ type });
   }
@@ -51,7 +52,7 @@ export default function InlineModelViewport({ asset, poster, exploration }) {
       className="inline-studio-viewport"
       tabIndex={0}
       role="group"
-      aria-label={`${asset.label}. Drag or use the arrow keys to rotate.`}
+      aria-label={`${asset.label}. Drag or use the arrow keys to rotate.${enableZoom ? ' Scroll to zoom or press plus and minus.' : ''}`}
       onKeyDown={onKeyDown}
     >
       <StudioViewport
@@ -64,7 +65,8 @@ export default function InlineModelViewport({ asset, poster, exploration }) {
         onSelectRegion={exploration?.onSelectRegion}
         showRegions={Boolean(exploration?.regions.length)}
         orbitOptions={orbitOptions}
-        interactionMode="rotation-only"
+        interactionMode={enableZoom ? "standard" : "rotation-only"}
+        lighting={asset.lighting}
         reducedMotion={reducedMotion}
         command={command}
         label={`Interactive 3D model of ${asset.label}`}
