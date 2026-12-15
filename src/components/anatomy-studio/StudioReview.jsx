@@ -217,7 +217,16 @@ export default function StudioReview({publicAccess=false}) {
    >
     <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
     {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
-     {quickResults.length?<ul>{quickResults.map(item=><li key={item.id}><button type="button" onClick={()=>openShelfModel(item.id)}>{item.label}</button></li>)}</ul>:<p role="status">No models match that search.</p>}
+     {quickResults.length ? <ul>{quickResults.map(item => <li key={item.id}>
+      <button
+       type="button"
+       onMouseDown={event => {
+        // Keep the input focused until Safari delivers the result's click.
+        if (event.button === 0) event.preventDefault();
+       }}
+       onClick={() => openShelfModel(item.id)}
+      >{item.label}</button>
+     </li>)}</ul> : <p role="status">No models match that search.</p>}
     </div>}
    </div>
   </header>
