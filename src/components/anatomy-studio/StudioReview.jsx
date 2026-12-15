@@ -246,7 +246,7 @@ export default function StudioReview({publicAccess=false}) {
    </aside>;
  return <section className={publicAccess?styles.studio+' '+styles.editorialStudio:styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
-   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore the science of life and the universe in 3D.</span></div>
+   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1></div>
    <div
     className={styles.searchWrap}
     ref={quickSearchWrap}
