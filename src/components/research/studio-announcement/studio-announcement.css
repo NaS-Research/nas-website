@@ -28,6 +28,10 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
   line-height: 1.07;
   text-wrap: balance;
 }
+.studio-announcement-title-accent {
+  color: var(--nas-gold, #c7a069);
+  white-space: nowrap;
+}
 .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-abstract {
   margin-block-start: clamp(.75rem, 2vw, 1.25rem);
   color: #d4d4d4;

@@ -128,6 +128,7 @@ export default async function ResearchPublicationPage({ params }) {
   const hasHeroVideo = Boolean(item.heroVideo);
   const hasHeroImage = false;
   const isStudioAnnouncement = item.slug === studioAnnouncement.slug;
+  const studioTitleAccent = "3D Studio";
   const hasImmersiveHero = item.slug === "blood-brain-barrier-prediction-audit" || isStudioAnnouncement;
   const hasStandaloneArtwork = !hasImmersiveHero && !hasHeroVideo && item.showArticleArtwork !== false && Boolean(publicationArtwork[item.slug]);
   const hasLeadVisual = hasStandaloneArtwork || hasHeroVideo || hasImmersiveHero || item.coverVisual === "cva-molecular-network";
@@ -202,7 +203,11 @@ export default async function ResearchPublicationPage({ params }) {
             <Link href={`/research?area=${encodeURIComponent(item.area)}`}>{item.area}</Link>
             <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
           </div>
-          <h1>{item.title}</h1>
+          <h1>
+            {isStudioAnnouncement && item.title.endsWith(studioTitleAccent)
+              ? <>{item.title.slice(0, -studioTitleAccent.length)}<span className="studio-announcement-title-accent">{studioTitleAccent}</span></>
+              : item.title}
+          </h1>
           <p className="publication-abstract">{item.abstract}</p>
           {!hasImmersiveHero && <>
             <ArticleByline item={item}/>
