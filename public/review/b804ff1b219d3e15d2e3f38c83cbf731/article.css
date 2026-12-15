@@ -12478,3 +12478,59 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
 
 /* The viewer takes DOM focus for keyboard orbit after a drag. Do not outline a pointer drag. */
 .announcement-model__surface[data-pointer-focus]:focus { outline: none; }
+/* The opening editorial deck shows one interactive model and clipped neighboring covers. */
+.announcement-carousel--editorial {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: clamp(3rem, 7vw, 6rem) auto clamp(4rem, 9vw, 7.5rem);
+  --feature-width: 83.333%;
+  --feature-gap: clamp(.75rem, 2.4vw, 1.75rem);
+}
+.announcement-carousel--editorial .publication-figure-gallery__controls {
+  justify-content: center;
+  margin-bottom: clamp(1.1rem, 2.8vw, 2.1rem);
+}
+.announcement-editorial-window {
+  position: relative;
+  overflow: hidden;
+}
+.announcement-carousel--editorial [data-model-rail] {
+  width: var(--feature-width);
+  margin: 0 auto;
+}
+.announcement-carousel--editorial .announcement-model {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: .4rem;
+  background: #080808;
+}
+.announcement-editorial-peek {
+  position: absolute;
+  top: 0;
+  width: var(--feature-width);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: .4rem;
+  background: #0a0a0a;
+  pointer-events: none;
+}
+.announcement-editorial-peek--previous {
+  right: calc(50% + var(--feature-width) / 2 + var(--feature-gap));
+}
+.announcement-editorial-peek--next {
+  left: calc(50% + var(--feature-width) / 2 + var(--feature-gap));
+}
+.announcement-editorial-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.announcement-carousel--editorial .announcement-pair__figure figcaption {
+  padding-inline: 1rem;
+  margin-top: .95rem;
+}
+@media (max-width: 600px) {
+  .announcement-carousel--editorial { --feature-width: 88%; --feature-gap: .55rem; }
+}
