@@ -2,7 +2,7 @@
 import {Component, useEffect, useMemo, useRef} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, OrbitControls, useBounds} from '@react-three/drei';
-import {Spherical, Vector3} from 'three';
+import {AgXToneMapping, Spherical, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
 import {frontOrbitWindow,clampFrontOrbit} from '@/lib/anatomy-release-preview/orbit-window.mjs';
@@ -13,7 +13,8 @@ export class ViewportBoundary extends Component {
  componentDidCatch(error) {this.props.onError(error.message || 'Graphics initialization failed.');}
  render() {return this.state.failed ? <p role="alert">Graphics initialization failed.</p> : this.props.children;}
 }
-function Heart({model, structures, selection, onSelect, preserveMaterials=false}) {
+function Heart({model, structures, selection, onSelect, preserveMaterials=false, highDetail=false}) {
+ const {gl, invalidate} = useThree();
  const index = useMemo(() => indexScene(model, structures), [model, structures]);
  const pointer = useRef(null);
  useEffect(() => {
@@ -22,6 +23,13 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
    if (!node.isMesh) return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
+   if (highDetail) for (const material of [node.material].flat()) {
+    for (const texture of [material.map, material.normalMap]) {
+     if (!texture) continue;
+     texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+     texture.needsUpdate = true;
+    }
+   }
    if (!preserveMaterials) for (const material of [node.material].flat()) {
     material.roughness = Math.max(.42, Math.min(.62, material.roughness ?? .5)); material.metalness = 0;
     if (material.normalMap) material.normalScale.multiplyScalar(.62);
@@ -30,8 +38,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
   return () => {for (const [node, materials, visible] of saved) {
    [node.material].flat().forEach(material => material.dispose()); node.material = materials; node.visible = visible;
   }};
- }, [model,preserveMaterials]);
- const {invalidate} = useThree();
+ }, [model,preserveMaterials,highDetail,gl]);
  useEffect(() => {
   model.traverse(node => {
    if (!node.isMesh) return;
@@ -50,20 +57,25 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
   const id = index.resolve(event.object); if (id) {event.stopPropagation();onSelect(id);}
  }} onPointerCancel={() => {pointer.current=null;}} />;
 }
-function ModelLights({lighting}) {
+function ModelLights({lighting, fillLevel = 60}) {
+ // The midpoint of the upper range is the default Studio rig.
+ const fill = Math.min(fillLevel / 60, 1);
+ const brightness = 1 + Math.max(fillLevel - 60, 0) / 80;
+ const mix = (focused, studio) => (focused + (studio - focused) * fill) * brightness;
+
  if (lighting === 'balanced') return <>
-  <hemisphereLight color="#fff7ef" groundColor="#d2c7c2" intensity={2.8}/>
-  <directionalLight position={[1,2,4]} intensity={3.6}/>
-  <directionalLight position={[-1,2,-4]} intensity={3.3}/>
+  <hemisphereLight color="#fff7ef" groundColor="#d2c7c2" intensity={mix(.2, 2.8)}/>
+  <directionalLight position={[1,2,4]} intensity={mix(2.25, 3.6)}/>
+  <directionalLight position={[-1,2,-4]} intensity={mix(.12, 3.3)}/>
  </>;
  return <>
-  <ambientLight intensity={lighting === 'focus' ? .22 : .65}/>
-  <directionalLight position={[2,3,4]} intensity={lighting === 'focus' ? 2.25 : 1.6}/>
-  <directionalLight position={[-3,1,-2]} intensity={lighting === 'focus' ? .12 : .5}/>
+  <ambientLight intensity={mix(.22, .65)}/>
+  <directionalLight position={[2,3,4]} intensity={mix(2.25, 1.6)}/>
+  <directionalLight position={[-3,1,-2]} intensity={mix(.12, .5)}/>
  </>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, onViewState}) {
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, fillLevel, onViewState}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
@@ -120,10 +132,11 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ModelLights lighting={lighting}/><Heart preserveMaterials={preserveMaterials} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting} fillLevel={fillLevel}/><Heart preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
 export default function StudioViewport(props) {
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} dpr={[1,1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}><Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
+ const highDetail = props.orbitOptions?.highDetail;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}><Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
 }

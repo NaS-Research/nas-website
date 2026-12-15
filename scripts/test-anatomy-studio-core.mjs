@@ -24,13 +24,15 @@ test('search finds mapped ontology IDs without invented structures',()=>{const p
 test('organ replacement publishes only the new asset identity while disposing late previous geometry',async()=>{let finishOld;const h=harness({parse:async(bytes,source)=>source.id==='old-organ'?new Promise(done=>{finishOld=done;}):({id:source.id})});const old=h.loader.load({...asset,id:'old-organ'});while(!finishOld)await new Promise(done=>setTimeout(done,0));await h.loader.load({...asset,id:'new-organ'});finishOld({id:'old-organ'});await old;const ready=h.events.filter(event=>event.status==='ready');assert.deepEqual(ready.map(event=>event.assetId),['new-organ']);assert.equal(ready[0].model.id,'new-organ');assert(h.disposed.some(model=>model.id==='old-organ'));h.loader.dispose();});
 
 
-test('the wrist can orbit through the back without tilting or disabling zoom', () => {
+test('the wrist can orbit through the back with bounded tilt and can pan and zoom', () => {
  const wrist = PUBLIC_STUDIO_MODELS.find(model => model.id === 'human-wrist-cutaway');
  assert.notEqual(wrist.viewProfile.enableZoom, false);
- assert.equal(wrist.viewProfile.enablePan, false);
+ assert.notEqual(wrist.viewProfile.enablePan, false);
  const window = frontOrbitWindow(wrist.viewProfile);
  for (const theta of [-Math.PI, 0, Math.PI, 2 * Math.PI]) {
-  assert.deepEqual(clampFrontOrbit({theta, phi: .2, radius: 2}, window), {theta, phi: Math.PI / 2, radius: 2});
+  assert.deepEqual(clampFrontOrbit({theta, phi: .2, radius: 2}, window), {theta, phi: window.minPhi, radius: 2});
+  assert.equal(clampFrontOrbit({theta, phi: Math.PI}, window).phi, window.maxPhi);
+  assert.equal(clampFrontOrbit({theta, phi: Math.PI / 2 + .2}, window).phi, Math.PI / 2 + .2);
  }
 });
 

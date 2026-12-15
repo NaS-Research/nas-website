@@ -234,10 +234,21 @@
 .shelfLink,.shelfCount,.shelfGroups button,.editorialStudio .libraryFilters{font-size:1rem;line-height:1.5}
 
 .studio .stageTop { gap: .5rem; }
+.studio .lightingControl { position: relative; }
 .studio .lightingButton {
  display: inline-flex; align-items: center; gap: .4rem; min-height: 36px;
  padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 9px;
- background: #15140fbf; color: #d4c5ac; font-size: .8125rem;
+ background: #15140fbf; color: #d4c5ac; font-size: .8125rem; cursor: pointer; list-style: none;
 }
-.studio .lightingButton:hover:not(:disabled),
-.studio .lightingButton[aria-pressed=true] { background: #302719; color: #f2d8a8; }
+.studio .lightingButton::-webkit-details-marker { display: none; }
+.studio .lightingButton:hover,
+.studio .lightingControl[open] .lightingButton { background: #302719; color: #f2d8a8; }
+.studio .lightingPanel {
+ position: absolute; top: calc(100% + .5rem); inset-inline-end: -2rem;
+ width: 13rem; padding: .85rem .9rem; border-radius: .75rem; background: #1a1814;
+ border: 1px solid #75644975; box-shadow: 0 .5rem 2rem #0007; font-size: .875rem;
+}
+.studio .lightingPanel > div { display: flex; justify-content: space-between; gap: .5rem; }
+.studio .lightingPanel > div:last-child { color: #bcb3a4; font-size: .75rem; }
+.studio .lightingPanel input { width: 100%; margin: .5rem 0; accent-color: var(--gold); }
+.studio .lightingPanel output { color: var(--gold); font-variant-numeric: tabular-nums; }
