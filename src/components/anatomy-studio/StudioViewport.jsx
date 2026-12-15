@@ -52,9 +52,9 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false}
 }
 function ModelLights({lighting}) {
  if (lighting === 'balanced') return <>
-  <hemisphereLight color="#fff7ef" groundColor="#b1a9a7" intensity={2.2}/>
-  <directionalLight position={[2,3,4]} intensity={2.7}/>
-  <directionalLight position={[-3,2,-4]} intensity={2.2}/>
+  <hemisphereLight color="#fff7ef" groundColor="#d2c7c2" intensity={2.8}/>
+  <directionalLight position={[1,2,4]} intensity={3.6}/>
+  <directionalLight position={[-1,2,-4]} intensity={3.3}/>
  </>;
  return <>
   <ambientLight intensity={lighting === 'focus' ? .22 : .65}/>
