@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'human-inner-ear': '/studio/anatomy/library-thumbnails/human-inner-ear-eef98352e833f596.webp',
   'alveolar-acinus': '/studio/anatomy/library-thumbnails/alveolar-acinus-8242028aaaf442e0.webp',
   'brain': '/studio/anatomy/library-thumbnails/brain-96572f5a7a8043c6.webp',
   'bronchial-tree': '/studio/anatomy/library-thumbnails/bronchial-tree-54294d7c1de08784.webp',

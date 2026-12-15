@@ -198,6 +198,20 @@ const octopusArmCutaway = Object.freeze({
   view:'Educational reconstruction'}),
 });
 
+const humanInnerEar = Object.freeze({
+ id:'human-inner-ear', label:'Human inner ear',
+ sourceSHA256:'7a97956b4087998d09d71a9f905707b1124eb84e73c1930af2728c1c5d3ce7ac', bytes:5089344, byteBudget:5089344,
+ deliveryURL:'/studio/anatomy/nas/human-inner-ear-7a97956b4087998d.glb',
+ structures:Object.freeze([{id:'human-inner-ear',label:'Human inner ear'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'anatomy', biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic', systems:Object.freeze(['Auditory System']), subcollection:'Inner ear'}),
+ studioInfo:Object.freeze({system:'Auditory System', subtitle:'Inner ear',
+  description:'The inner ear, showing the spiral cochlea, the vestibule, and the three semicircular canals.',
+  view:'Anatomy model'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar,
 ]));

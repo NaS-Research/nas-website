@@ -66,6 +66,11 @@ export const studioAnnouncementModels = {
       "id": "beta2-adrenergic-receptor",
       "title": "β₂ adrenergic receptor",
       "caption": "Seven helices of the β₂ adrenergic receptor spanning a lipid bilayer."
+    },
+    {
+      "id": "human-inner-ear",
+      "title": "Human inner ear",
+      "caption": "The inner ear, showing the spiral cochlea, the vestibule, and the three semicircular canals."
     }
   ],
   "studies": [

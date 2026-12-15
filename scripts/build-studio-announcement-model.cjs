@@ -11,7 +11,7 @@ async function build() {
     if (installed !== lock.packages["node_modules/" + packageName].version) throw Error("Wrong installed version of " + packageName);
   }
   const { PUBLIC_STUDIO_MODELS } = await import(pathToFileURL(path.join(root, "src/lib/anatomy-studio/public-registry.mjs")));
-  const ids = ["taste-bud-cutaway", "parotid-acinus-and-duct-cutaway", "metformin-bottle", "generic-capped-inhaler", "whole-tongue", "alveolar-acinus"];
+  const ids = ["taste-bud-cutaway", "parotid-acinus-and-duct-cutaway", "metformin-bottle", "generic-capped-inhaler", "whole-tongue", "alveolar-acinus", "human-inner-ear"];
   const assets = Object.fromEntries(ids.map(id => {
     const asset = PUBLIC_STUDIO_MODELS.find(model => model.id === id);
     if (!asset || asset.deliveryScope !== "nas-public-website" || !asset.publicationApproved) throw Error("Model is not published: " + id);

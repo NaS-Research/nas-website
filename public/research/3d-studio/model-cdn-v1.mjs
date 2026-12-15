@@ -187,6 +187,13 @@ const entries = [
     "sha": "5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552",
     "bytes": 2544700,
     "key": "models/whole-tongue/5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552/web.glb"
+  },
+  {
+    "id": "human-inner-ear",
+    "path": "/studio/anatomy/nas/human-inner-ear-7a97956b4087998d.glb",
+    "sha": "7a97956b4087998d09d71a9f905707b1124eb84e73c1930af2728c1c5d3ce7ac",
+    "bytes": 5089344,
+    "key": "models/human-inner-ear/7a97956b4087998d09d71a9f905707b1124eb84e73c1930af2728c1c5d3ce7ac/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;
