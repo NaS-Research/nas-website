@@ -148,14 +148,46 @@
 .editorialStudio .details .referenceLink{grid-column:2}
 .editorialStudio .details .detailNote{margin:4px 0}
 .editorialStudio .library{display:block;max-height:none;overflow:visible;padding:clamp(36px,6vw,83px) 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;scroll-margin-top:95px}
-.shelfLink,.shelfIndex a{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:30px;text-decoration:none;color:#eee8dd;font-size:14px}
+.shelfLink{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:30px;text-decoration:none;color:#eee8dd;font-size:14px}
 .shelfLink{margin:22px 0 30px}
-.shelfIndex{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 25px}
-.shelfIndex a{font-size:13px;color:#caC2b5}
-.shelfLink:hover,.shelfIndex a:hover{border-color:var(--gold)}
+.shelfToolbar{
+ position:relative;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:0 clamp(1rem,3vw,2rem);
+ margin:1.25rem 0 1.875rem;
+ border-block:1px solid var(--line);
+}
+.shelfIndex{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(.75rem,2vw,1.5rem);min-width:0}
+.shelfIndex a{
+ display:inline-flex;
+ align-items:center;
+ min-height:44px;
+ color:#d0c8bb;
+ text-decoration:none;
+ line-height:1.4;
+}
+.shelfIndex a:hover,.shelfIndex a:focus-visible{color:#fff}
+.shelfToolbar .libraryFilters{margin:0;border:0;background:none;color:#eee8dd}
+.shelfToolbar .libraryFilters>summary{min-height:44px;padding-inline:0 .5rem;font-size:1rem}
+.shelfToolbar .libraryFilters>summary:hover{color:var(--gold);background:none}
+.shelfToolbar .libraryFilterPanel{
+ position:absolute;
+ inset-block-start:calc(100% + .5rem);
+ inset-inline-start:0;
+ z-index:3;
+ width:min(22rem,100%);
+ padding:.375rem;
+ background:#171613;
+ border:1px solid #4c4232;
+ border-radius:10px;
+ box-shadow:0 .75rem 1.5rem #0008;
+}
+.shelfToolbar .filterCategory summary,.shelfToolbar .filterOption,.shelfToolbar .clearFilters{font-size:1rem}
+.shelfLink:hover{border-color:var(--gold)}
 .shelfHeader>h2{font-size:clamp(36px,6vw,82px);line-height:1.08;letter-spacing:-.06em;margin:0}
 .shelfHeader>p:last-child,.shelfCount{color:#bcb4a6}
-.editorialStudio .libraryFilters{width:min(100%,360px);margin:0 0 30px}
 .shelfGroups section+section{margin-top:46px}
 .shelfGroups h3{margin:0;font-size:clamp(24px,3vw,38px);letter-spacing:-.035em;scroll-margin-top:95px}
 .shelfCount{margin:5px 0 12px;font-size:13px}

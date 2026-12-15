@@ -123,10 +123,12 @@ export default function StudioReview({publicAccess=false}) {
  ];
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
- const library=<aside id={publicAccess?'studio-library':undefined} className={styles.library} aria-label="3D library">
-    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
-    {publicAccess&&shelves.length>0&&<nav className={styles.shelfIndex} aria-label="Model categories">{shelves.map(({id,label})=><a key={id} href={'#studio-shelf-'+id}>{label}</a>)}</nav>}
-    <details className={styles.libraryFilters}>
+ const modelFilters = <details className={styles.libraryFilters} onKeyDown={event => {
+  if (!publicAccess || event.key !== 'Escape' || !event.currentTarget.open) return;
+  event.preventDefault();
+  event.currentTarget.open = false;
+  event.currentTarget.querySelector('summary').focus();
+ }}>
      <summary>
       <Icon name="sliders" size={16}/>
       <span>Filter models</span>
@@ -157,7 +159,13 @@ export default function StudioReview({publicAccess=false}) {
       <button className={styles.clearFilters} type="button" disabled={!activeFilterCount}
        onClick={()=>setFilters({})}>Clear filters</button>
      </div>
-    </details>
+    </details>;
+ const library=<aside id={publicAccess?'studio-library':undefined} className={styles.library} aria-label="3D library">
+    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
+    {publicAccess?<div className={styles.shelfToolbar}>
+     {modelFilters}
+     {shelves.length>0&&<nav className={styles.shelfIndex} aria-label="Model categories">{shelves.map(({id,label})=><a key={id} href={'#studio-shelf-'+id}>{label}</a>)}</nav>}
+    </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups}>
      {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
       <h3 id={'studio-shelf-'+id}>{label}</h3><p className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</p>
