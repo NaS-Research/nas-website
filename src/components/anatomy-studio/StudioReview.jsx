@@ -1,6 +1,7 @@
 "use client";
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
+import {scrollPageTo} from '@/lib/pageScroll.mjs';
 import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
@@ -134,16 +135,7 @@ export default function StudioReview({publicAccess=false}) {
  useEffect(() => {
   if (viewerScrollRequest === null) return;
   // Move the page after React commits the model selection and the updated viewer.
-  const frame = window.requestAnimationFrame(() => {
-   const viewer = stage.current;
-   if (!viewer) return;
-   viewer.focus({preventScroll:true});
-   const offset = Number.parseFloat(window.getComputedStyle(viewer).scrollMarginTop) || 0;
-   const top = Math.max(0, window.scrollY + viewer.getBoundingClientRect().top - offset);
-   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   window.scrollTo({top, behavior:reduce ? 'instant' : 'smooth'});
-  });
-  return () => window.cancelAnimationFrame(frame);
+  scrollPageTo(stage.current);
  }, [viewerScrollRequest]);
  const openShelfModel=id=>{
   choose(id);
