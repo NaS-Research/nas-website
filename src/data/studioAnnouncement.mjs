@@ -75,9 +75,9 @@ export const studioAnnouncementModels = {
       "caption": "A single taste bud in cutaway, with sensory cells and the nerve fibers beneath them."
     },
     {
-      "id": "parotid-acinus-and-duct-cutaway",
-      "title": "Parotid acinus and duct cutaway",
-      "caption": "A parotid gland cutaway showing a saliva-producing cluster and the duct beside it."
+      "id": "whole-tongue",
+      "title": "Whole tongue",
+      "caption": "Human tongue with papillae visible across its upper surface."
     }
   ],
   "examples": [
@@ -92,9 +92,9 @@ export const studioAnnouncementModels = {
       "caption": "Blue metered-dose inhaler with a metal canister and capped mouthpiece."
     },
     {
-      "id": "whole-tongue",
-      "title": "Whole tongue",
-      "caption": "Human tongue with papillae visible across its upper surface."
+      "id": "parotid-acinus-and-duct-cutaway",
+      "title": "Parotid acinus and duct cutaway",
+      "caption": "A parotid gland cutaway showing a saliva-producing cluster and the duct beside it."
     },
     {
       "id": "alveolar-acinus",
