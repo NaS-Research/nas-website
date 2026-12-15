@@ -121,7 +121,7 @@ function setupDeck(carousel) {
     if (turn !== revision) return;
     if (!reduced.matches && rail.animate) {
       const incoming = cards[target];
-      const timing = { duration: 480, easing: "cubic-bezier(.22,.68,.18,1)", fill: "both" };
+      const timing = { duration: 760, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" };
       const offset = sign => "translateX(" + sign * 104 + "%)";
       incoming.dataset.arriving = "";
       animations = [
