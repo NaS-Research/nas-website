@@ -130,13 +130,27 @@ export default function StudioReview({publicAccess=false}) {
  const ready=load.status==='ready' && load.assetId===organ.id;
  const rotatePress = useRotatePress(reducedMotion, ready ? organ.id : null);
  const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setOrganId(id);};
+ const [viewerScrollRequest, setViewerScrollRequest] = useState(null);
+ useEffect(() => {
+  if (viewerScrollRequest === null) return;
+  // Move the page after React commits the model selection and the updated viewer.
+  const frame = window.requestAnimationFrame(() => {
+   const viewer = stage.current;
+   if (!viewer) return;
+   viewer.focus({preventScroll:true});
+   const offset = Number.parseFloat(window.getComputedStyle(viewer).scrollMarginTop) || 0;
+   const top = Math.max(0, window.scrollY + viewer.getBoundingClientRect().top - offset);
+   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   window.scrollTo({top, behavior:reduce ? 'instant' : 'smooth'});
+  });
+  return () => window.cancelAnimationFrame(frame);
+ }, [viewerScrollRequest]);
  const openShelfModel=id=>{
   choose(id);
   const url=new URL(window.location.href);
   if(url.searchParams.get('model')!==id||url.hash){url.searchParams.set('model',id);url.hash='';window.history.pushState(null,'',url);}
   setQuickSearchOpen(false);setQuery('');
-  stage.current?.focus({preventScroll:true});
-  stage.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});
+  setViewerScrollRequest(request => (request ?? 0) + 1);
  };
  const command=type=>{
   setAutoRotate(false);
