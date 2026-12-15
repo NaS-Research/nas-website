@@ -1,7 +1,7 @@
 export const studioAnnouncement = {
   "slug": "introducing-nas-3d-studio",
   "title": "Anatomy Studio is now 3D Studio",
-  "abstract": "A new name for a growing collection of interactive models.",
+  "abstract": "Explore life from every angle.",
   "authors": [
     "NaS Research"
   ],
