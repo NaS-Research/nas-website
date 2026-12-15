@@ -299,7 +299,7 @@ export default function StudioReview({publicAccess=false}) {
      <div className={styles.stageCaption}>
       <div className={styles.stageHints}>
        <span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>Rotate to explore</span>
-       {regions.length > 0 && <span className={styles.rotationHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
+       {regions.length > 0 && <span className={styles.rotationHint + " " + styles.regionHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
       </div>
       <strong>{organ.label}</strong>
      </div>
