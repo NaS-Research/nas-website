@@ -246,7 +246,7 @@ export default function StudioReview({publicAccess=false}) {
    </aside>;
  return <section className={publicAccess?styles.studio+' '+styles.editorialStudio:styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
-   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
+   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore the science of life and the universe in 3D.</span></div>
    <div
     className={styles.searchWrap}
     ref={quickSearchWrap}
@@ -273,7 +273,7 @@ export default function StudioReview({publicAccess=false}) {
   <div className={styles.workspace}>
    {!publicAccess&&library}
    <div className={styles.stage} ref={stage} tabIndex={publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
-    <div className={styles.stageTop}><span><i/>3D explorer</span><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
+    <div className={styles.stageTop}><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
      <button
       type="button"
