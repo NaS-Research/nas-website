@@ -56,6 +56,17 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
   height: 100%;
   object-fit: contain;
 }
+/* Let the pinned video fade under the reading surface before the text begins. */
+.publication-page[data-article-slug="introducing-nas-3d-studio"] [data-article-reading-surface] {
+  --studio-reading-fade: clamp(3rem, 7vw, 6rem);
+  background: linear-gradient(to bottom, transparent, #000 var(--studio-reading-fade));
+  padding-top: var(--studio-reading-fade);
+}
+@media (max-width: 767px) {
+  .publication-page[data-article-slug="introducing-nas-3d-studio"] [data-article-reading-surface] {
+    --studio-reading-fade: 2.5rem;
+  }
+}
 @media (max-width: 600px) {
   .publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-hero {
     min-height: 29rem;
