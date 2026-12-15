@@ -165,6 +165,7 @@ export default function StudioReview({publicAccess=false}) {
   ['system','Body system',systems.map(value=>[value,value])],
   ['scale','Scale',Object.entries(MODEL_SCALES)],
  ];
+ const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
  const modelFilters = <details ref={filterDisclosure} className={styles.libraryFilters} onKeyDown={event => {
@@ -278,7 +279,7 @@ export default function StudioReview({publicAccess=false}) {
   </header>
   <div className={styles.workspace}>
    {!publicAccess&&library}
-   <div className={styles.stage} ref={stage} tabIndex={publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+   <div className={styles.stage} ref={stage} tabIndex={yawOnly?0:publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!yawOnly||!ready||event.target!==event.currentTarget)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();command(event.key==='ArrowLeft'?'left':'right');}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}><button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
      <button
@@ -317,15 +318,17 @@ export default function StudioReview({publicAccess=false}) {
        if (!suppress) command('right');
       }}
      ><Icon name="rotate"/><span>Rotate</span></button>
+     {!yawOnly&&<>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
+     </>}
      <button type="button" disabled={!regions.length} aria-pressed={showRegions&&regions.length>0} onClick={()=>setShowRegions(value=>!value)} aria-label="Toggle region markers"><Icon name="grid"/><span>Labels</span></button>
      <button type="button" disabled={!ready} aria-pressed={hidden} onClick={()=>{if(hidden)dispatch({type:'reset'});else{dispatch({type:'select',id:organ.id});dispatch({type:'hide'});}}}><Icon name="eye"/><span>{hidden?'Show':'Hide'}</span></button>
      <span className={styles.railRule}/>
      <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
     </div>
     <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
-     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>
@@ -334,7 +337,7 @@ export default function StudioReview({publicAccess=false}) {
        {regions.length > 0 && <span className={styles.rotationHint + " " + styles.regionHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
       </div>
      </div>
-     <button
+     {!yawOnly&&<button
       className={styles.autoRotate}
       ref={autoRotateButton}
       type="button"
@@ -342,7 +345,7 @@ export default function StudioReview({publicAccess=false}) {
       aria-label={autoRotate ? 'Stop rotation' : 'Rotate automatically'}
       title={reducedMotion?'Reduced motion is enabled':undefined}
       onClick={() => setAutoRotate(rotating => !rotating)}
-     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop' : 'Rotate'}</span></button>
+     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop' : 'Rotate'}</span></button>}
     </div>
    </div>
    <aside className={styles.details} aria-label="About this model">

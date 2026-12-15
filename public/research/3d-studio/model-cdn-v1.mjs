@@ -194,6 +194,13 @@ const entries = [
     "sha": "7a97956b4087998d09d71a9f905707b1124eb84e73c1930af2728c1c5d3ce7ac",
     "bytes": 5089344,
     "key": "models/human-inner-ear/7a97956b4087998d09d71a9f905707b1124eb84e73c1930af2728c1c5d3ce7ac/web.glb"
+  },
+  {
+    "id": "human-wrist-cutaway",
+    "path": "/studio/anatomy/nas/human-wrist-cutaway-b2def34646fa4d3a.glb",
+    "sha": "b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8",
+    "bytes": 6756124,
+    "key": "models/human-wrist-cutaway/b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;

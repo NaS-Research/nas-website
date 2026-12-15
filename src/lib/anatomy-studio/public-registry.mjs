@@ -212,6 +212,23 @@ const humanInnerEar = Object.freeze({
   view:'Anatomy model'}),
 });
 
+const humanWristCutaway = Object.freeze({
+ id:'human-wrist-cutaway', label:'Human wrist cutaway',
+ sourceSHA256:'b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8', bytes:6756124, byteBudget:6756124,
+ deliveryURL:'/studio/anatomy/nas/human-wrist-cutaway-b2def34646fa4d3a.glb',
+ structures:Object.freeze([{id:'human-wrist-cutaway',label:'Human wrist cutaway'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ viewMode:'front-cutaway-orbit',
+ viewProfile:Object.freeze({kind:'front-cutaway-orbit', frontDirection:Object.freeze([0,0,1]),
+  horizontalHalfAngle:Math.PI/6, verticalHalfAngle:0, enableZoom:false, enablePan:false}),
+ taxonomy:Object.freeze({collection:'anatomy', biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic', systems:Object.freeze(['Musculoskeletal System']), subcollection:'Upper limb'}),
+ studioInfo:Object.freeze({system:'Musculoskeletal System', subtitle:'Palm-side wrist',
+  description:'A palm-up cutaway of the wrist and base of the hand with exposed palmar nerves, vessels, and flexor tendons. An illustrative reconstruction, not a clinical scan.',
+  view:'Illustrative cutaway'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway,
 ]));
