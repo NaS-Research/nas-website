@@ -1,3 +1,4 @@
+import { studioAnnouncement } from "./studioAnnouncement.mjs";
 import {computingMilestoneRelease} from './computingMilestoneRelease.mjs';
 import {anatomyStudioReleasePublic} from './anatomyStudioReleasePreview.mjs';
 import { cvaRelease } from "./cvaRelease.mjs";
@@ -536,7 +537,7 @@ export const researchItems = [
 ];
 
 // Editorial previews can be read directly without entering public directories.
-export const researchDrafts = [];
+export const researchDrafts = [studioAnnouncement];
 
 validateResearchTaxonomy(researchItems);
 

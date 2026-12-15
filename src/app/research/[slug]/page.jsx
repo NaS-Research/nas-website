@@ -1,3 +1,5 @@
+import StudioAnnouncementGallery from "@/components/research/studio-announcement/StudioAnnouncementGallery";
+import { studioAnnouncement, studioAnnouncementOpening } from "@/data/studioAnnouncement.mjs";
 import ComputingMilestoneArticle from '@/components/research/computing-milestone/ComputingMilestoneArticle';
 import AnatomyStudioReleasePreview from '@/components/research/anatomy-release-preview/AnatomyStudioReleasePreview';
 import ArticleToolbar, {ArticleByline} from "@/components/research/ArticleToolbar";
@@ -124,7 +126,8 @@ export default async function ResearchPublicationPage({ params }) {
   const isOriginStory = item.variant === "institutional-origin";
   const hasHeroVideo = Boolean(item.heroVideo);
   const hasHeroImage = false;
-  const hasImmersiveHero = item.slug === "blood-brain-barrier-prediction-audit";
+  const isStudioAnnouncement = item.slug === studioAnnouncement.slug;
+  const hasImmersiveHero = item.slug === "blood-brain-barrier-prediction-audit" || isStudioAnnouncement;
   const hasStandaloneArtwork = !hasImmersiveHero && !hasHeroVideo && item.showArticleArtwork !== false && Boolean(publicationArtwork[item.slug]);
   const hasLeadVisual = hasStandaloneArtwork || hasHeroVideo || hasImmersiveHero || item.coverVisual === "cva-molecular-network";
   const ReadingSurface = hasImmersiveHero ? "div" : Fragment;
@@ -160,7 +163,7 @@ export default async function ResearchPublicationPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className={`publication-hero ${isOriginStory ? "publication-hero--origin" : ""} ${hasHeroVideo ? "publication-hero--place" : ""} ${hasHeroImage ? "publication-hero--visual" : ""}`}>
         {hasImmersiveHero && <>
-          <div className="publication-immersive-image">
+          <div className="publication-immersive-image" data-studio-cover={isStudioAnnouncement || undefined}>
             <Image src={publicationArtwork[item.slug].src} alt={publicationArtwork[item.slug].alt} fill sizes="100vw" priority />
           </div>
           <div className="publication-immersive-shade" aria-hidden="true" />
@@ -210,7 +213,7 @@ export default async function ResearchPublicationPage({ params }) {
       {hasStandaloneArtwork && <PublicationArtwork slug={item.slug} hero />}
       {item.coverVisual === "cva-molecular-network" && <CvaCoverVisual />}
       {hasLeadVisual && !hasImmersiveHero && <div className="publication-toolbar-after-artwork" data-toolbar-placement="after-lead-visual">{articleToolbar}</div>}
-      <ReadingSurface {...(hasImmersiveHero ? { className: "publication-reading-surface" } : {})}>
+      <ReadingSurface {...(hasImmersiveHero ? { className: "publication-reading-surface", ...(isStudioAnnouncement ? {"data-article-reading-surface": "", tabIndex: -1} : {}) } : {})}>
       <MobileContents sections={item.sections.map(({ id, title }) => ({ id, title }))} hasSources={Boolean(item.sources?.length)} hasCitation={isResearchPublication} summaryLabel={openingLabel} />
       <div className="nas-shell publication-layout">
         <PublicationContents sections={item.sections.map(({ id, title, level }) => ({ id, title: publicationSectionTitle(title), level }))} hasSources={Boolean(item.sources?.length)} hasCitation={isResearchPublication} summaryLabel={openingLabel} />
@@ -220,8 +223,11 @@ export default async function ResearchPublicationPage({ params }) {
           <section id="summary" className="publication-summary">
             <p className="publication-section-label">{openingLabel}</p>
             <p>{item.summary}</p>
+            {isStudioAnnouncement && studioAnnouncementOpening.map(text => <p key={text}>{text}</p>)}
 
           </section>
+
+          {isStudioAnnouncement && <StudioAnnouncementGallery kind="featured" />}
 
           {item.pullQuote && (
             <blockquote className="publication-pullquote">
@@ -244,6 +250,8 @@ export default async function ResearchPublicationPage({ params }) {
                   {section.figures?.filter((figure) => figure.afterParagraph === index).map((figure) => <PublicationFigure figure={figure} key={figure.src} />)}
                 </Fragment>
               ))}
+              {isStudioAnnouncement && section.id === "look-closer" && <StudioAnnouncementGallery kind="studies" />}
+              {isStudioAnnouncement && section.id === "medicines-and-devices" && <StudioAnnouncementGallery kind="examples" />}
               {item.slug === "introducing-nas-workspace" && section.id === "nicole" && <NicolePreviewInterface />}
               {section.resultsTable && <div className="publication-results-table"><table>
                 <caption>{section.resultsTableCaption ?? "Primary results with 95% position-cluster bootstrap intervals"}</caption>
@@ -260,6 +268,8 @@ export default async function ResearchPublicationPage({ params }) {
               ))}
             </section>
           ))}
+
+          {isStudioAnnouncement && <p className="publication-section"><Link href="/learn/anatomy">Explore 3D Studio</Link></p>}
 
           {item.sources?.length > 0 && (
             <section id="sources" className="publication-section publication-sources">
