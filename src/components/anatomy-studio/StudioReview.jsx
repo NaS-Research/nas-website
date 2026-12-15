@@ -85,6 +85,16 @@ export default function StudioReview({publicAccess=false}) {
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
  const [cameraCommand,setCameraCommand]=useState(null);
  const stage=useRef(null),libraryList=useRef(null),quickSearchInput=useRef(null);
+ const quickSearchWrap = useRef(null);
+ useEffect(() => {
+  if (!publicAccess || !quickSearchOpen) return;
+  function dismissOnOutsidePress(event) {
+   if (!quickSearchWrap.current?.contains(event.target)) setQuickSearchOpen(false);
+  }
+  // Safari may blur the input before clicking a result, without moving focus to the button.
+  document.addEventListener('pointerdown', dismissOnOutsidePress, true);
+  return () => document.removeEventListener('pointerdown', dismissOnOutsidePress, true);
+ }, [publicAccess, quickSearchOpen]);
  const reportView=useCallback(view=>{if(stage.current)stage.current.dataset.viewState=JSON.stringify(view);},[]);
  useEffect(()=>{if(stage.current)delete stage.current.dataset.viewState;},[organId]);
  useEffect(()=>{const list=libraryList.current,selected=list?.querySelector('[aria-pressed="true"]');if(publicAccess||!list||!selected)return;const viewport=list.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.top<viewport.top)list.scrollTop-=viewport.top-item.top;else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;},[organId,query,filters,publicAccess]);
@@ -197,7 +207,14 @@ export default function StudioReview({publicAccess=false}) {
  return <section className={publicAccess?styles.studio+' '+styles.editorialStudio:styles.studio} aria-labelledby="studio-title">
   <header className={styles.appbar}>
    <div className={styles.brand}><h1 id="studio-title">3D Studio</h1><span className={styles.tagline}>Explore anatomy, medicines, and devices in 3D.</span></div>
-   <div className={styles.searchWrap} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setQuickSearchOpen(false);}} onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}>
+   <div
+    className={styles.searchWrap}
+    ref={quickSearchWrap}
+    onBlur={event => {
+     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setQuickSearchOpen(false);
+    }}
+    onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}
+   >
     <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
     {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
      {quickResults.length?<ul>{quickResults.map(item=><li key={item.id}><button type="button" onClick={()=>openShelfModel(item.id)}>{item.label}</button></li>)}</ul>:<p role="status">No models match that search.</p>}
