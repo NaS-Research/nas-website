@@ -12554,3 +12554,80 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
 .announcement-carousel .announcement-pair__figure[inert] {
   pointer-events: none;
 }
+
+/* The hero stays in place as the opaque article surface scrolls above it. */
+.gallery_article--octopus {
+  isolation: isolate;
+  padding: 0;
+}
+
+.octopus-hero.gallery_hero__KfopK {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  min-height: clamp(36rem, 82svh, 54rem);
+  box-sizing: border-box;
+  padding: 2rem var(--gutter) clamp(2.75rem, 7svh, 5rem);
+  background: #000;
+  text-align: center;
+}
+
+.octopus-hero__image {
+  position: absolute;
+  inset: 0;
+  width: min(100%, 94rem);
+  height: 95%;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center 30%;
+}
+
+.octopus-hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, #0009 66%, #000 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.octopus-hero__copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 51rem);
+  text-shadow: 0 2px 18px #000;
+}
+
+.octopus-hero__copy .gallery_deck__l7nMF {
+  color: #eee8df;
+}
+
+.octopus-article-body {
+  position: relative;
+  z-index: 1;
+  background: #000;
+  padding-block: clamp(4rem, 10vw, 8rem) clamp(5rem, 10vw, 9rem);
+}
+
+@media (max-width: 40rem) {
+  .octopus-hero.gallery_hero__KfopK {
+    min-height: clamp(30rem, 75svh, 40rem);
+  }
+
+  .octopus-hero__image {
+    height: 70%;
+    object-position: center 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .octopus-hero.gallery_hero__KfopK {
+    position: relative;
+  }
+}
+
+/* Clip stray horizontal pixels without making body a sticky scroll container. */
+body.octopus-announcement {
+  overflow: clip;
+}
