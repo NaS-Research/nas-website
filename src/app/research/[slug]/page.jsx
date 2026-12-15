@@ -1,3 +1,4 @@
+import StudioAnnouncementHero from "@/components/research/studio-announcement/StudioAnnouncementHero";
 import StudioAnnouncementGallery from "@/components/research/studio-announcement/StudioAnnouncementGallery";
 import { studioAnnouncement, studioAnnouncementOpening } from "@/data/studioAnnouncement.mjs";
 import ComputingMilestoneArticle from '@/components/research/computing-milestone/ComputingMilestoneArticle';
@@ -162,8 +163,9 @@ export default async function ResearchPublicationPage({ params }) {
     <div data-article-slug={item.slug} data-presentation-version={researchPresentationHistory[0].version} className={`nas-page publication-page${hasImmersiveHero ? " publication-page--immersive" : ""}${isPaperArticle ? " publication-page--paper" : ""}${item.theme === "dark" ? " publication-page--dark" : ""}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className={`publication-hero ${isOriginStory ? "publication-hero--origin" : ""} ${hasHeroVideo ? "publication-hero--place" : ""} ${hasHeroImage ? "publication-hero--visual" : ""}`}>
-        {hasImmersiveHero && <>
-          <div className="publication-immersive-image" data-studio-cover={isStudioAnnouncement || undefined}>
+        {isStudioAnnouncement && <StudioAnnouncementHero poster={publicationArtwork[item.slug].src} />}
+        {hasImmersiveHero && !isStudioAnnouncement && <>
+          <div className="publication-immersive-image">
             <Image src={publicationArtwork[item.slug].src} alt={publicationArtwork[item.slug].alt} fill sizes="100vw" priority />
           </div>
           <div className="publication-immersive-shade" aria-hidden="true" />

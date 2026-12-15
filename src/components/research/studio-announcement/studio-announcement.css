@@ -2,7 +2,45 @@
 html:has([data-article-slug="introducing-nas-3d-studio"]),
 body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
 
-.publication-immersive-image[data-studio-cover] img { object-fit: contain; object-position: center 30%; }
+.studio-announcement-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.studio-announcement-hero__fade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  opacity: var(--studio-hero-darkness, 0);
+  pointer-events: none;
+}
+.studio-announcement-hero__pause {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 1px solid #ffffff65;
+  border-radius: 999px;
+  background: #000b;
+  color: #fff;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.publication-page[data-article-slug="introducing-nas-3d-studio"] :is(
+  .publication-summary,
+  .publication-section,
+  .related-research
+) { border-block: 0; }
+.publication-page[data-article-slug="introducing-nas-3d-studio"] .publication-toc { border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-announcement-hero__fade,
+  .studio-announcement-hero__pause { display: none; }
+}
 .studio-announcement-gallery { margin-block: clamp(2.5rem, 6vw, 5rem); color: #d9d3c9; }
 .studio-announcement-gallery figure { margin: 0; min-width: 0; }
 .studio-announcement-gallery [data-model-rail] { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
@@ -26,7 +64,7 @@ body:has([data-article-slug="introducing-nas-3d-studio"]) { overflow-x: clip; }
 .studio-announcement-gallery .announcement-pair__figure figcaption { text-align: center; }
 .studio-announcement-gallery .announcement-study-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
 .studio-announcement-gallery .announcement-study-pair .announcement-model { aspect-ratio: 1; }
-.studio-announcement-gallery .announcement-study-pair figure:first-child { margin-top: 2.5rem; }
+.studio-announcement-gallery .announcement-study-pair figure:first-child { margin-top: clamp(6rem, 12vw, 10rem); }
 @media (max-width: 600px) {
   .studio-announcement-gallery .announcement-model { aspect-ratio: 4 / 3; }
   .studio-announcement-gallery .announcement-study-pair { grid-template-columns: minmax(0, 1fr); }
