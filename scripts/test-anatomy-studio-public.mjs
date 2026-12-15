@@ -79,3 +79,26 @@ test('Oral Anatomy Studio entries use the exact compact GLBs and preserve daily 
   assert.equal(createHash('sha256').update(bytes).digest('hex'),sha);
  }
 });
+
+test('Octopus arm is an approved macroscopic comparative cutaway, not a human or featured model',()=>{
+ const id='octopus-arm-cutaway';
+ const model=PUBLIC_STUDIO_MODELS.find(a=>a.id===id);
+ assert.ok(model);
+ assert.equal(deliveryBlock(model),null);
+ assert.ok(!PUBLIC_STUDIO_ORGANS.some(a=>a.id===id));
+ assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{query:'cephalopods',biologicalGroup:'animal'}).map(a=>a.id),[id]);
+ assert.ok(!filterStudioModels(PUBLIC_STUDIO_MODELS,{biologicalGroup:'human'}).some(a=>a.id===id));
+ assert.equal(studioModelTaxonomy(model).collection,'comparative-anatomy');
+ assert.equal(studioModelTaxonomy(model).scale,'macroscopic');
+ const glb=readFileSync(new URL('../public'+model.deliveryURL,import.meta.url));
+ assert.equal(glb.toString('ascii',0,4),'glTF');
+ assert.equal(glb.readUInt32LE(4),2);
+ assert.equal(glb.readUInt32LE(8),glb.length);
+ assert.equal(glb.length,model.byteBudget);
+ assert.ok(glb.length<10_000_000);
+ assert.equal(createHash('sha256').update(glb).digest('hex'),model.sourceSHA256);
+ const doc=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
+ assert.ok(doc.meshes?.length>0);
+ assert.ok(doc.textures?.length>0);
+ assert.ok(doc.images?.every(image=>!image.uri&&Number.isInteger(image.bufferView)));
+});

@@ -1,6 +1,7 @@
 export const MODEL_COLLECTIONS = Object.freeze({
  anatomy:'Anatomy',
  'cells-tissues':'Cells & Tissues',
+ 'comparative-anatomy':'Comparative Anatomy',
  medications:'Medications & Devices',
  molecules:'Molecules',
  astronomy:'Astronomy',

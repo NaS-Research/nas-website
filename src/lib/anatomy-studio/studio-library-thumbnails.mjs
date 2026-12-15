@@ -25,5 +25,6 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'parotid-acinus-and-duct-cutaway': '/studio/anatomy/library-thumbnails/parotid-acinus-and-duct-cutaway-9ee6ae9ee9b06c6a.webp',
   'taste-bud-cutaway': '/studio/anatomy/library-thumbnails/taste-bud-cutaway-2fc270294dbfb1ae.webp',
   'whole-tongue': '/studio/anatomy/library-thumbnails/whole-tongue-3c22c9dfa5869f8c.webp',
+  'octopus-arm-cutaway': '/studio/anatomy/library-thumbnails/octopus-arm-cutaway.webp',
   'metformin-bottle': '/studio/anatomy/library-thumbnails/metformin-bottle-45a0e7447187b1d9.webp',
 });

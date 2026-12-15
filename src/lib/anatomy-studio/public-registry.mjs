@@ -183,6 +183,21 @@ const beta2Receptor = Object.freeze({
   view:'Receptor in a lipid bilayer'}),
 });
 
+const octopusArmCutaway = Object.freeze({
+ id:'octopus-arm-cutaway', label:'Octopus arm cutaway',
+ sourceSHA256:'8cc56099057a4df979fafd66e164b1b9b33027039143119aaf1966ccc1f6aa1c',
+ bytes:4872976, byteBudget:4872976,
+ deliveryURL:'/studio/anatomy/nas/octopus-arm-cutaway.glb',
+ structures:Object.freeze([{id:'octopus-arm-cutaway',label:'Octopus arm cutaway'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'comparative-anatomy',biologicalGroups:Object.freeze(['animal']),
+  systems:Object.freeze([]),scale:'macroscopic',subcollection:'Cephalopods',taxon:'Octopus'}),
+ studioInfo:Object.freeze({system:'Cephalopods',subtitle:'Octopus arm',
+  description:'An octopus arm with visible suckers and a cutaway showing simplified internal tissue.',
+  view:'Educational reconstruction'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway,
 ]));
