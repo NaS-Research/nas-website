@@ -1,0 +1,238 @@
+const entries = [
+  {
+    "id": "generic-capped-inhaler",
+    "path": "/learn/pharmacy/models/albuterol/generic-capped-inhaler-v02-a50ff0b728656853.glb",
+    "sha": "a50ff0b728656853057220e416869f9e881e69944c61e6686a06ecc86c1b0cb7",
+    "bytes": 4822916,
+    "key": "models/generic-capped-inhaler/a50ff0b728656853057220e416869f9e881e69944c61e6686a06ecc86c1b0cb7/web.glb"
+  },
+  {
+    "id": "perrigo-8-5-g-carton",
+    "path": "/learn/pharmacy/models/albuterol/perrigo-8-5-g-carton-9ffde19eb5e2e10d.glb",
+    "sha": "9ffde19eb5e2e10d9bdec0bc871de78e8abe12a8f8a6500575a64baa9416e433",
+    "bytes": 1199284,
+    "key": "models/perrigo-8-5-g-carton/9ffde19eb5e2e10d9bdec0bc871de78e8abe12a8f8a6500575a64baa9416e433/web.glb"
+  },
+  {
+    "id": "alveolar-acinus",
+    "path": "/studio/anatomy/nas/alveolar-acinus-2818916c7903939b.glb",
+    "sha": "2818916c7903939b1217e7e367f2587040b0e78d1cb6e3dd4d3024f20fa02af7",
+    "bytes": 5495644,
+    "key": "models/alveolar-acinus/2818916c7903939b1217e7e367f2587040b0e78d1cb6e3dd4d3024f20fa02af7/web.glb"
+  },
+  {
+    "id": "beta2-adrenergic-receptor",
+    "path": "/studio/anatomy/nas/beta2-adrenergic-receptor-0ed9f3d70f609b88.glb",
+    "sha": "0ed9f3d70f609b88e2e14c6176e0ad628f86af4037e1e34941541f51b9beada0",
+    "bytes": 3341644,
+    "key": "models/beta2-adrenergic-receptor/0ed9f3d70f609b88e2e14c6176e0ad628f86af4037e1e34941541f51b9beada0/web.glb"
+  },
+  {
+    "id": "brain",
+    "path": "/studio/anatomy/atelier/brain.glb",
+    "sha": "2cd5e7178f1e5de707bb97c2c06f6c34fb5aaad28132445c0afcb4f0fd67c811",
+    "bytes": 2570592,
+    "key": "models/brain/2cd5e7178f1e5de707bb97c2c06f6c34fb5aaad28132445c0afcb4f0fd67c811/web.glb"
+  },
+  {
+    "id": "bronchial-tree",
+    "path": "/studio/anatomy/nas/bronchial-tree-2fda8948e0dd8d40.glb",
+    "sha": "2fda8948e0dd8d405ff5a9017715f82ea093c5d316d142df870fd9892eab1917",
+    "bytes": 5863604,
+    "key": "models/bronchial-tree/2fda8948e0dd8d405ff5a9017715f82ea093c5d316d142df870fd9892eab1917/web.glb"
+  },
+  {
+    "id": "eosinophil",
+    "path": "/studio/anatomy/nas/eosinophil-a1358556326af3d1.glb",
+    "sha": "a1358556326af3d1c6980eb130543025cbe7afa562dc520b3e86824d9948dab4",
+    "bytes": 3810768,
+    "key": "models/eosinophil/a1358556326af3d1c6980eb130543025cbe7afa562dc520b3e86824d9948dab4/web.glb"
+  },
+  {
+    "id": "eyeball",
+    "path": "/studio/anatomy/atelier/eyeball.glb",
+    "sha": "584337a2efc7d3c03d7326ca930217c4f7e5eca0a32a8cec141c7388ecc8a1c7",
+    "bytes": 2203616,
+    "key": "models/eyeball/584337a2efc7d3c03d7326ca930217c4f7e5eca0a32a8cec141c7388ecc8a1c7/web.glb"
+  },
+  {
+    "id": "heart",
+    "path": "/studio/anatomy/atelier/heart.glb",
+    "sha": "ef48b43442dbbe2819d6035f8bbf1391d2c3fefbe842863c9c7c1a22cc6cd748",
+    "bytes": 3321148,
+    "key": "models/heart/ef48b43442dbbe2819d6035f8bbf1391d2c3fefbe842863c9c7c1a22cc6cd748/web.glb"
+  },
+  {
+    "id": "internal-heart-cutaway",
+    "path": "/studio/anatomy/nas/internal-heart-cutaway-707c4f6d2ec437da.glb",
+    "sha": "707c4f6d2ec437dad61dcf55e5a055c43f9d40e2442f60c145f9e6e548cd9cca",
+    "bytes": 5122124,
+    "key": "models/internal-heart-cutaway/707c4f6d2ec437dad61dcf55e5a055c43f9d40e2442f60c145f9e6e548cd9cca/web.glb"
+  },
+  {
+    "id": "intestine",
+    "path": "/studio/anatomy/atelier/intestine.glb",
+    "sha": "d4423ba0c8f08ac7652396e2530482f874e4964a9c3f1b71440f0493048bea26",
+    "bytes": 1980780,
+    "key": "models/intestine/d4423ba0c8f08ac7652396e2530482f874e4964a9c3f1b71440f0493048bea26/web.glb"
+  },
+  {
+    "id": "kidneys",
+    "path": "/studio/anatomy/atelier/kidneys.glb",
+    "sha": "e3e0a58372d794d68b181d1d453ff4362da972667c28711e153c5f34064cf165",
+    "bytes": 2190764,
+    "key": "models/kidneys/e3e0a58372d794d68b181d1d453ff4362da972667c28711e153c5f34064cf165/web.glb"
+  },
+  {
+    "id": "lipid-bilayer",
+    "path": "/studio/anatomy/nas/lipid-bilayer-960f15c097f4e49a.glb",
+    "sha": "960f15c097f4e49ae87eeb3cccf100c2896aa766d2a2aef2550df33bb16622f6",
+    "bytes": 1988028,
+    "key": "models/lipid-bilayer/960f15c097f4e49ae87eeb3cccf100c2896aa766d2a2aef2550df33bb16622f6/web.glb"
+  },
+  {
+    "id": "liver",
+    "path": "/studio/anatomy/atelier/liver.glb",
+    "sha": "e4f11a9c0762eb9dc4309dcd0d5c3e3958ccacab915267da4e7775894b674990",
+    "bytes": 2660384,
+    "key": "models/liver/e4f11a9c0762eb9dc4309dcd0d5c3e3958ccacab915267da4e7775894b674990/web.glb"
+  },
+  {
+    "id": "lungs",
+    "path": "/studio/anatomy/atelier/lungs.glb",
+    "sha": "81617c9fc2f2b7bf1e7d874b89614c89b09f2f68318e64997c68c948cfa9abdc",
+    "bytes": 4455976,
+    "key": "models/lungs/81617c9fc2f2b7bf1e7d874b89614c89b09f2f68318e64997c68c948cfa9abdc/web.glb"
+  },
+  {
+    "id": "lymphocyte",
+    "path": "/studio/anatomy/nas/lymphocyte-2a9fd757297fd549.glb",
+    "sha": "2a9fd757297fd5495c922c02611ec368f7db5bee7ef968e6351276b29382711c",
+    "bytes": 3984808,
+    "key": "models/lymphocyte/2a9fd757297fd5495c922c02611ec368f7db5bee7ef968e6351276b29382711c/web.glb"
+  },
+  {
+    "id": "metformin-bottle",
+    "path": "/learn/pharmacy/models/metformin/heritage-metformin-bottle-v03-2473dee553ebbfb6.glb",
+    "sha": "2473dee553ebbfb6732c7eaeb3f082ad37b791956dcc5163fc23767159095f46",
+    "bytes": 1048668,
+    "key": "models/metformin-bottle/2473dee553ebbfb6732c7eaeb3f082ad37b791956dcc5163fc23767159095f46/web.glb"
+  },
+  {
+    "id": "octopus-arm-cutaway",
+    "path": "/studio/anatomy/nas/octopus-arm-cutaway.glb",
+    "sha": "8cc56099057a4df979fafd66e164b1b9b33027039143119aaf1966ccc1f6aa1c",
+    "bytes": 4872976,
+    "key": "models/octopus-arm-cutaway/8cc56099057a4df979fafd66e164b1b9b33027039143119aaf1966ccc1f6aa1c/web.glb"
+  },
+  {
+    "id": "pancreas",
+    "path": "/studio/anatomy/atelier/pancreas.glb",
+    "sha": "e5213bf8ed66e8ed4eb2a9d1c7a6922fb926eac85de8c5979e780ca1abcaf1c3",
+    "bytes": 4848556,
+    "key": "models/pancreas/e5213bf8ed66e8ed4eb2a9d1c7a6922fb926eac85de8c5979e780ca1abcaf1c3/web.glb"
+  },
+  {
+    "id": "parotid-acinus-and-duct-cutaway",
+    "path": "/studio/anatomy/nas/parotid-acinus-and-duct-cutaway-74f6e8fb1ceba05f.glb",
+    "sha": "74f6e8fb1ceba05f49bfc5aa9a8a60e88ec11d36b76ea7fe4f6682ebafc93fe3",
+    "bytes": 3816984,
+    "key": "models/parotid-acinus-and-duct-cutaway/74f6e8fb1ceba05f49bfc5aa9a8a60e88ec11d36b76ea7fe4f6682ebafc93fe3/web.glb"
+  },
+  {
+    "id": "platelet-resting",
+    "path": "/studio/anatomy/nas/platelet-resting-2cad150ef1d40916.glb",
+    "sha": "2cad150ef1d4091624a5e682afe9155b27fdd086ea037fb47079399a1f8b16c5",
+    "bytes": 3642004,
+    "key": "models/platelet-resting/2cad150ef1d4091624a5e682afe9155b27fdd086ea037fb47079399a1f8b16c5/web.glb"
+  },
+  {
+    "id": "platelet-activated",
+    "path": "/studio/anatomy/nas/platelet-activated-85153b6a5f4a6b8c.glb",
+    "sha": "85153b6a5f4a6b8c92a8230566d647717496bb9b06c9d786bbeb6a70193f0339",
+    "bytes": 3892852,
+    "key": "models/platelet-activated/85153b6a5f4a6b8c92a8230566d647717496bb9b06c9d786bbeb6a70193f0339/web.glb"
+  },
+  {
+    "id": "normal-rbc",
+    "path": "/studio/anatomy/nas/normal-rbc-6c4568800bda5806.glb",
+    "sha": "6c4568800bda58068c3d1f838612d53abadd7916c2bbee5877d1d53e841e55be",
+    "bytes": 2551080,
+    "key": "models/normal-rbc/6c4568800bda58068c3d1f838612d53abadd7916c2bbee5877d1d53e841e55be/web.glb"
+  },
+  {
+    "id": "skin",
+    "path": "/studio/anatomy/atelier/skin.glb",
+    "sha": "8183ffe3527b3f071c41c55e41ffaf673df8d02a1405e95e644ac5d89cd6f5f9",
+    "bytes": 5789160,
+    "key": "models/skin/8183ffe3527b3f071c41c55e41ffaf673df8d02a1405e95e644ac5d89cd6f5f9/web.glb"
+  },
+  {
+    "id": "sun",
+    "path": "/studio/anatomy/nas/sun-0431e9cdaf899bf1.glb",
+    "sha": "0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541",
+    "bytes": 7981188,
+    "key": "models/sun/0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541/web.glb"
+  },
+  {
+    "id": "taste-bud-cutaway",
+    "path": "/studio/anatomy/nas/taste-bud-cutaway-917e70edafb88880.glb",
+    "sha": "917e70edafb88880f124dcbb5104aae08209ffe73789c1b39913693ed5a1b972",
+    "bytes": 2318992,
+    "key": "models/taste-bud-cutaway/917e70edafb88880f124dcbb5104aae08209ffe73789c1b39913693ed5a1b972/web.glb"
+  },
+  {
+    "id": "whole-tongue",
+    "path": "/studio/anatomy/nas/whole-tongue-5a3db5d54278cabb.glb",
+    "sha": "5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552",
+    "bytes": 2544700,
+    "key": "models/whole-tongue/5a3db5d54278cabb1411ba84095dc20ddb51731c89c1510793d95eb8c9fec552/web.glb"
+  }
+];
+export const productionAssetCdnEnabled = true;
+const cdn = 'https://d2jscton1nmbq9.cloudfront.net';
+const loopback = new Set(['127.0.0.1','localhost','[::1]']);
+const expectedHosts = new Set(['nasresearch.bio','www.nasresearch.bio']);
+const allowed = new Map(entries.map((entry)=>[entry.path, Object.freeze(entry)]));
+
+export function approvedCdnEntry(asset, url, location) {
+ const local = loopback.has(location.hostname);
+ const enabled = local ? new URLSearchParams(location.search).get('assetDelivery') === 'cdn-rollout'
+   : productionAssetCdnEnabled && location.protocol === 'https:' && expectedHosts.has(location.hostname);
+ if (!enabled || url.origin !== location.origin || url.search || url.hash
+   || asset.deliveryScope !== 'nas-public-website' || asset.deliveryApproved !== true
+   || asset.publicationApproved !== true || asset.rights?.publicWebsiteUseAuthorized !== true) return null;
+ const entry = allowed.get(url.pathname);
+ return entry?.id === asset.id && entry.sha === asset.sourceSHA256
+   && Number.isSafeInteger(asset.byteBudget) && entry.bytes <= asset.byteBudget
+   && (asset.bytes == null || asset.bytes === entry.bytes) ? entry : null;
+}
+
+export function enforceApprovedModelSize(asset, url, location, bytes) {
+ const entry=approvedCdnEntry(asset,url,location);
+ if (entry && bytes.byteLength !== entry.bytes) throw Error('Model does not match its reviewed byte length.');
+}
+
+export async function requestApprovedModel(fetcher, url, {asset, location, signal}) {
+ const local = () => fetcher(url.href, {signal, credentials:'same-origin', cache:'no-store'});
+ const entry=approvedCdnEntry(asset,url,location);
+ if (!entry) return local();
+ signal.throwIfAborted();
+ const timeout = new AbortController();
+ const timer = setTimeout(() => timeout.abort(), 6000);
+ let response;
+ try {
+   response = await fetcher(cdn+'/'+entry.key, {signal:AbortSignal.any([signal,timeout.signal]), credentials:'omit', mode:'cors', redirect:'error', referrerPolicy:'no-referrer'});
+ } catch (error) {
+   signal.throwIfAborted();
+   if (!(error instanceof TypeError) && !timeout.signal.aborted) throw error;
+   return local();
+ } finally { clearTimeout(timer); }
+ if ([404,408,429].includes(response.status) || response.status >= 500) {
+   void response.body?.cancel().catch(()=>{});
+   return local();
+ }
+ // Successful bodies are length- and SHA-checked by the calling loaders;
+ // length/digest failures must never fall back to an alternate body.
+ return response;
+}

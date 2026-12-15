@@ -1,4 +1,4 @@
-const modelBundle = "/research/3d-studio/studio-model-viewer-v1.mjs";
+const modelBundle = "/research/3d-studio/studio-model-viewer-v1.mjs?v=efficient-cdn-v1";
 let bundle;
 
 export function mountStudioAnnouncement(root) {

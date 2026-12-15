@@ -7,7 +7,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' ${production ? "'wasm-unsafe-eval'" : "'unsafe-eval'"} https://static.sketchfab.com`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://lh3.googleusercontent.com https://lh4.googleusercontent.com https://lh5.googleusercontent.com https://lh6.googleusercontent.com",
   "font-src 'self' data:", "media-src 'self' blob:",
-  `connect-src 'self' blob:${production ? "" : " ws: wss:"}`,
+  `connect-src 'self' blob: https://d2jscton1nmbq9.cloudfront.net/models/${production ? "" : " ws: wss:"}`,
   "frame-src 'self' https://sketchfab.com https://www.youtube-nocookie.com", "worker-src 'self' blob:",
   ...(production ? ["upgrade-insecure-requests"] : []),
 ].join("; ");

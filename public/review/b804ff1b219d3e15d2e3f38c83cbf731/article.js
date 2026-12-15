@@ -18,7 +18,7 @@ function loadViewer(host) {
     };
     watch.observe(host, { subtree: true, attributes: true, attributeFilter: ["data-model-ready", "hidden"] });
   });
-  bundle ??= import("./announcement-model.js?v=seven-models");
+  bundle ??= import("./announcement-model.js?v=efficient-cdn-v1");
   bundle.then(({ default: start }) => {
     if (viewers.get(host) === ticket) ticket.dispose = start(host);
   }).catch(() => {

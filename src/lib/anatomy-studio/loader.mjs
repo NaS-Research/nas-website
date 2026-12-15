@@ -1,3 +1,4 @@
+import {enforceApprovedModelSize,requestApprovedModel} from "./model-cdn.mjs";
 // Independently authored NaS loader contract; no script-injection/bundle fallback.
 import {deliveryBlock} from './registry.mjs';
 // Existing NaS production origins plus this same project's supported PR previews.
@@ -26,7 +27,7 @@ export function createOrganLoader({fetcher = fetch, readBytes, onBytesRejected, 
    let bytes;
    if(readBytes){bytes=await readBytes(asset,{signal,onProgress:({received,total})=>{if(token===generation&&!signal.aborted)notify({status:'loading',message:`Loading model… ${(received/1000000).toFixed(1)} / ${(total/1000000).toFixed(1)} MB`,received,total});}});if(!(bytes instanceof Uint8Array)||bytes.byteOffset!==0||bytes.byteLength!==bytes.buffer.byteLength||bytes.byteLength>asset.byteBudget)throw Error('Model exceeds its review byte budget.');}
    else {
-   const response = await fetcher(url.href, {signal, credentials:'same-origin', cache:'no-store'});
+   const response = await requestApprovedModel(fetcher,url,{asset,location:window.location,signal});
    if (!response.ok) throw new Error(`Model request failed (${response.status}).`);
    const reader = response.body?.getReader();
    if (!reader) throw new Error('Model response did not provide a bounded byte stream.');
@@ -40,6 +41,7 @@ export function createOrganLoader({fetcher = fetch, readBytes, onBytesRejected, 
    bytes = new Uint8Array(received); let offset = 0;
    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
    }
+   enforceApprovedModelSize(asset,url,window.location,bytes);
    const verifiedHash = await digest(bytes.buffer);
    if (token !== generation || signal.aborted) return;
    if (verifiedHash !== asset.sourceSHA256) {onBytesRejected?.(asset);throw new Error('Model source hash does not match its reviewed identity.');}
