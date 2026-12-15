@@ -12375,6 +12375,11 @@ html body :is(.nicole-launcher,.personal-tools--article,.personal-tools--module,
   text-decoration: underline;
 }
 
+/* Keep loading progress available to screen readers. Show errors and the fallback link. */
+#announcement-model-rail .announcement-model__status:has(> .announcement-model__fallback[hidden]) {
+  clip-path: inset(50%);
+}
+
 .announcement-model__status a:not([hidden]) {
   display: block;
   pointer-events: auto;
