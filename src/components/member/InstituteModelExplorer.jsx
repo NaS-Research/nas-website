@@ -1,27 +1,13 @@
 'use client';
 
 import {useEffect, useId, useRef, useState} from 'react';
-import {getModelOfTheDay, getNextChicagoMidnight} from '@/lib/anatomy-studio/model-of-the-day.mjs';
+import {getModelOfTheDay, watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
 
 export default function InstituteModelExplorer({models, initialModel}) {
   const [model, setModel] = useState(initialModel);
 
-  useEffect(() => {
-    let timer;
-    function update() {
-      const now = new Date();
-      setModel(getModelOfTheDay(models, now));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(update, getNextChicagoMidnight(now) - Date.now());
-    }
-    update();
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', update);
-    };
-  }, [models]);
+  useEffect(() => watchChicagoDay(now => setModel(getModelOfTheDay(models, now))), [models]);
 
   return model && <ModelExplorer key={model.id} model={model}/>;
 }

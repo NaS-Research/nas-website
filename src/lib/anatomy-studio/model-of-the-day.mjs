@@ -33,3 +33,26 @@ export function getNextChicagoMidnight(now = new Date()) {
   }
   return upper;
 }
+
+// Keep views left open across midnight and catch up when a suspended tab resumes.
+export function watchChicagoDay(onDay) {
+  let day;
+  let timer;
+  function update() {
+    const now = new Date();
+    const today = getChicagoDay(now);
+    if (today !== day) {
+      day = today;
+      onDay(now);
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(update, Math.max(1, getNextChicagoMidnight(now) - Date.now()));
+  }
+
+  update();
+  document.addEventListener("visibilitychange", update);
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", update);
+  };
+}

@@ -4,9 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {FaYoutube} from 'react-icons/fa';
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import {learningChannelUrl, videoWatchUrl} from '@/data/learningVideos';
-import {formatWatchDuration} from '@/lib/instituteWatchProgramming.mjs';
+import {formatWatchDuration, instituteWatchProgramming} from '@/lib/instituteWatchProgramming.mjs';
+import {watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import './institute-watch.css';
 
 // Match the homepage research rail’s 22 CSS pixels per second.
@@ -86,7 +87,17 @@ function FilmBatch({films, repeat = false, batchRef, guestPreview = false}) {
   );
 }
 
-export default function InstituteWatch({feature, films, staticPreview = false, guestPreview = false}) {
+export default function InstituteWatch({feature: initialFeature, films: initialFilms, staticPreview = false, guestPreview = false}) {
+  const [rotationDate, setRotationDate] = useState(null);
+  useEffect(() => watchChicagoDay(setRotationDate), []);
+
+  const {feature, films} = useMemo(() => {
+    const initial = {feature: initialFeature, films: initialFilms};
+    if (!rotationDate || !initialFeature) return initial;
+    const next = instituteWatchProgramming([initialFeature, ...initialFilms], rotationDate);
+    return next.feature.id === initialFeature.id ? initial : next;
+  }, [initialFeature, initialFilms, rotationDate]);
+
   const [reducedMotion, setReducedMotion] = useState(true);
   const [approached, setApproached] = useState(false);
   const [requested, setRequested] = useState(false);

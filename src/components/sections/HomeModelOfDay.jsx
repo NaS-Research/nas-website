@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
-import { getModelOfTheDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
+import { getModelOfTheDay, watchChicagoDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
 
 function ModelCard({ model }) {
   const poster = <Image src={model.image} alt={model.alt} fill sizes="(max-width: 760px) 90vw, 55vw" unoptimized />;
@@ -31,16 +31,7 @@ function ModelCard({ model }) {
 export default function HomeModelOfDay({ models, initialModel }) {
   const [model, setModel] = useState(initialModel);
 
-  useEffect(() => {
-    const update = () => setModel(getModelOfTheDay(models));
-    update();
-    const timer = window.setInterval(update, 30_000);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, [models]);
+  useEffect(() => watchChicagoDay(now => setModel(getModelOfTheDay(models, now))), [models]);
 
   return model && <ModelCard key={model.id} model={model} />;
 }
