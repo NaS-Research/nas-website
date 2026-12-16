@@ -6,7 +6,7 @@ import { researchProjects } from "@/data/researchProjects";
 import { pharmacyLessons } from "@/data/pharmacyLearning";
 import { coreDrugs } from "@/data/drugLibrary";
 
-import { entry as respiratoryEntry } from "../learn/respiratory/catalog.mjs";
+import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
 
 export const metadata = completePageMetadata({
   title: "Sitemap | NaS Research",
@@ -42,7 +42,7 @@ const groups = [
       { label: "Learning resources", href: "/learn/resources", detail: "Connected educational guides across pharmacy and the life sciences" },
       { label: "Watch", href: "/learn/watch", detail: "Films on life sciences, pharmacology, and therapeutics" },
       { label: "Learning Library", href: "/learn/library", detail: "Study guides across the life sciences" },
-      { label: respiratoryEntry.title, href: respiratoryEntry.href, detail: respiratoryEntry.detail },
+      ...publicLearningModules.map(({title, href, detail}) => ({ label: title, href, detail })),
       { label: "3D Studio", href: "/learn/anatomy", detail: "Interactive anatomy, medicine, and device models" },
       { label: "Drug Library", href: "/learn/pharmacy/drugs", detail: "Alphabetical medication profiles and current RxNorm search" },
       { label: "Knowledge Review", href: "/learn/pharmacy/review", detail: "Direct questions and patient cases across the full sequence" },

@@ -1,4 +1,5 @@
 import {cardDescription, entry as respiratoryEntry} from '../app/learn/respiratory/catalog.mjs';
+import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
 
 const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) && safeSearchHref(entry.href);
@@ -6,6 +7,7 @@ const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) &
 // Add modules here when they are ready for the public Learning Library.
 export const publicLearningModules = [
   {...respiratoryEntry, subject: 'Respiratory', description: cardDescription},
+  albuterolEntry,
 ].filter(isPublicModule);
 
 export function relatedLearningModules(current, entries = publicLearningModules) {

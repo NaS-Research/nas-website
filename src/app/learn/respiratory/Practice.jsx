@@ -101,23 +101,26 @@ export function Practice({questions, track, answer, isCase, debrief, acinus}) {
 
 const lungsGuide = anatomyLessons.find(lesson => lesson.id === "lungs");
 
-export function Review({track, questions, course, go, repeat}) {
+export function Review({
+  track, questions, course, go, repeat, lessonSections = sections, lessonTitles = sectionTitles,
+  title = "Your breath in review.", showLungsRecap = true,
+}) {
   const all = Object.values(questions).flat(), result = checkState(track, all);
   const remaining = result.total - result.reviewed;
-  const review = sections.find(s => questions[s].some(q => !track.practices[q.id]?.submitted))
-    || sections.find(s => questions[s].some(q => track.practices[q.id].answers[q.id] !== q.answer));
+  const review = lessonSections.find(s => questions[s].some(q => !track.practices[q.id]?.submitted))
+    || lessonSections.find(s => questions[s].some(q => track.practices[q.id].answers[q.id] !== q.answer));
   return <section className="rs-review">
-    <h1 tabIndex={-1}>Your breath in review.</h1>
+    <h1 tabIndex={-1}>{title}</h1>
     <p className="rs-lead">{course.takeaway}</p>
     <div className="rs-review-line" data-module-reading>
       <div><strong>{result.reviewed} of {result.total}</strong><span>Answers checked</span></div>
       <div><strong>{result.correct}</strong><span>Correct on last check</span></div>
       <div><strong>{remaining}</strong><span>Still to check</span></div>
     </div>
-    <div className="rs-outcomes">{sections.map((s,i) => {
+    <div className="rs-outcomes">{lessonSections.map((s,i) => {
       const counts = checkState(track, questions[s]);
       return <button key={s} onClick={() => go(s,{focusCheck:true})}>
-        <LessonNumber className="rs-section-no" index={i}/><span><strong>{sectionTitles[i]}</strong><small>{course.objectives[i]}</small></span>
+        <LessonNumber className="rs-section-no" index={i} total={lessonSections.length}/><span><strong>{lessonTitles[i]}</strong><small>{course.objectives[i]}</small></span>
         <span className="rs-detail">{counts.correct} correct · {counts.reviewed}/{counts.total} checked</span><Icon/>
       </button>;
     })}</div>
@@ -125,7 +128,7 @@ export function Review({track, questions, course, go, repeat}) {
       {review && <button className="rs-button" onClick={() => go(review, {focusCheck:true})}>{remaining ? "Continue practice" : "Revisit an answer"}<Icon/></button>}
       <button className="rs-link" onClick={() => go(null)}>Return to overview <Icon/></button>
     </div>
-    <details className="rs-details rs-recap">
+    {showLungsRecap && <details className="rs-details rs-recap">
       <summary>Can you explain a breath in three steps?</summary>
       <div>
         <p className="rs-small">From the NaS body atlas · Lungs</p>
@@ -133,7 +136,7 @@ export function Review({track, questions, course, go, repeat}) {
           <li key={name}><strong>{name}</strong><p>{copy}</p></li>)}</ol>
         <Away href={lungsGuide.source}>How the Lungs Work · NHLBI</Away>
       </div>
-    </details>
+    </details>}
     <details className="rs-details"><summary>Start a fresh practice set</summary>
       <div><p>Clear your practice answers and start again. Your bookmark and visited lessons are kept.</p>
         <button className="rs-outline" onClick={repeat}>Clear these answers and restart</button></div>

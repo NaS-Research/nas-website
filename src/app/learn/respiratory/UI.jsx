@@ -1,9 +1,9 @@
 import {lessonNumber, lessonPosition} from "./catalog.mjs";
 
-export function LessonNumber({index, className}) {
+export function LessonNumber({index, className, total}) {
   return <span className={className}>
     <span aria-hidden="true">{lessonNumber(index)}</span>
-    <span className="rs-sr">{lessonPosition(index)}. </span>
+    <span className="rs-sr">{total ? 'Lesson ' + (index + 1) + ' of ' + total : lessonPosition(index)}. </span>
   </span>;
 }
 

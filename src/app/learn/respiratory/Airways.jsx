@@ -134,7 +134,10 @@ export function AirwayResources({base}) {
       <div>
         <h3>Drug Library</h3>
         <p>Explore how albuterol relaxes airway smooth muscle.</p>
-        <a className="rs-link" href={base + "/learn/pharmacy/drugs/albuterol"}>Read the albuterol profile <Icon/></a>
+        <div className="rs-inline">
+          <a className="rs-link" href={base + "/learn/albuterol"}>Study how albuterol works <Icon/></a>
+          <a className="rs-link" href={base + "/learn/pharmacy/drugs/albuterol"}>Read the albuterol profile <Icon/></a>
+        </div>
       </div>
     </div>
   </section>;

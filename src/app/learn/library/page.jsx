@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
 import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
 import RespiratoryReturn from "../respiratory/RespiratoryReturn";
+import AlbuterolReturn from "../albuterol/AlbuterolReturn";
 import "./library.css";
 
 export const metadata = {
@@ -23,6 +24,7 @@ export default function LearningLibraryPage() {
       <h2 className="sr-only">Browse modules</h2>
       <LearningCatalog entries={publicLearningModules} syncUrl />
       <RespiratoryReturn/>
+      <AlbuterolReturn/>
     </div>
     <Footer />
   </div>;

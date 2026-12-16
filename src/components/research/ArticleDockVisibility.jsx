@@ -4,11 +4,12 @@ import {usePathname} from 'next/navigation';
 import {observeArticleDocks} from '@/lib/articleDockVisibility.mjs';
 import './article-docks.css';
 import {PATH as respiratoryPath} from '@/app/learn/respiratory/catalog.mjs';
+import {PATH as albuterolPath} from '@/app/learn/albuterol/catalog.mjs';
 const Context=createContext({active:false,visible:true});
 export const useArticleDockVisibility=()=>useContext(Context);
 export default function ArticleDockVisibility({children}){
  const path=usePathname();
- const pending=path.startsWith('/research/')||path===respiratoryPath||path.startsWith('/learn/pharmacy/');
+ const pending=path.startsWith('/research/')||path===respiratoryPath||path===albuterolPath||path.startsWith('/learn/pharmacy/');
  const [state,setState]=useState({path,active:pending,visible:!pending});
  useEffect(()=>{
   if(!pending){setState({path,active:false,visible:true});return;}

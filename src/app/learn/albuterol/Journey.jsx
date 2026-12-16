@@ -1,0 +1,251 @@
+"use client";
+
+import {useEffect, useRef, useState} from "react";
+import Link from "next/link";
+import {BookmarkIcon} from "@heroicons/react/24/outline";
+import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
+import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibility";
+import {Practice, Review} from "../respiratory/Practice";
+import {Away, Icon, LessonNumber} from "../respiratory/UI";
+import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
+import {course, filmText, lessons, questions, signals, sources} from "./course.mjs";
+import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
+
+const lessonTitles = lessons.map(lesson => lesson.tab);
+
+function AirwayComparison() {
+  return <section className="rs-feature" aria-labelledby="albuterol-airway-title">
+    <h2 id="albuterol-airway-title">Same airway, more room.</h2>
+    <figure>
+      <div className="albuterol-airway">
+        <div><div className="albuterol-airway-section" aria-hidden="true"><span/></div><h3>Muscle tight</h3></div>
+        <div><div className="albuterol-airway-section albuterol-airway-section--open" aria-hidden="true"><span/></div><h3>Muscle relaxed</h3></div>
+      </div>
+      <figcaption className="rs-small albuterol-airway-caption">
+        The dark center is the space for air. It gets wider as the muscle relaxes. The pale rim represents swelling and mucus that can still remain.
+      </figcaption>
+    </figure>
+  </section>;
+}
+
+function SignalingPathway() {
+  const [step, setStep] = useState(0);
+  return <section className="rs-feature" aria-labelledby="albuterol-pathway-title">
+    <h2 id="albuterol-pathway-title">From receptor to relaxation.</h2>
+    <div className="albuterol-pathway" role="group" aria-label="Signaling steps">
+      {signals.map(([name], index) => <button key={name} type="button" aria-pressed={index === step} onClick={() => setStep(index)}>
+        <span aria-hidden="true">{index + 1}</span>{name}
+      </button>)}
+    </div>
+    <div className="rs-focus" aria-live="polite"><h3>{signals[step][0]}</h3><p>{signals[step][1]}</p></div>
+  </section>;
+}
+
+function Overview({progress, go, relatedModules}) {
+  return <>
+    <section className="rs-hero">
+      <div className="rs-hero-body">
+        <p className="rs-eyebrow">Respiratory pharmacology · 10–12 min</p>
+        <h1 tabIndex={-1}>{entry.title}</h1>
+        <p className="rs-lead">When a rescue inhaler helps someone breathe more easily, what changed inside the airway?</p>
+        <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
+          {progress.last ? "Continue learning" : "Start learning"} <Icon/>
+        </button></div>
+      </div>
+      <figure className="rs-hero-figure">
+        <img src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
+          alt="A blue metered-dose inhaler with a metal canister" fetchPriority="high"/>
+      </figure>
+    </section>
+    <section className="rs-path" data-module-reading aria-labelledby="albuterol-lessons">
+      <h2 id="albuterol-lessons">What you’ll learn</h2>
+      <div className="rs-outcomes">{lessons.map((lesson, index) => {
+        const id = sections[index];
+        return <button key={id} onClick={() => go(id)}>
+          <LessonNumber index={index} total={sections.length} className="rs-section-no"/>
+          <span><strong>{lesson.tab}</strong><small>{lesson.objective}</small></span>
+          <span className="rs-detail">{progress.visited.includes(id) ? "Visited" : "Open lesson"}</span><Icon/>
+        </button>;
+      })}</div>
+      {progress.visited.length > 0 && <button className="rs-link" onClick={() => go("review")}>Review my practice <Icon/></button>}
+    </section>
+    {relatedModules.length > 0 && <section className="rs-path">
+      <h2>Related modules</h2>
+      <div className="rs-related">{relatedModules.map(module => <div key={module.href}>
+        <h3><Link className="rs-link" href={module.href}>{module.title} <Icon/></Link></h3>
+        <p>{module.description}</p>
+      </div>)}</div>
+    </section>}
+  </>;
+}
+
+function Lesson({id, progress, go, answer}) {
+  const index = sections.indexOf(id);
+  const lesson = lessons[index];
+  const isCase = index === lessons.length - 1;
+
+  return <article className="rs-lesson" id={id}>
+    <nav className="rs-steps" aria-label="Lessons">{lessons.map(({tab}, lessonIndex) => {
+      const section = sections[lessonIndex];
+      return <button type="button" key={section} aria-current={section === id ? "step" : undefined} onClick={() => go(section)}>
+        <LessonNumber index={lessonIndex} total={sections.length}/>{tab}
+      </button>;
+    })}</nav>
+    <header className="rs-intro">
+      <p className="rs-eyebrow">Lesson {index + 1} of {lessons.length} · {lesson.tab}</p>
+      <h1 tabIndex={-1}>{lesson.title}</h1>
+      <p className="rs-objective">{lesson.objective}</p>
+      <p className="rs-lecture">{lesson.intro}</p>
+      <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
+    </header>
+    <div data-module-reading aria-hidden="true"/>
+    {index === 0 && <>
+      <AirwayComparison/>
+      <details className="rs-details"><summary>Read the full walkthrough</summary>
+        <div>{filmText.map(text => <p key={text}>{text}</p>)}</div>
+      </details>
+    </>}
+    {index === 1 && <SignalingPathway/>}
+    {isCase && <section className="rs-feature">
+      <h2>Read the pattern.</h2>
+      <div className="rs-related">
+        <div><h3>Breathing is easier</h3><p>Relief is consistent with a wider airway. Swelling and mucus may still be present.</p></div>
+        <div><h3>Breathing suddenly gets worse</h3><p>Immediate worsening after a dose can be paradoxical bronchospasm and needs urgent medical attention.</p></div>
+      </div>
+    </section>}
+    <Practice questions={questions[id]} track={progress} answer={answer} isCase={isCase} debrief={course.debrief}/>
+    <section aria-labelledby="albuterol-resources">
+      <h2 id="albuterol-resources">Explore further</h2>
+      <div className="albuterol-resources">
+        <Link className="rs-link" href="/learn/pharmacy/drugs/albuterol">Albuterol profile <Icon/></Link>
+        <Link className="rs-link" href="/learn/anatomy?model=generic-capped-inhaler">Inhaler in 3D <Icon/></Link>
+        <Link className="rs-link" href="/learn/respiratory#airways">Respiratory module <Icon/></Link>
+      </div>
+    </section>
+    <details className="rs-details rs-sources"><summary>Sources and further reading</summary>
+      <div><ul>{sources.map(([title, href]) => <li key={href}><Away href={href}>{title}</Away></li>)}</ul></div>
+    </details>
+    <div className="rs-next">
+      <button className="rs-link" onClick={() => go(sections[index - 1] || null)}>
+        <Icon name="back"/> {lessons[index - 1]?.tab || "Overview"}
+      </button>
+      <button className="rs-button" onClick={() => go(sections[index + 1] || "review")}>
+        {isCase ? "Review my practice" : "Next · " + lessons[index + 1].tab} <Icon/>
+      </button>
+    </div>
+  </article>;
+}
+
+export default function Journey({relatedModules}) {
+  const [progress, setProgress] = useState(emptyProgress);
+  const [section, setSection] = useState(null);
+  const [message, setMessage] = useState("");
+  const [persistent, setPersistent] = useState(true);
+  const state = useRef(progress), root = useRef(null);
+  const storageAvailable = useRef(true);
+  const dock = useArticleDockVisibility();
+
+  function commit(next) {
+    state.current = next;
+    setProgress(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      storageAvailable.current = true;
+      setPersistent(true);
+      return true;
+    } catch {
+      storageAvailable.current = false;
+      setPersistent(false);
+      return false;
+    }
+  }
+
+  function open(id, {historyEntry = true, focus = true, focusCheck = false} = {}) {
+    if (sections.includes(id)) {
+      const current = state.current;
+      commit({...current, last: id, visited: [...new Set([...current.visited, id])]});
+    }
+    setSection(id);
+    if (historyEntry) {
+      const hash = id ? "#" + id : "";
+      if (location.hash !== hash) history.pushState(null, "", PATH + location.search + hash);
+    }
+    if (focus) requestAnimationFrame(() => {
+      const target = root.current?.querySelector(focusCheck ? "#rs-practice" : "h1");
+      target?.focus({preventScroll: true});
+      if (focusCheck) target?.scrollIntoView({block: "start", behavior: "instant"});
+      else window.scrollTo(0, 0);
+    });
+  }
+
+  useEffect(() => {
+    function restore() {
+      if (!storageAvailable.current) return;
+      try {
+        state.current = readProgress(localStorage.getItem(STORAGE_KEY));
+        setProgress(state.current);
+      } catch {
+        storageAvailable.current = false;
+        setPersistent(false);
+      }
+    }
+    restore();
+    open(readSection(location.hash), {historyEntry: false, focus: false});
+    const navigate = () => open(readSection(location.hash), {historyEntry: false});
+    const sync = event => { if (event.key === STORAGE_KEY || event.key === null) restore(); };
+    window.addEventListener("popstate", navigate);
+    window.addEventListener("hashchange", navigate);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("popstate", navigate);
+      window.removeEventListener("hashchange", navigate);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  function bookmark() {
+    const saved = !state.current.saved;
+    const stored = commit({...state.current, saved});
+    setMessage(saved ? (stored ? "Saved to this browser." : "Kept for this visit.") : "Bookmark removed.");
+  }
+
+  function answer(question, choice, submitted = false) {
+    const practices = {...state.current.practices};
+    if (choice == null) delete practices[question.id];
+    else practices[question.id] = recordAnswer(question, choice, submitted);
+    commit({...state.current, practices});
+  }
+
+  const Bookmark = progress.saved ? SavedBookmarkIcon : BookmarkIcon;
+  const label = progress.saved ? "Remove saved module" : "Save module for later";
+  const showDock = dock.active && dock.visible;
+
+  return <div className="respiratory albuterol-module" ref={root} data-module-page>
+    <div className="rs-wrap">
+      <div className="rs-tools">
+        <Link href="/learn/library" className="rs-library"><Icon name="back" size={18}/>Learning library</Link>
+        {section && <button className="rs-overview" onClick={() => open(null)}>Overview</button>}
+        <button type="button" className="rs-save" onClick={bookmark} aria-label={label} aria-pressed={progress.saved}>
+          <Icon name="bookmark" size={18}/>{progress.saved ? (persistent ? "Saved" : "Kept for now") : "Save"}
+        </button>
+      </div>
+      <aside className="personal-tools personal-tools--module-bookmark" aria-label="Module bookmark"
+        data-reading-dock-visible={showDock} aria-hidden={!showDock} inert={!showDock}>
+        <button type="button" onClick={bookmark} aria-pressed={progress.saved} aria-label={label} title={label}>
+          <Bookmark aria-hidden="true"/>
+        </button>
+      </aside>
+      <div className="rs-sr" role="status">{message}</div>
+      {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your progress is kept for this visit.</p>}
+      {!section && <Overview progress={progress} go={open} relatedModules={relatedModules}/>}
+      {section === "review" && <Review track={progress} questions={questions} course={course} go={open}
+        lessonSections={sections} lessonTitles={lessonTitles} title="Albuterol in review." showLungsRecap={false}
+        repeat={() => { commit({...state.current, practices: {}}); open(sections[0]); }}/>}
+      {sections.includes(section) && <Lesson key={section} id={section} progress={progress} go={open} answer={answer}/>}
+      <aside className="rs-footnote" aria-label="Progress details">
+        <span>NaS Institute · Albuterol module</span>
+        <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} lessons visited</span>
+      </aside>
+    </div>
+  </div>;
+}

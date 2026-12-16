@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {PATH as respiratoryPath, cardDescription, entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
+import {entry as albuterolEntry} from '@/app/learn/albuterol/catalog.mjs';
+import {resumeHref as albuterolResumeHref} from '@/app/learn/albuterol/progress.mjs';
+import useAlbuterolProgress from '@/app/learn/albuterol/useAlbuterolProgress';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
 import LearningCatalog from '@/components/learn/LearningCatalog';
@@ -18,11 +21,15 @@ function Chevron({direction}) {
 
 export default function SavedLearning({rows, status, learningModules}) {
   const respiratory = useRespiratoryProgress();
+  const albuterol = useAlbuterolProgress();
   const accountCards = savedLearningCards(rows);
   const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
     ? {...respiratoryEntry, href:respiratory.href, description:cardDescription, local:true}
     : null;
-  const saved = localCard ? [localCard, ...accountCards] : accountCards;
+  const albuterolCard = albuterol?.saved && !accountCards.some(card => card.href.split('#')[0] === albuterolEntry.href)
+    ? {...albuterolEntry, href: albuterolResumeHref(albuterol), local:true}
+    : null;
+  const saved = [localCard, albuterolCard, ...accountCards].filter(Boolean);
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 
