@@ -289,11 +289,17 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
- const shelfItems=entries=><ul>{entries.map(item=><li key={item.id}>
-  <button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
-   {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
-  </button>
- </li>)}</ul>;
+ const shelfItems=(entries,illustrated=false)=><ul className={illustrated?styles.organismModels:undefined}>
+  {entries.map(item=>{
+   const thumbnail=illustrated?STUDIO_LIBRARY_THUMBNAILS[item.id]:null;
+   return <li key={item.id}>
+    <button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+     {thumbnail&&<img className={styles.organismModelThumb} src={thumbnail} width="52" height="52" alt="" loading="lazy"/>}
+     {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
+    </button>
+   </li>;
+  })}
+ </ul>;
  const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div className={styles.shelfToolbar}>
@@ -320,7 +326,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
            <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
            <Icon name="arrow" size={16}/>
           </summary>
-          <div className={styles.shelfContents}>{shelfItems(models)}</div>
+          <div className={styles.shelfContents}>{shelfItems(models,true)}</div>
          </details>;
         })}
         {entries.some(item=>!studioModelTaxonomy(item).taxon)&&

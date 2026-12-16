@@ -228,6 +228,34 @@
 .shelfGroups button:hover,.shelfGroups button[aria-pressed=true]{background:#1b1812}
 .shelfGroups button span{color:var(--gold);font-size:21px}
 .shelfGroups button:focus-visible{outline-offset:-3px}
+.shelfGroups .organismModels{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0 clamp(1rem,3vw,2rem);
+ overflow:visible;
+ border:0;
+ border-radius:0;
+ background:none;
+}
+.organismModels li{border-bottom:1px solid var(--line);box-shadow:none}
+.organismModels button{
+ justify-content:flex-start;
+ min-height:72px;
+ padding:.6rem .55rem;
+ gap:.8rem;
+ border-radius:.6rem;
+ background:transparent;
+}
+.organismModels button span{margin-inline-start:auto}
+.organismModelThumb{
+ flex:none;
+ width:52px;
+ height:52px;
+ border-radius:.5rem;
+ background:#0d0d0c;
+ object-fit:contain;
+}
+@media(max-width:650px){.shelfGroups .organismModels{grid-template-columns:minmax(0,1fr)}}
+
 @media(max-width:600px){
  .searchWrap{width:100%}
  .editorialStudio .search{width:100%}
