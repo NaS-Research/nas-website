@@ -32,7 +32,7 @@
 .searchField:focus-within{border-color:var(--brass);box-shadow:0 0 0 2px #d6b48626}
 .searchField svg,.filterTrigger svg{flex:none}
 .searchField input{width:100%;min-width:0;min-height:52px;padding:0;background:transparent;border:0;color:var(--ink);font:inherit;font-size:1rem}
-.searchField input:focus-visible{outline:0}
+.page .searchField input:focus-visible{outline:0}
 .searchField input::placeholder{color:var(--muted);opacity:1}
 .searchField input::-webkit-search-cancel-button{appearance:none}
 .clearSearch,.filterTrigger,.browseToggle,.textButton{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;font:inherit}
