@@ -11,7 +11,7 @@ const acinusQuestionMarkers = {
   "identify-alveolus": landmarks[4],
 };
 
-function Check({question: q, number, track, answer, acinus}) {
+function Check({question: q, number, track, answer, acinus, allowRetry}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
   const right = choice === q.answer;
@@ -80,19 +80,20 @@ function Check({question: q, number, track, answer, acinus}) {
         {sequence && <ol className="rs-plain-route">{q.correct.map(index => <li key={index}>{q.steps[index]}</li>)}</ol>}
         <p>{q.rationale}</p>
         {q.id === "asthma-004" && <p>Relaxing airway smooth muscle can widen the lumen quickly. Inflammation involves the airway wall and can persist even while the person feels relief.</p>}
-        <div className="rs-inline">
-          <button className="rs-link" onClick={retry} type="button"><Icon name="rotate" size={15}/>Try again</button>
+        {(allowRetry || q.reviewHref) && <div className="rs-inline">
+          {allowRetry && <button className="rs-link" onClick={retry} type="button"><Icon name="rotate" size={15}/>Try again</button>}
           {q.reviewHref && <Away href={references[q.origin === "Asthma practice" ? "asthma" : "copd"][2]}>Explore the condition at NHLBI</Away>}
-        </div>
+        </div>}
       </div>}
   </form>;
 }
 
-export function Practice({questions, track, answer, isCase, debrief, acinus}) {
+export function Practice({questions, track, answer, isCase, debrief, acinus, allowRetry = true, summary}) {
   return <section className="rs-practice" id="rs-practice" tabIndex={-1} aria-labelledby="rs-check-title">
     <h2 id="rs-check-title">{isCase ? "Work through the case." : "Check your understanding."}</h2>
     {isCase && <p className="rs-small">A fictional situation for learning. These questions don’t give individual medical advice.</p>}
-    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} track={track} answer={answer} acinus={acinus}/>)}
+    {summary}
+    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} track={track} answer={answer} acinus={acinus} allowRetry={allowRetry}/>)}
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}
@@ -103,7 +104,10 @@ const lungsGuide = anatomyLessons.find(lesson => lesson.id === "lungs");
 
 export function Review({
   track, questions, course, go, repeat, lessonSections = sections, lessonTitles = sectionTitles,
-  title = "Your breath in review.", showLungsRecap = true,
+  title = "Your breath in review.", showLungsRecap = true, summary,
+  restartLabel = "Start a fresh practice set",
+  restartDescription = "Clear your practice answers and start again. Your bookmark and visited lessons are kept.",
+  restartButton = "Clear these answers and restart",
 }) {
   const all = Object.values(questions).flat(), result = checkState(track, all);
   const remaining = result.total - result.reviewed;
@@ -112,6 +116,7 @@ export function Review({
   return <section className="rs-review">
     <h1 tabIndex={-1}>{title}</h1>
     <p className="rs-lead">{course.takeaway}</p>
+    {summary}
     <div className="rs-review-line" data-module-reading>
       <div><strong>{result.reviewed} of {result.total}</strong><span>Answers checked</span></div>
       <div><strong>{result.correct}</strong><span>Correct on last check</span></div>
@@ -137,9 +142,9 @@ export function Review({
         <Away href={lungsGuide.source}>How the Lungs Work · NHLBI</Away>
       </div>
     </details>}
-    <details className="rs-details"><summary>Start a fresh practice set</summary>
-      <div><p>Clear your practice answers and start again. Your bookmark and visited lessons are kept.</p>
-        <button className="rs-outline" onClick={repeat}>Clear these answers and restart</button></div>
+    <details className="rs-details"><summary>{restartLabel}</summary>
+      <div><p>{restartDescription}</p>
+        <button className="rs-outline" onClick={repeat}>{restartButton}</button></div>
     </details>
   </section>;
 }

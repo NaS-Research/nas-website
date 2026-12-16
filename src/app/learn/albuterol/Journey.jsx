@@ -9,9 +9,9 @@ import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibil
 import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
 import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
-import {airwayStates, course, film, lessons, questions, sources, teaching} from "./course.mjs";
+import {airwayStates, course, film, lessons, sources, teaching} from "./course.mjs";
 import {AirwayRoute, CaseTimeline, SignalingPathway} from "./Activities";
-import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
+import {emptyProgress, ensureQuizzes, masteryPercent, masteryResult, quizQuestions, readProgress, readSection, recordAnswer, restartQuiz} from "./progress.mjs";
 
 const lessonTitles = lessons.map(lesson => lesson.tab);
 const lessonNarration = {
@@ -72,7 +72,9 @@ function Overview({progress, go}) {
         <p className="rs-lead">Maya stops halfway up the stairs, wheezing. After using her inhaler, breathing feels easier. Follow her breath and the medicine to see what changed.</p>
         <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
           {progress.last ? "Continue learning" : "Start learning"} <Icon/>
-        </button></div>
+        </button>
+          <Away href={"https://www.youtube.com/watch?v=" + film.id}>Watch the companion video</Away>
+        </div>
       </div>
       <figure className="rs-hero-figure">
         <img src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
@@ -132,10 +134,13 @@ function AlbuterolFilm() {
   </section>;
 }
 
-function Lesson({id, images, models, progress, go, answer}) {
+function Lesson({id, images, models, progress, go, answer, set, retake}) {
   const index = sections.indexOf(id);
   const lesson = lessons[index];
   const isCase = index === lessons.length - 1;
+  const checked = set.filter(question => progress.practices[question.id]?.submitted);
+  const correct = checked.filter(question => progress.practices[question.id].answers[question.id] === question.answer).length;
+  const finished = set.length > 0 && checked.length === set.length;
 
   return <article className="rs-lesson" id={id}>
     <nav className="rs-steps" aria-label="Lessons">{lessons.map(({tab}, lessonIndex) => {
@@ -161,7 +166,13 @@ function Lesson({id, images, models, progress, go, answer}) {
     {index === 1 && <SignalingPathway model={models.receptor} poster={images.receptor}/>}
     {isCase && <CaseTimeline model={models.lungs} poster={images.lungs}/>}
     <TeachingSections blocks={teaching[id].after}/>
-    <Practice questions={questions[id]} track={progress} answer={answer} isCase={isCase} debrief={course.debrief}/>
+    <Practice questions={set} track={progress} answer={answer} isCase={isCase} debrief={course.debrief} allowRetry={false}
+      summary={<p className="rs-small">{set.length} questions · {masteryPercent}% across all three quizzes to master the module</p>}/>
+    {finished && <div className="rs-inline albuterol-quiz-result">
+      <p role="status">{correct} of {set.length} correct</p>
+      <button type="button" className="rs-outline" onClick={() => retake(id)}>Retake quiz</button>
+      <button type="button" className="rs-link" onClick={() => go("review")}>Module results <Icon size={16}/></button>
+    </div>}
     {index === 0 && <AlbuterolFilm/>}
     <section aria-labelledby="albuterol-resources">
       <h2 id="albuterol-resources">Explore further</h2>
@@ -211,8 +222,10 @@ export default function Journey({images, models}) {
 
   function open(id, {historyEntry = true, focus = true, focusCheck = false} = {}) {
     if (sections.includes(id)) {
-      const current = state.current;
+      const current = ensureQuizzes(state.current);
       commit({...current, last: id, visited: [...new Set([...current.visited, id])]});
+    } else if (id === "review") {
+      commit(ensureQuizzes(state.current));
     }
     setSection(id);
     if (historyEntry) {
@@ -262,9 +275,19 @@ export default function Journey({images, models}) {
     const practices = {...state.current.practices};
     if (choice == null) delete practices[question.id];
     else practices[question.id] = recordAnswer(question, choice, submitted);
-    commit({...state.current, practices});
+    const next = {...state.current, practices};
+    if (submitted && masteryResult(next).passed) next.mastered = true;
+    commit(next);
   }
 
+  function retake(id) {
+    commit(restartQuiz(state.current, id));
+    open(id || sections[0], {focusCheck: true});
+  }
+
+  const sets = quizQuestions(progress);
+  const results = section === "review" ? masteryResult(progress) : null;
+  const needed = results ? Math.ceil(results.total * masteryPercent / 100) : 0;
   const Bookmark = progress.saved ? SavedBookmarkIcon : BookmarkIcon;
   const label = progress.saved ? "Remove saved module" : "Save module for later";
   const showDock = dock.active && dock.visible;
@@ -287,10 +310,20 @@ export default function Journey({images, models}) {
       <div className="rs-sr" role="status">{message}</div>
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your progress is kept for this visit.</p>}
       {!section && <Overview progress={progress} go={open}/>}
-      {section === "review" && <Review track={progress} questions={questions} course={course} go={open}
+      {results && <Review track={progress} questions={sets} course={course} go={open}
         lessonSections={sections} lessonTitles={lessonTitles} title="Albuterol in review." showLungsRecap={false}
-        repeat={() => { commit({...state.current, practices: {}}); open(sections[0]); }}/>}
-      {sections.includes(section) && <Lesson key={section} id={section} images={images} models={models} progress={progress} go={open} answer={answer}/>}
+        summary={<div className="rs-note albuterol-quiz-result" aria-label="Module mastery">
+          <h2>{progress.mastered ? "Module mastered" : "Module mastery"}</h2>
+          <p>{results.completed ?
+            `${results.correct} of ${results.total} correct. This set requires ${needed} correct answers for mastery.` :
+            `Complete all three quizzes and answer at least ${needed} of ${results.total} correctly to reach ${masteryPercent}%.`}</p>
+          {results.completed && !progress.mastered && <p>Return to a lesson to retake its quiz and improve your score.</p>}
+        </div>}
+        restartLabel="Retake all three quizzes"
+        restartDescription="Draw new questions for each lesson. Your bookmark, visited lessons, and earned mastery are kept."
+        restartButton="Start new quizzes" repeat={() => retake()}/>}
+      {sections.includes(section) && <Lesson key={section} id={section} images={images} models={models} progress={progress} go={open} answer={answer}
+        set={sets[section]} retake={retake}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Albuterol module</span>
         <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} lessons visited</span>

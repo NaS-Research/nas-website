@@ -36,7 +36,11 @@ const airwayRoute = [
 ];
 
 const receptorViews = [
-  cameraView([0, .1, 0], [.1, .28, 1], 5.2),
+  {
+    ...cameraView([0, .1, 0], [.1, .28, 1], 5.2),
+    // Anchor on the front-facing gold TM6 ribbon of the normalized receptor.
+    callout: {label: "β₂ receptor", position: [-.14, -.04, .52], align: "right"},
+  },
   cameraView([0, -.24, 0], [-.7, -.24, 1], 4.0),
   cameraView([0, -.3, 0], [-1, -.37, .5], 4.5),
   cameraView([0, -.3, 0], [.55, -.4, 1], 4.8),
@@ -49,10 +53,11 @@ const lungViews = [
   cameraView([0, .36, -.1], [.65, .03, 1], 4.0),
 ];
 
-function GuidedModel({asset, poster, view, children}) {
+function GuidedModel({asset, poster, view, diagram, children}) {
   return <figure className="albuterol-model">
     <InlineModelPreview key={asset.id} className="albuterol-guided-model" asset={asset} guidedView={view}
       poster={<img src={poster} alt={asset.label + " preview"} loading="lazy"/>}/>
+    {diagram}
     <figcaption>{children}</figcaption>
   </figure>;
 }
@@ -68,7 +73,8 @@ export function AirwayRoute({models, images}) {
     <p>Select a stop to turn the model and look closer at each part of the airway.</p>
     <div className="albuterol-activity-grid">
       <GuidedModel asset={asset} poster={closeup ? images.acinus : images.tree} view={current?.view ?? airwayOverview}>
-        {closeup ? "Alveolar acinus cutaway" : "Bronchial tree"}
+        <span>{closeup ? "Alveolar acinus cutaway" : "Bronchial tree"}</span>
+        <Link className="rs-link" href="/learn/anatomy?model=lungs">Open lungs in Anatomy Studio</Link>
       </GuidedModel>
       <div>
         <div className="rs-labels" role="group" aria-label="Airway stops">
@@ -82,15 +88,29 @@ export function AirwayRoute({models, images}) {
   </section>;
 }
 
+const pathwayLabels = ["β₂ receptor", "Gs", "Adenylyl cyclase", "cAMP", "PKA"];
+
+function PathwayDiagram({step}) {
+  return <div className="albuterol-pathway-diagram" aria-hidden="true">
+    <p>Signal inside the cell</p>
+    <ol>
+      {pathwayLabels.map((label, index) => <li key={label} data-active={index === step}>
+        <span>{index + 1}</span>
+        {label}
+      </li>)}
+    </ol>
+  </div>;
+}
+
 export function SignalingPathway({model, poster}) {
   const [step, setStep] = useState(0);
   return <section className="rs-feature" aria-labelledby="albuterol-pathway-title">
     <h2 id="albuterol-pathway-title">From receptor to relaxation</h2>
-    <p>Select a stage to turn the receptor model and follow the explanation. The model shows the receptor and membrane. The text follows the molecules that carry the signal inside the cell.</p>
+    <p>Select a stage to follow the signal. The 3D model shows the β₂ receptor in the membrane. The diagram below it shows the later signaling steps.</p>
     <div className="albuterol-activity-grid">
-      <GuidedModel asset={model} poster={poster} view={receptorViews[step]}>
+      <GuidedModel asset={model} poster={poster} view={receptorViews[step]} diagram={<PathwayDiagram step={step}/>}>
         <span>β₂ receptor in the membrane</span>
-        <Link className="rs-link" href="/learn/anatomy?model=beta2-adrenergic-receptor">Open in Anatomy Studio <Icon name="open" size={15}/></Link>
+        <Link className="rs-link" href="/learn/anatomy?model=beta2-adrenergic-receptor">Open in Anatomy Studio</Link>
       </GuidedModel>
       <div>
         <ol className="albuterol-signal-steps" aria-label="Signaling steps">

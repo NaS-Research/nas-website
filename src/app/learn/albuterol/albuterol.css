@@ -229,3 +229,69 @@
 @media (max-width: 720px) {
   .albuterol-activity-grid {grid-template-columns: minmax(0, 1fr);}
 }
+
+.albuterol-quiz-result {
+  margin-block: 1.25rem 2rem;
+}
+
+.albuterol-pathway-diagram {
+  padding: .75rem 1rem;
+}
+
+.albuterol-pathway-diagram p {
+  margin: 0 0 .8rem;
+  color: #bcb5ab;
+  font-size: .8rem;
+}
+
+.albuterol-pathway-diagram ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.albuterol-pathway-diagram li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .45rem;
+  color: #c5c3bf;
+  text-align: center;
+  font-size: .72rem;
+  line-height: 1.25;
+}
+
+.albuterol-pathway-diagram li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: .75rem;
+  left: 50%;
+  width: 100%;
+  height: 1px;
+  background: #62503a;
+}
+
+.albuterol-pathway-diagram li span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  aspect-ratio: 1;
+  border: 1px solid #62503a;
+  border-radius: 50%;
+  background: #12100e;
+}
+
+.albuterol-pathway-diagram li[data-active="true"] {
+  color: var(--rs-gold);
+  font-weight: 600;
+}
+
+.albuterol-pathway-diagram li[data-active="true"] span {
+  color: #171007;
+  background: var(--rs-gold);
+  border-color: var(--rs-gold);
+}
