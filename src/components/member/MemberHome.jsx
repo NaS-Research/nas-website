@@ -168,7 +168,7 @@ function WorkspaceRecommendations({cards}) {
 
 const featuredDrugs = [
  {slug:'albuterol', name:'Albuterol', cover:'/learn/albuterol-drug-library-902689b418561e9e.webp', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
- {slug:'metformin', name:'Metformin', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
+ {slug:'metformin', name:'Metformin', cover:'https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/metformin/0f10be10058370d34a15ac1f44cbd8e7a378d357d38133003673b04b0ea5c970/cover.jpg', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
  {slug:'atorvastatin', name:'Atorvastatin', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.'},
 ];
 
@@ -189,7 +189,7 @@ function WorkspaceDrugLibrary({guestPreview = false}) {
       <Link className="workspace-drug-library__drug" href={library + '/' + slug} prefetch={!guestPreview}>
        <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden="true">
         {cover ? (
-         <Image src={cover} alt="" fill sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
+         <Image src={cover} alt="" fill unoptimized={slug === 'metformin'} sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
         ) : (
          <Image src="/learn/drug-library-lineup.png" alt="" width={2172} height={724}
           sizes="(max-width: 680px) 225vw, 100vw" />

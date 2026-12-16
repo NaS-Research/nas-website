@@ -308,14 +308,14 @@
   transform: translateY(-50%);
 }
 
-.workspace-drug-library__image--albuterol img {
+.workspace-drug-library__image--albuterol img,
+.workspace-drug-library__image--metformin img {
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transform: none;
 }
-.workspace-drug-library__image--metformin img { left: -100%; }
 .workspace-drug-library__image--atorvastatin img { left: -200%; }
 
 .workspace-drug-library__caption {
