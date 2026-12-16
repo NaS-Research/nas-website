@@ -1,8 +1,8 @@
 "use client";
-import {Component, useEffect, useMemo, useRef} from 'react';
+import {Component, useEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, OrbitControls, useBounds} from '@react-three/drei';
-import {AgXToneMapping, BackSide, Spherical, Vector3} from 'three';
+import {AgXToneMapping, BackSide, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-light.mjs';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
@@ -96,6 +96,19 @@ function ModelLights({lighting, fillLevel = 60}) {
 // Unit-sphere directions: the view rotation moves the sky, but camera translation
 // and model rotation do not. This never participates in geometry bounds or lighting.
 function AstronomySky() {
+ const {invalidate}=useThree();
+ const [dustMap,setDustMap]=useState(null);
+ const dustUniforms=useMemo(()=>({dustMap:{value:dustMap},hasDustMap:{value:!!dustMap}}),[dustMap]);
+ useEffect(()=>{
+  let live=true;
+  const texture=new TextureLoader().load('/studio/anatomy/astronomy-dust-v01.jpg',map=>{
+   if(!live) return;
+   map.wrapS=RepeatWrapping;
+   setDustMap(map);
+  },undefined,()=>{ /* Keep the procedural backup when the art is unavailable. */ });
+  return ()=>{live=false;texture.dispose();};
+ },[]);
+ useEffect(()=>{invalidate();},[dustMap,invalidate]);
  const stars=useMemo(()=>{
   let seed=97153;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -132,6 +145,8 @@ function AstronomySky() {
   }`;
  const dustFragment=`
   varying vec3 skyDirection;
+  uniform sampler2D dustMap;
+  uniform bool hasDustMap;
   float hash(vec3 p){
    p=fract(p*.3183099+vec3(.13,.27,.39))*17.;
    return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
@@ -146,6 +161,11 @@ function AstronomySky() {
   }
   void main(){
    vec3 d=normalize(skyDirection);
+   if(hasDustMap){
+    vec2 uv=vec2(fract(.824 + atan(d.z,d.x)/6.28318530718),.5 + asin(clamp(d.y,-1.,1.))/3.14159265359);
+    gl_FragColor=vec4(texture2D(dustMap,uv).rgb*.78,1.);
+    return;
+   }
    float coarse=noise(d*3.45+vec3(9.2,.7,4.));
    float wisps=noise(d*8.4+vec3(2.,7.,8.));
    vec3 axis=normalize(vec3(.52,.83,.15));
@@ -161,7 +181,7 @@ function AstronomySky() {
   }`;
  return <><mesh frustumCulled={false} renderOrder={-101} raycast={()=>null}>
   <sphereGeometry args={[1,24,16]}/>
-  <shaderMaterial vertexShader={dustVertex} fragmentShader={dustFragment} side={BackSide} depthTest={false} depthWrite={false} toneMapped={false}/>
+  <shaderMaterial vertexShader={dustVertex} fragmentShader={dustFragment} uniforms={dustUniforms} side={BackSide} depthTest={false} depthWrite={false} toneMapped={false}/>
  </mesh><points frustumCulled={false} renderOrder={-100} raycast={()=>null}>
   <bufferGeometry>
    <bufferAttribute attach="attributes-position" args={[stars.positions,3]}/>
