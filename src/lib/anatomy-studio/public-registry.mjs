@@ -391,6 +391,30 @@ const venus = Object.freeze({
   source:Object.freeze({label:'NASA Venus Fact Sheet · Axial tilt and rotation',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html'})}),
 });
 
+const europa = Object.freeze({
+ id:'europa', label:'Europa', sourceSHA256:'fdbd6ec65371cc2d62765321df22e919209ede2e6f7a72681f347d18d1e111d0', bytes:12274756, byteBudget:12274756,
+ deliveryURL:'/studio/anatomy/nas/europa-fdbd6ec65371cc2d6.glb', structures:Object.freeze([{id:'europa',label:'Europa'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true,
+  openingDirection:Object.freeze([-0.98987287,0.14090088,0.01728256]),
+  naturalSunPosition:Object.freeze([-0.78207713,0.48149300,-0.39562598]),
+  // The asset already carries the 0.1° tilt relative to its local orbit normal.
+  spinAxis:Object.freeze([0.001745223,0.999998510,0]),spinDirection:1,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Jupiter’s icy moon',
+  description:'Europa’s fractured ice is mapped from Galileo and Voyager imagery. Europa rotates once per orbit around Jupiter, about every 3.551 Earth days.',
+  view:'The 500 m mosaic draws on imagery of varying resolution. Color is interpretive. The model shows a smooth globe and speeds up rotation for viewing.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS Astrogeology · Europa Galileo and Voyager mosaic',href:'https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m'}),
+   Object.freeze({label:'NASA · Europa rotation and orbit',href:'https://solarsystem.nasa.gov/moons/jupiter-moons/europa/in-depth.amp'}),
+  ]),
+ }),
+});
+
 const vesta = Object.freeze({
  id:'vesta', label:'Vesta', sourceSHA256:'a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3', bytes:5898632, byteBudget:5898632,
  deliveryURL:'/studio/anatomy/nas/vesta-a625041c617bab58.glb', structures:Object.freeze([{id:'vesta',label:'Vesta'}]),
@@ -408,5 +432,5 @@ const vesta = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, bennu, ceres, mercury, venus, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

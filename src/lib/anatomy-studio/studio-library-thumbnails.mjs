@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  europa: 'https://d2jscton1nmbq9.cloudfront.net/models/europa/c76f73a60c40ecc686b6c45e12b00f4e3c5cfb9e63e0e8d3e04895cffda811ec/poster.jpg',
   'venus': '/studio/anatomy/library-thumbnails/venus-83c6417d8e2ea5c8.webp',
   'vesta': '/studio/anatomy/library-thumbnails/vesta-c70060dab1c114da.webp',
   'bennu': '/studio/anatomy/library-thumbnails/bennu-b8676e04d7d393b4.webp',

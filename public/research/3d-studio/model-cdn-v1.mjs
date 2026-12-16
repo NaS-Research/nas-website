@@ -1,5 +1,12 @@
 const entries = [
   {
+    "id": "europa",
+    "path": "/studio/anatomy/nas/europa-fdbd6ec65371cc2d6.glb",
+    "sha": "fdbd6ec65371cc2d62765321df22e919209ede2e6f7a72681f347d18d1e111d0",
+    "bytes": 12274756,
+    "key": "models/europa/fdbd6ec65371cc2d62765321df22e919209ede2e6f7a72681f347d18d1e111d0/web.glb"
+  },
+  {
     "id": "generic-capped-inhaler",
     "path": "/learn/pharmacy/models/albuterol/generic-capped-inhaler-v02-a50ff0b728656853.glb",
     "sha": "a50ff0b728656853057220e416869f9e881e69944c61e6686a06ecc86c1b0cb7",
