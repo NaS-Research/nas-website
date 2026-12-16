@@ -1,18 +1,21 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
+import { isTerminologyOwner } from './lib/ownerTerminology.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
 import { studioGuestHref, studioGuestPath } from './lib/anatomy-studio/guest-preview.mjs';
 import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugLibraryPath, guestDrugSlug } from './lib/auth/guest-drug-library.mjs';
 import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
+ const ownerPreview = pathname === '/institute/medical-terminology';
  const protectedPage = instituteToolPath(pathname);
  const protectedApi = instituteToolApi(pathname);
  let response = NextResponse.next({request});
  // The article and signed-in Studio share these public web GLBs.
  if (pathname === '/learn/pharmacy/models' || pathname.startsWith('/learn/pharmacy/models/')) return response;
  let authenticated = false;
+ let ownerAuthenticated = false;
  if (authReady()) {
   const client = createServerClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{
    cookieOptions:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/'},
@@ -25,9 +28,23 @@ export async function proxy(request) {
   try {
    const {data, error} = await client.auth.getUser();
    authenticated = !error && Boolean(data?.user?.id) && !data.user.is_anonymous;
+   if (ownerPreview) ownerAuthenticated = authenticated && isTerminologyOwner(data.user);
   } catch (error) {
-   if (!protectedPage && !protectedApi) throw error;
+   if (!protectedPage && !protectedApi && !ownerPreview) throw error;
   }
+ }
+ if (ownerPreview) {
+  if (!ownerAuthenticated) {
+   const denied = new NextResponse('Not found.', {status:404, headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   response.cookies.getAll().forEach(cookie => denied.cookies.set(cookie));
+   response = denied;
+  }
+  response.headers.set('Cache-Control','private, no-store');
+  response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+  response.headers.set('Netlify-CDN-Cache-Control','no-store');
+  response.headers.set('CDN-Cache-Control','no-store');
+  response.headers.set('Referrer-Policy','no-referrer');
+  return response;
  }
  const guestSlug = guestDrugSlug(pathname);
  const guestLibrary = pathname === guestDrugLibraryPath || Boolean(guestSlug);
@@ -63,4 +80,4 @@ export async function proxy(request) {
  if (protectedPage || guestLibrary) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/institute/medical-terminology','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
