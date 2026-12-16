@@ -316,12 +316,14 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       </summary>
       <div className={styles.shelfContents}>
        {id==='organisms'?<>
-        {studioOrganisms(entries).map(({id:taxon,scientificName,commonName})=>{
+        {studioOrganisms(entries).map(({id:taxon,scientificName,commonName,rank})=>{
          const models=entries.filter(item=>studioModelTaxonomy(item).taxon===taxon);
          return <details key={taxon} open={activeFilterCount>0} className={styles.shelfOrganism}>
           <summary className={styles.shelfRow}>
            <span className={styles.shelfRowName}>{commonName ?? <em>{scientificName}</em>}
-            {commonName&&scientificName&&<em className={styles.shelfScientificName}>{scientificName}</em>}
+            {commonName&&scientificName&&<span className={styles.shelfScientificName}>
+             {rank==='order'?scientificName:<em>{scientificName}</em>}
+            </span>}
            </span>
            <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
            <Icon name="arrow" size={16}/>

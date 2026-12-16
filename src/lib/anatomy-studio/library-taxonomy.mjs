@@ -43,7 +43,7 @@ const legacyCollections = {anatomy:'organisms', 'comparative-anatomy':'organisms
 const knownOrganisms = {
  'Homo sapiens': {scientificName:'Homo sapiens', commonName:'Human'},
  'Pachydiplax longipennis': {scientificName:'Pachydiplax longipennis', commonName:'Blue Dasher Dragonfly'},
- Octopus: {commonName:'Octopuses'},
+ Octopoda: {scientificName:'Octopoda', commonName:'Octopus', rank:'order'},
 };
 
 export function studioModelTaxonomy(model) {

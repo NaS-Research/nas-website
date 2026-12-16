@@ -192,7 +192,7 @@ const octopusArmCutaway = Object.freeze({
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  taxonomy:Object.freeze({collection:'comparative-anatomy',biologicalGroups:Object.freeze(['animal']),
-  systems:Object.freeze([]),scale:'macroscopic',subcollection:'Cephalopods',taxon:'Octopus'}),
+  systems:Object.freeze([]),scale:'macroscopic',subcollection:'Cephalopods',taxon:'Octopoda'}),
  studioInfo:Object.freeze({system:'Cephalopods',subtitle:'Octopus arm',
   description:'An octopus arm with visible suckers and a cutaway showing simplified internal tissue.',
   view:'Educational reconstruction'}),
