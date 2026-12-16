@@ -30,10 +30,12 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
           </div>
         </div>
       </div> : <InstituteModelExplorer models={INSTITUTE_MODEL_ROSTER} initialModel={initialModel}/>}
-      <Link className="workspace-studio-entry" href="/learn/anatomy?view=library" prefetch={false}>
-        <span className="workspace-studio-entry__count">{PUBLIC_STUDIO_MODELS.length} interactive models</span>
-        <span className="workspace-studio-entry__action">Explore 3D Studio <span aria-hidden="true">→</span></span>
-      </Link>
+      <div className="workspace-studio-entry">
+        <Link className="workspace-studio-entry__link" href="/learn/anatomy?view=library" prefetch={false}>
+          Explore 3D Studio <span aria-hidden="true">→</span>
+        </Link>
+        <p className="workspace-studio-entry__count">{PUBLIC_STUDIO_MODELS.length} interactive models</p>
+      </div>
     </section>
   );
 }
