@@ -4,6 +4,7 @@ import {STUDIO_DISCOVERY_PREVIEWS, STUDIO_LIBRARY_THUMBNAILS} from './studio-lib
 
 const shelves = [
  ['galaxies', 'Galaxies', ['Galaxy'], ['milky-way']],
+ ['black-holes', 'Black Holes', ['Black hole'], ['sagittarius-a']],
  ['stars', 'Stars', ['Star'], ['sun']],
  ['planets', 'Planets', ['Planet'], ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']],
  ['moons', 'Moons', ['Natural satellite'], ['moon','io','europa','ganymede','callisto']],

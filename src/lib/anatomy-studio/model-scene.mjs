@@ -17,6 +17,10 @@ export function disposeModel(root) {
 }
 export async function parseModel(bytes, asset) {
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
+ if(asset.viewProfile?.blackHoleLensing) {
+  const {buildSagittarius}=await import('./sagittarius-lensing.mjs');
+  return buildSagittarius(gltf);
+ }
  if(asset.viewProfile?.volumetricGalaxy) {
   const {buildMilkyWay}=await import('./milky-way-volume.mjs');
   try {return await buildMilkyWay(gltf);}

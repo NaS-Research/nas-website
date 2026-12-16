@@ -146,6 +146,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [cameraCommand,setCameraCommand]=useState(null);
  const [fillLevel,setFillLevel]=useState(DEFAULT_FILL_LIGHT);
  const [lightingPreference,setLightingPreference]=useState(null);
+ const specializedAstronomy=organ.viewProfile?.volumetricGalaxy||organ.viewProfile?.blackHoleLensing;
  const isPlanet=organ.taxonomy?.collection==='astronomy'&&organ.taxonomy?.scale==='planetary';
  const activeLighting=lightingPreference??(isPlanet?'sunlight':'studio');
  const lightingControl=useRef(null);
@@ -168,7 +169,24 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const ids=useMemo(()=>new Set(organ.structures.map(part=>part.id)),[organ]);
  const dispatch=useCallback(event=>setSelection(state=>reduceSelection(state,event,ids)),[ids]);
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>{setReducedMotion(media.matches);if(media.matches)setAutoRotate(false);};update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
- useEffect(()=>{if(!organId)return;loader.load(organ);return()=>loader.dispose();},[loader,organ,organId]);
+ useEffect(()=>{
+  if(!organId)return;
+  if(organ.viewProfile?.blackHoleLensing){
+   // Do not ask React Three Fiber to create a renderer (or download its LUT) when WebGL2 is unavailable.
+   let supported=false;
+   try{
+    const probe=document.createElement('canvas').getContext('webgl2');
+    supported=Boolean(probe&&probe.getParameter(probe.MAX_TEXTURE_SIZE)>=2048);
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+   }catch{}
+   if(!supported){
+    setLoad({status:'graphics-unavailable',assetId:organId,message:'Interactive graphics are unavailable in this browser.'});
+    return()=>loader.dispose();
+   }
+  }
+  loader.load(organ);
+  return()=>loader.dispose();
+ },[loader,organ,organId]);
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  useEffect(()=>{
@@ -254,7 +272,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setAutoRotate(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});
  };
- const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);else if(organ.viewProfile?.volumetricGalaxy)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
+ const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);else if(specializedAstronomy)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=publicAccess
   ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
   : sortStudioModels(catalog);
@@ -281,7 +299,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  ];
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
- const loadFailed=['error','context-lost','blocked'].includes(load.status);
+ const loadFailed=['error','context-lost','blocked','graphics-unavailable'].includes(load.status);
  useEffect(()=>{
   // Let the first model finish downloading and parsing before warming closed categories.
   if(publicAccess&&(ready||loadFailed||blockedModel))setWarmLibraryThumbnails(true);
@@ -486,7 +504,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
-     {ready&&!organ.viewProfile?.volumetricGalaxy&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
+     {ready&&!specializedAstronomy&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
       event.preventDefault();
       event.currentTarget.open=false;
@@ -555,7 +573,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
      </>}
-     {!organ.viewProfile?.volumetricGalaxy&&<>
+     {!specializedAstronomy&&<>
      <button type="button" disabled={!regions.length} aria-pressed={showRegions&&regions.length>0} onClick={()=>setShowRegions(value=>!value)} aria-label="Toggle region markers"><Icon name="grid"/><span>Labels</span></button>
      <button type="button" disabled={!ready} aria-pressed={hidden} onClick={()=>{if(hidden)dispatch({type:'reset'});else{dispatch({type:'select',id:organ.id});dispatch({type:'hide'});}}}><Icon name="eye"/><span>{hidden?'Show':'Hide'}</span></button>
      </>}
@@ -580,7 +598,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
        <a href="#studio-library">Browse models</a>
       </div>
-     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={organ.viewProfile?.volumetricGalaxy?organ.thumbnailURL:undefined} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{organ.viewProfile?.volumetricGalaxy&&organ.thumbnailURL&&<img className={styles.fallbackPreview} src={organ.thumbnailURL} alt="Milky Way galaxy reconstruction"/>}<h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={specializedAstronomy?organ.thumbnailURL:undefined} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{specializedAstronomy&&organ.thumbnailURL&&<img className={styles.fallbackPreview} src={organ.thumbnailURL} alt={organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":"Milky Way galaxy reconstruction"}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>

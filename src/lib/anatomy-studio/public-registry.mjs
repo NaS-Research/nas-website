@@ -515,6 +515,26 @@ const milkyWay = Object.freeze({
  }),
 });
 
+
+const sagittarius = Object.freeze({
+ id:'sagittarius-a', label:'Sagittarius A*', thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/800d1ba15a8e9aecc575909e3212809d40e8d9a017baa895e8d04c513cfd81ff/poster.jpg',
+ sourceSHA256:'598c9041fa4e2a7c79691f9e4a6e31cbad1a5ca1d11f5626339e24cda16d4f70', bytes:17826192, byteBudget:17826192,
+ deliveryURL:'/studio/anatomy/nas/sagittarius-a-598c9041fa4e2a7c.glb', structures:Object.freeze([]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ viewProfile:Object.freeze({blackHoleLensing:true}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Milky Way']),scale:'stellar',subcollection:'Black hole'}),
+ studioInfo:Object.freeze({
+  system:'Milky Way',subtitle:'The black hole at our galaxy’s center',
+  description:'Orbit to see gravity bend the light from hot gas. From some angles, light from behind the black hole bends into view above and below its dark shadow.',
+  view:'A non-spinning light-bending simulation, not a true-color photograph. The gas colors and filaments are illustrative. The Event Horizon Telescope measured a radio emission ring about 52 microarcseconds across, not the event horizon. The nearby stars used to measure the black hole’s mass orbit on a much larger scale.',
+  sources:Object.freeze([
+   Object.freeze({label:'Event Horizon Telescope · Sagittarius A* ring diameter and variability',href:'https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-iv-variability-morphology-and'}),
+   Object.freeze({label:'ESO GRAVITY · Stellar orbits and the black hole’s mass',href:'https://www.eso.org/public/news/eso2119/'}),
+  ]),
+ }),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));
