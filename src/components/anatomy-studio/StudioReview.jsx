@@ -310,29 +310,40 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
- const shelfThumbnail=id=>{
-  const thumbnail=STUDIO_LIBRARY_THUMBNAILS[id];
-  return thumbnail&&<img className={styles.organismModelThumb} src={thumbnail} width="52" height="52" alt="" loading="lazy"/>;
+ const modelArt=(id,discovery=false)=>{
+  const preview=STUDIO_DISCOVERY_PREVIEWS[id];
+  const src=preview ? preview+'-640.webp' : STUDIO_LIBRARY_THUMBNAILS[id];
+  return <span className={styles.modelArt}>
+   {src?<img src={src}
+    srcSet={preview ? preview+'-640.webp 640w, '+preview+'.webp 1280w' : undefined}
+    sizes={discovery
+     ? '(max-width: 600px) 224px, (max-width: 1720px) 32vw, 540px'
+     : '(max-width: 600px) 46vw, (max-width: 1720px) 32vw, 540px'}
+    width="1280" height="960" alt="" loading="lazy" decoding="async"/>:<Icon name="grid" size={28}/>}
+  </span>;
  };
- const shelfModelButton=(item,illustrated=false)=><button type="button"
-  aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
-   {illustrated&&shelfThumbnail(item.id)}
-   {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
+ const modelCard=(item,discovery=false)=><button className={styles.modelCard} type="button"
+  aria-pressed={discovery?undefined:item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+  {modelArt(item.id,discovery)}
+  <strong>{studioLibraryLabel(item)}</strong>
+  {discovery&&<span className={styles.discoveryCategory}>{MODEL_COLLECTIONS[studioModelTaxonomy(item).collection]}</span>}
  </button>;
- const shelfItems=entries=><ul>{entries.map(item=><li key={item.id}>{shelfModelButton(item)}</li>)}</ul>;
- const organismItems=entries=><ul className={styles.organismModels}>
+ const shelfItems=entries=><ul className={styles.modelCards}>
+  {entries.map(item=><li key={item.id}>{modelCard(item)}</li>)}
+ </ul>;
+ const organismItems=entries=><ul className={styles.modelCards}>
   {studioOrganModelRows(entries).map(({key,label,thumbnail,models})=><li key={key}>
-   {models.length===1&&label===studioLibraryLabel(models[0])?shelfModelButton(models[0],true):
+   {models.length===1&&label===studioLibraryLabel(models[0])?modelCard(models[0]):
     <details className={styles.organModelGroup} open={activeFilterCount>0}>
      <summary className={styles.organModelSummary}>
-      {shelfThumbnail(thumbnail)}
-      {label}
-      <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
-      <Icon name="arrow" size={15}/>
+      {modelArt(thumbnail)}
+      <span className={styles.organModelLabel}>
+       <strong>{label}</strong>
+       <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
+       <Icon name="arrow" size={15}/>
+      </span>
      </summary>
-     <ul className={styles.organModelVariants}>
-      {models.map(model=><li key={model.id}>{shelfModelButton(model,true)}</li>)}
-     </ul>
+     {shelfItems(models)}
     </details>}
   </li>)}
  </ul>;
@@ -401,22 +412,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       <a href="#studio-model-catalog" aria-label="View all models"
        onClick={()=>{if(activeFilterCount)setFilters({});}}>View all <Icon name="arrow" size={14}/></a>
      </header>
-     <ul className={styles.discoveryCards}>
-      {discoveryModels.map(item=>{
-       const preview=STUDIO_DISCOVERY_PREVIEWS[item.id];
-       return <li key={item.id}>
-        <button className={styles.discoveryCard} type="button" onClick={()=>openShelfModel(item.id)}>
-         <span className={styles.discoveryArt}>
-          <img src={preview ? preview+'-640.webp' : STUDIO_LIBRARY_THUMBNAILS[item.id]}
-           srcSet={preview ? preview+'-640.webp 640w, '+preview+'.webp 1280w' : undefined}
-           sizes="(max-width: 600px) 224px, (max-width: 1720px) 32vw, 540px"
-           width="1280" height="960" alt="" loading="lazy" decoding="async"/>
-         </span>
-         <strong>{studioLibraryLabel(item)}</strong>
-         <span className={styles.discoveryCategory}>{MODEL_COLLECTIONS[studioModelTaxonomy(item).collection]}</span>
-        </button>
-       </li>;
-      })}
+     <ul className={styles.modelCards+' '+styles.discoveryCards}>
+      {discoveryModels.map(item=><li key={item.id}>{modelCard(item,true)}</li>)}
      </ul>
     </section>}
    </aside>;
