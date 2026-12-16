@@ -236,6 +236,13 @@ const entries = [
     "sha": "221f14094936f90322ebf25cf7dc1548a735c1718da13c084fc87ae0655fbbcf",
     "bytes": 3230968,
     "key": "models/jupiter/221f14094936f90322ebf25cf7dc1548a735c1718da13c084fc87ae0655fbbcf/web.glb"
+  },
+  {
+    "id": "earth",
+    "path": "/studio/anatomy/nas/earth-d1e0541535f910b1.glb",
+    "sha": "d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0",
+    "bytes": 13313152,
+    "key": "models/earth/d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;

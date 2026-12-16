@@ -5,6 +5,7 @@ import {Bounds, OrbitControls, useBounds} from '@react-three/drei';
 import {AgXToneMapping, BackSide, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-light.mjs';
+import {applyEarthLighting,earthSunPosition,loadEarthLayers} from '@/lib/anatomy-studio/earth-light.mjs';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
 import {frontOrbitWindow,clampFrontOrbit} from '@/lib/anatomy-release-preview/orbit-window.mjs';
 
@@ -14,17 +15,19 @@ export class ViewportBoundary extends Component {
  componentDidCatch(error) {this.props.onError(error.message || 'Graphics initialization failed.');}
  render() {return this.state.failed ? <p role="alert">Graphics initialization failed.</p> : this.props.children;}
 }
-function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false}) {
+function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false, earthLayers}) {
  const {gl, invalidate} = useThree();
  const index = useMemo(() => indexScene(model, structures), [model, structures]);
  const pointer = useRef(null);
  useEffect(() => {
   const saved = [];
+  const earth=lighting==='earth-sunlight'?loadEarthLayers(earthLayers,invalidate):null;
   model.traverse(node => {
    if (!node.isMesh) return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
    if (lighting === "saturn-sunlight") for (const material of [node.material].flat()) applySaturnShadow(material,node,sunlightBlend);
+   if (earth) for (const material of [node.material].flat()) applyEarthLighting(material,node,earth,sunlightBlend);
    // Keep the approved GLB and transparent membrane intact; only lift its lit pigment.
    if (lighting === "neutral-insect") for (const material of [node.material].flat()) {
     if (material.name === "Wing membrane | clear chitin, dark capillaries") material.color?.multiplyScalar(2.9);
@@ -42,10 +45,10 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
     if (material.normalMap) material.normalScale.multiplyScalar(.62);
    }
   });
-  return () => {for (const [node, materials, visible] of saved) {
+  return () => {earth?.dispose();for (const [node, materials, visible] of saved) {
    [node.material].flat().forEach(material => material.dispose()); node.material = materials; node.visible = visible;
   }};
- }, [model,preserveMaterials,highDetail,lighting,sunlightBlend,gl]);
+ }, [model,preserveMaterials,highDetail,lighting,sunlightBlend,earthLayers,gl,invalidate]);
  useEffect(() => {
   model.traverse(node => {
    if (!node.isMesh) return;
@@ -70,12 +73,13 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
  const fill=Math.min(fillLevel/60,1), brightness=1+Math.max(fillLevel-60,0)/80;
  const mix=(focused,defaultValue)=>(focused+(defaultValue-focused)*fill)*brightness;
  const jupiter=lighting==='jupiter-sunlight';
- const planet=jupiter||lighting==='saturn-sunlight'||lighting==='planet-sunlight';
+ const earth=lighting==='earth-sunlight';
+ const planet=jupiter||earth||lighting==='saturn-sunlight'||lighting==='planet-sunlight';
  const balanced=planet||lighting==='balanced', insect=lighting==='neutral-insect';
  const studioPower=insect?[mix(.22,2.7),mix(2.25,3.3),mix(.12,1.45),mix(.12,.72)]
   :balanced?[mix(.2,2.8),mix(2.25,3.6),mix(.12,3.3)]
   :[mix(.22,.65),mix(2.25,1.6),mix(.12,.5)];
- const sunPower=[(jupiter?.008:planet?.022:.065)*brightness,((planet?2.75:2.25)+fill*.55)*brightness];
+ const sunPower=[(earth?.012:jupiter?.008:planet?.022:.065)*brightness,((planet?2.75:2.25)+fill*.55)*brightness];
  useEffect(()=>{
   const target=lightingMode==='sunlight'?1:0;
   if(reducedMotion||sunlightBlend.current===target){
@@ -112,7 +116,7 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
   </>}</group>
   <group ref={sunlight}>
    <ambientLight intensity={0}/>
-   <directionalLight position={jupiter?[5.0882888,0,-3.1795156]:planet?saturnSunPosition:[-6,3,3]} intensity={0}/>
+   <directionalLight position={earth?earthSunPosition:jupiter?[5.0882888,0,-3.1795156]:planet?saturnSunPosition:[-6,3,3]} intensity={0}/>
   </group>
  </>;
 }
@@ -286,7 +290,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ModelLights lighting={lighting} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}

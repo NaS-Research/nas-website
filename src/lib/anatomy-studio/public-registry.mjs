@@ -287,6 +287,25 @@ const jupiter = Object.freeze({
   source:Object.freeze({label:'NASA Jupiter Fact Sheet · Axial tilt',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html'})}),
 });
 
+const earth = Object.freeze({
+ id:'earth', label:'Earth', sourceSHA256:'d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0', bytes:13313152, byteBudget:13313152,
+ deliveryURL:'/studio/anatomy/nas/earth-d1e0541535f910b1.glb', structures:Object.freeze([{id:'earth',label:'Earth'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'earth-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, openingDirection:Object.freeze([1.31511344,1.34970633,5.69638214]),
+  earthLayers:Object.freeze({
+   cities:Object.freeze({url:'https://d2jscton1nmbq9.cloudfront.net/models/earth/34915d8764dcf444d2764efb289df127b716bca8f5b69278fbdbf694e3166bac/city-lights.png',local:'/studio/anatomy/nas/earth-cities-34915d8764dcf444.png',sha:'34915d8764dcf444d2764efb289df127b716bca8f5b69278fbdbf694e3166bac',bytes:85844,type:'image/png'}),
+   clouds:Object.freeze({url:'https://d2jscton1nmbq9.cloudfront.net/models/earth/daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793/clouds.jpg',local:'/studio/anatomy/nas/earth-clouds-daddaad84d7a33bb.jpg',sha:'daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793',bytes:829367,type:'image/jpeg'}),
+  }),
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:'Our home planet',
+  description:'Earth’s continents, clouds, and city lights. The surface and lights draw on NASA imagery; terrain uses NOAA’s ETOPO data.',
+  view:'Earth-observation imagery with representative sunlight, not a live view',
+  source:Object.freeze({label:'NASA Earth Observatory · Blue Marble',href:'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/'})}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));
