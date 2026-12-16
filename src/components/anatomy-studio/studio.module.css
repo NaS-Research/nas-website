@@ -434,3 +434,13 @@
 }
 
 .fallbackPreview{max-width:100%;max-height:65%;object-fit:contain;border-radius:8px}
+
+/* Lead the Earth & Space shelves with their widest scale. */
+.galaxyShelf{margin-block:0.2rem 0.45rem}
+.galaxyShelf>.shelfRow{
+ min-height:72px;
+ padding-inline:0.65rem;
+ border-radius:0.65rem;
+ background:linear-gradient(90deg,#13110fee 0%,#13110fdd 50%,#13110f66 100%),url('/studio/anatomy/library-thumbnails/galaxies-shelf-v07d.webp') right 38% / min(65%, 265px) auto no-repeat,#13110f;
+}
+.galaxyShelf>.shelfRow .shelfRowName{align-items:center;font-weight:600}

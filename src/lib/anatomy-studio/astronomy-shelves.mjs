@@ -3,12 +3,12 @@ import {getChicagoDayOrdinal} from './model-of-the-day.mjs';
 import {STUDIO_DISCOVERY_PREVIEWS, STUDIO_LIBRARY_THUMBNAILS} from './studio-library-thumbnails.mjs';
 
 const shelves = [
+ ['galaxies', 'Galaxies', ['Galaxy'], ['milky-way']],
  ['stars', 'Stars', ['Star'], ['sun']],
  ['planets', 'Planets', ['Planet'], ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']],
  ['moons', 'Moons', ['Natural satellite'], ['moon','io','europa','ganymede','callisto']],
  ['dwarf-planets', 'Dwarf Planets', ['Dwarf planet'], ['ceres','pluto']],
  ['small-bodies', 'Asteroids & Comets', ['Asteroid','Comet'], ['bennu','vesta']],
- ['galaxies', 'Galaxies', ['Galaxy'], ['milky-way']],
 ];
 
 const moonParents = {

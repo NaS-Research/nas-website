@@ -345,7 +345,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   const grouped=new Set(groups.flatMap(group=>group.entries.map(item=>item.id)));
   const other=entries.filter(item=>!grouped.has(item.id));
   return <>
-   {groups.map(({id,label,entries:models,cover})=><details key={id} open={activeFilterCount>0} className={styles.shelfOrganism}>
+   {groups.map(({id,label,entries:models,cover})=><details key={id} open={activeFilterCount>0} className={styles.shelfOrganism+(id==='galaxies'?' '+styles.galaxyShelf:'')}>
     <summary className={styles.shelfRow}>
      <span className={styles.shelfRowName}>
       {cover&&shelfThumbnail(cover.id)}
