@@ -208,6 +208,13 @@ const entries = [
     "sha": "173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159",
     "bytes": 9830116,
     "key": "models/blue-dasher/173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159/web.glb"
+  },
+  {
+    "id": "blue-dasher",
+    "path": "/studio/anatomy/nas/blue-dasher-2a07bcb23a53f130.glb",
+    "sha": "2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353",
+    "bytes": 81572728,
+    "key": "models/blue-dasher/2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;

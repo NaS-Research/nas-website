@@ -231,8 +231,8 @@ const humanWristCutaway = Object.freeze({
 
 const blueDasher = Object.freeze({
  id:'blue-dasher', label:'Blue Dasher Dragonfly',
- sourceSHA256:'173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159', bytes:9830116, byteBudget:9830116,
- deliveryURL:'/studio/anatomy/nas/blue-dasher-173ecdb85d335c02.glb',
+ sourceSHA256:'2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353', bytes:81572728, byteBudget:81572728,
+ deliveryURL:'/studio/anatomy/nas/blue-dasher-2a07bcb23a53f130.glb',
  structures:Object.freeze([{id:'blue-dasher',label:'Blue Dasher Dragonfly'}]),
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
