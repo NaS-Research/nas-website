@@ -298,31 +298,36 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div className={styles.shelfToolbar}>
      {modelFilters}
-     <div className={styles.shelfIndex} role="group" aria-label="Model categories">
-      {shelfCategories.map(([id, label]) => <button
-       key={id}
-       type="button"
-       aria-pressed={filters.collection === id}
-       onClick={() => setFilters(current => ({
-        ...current,
-        collection: current.collection === id ? '' : id,
-       }))}
-      >{label}</button>)}
-     </div>
      <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
       onClick={() => setFilters({})}>Clear filters</button>
     </div>:modelFilters}
-    {publicAccess?<div className={styles.shelfGroups}>
-     {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
-      <h3 id={'studio-shelf-'+id}>{label}</h3><p className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</p>
-      {id==='organisms'?studioOrganisms(entries).map(({id:taxon,scientificName,commonName})=><div key={taxon} className={styles.shelfOrganism}>
-       <h4>{scientificName?<em>{scientificName}</em>:commonName}
-        {scientificName&&commonName&&<span>{commonName}</span>}</h4>
-       {shelfItems(entries.filter(item=>studioModelTaxonomy(item).taxon===taxon))}
-      </div>):shelfItems(entries)}
-      {id==='organisms'&&entries.some(item=>!studioModelTaxonomy(item).taxon)&&
-       shelfItems(entries.filter(item=>!studioModelTaxonomy(item).taxon))}
-     </section>)}
+    {publicAccess?<div className={styles.shelfGroups} key={JSON.stringify(filters)}>
+     {shelves.map(({id,label,entries})=><details key={id} open={activeFilterCount>0} className={styles.shelfSubject}>
+      <summary className={styles.shelfRow}>
+       <span className={styles.shelfRowName}>{label}</span>
+       <span className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</span>
+       <Icon name="arrow" size={16}/>
+      </summary>
+      <div className={styles.shelfContents}>
+       {id==='organisms'?<>
+        {studioOrganisms(entries).map(({id:taxon,scientificName,commonName})=>{
+         const models=entries.filter(item=>studioModelTaxonomy(item).taxon===taxon);
+         return <details key={taxon} open={activeFilterCount>0} className={styles.shelfOrganism}>
+          <summary className={styles.shelfRow}>
+           <span className={styles.shelfRowName}>{scientificName?<em>{scientificName}</em>:commonName}
+            {scientificName&&commonName&&<span className={styles.shelfCommonName}>{commonName}</span>}
+           </span>
+           <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
+           <Icon name="arrow" size={16}/>
+          </summary>
+          <div className={styles.shelfContents}>{shelfItems(models)}</div>
+         </details>;
+        })}
+        {entries.some(item=>!studioModelTaxonomy(item).taxon)&&
+         shelfItems(entries.filter(item=>!studioModelTaxonomy(item).taxon))}
+       </>:shelfItems(entries)}
+      </div>
+     </details>)}
      {!visibleModels.length&&<p role="status" className={styles.empty}>No models match. Try a different filter.</p>}
     </div>:<nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
      {SORTED_MODEL_COLLECTIONS.map(([id,label])=>{

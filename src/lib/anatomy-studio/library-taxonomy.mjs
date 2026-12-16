@@ -2,7 +2,7 @@ export const MODEL_COLLECTIONS = Object.freeze({
  organisms:'Organisms',
  'cells-tissues':'Cells & Tissues',
  medications:'Medicines & Devices',
- molecules:'Molecules',
+ molecules:'Molecules & Complexes',
  astronomy:'Earth & Space',
  viruses:'Viruses',
  'lab-tools':'Lab & Research Tools',

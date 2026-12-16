@@ -59,7 +59,7 @@ test('Biological group, scale, and collection remain independent',()=>{
 test('Studio library catalogs subjects and organisms alphabetically and searches both names',()=>{
  const visibleCollections=new Set(PUBLIC_STUDIO_MODELS.map(model=>studioModelTaxonomy(model).collection));
  assert.deepEqual(SORTED_MODEL_COLLECTIONS.filter(([id])=>visibleCollections.has(id)).map(([,label])=>label),
-  ['Cells & Tissues','Earth & Space','Medicines & Devices','Molecules','Organisms']);
+  ['Cells & Tissues','Earth & Space','Medicines & Devices','Molecules & Complexes','Organisms']);
  const organisms=filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'organisms'});
  assert.deepEqual(studioOrganisms(organisms).map(({id})=>id),['Homo sapiens','Octopus','Pachydiplax longipennis']);
  for(const query of ['homo sapiens heart','human heart']){
