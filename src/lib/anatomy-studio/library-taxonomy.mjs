@@ -112,8 +112,7 @@ export function studioOrganModelRows(models) {
  }
  return [...rows.values()].sort((a,b)=>a.label.localeCompare(b.label,'en')).map(row=>({
   ...row,
-  models:row.models.sort((a,b)=>Number(b.id===row.thumbnail)-Number(a.id===row.thumbnail) ||
-   studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en')),
+  models:row.models.sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en')),
  }));
 }
 

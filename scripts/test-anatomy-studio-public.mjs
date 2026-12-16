@@ -78,7 +78,7 @@ test('Studio nests related organ models behind a single expandable row',()=>{
  const rows=studioOrganModelRows(human);
  const ids=label=>rows.find(row=>row.label===label).models.map(model=>model.id);
  assert.deepEqual(ids('Heart'),['heart','internal-heart-cutaway']);
- assert.deepEqual(ids('Lungs'),['lungs','bronchial-tree']);
+ assert.deepEqual(ids('Lungs'),['bronchial-tree','lungs']);
  assert.deepEqual(ids('Tongue'),['whole-tongue']);
  assert.deepEqual(ids('Wrist'),['human-wrist-cutaway']);
  assert.deepEqual(ids('Brain'),['brain']);
