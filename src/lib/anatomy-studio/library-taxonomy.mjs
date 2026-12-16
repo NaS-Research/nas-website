@@ -87,6 +87,7 @@ const organGroups = {
  heart:{label:'Heart',thumbnail:'heart'},
  lungs:{label:'Lungs',thumbnail:'lungs'},
  tongue:{label:'Tongue',thumbnail:'whole-tongue'},
+ wrist:{label:'Wrist',thumbnail:'human-wrist-cutaway'},
 };
 
 const organGroupByModel = new Map([
@@ -96,6 +97,7 @@ const organGroupByModel = new Map([
  ['lungs','lungs'],
  ['bronchial-tree','lungs'],
  ['whole-tongue','tongue'],
+ ['human-wrist-cutaway','wrist'],
 ]);
 
 export function studioOrganModelRows(models) {

@@ -80,6 +80,7 @@ test('Studio nests related organ models behind a single expandable row',()=>{
  assert.deepEqual(ids('Heart'),['heart','internal-heart-cutaway']);
  assert.deepEqual(ids('Lungs'),['lungs','bronchial-tree']);
  assert.deepEqual(ids('Tongue'),['whole-tongue']);
+ assert.deepEqual(ids('Wrist'),['human-wrist-cutaway']);
  assert.deepEqual(ids('Brain'),['brain']);
  assert.equal(rows.flatMap(row=>row.models).length,human.length);
  assert.deepEqual(filterStudioModels(human,{query:'lungs bronchial'}).map(({id})=>id),['bronchial-tree']);
