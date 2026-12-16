@@ -24,8 +24,12 @@ export default function MilkyWayViewport({model,command,autoRotate,heldRotation,
  useLayoutEffect(()=>{
   reset();
   const buffer=gl.getDrawingBufferSize(new Vector2());
+  // On narrow viewports more subpixel stars share each pixel; preserve the arm colors instead of blowing out.
+  const pointEnergy=Math.max(.26,Math.min(1,(Math.min(buffer.x,1.55*buffer.y)/850)**1.35));
   model.traverse(node=>{
-   if(node.isPoints)node.material.uniforms.focalPixels.value=buffer.y/fieldScale;
+   if(!node.isPoints)return;
+   node.material.uniforms.focalPixels.value=buffer.y/fieldScale;
+   node.material.uniforms.pointEnergy.value=pointEnergy;
   });
   invalidate();
  },[model,size.width,size.height,fit,gl,invalidate,direction,fieldScale]);

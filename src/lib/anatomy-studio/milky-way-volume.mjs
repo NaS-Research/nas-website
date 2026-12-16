@@ -74,7 +74,7 @@ export async function buildMilkyWay(gltf) {
   const old = point.material;
   point.material=new ShaderMaterial({glslVersion:GLSL3,vertexShader:stellarVertex,fragmentShader:stellarFragment(declaration),
     transparent:true,depthTest:false,depthWrite:false,blending:AdditiveBlending,toneMapped:false,
-    uniforms:{...uniforms,focalPixels:{value:1},tint:{value:new Color(...linearColor)},weight:{value:Math.min(.27,.084*strength)}}});
+    uniforms:{...uniforms,focalPixels:{value:1},pointEnergy:{value:1},tint:{value:new Color(...linearColor)},weight:{value:Math.min(.27,.084*strength)}}});
   point.renderOrder=1; old.dispose();
  }
  return root;
@@ -96,7 +96,7 @@ in vec3 starPosition;
 layout(location=0) out vec4 starColor;
 ${volumeDeclaration}
 uniform vec3 tint;
-uniform float weight;
+uniform float weight, pointEnergy;
 
 void main() {
  vec2 p=gl_PointCoord*2.-1.;
@@ -112,6 +112,6 @@ void main() {
  for(int i=0;i<12;i++){
   optical+=coefficients(cameraPosition+ray*(interval.x+(float(i)+.5)*ds)).a*ds;
  }
- starColor=vec4(pow(tint,vec3(1./2.2)),weight*fall*exp(-2.1*r-optical));
+ starColor=vec4(pow(tint,vec3(1./2.2)),weight*pointEnergy*fall*exp(-2.1*r-optical));
 
 }`;
