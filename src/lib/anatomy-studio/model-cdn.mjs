@@ -273,6 +273,13 @@ const entries = [
     "key": "models/mercury/01b1d3477320ad712429979197838d30cab0e992bb873bf81bae7cc7633c13fe/web.glb"
   },
   {
+    "id": "venus",
+    "path": "/studio/anatomy/nas/venus-f4f3b38e11b9b73e.glb",
+    "sha": "f4f3b38e11b9b73e2a876dd68ca244ff36c14e056e3912c73276793afe74d816",
+    "bytes": 2810988,
+    "key": "models/venus/f4f3b38e11b9b73e2a876dd68ca244ff36c14e056e3912c73276793afe74d816/web.glb"
+  },
+  {
     "id": "vesta",
     "path": "/studio/anatomy/nas/vesta-a625041c617bab58.glb",
     "sha": "a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3",

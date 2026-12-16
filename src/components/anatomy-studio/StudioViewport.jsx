@@ -226,7 +226,13 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
  const subject = useRef(null);
  const sunlightBlend=useRef(lightingMode==='sunlight'?1:0);
- useFrame((_,delta)=>{if(astronomy&&autoRotate&&!reducedMotion&&!heldRotation&&subject.current) subject.current.rotation.y+=.0628*Math.min(delta,.05);});
+ const spinAxis=useMemo(()=>orbitOptions.spinAxis ? new Vector3(...orbitOptions.spinAxis).normalize() : null,[orbitOptions.spinAxis]);
+ useFrame((_,delta)=>{
+  if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
+  const step=.0628*Math.min(delta,.05);
+  if(spinAxis) subject.current.rotateOnAxis(spinAxis,step*(orbitOptions.spinDirection??1));
+  else subject.current.rotation.y+=step;
+ });
  const rotating = heldRotation && !reducedMotion;
  const heldOffset = useMemo(() => new Vector3(), []);
  const heldOrbit = useMemo(() => new Spherical(), []);
@@ -263,7 +269,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   const orbit = controls.current; if (!orbit || !command) return;
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
   if (command.type==='reset') {
-   if(subject.current){subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
+   if(subject.current){if(spinAxis)subject.current.quaternion.identity();else subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
    if(frontWindow) resetFront();
    else {
     // Cancel residual OrbitControls damping before restoring the opening pose.

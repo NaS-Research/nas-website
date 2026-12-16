@@ -250,7 +250,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setAutoRotate(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});
  };
- const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
+ const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=publicAccess
   ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
   : sortStudioModels(catalog);

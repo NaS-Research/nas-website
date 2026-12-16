@@ -374,6 +374,23 @@ const mercury = Object.freeze({
   ])}),
 });
 
+const venus = Object.freeze({
+ id:'venus', label:'Venus', sourceSHA256:'f4f3b38e11b9b73e2a876dd68ca244ff36c14e056e3912c73276793afe74d816', bytes:2810988, byteBudget:2810988,
+ deliveryURL:'/studio/anatomy/nas/venus-f4f3b38e11b9b73e.glb', structures:Object.freeze([{id:'venus',label:'Venus'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, openingDirection:Object.freeze([0,.25,6]), naturalSunPosition:Object.freeze([-5,2.2,2.4]),
+  // The GLB already carries the 2.64° visible tilt. -axis is the physical spin pole (177.36°).
+  spinAxis:Object.freeze([Math.sin(2.64*Math.PI/180),Math.cos(2.64*Math.PI/180),0]),spinDirection:-1,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:'Cloud-covered rocky planet',
+  description:'Venus is wrapped in clouds of sulfuric acid above a dense carbon dioxide atmosphere. Its 177.36° axial tilt corresponds to a nearly upright appearance and a backward spin.',
+  view:'Visible-light cloud tops. Not a measured surface map. Rotation shown sped up.',
+  source:Object.freeze({label:'NASA Venus Fact Sheet · Axial tilt and rotation',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html'})}),
+});
+
 const vesta = Object.freeze({
  id:'vesta', label:'Vesta', sourceSHA256:'a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3', bytes:5898632, byteBudget:5898632,
  deliveryURL:'/studio/anatomy/nas/vesta-a625041c617bab58.glb', structures:Object.freeze([{id:'vesta',label:'Vesta'}]),
@@ -391,5 +408,5 @@ const vesta = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, bennu, ceres, mercury, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, bennu, ceres, mercury, venus, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

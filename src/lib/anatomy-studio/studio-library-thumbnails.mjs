@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'venus': '/studio/anatomy/library-thumbnails/venus-83c6417d8e2ea5c8.webp',
   'vesta': '/studio/anatomy/library-thumbnails/vesta-c70060dab1c114da.webp',
   'bennu': '/studio/anatomy/library-thumbnails/bennu-b8676e04d7d393b4.webp',
   'ceres': '/studio/anatomy/library-thumbnails/ceres-f1f9132cca0cf1c3.webp',
