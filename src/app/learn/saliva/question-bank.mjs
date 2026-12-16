@@ -1,5 +1,5 @@
-function buildBank(prefix, groups) {
-  let sequence = 0;
+function buildBank(prefix, groups, start = 0) {
+  let sequence = start;
   return groups.flatMap(({rationale, items}) => items.map(([question, correct, ...choices]) => {
     const answer = sequence % (choices.length + 1);
     choices.splice(answer, 0, correct);
@@ -100,67 +100,104 @@ export const glandQuestions = buildBank("gland", [
   },
 ]);
 
-export const secretionQuestions = buildBank("transport", [
-  {
-    rationale: "An acinus is a cluster of secretory cells around a lumen, which connects to a duct.",
-    items: [
-      ["Which structure makes primary saliva?","Acinus","Duct outlet","Tongue"],
-      ["What is the lumen of an acinus?","The central space that receives secreted fluid","The nerve supplying the gland","The outer surface of a tooth"],
-      ["What surrounds the acinar lumen?","Secretory cells","Molar enamel","The whole parotid duct"],
-      ["Where does fluid go immediately after leaving the acinus?","Into the connected duct","Directly into a nerve","Straight into the stomach"],
-      ["In the hallway analogy, what is the open space into which the cells secrete?","The lumen","A capillary wall","The outer surface of the gland"],
-      ["Which direction is secretion into the acinar lumen?","From cells and surrounding fluid toward the central space","From the mouth back into the gland","From the duct into the nerve"],
-      ["What structural feature makes a path for primary saliva to leave the acinus?","Its lumen is continuous with a duct","A tooth root opens into every acinus","The brain’s nerve is a hollow tube for saliva"],
-      ["Which part of the cutaway represents a group of cells rather than a single pipe?","The acinus","The duct opening","The duct lumen"],
-      ["What is the main distinction between secretory acinar cells and duct cells in the film?","Acinar cells make the fluid; duct cells change its composition","Duct cells make the nerve signal; acinar cells digest starch","Both only provide passive tubing"],
-      ["A learner sees the word lumen in both the acinus and the duct. What does it mean in either place?","The inside space containing the fluid","The cells lining the wall","The nerve sending the signal"],
-    ],
-  },
-  {
-    rationale: "Acetylcholine raises calcium inside acinar cells, and that calcium signal opens chloride channels facing the lumen.",
-    items: [
-      ["What stimulates acinar cells in the parasympathetic pathway?","Acetylcholine","Amylase","Starch"],
-      ["Where does calcium rise after acetylcholine acts?","Inside acinar cells","In the cracker","At the upper molar"],
-      ["Which channels open in response to the calcium signal?","Chloride channels facing the lumen","Starch channels facing the mouth","Bicarbonate channels in a tooth"],
-      ["What is the direction of causation between calcium and channel opening here?","A rise in calcium helps open chloride channels","Opening a tooth duct causes calcium to rise in food","Chloride channels release acetylcholine from the tongue"],
-      ["Which sequence shows the start of acinar secretion?","Acetylcholine → rise in calcium → chloride channels open","Water enters → starch is digested → acetylcholine is released","Bicarbonate enters → chloride channels close → calcium falls"],
-      ["If the calcium signal failed to rise, which next step would be directly impaired?","Opening the calcium-sensitive chloride channels","Chewing the cracker","Amylase acting on starch already in the mouth"],
-      ["Which signal begins outside the acinar cell and is followed by a change inside it?","Acetylcholine released by nerves","Starch entering the mouth","Saliva passing the molar"],
-      ["Where do the opened chloride channels face?","The acinar lumen","The inside of a blood vessel","The outside of the cheek"],
-      ["What happens directly after acetylcholine acts on an acinar cell in this explanation?","Calcium rises inside the cell","The duct removes every sodium ion","Amylase leaves the mouth"],
-      ["Which pairing distinguishes messenger and transport component?","Calcium signals inside the cell; chloride channels allow chloride passage","Chloride channels produce acetylcholine; calcium digests starch","Calcium is the final fluid; chloride channels carry saliva to the cheek"],
-    ],
-  },
-  {
-    rationale: "Chloride enters the lumen. Sodium follows the electrical gradient mainly between cells, and water follows by osmosis.",
-    items: [
-      ["Which ion first moves into the lumen through the channel shown in the film?","Chloride","Bicarbonate from the duct","Potassium from the mouth"],
-      ["What draws sodium toward the acinar lumen in the described pathway?","The electrical gradient","Amylase digesting starch","Chewing pressure on the teeth"],
-      ["How does water enter the acinar lumen?","By osmosis","By electrical conduction of water ions","By amylase breaking water apart"],
-      ["Which sequence is the expected movement into primary saliva?","Chloride, followed by sodium and water","Water, followed by starch and calcium only","Bicarbonate, followed by acid and amylase only"],
-      ["In what direction does water follow during acinar secretion?","Into the lumen","Out of the mouth into the gland","From the duct into a nerve"],
-      ["How can moving an ion lead to movement of water?","Solute movement sets up an osmotic gradient","The ion becomes a water molecule","The ion mechanically pushes water through the jaw"],
-      ["What happens to the water gradient if fewer solutes enter the acinar lumen, all else equal?","The pull for water into the lumen can weaken","The pull necessarily gets stronger","Nothing can affect osmosis"],
-      ["Which route does sodium mainly take at this stage?","Between acinar cells toward the lumen","Inside the same chloride channel","Along the nerve to the brain"],
-      ["What best distinguishes the sodium and water movements?","Sodium follows an electrical gradient and water follows an osmotic gradient","Both move through chloride channels","Water responds to a nerve impulse inside the duct"],
-      ["What makes the acinus an actual secretory stage rather than just a conduit?","Its cells establish gradients that move solute and water into the lumen","Its duct opening carries fluid across the cheek","Its lining prevents every molecule from moving"],
-    ],
-  },
-  {
-    rationale: "Primary saliva is the fluid made by the acinus and is roughly as concentrated as plasma before ductal modification.",
-    items: [
-      ["Which sample would you call primary saliva?","Fluid collected from the acinus before duct modification","Fluid on the cracker after chewing","Blood plasma near the gland"],
-      ["How concentrated is primary saliva relative to blood plasma in the two-stage model?","Roughly as concentrated","Usually much more dilute already","It contains water with no dissolved substances"],
-      ["Which sample lets you observe production before the duct edits it?","At the acinar lumen or entrance to the duct","At the cheek opening after final delivery","On the surface of a chewed cracker"],
-      ["Why is the word primary used for the acinar fluid?","It is the first fluid in the two-stage process","It is the only fluid made in the gland","It has already been diluted by every duct"],
-      ["What must happen before primary saliva can be sampled?","Acinar cells move ions and water into the lumen","Duct cells have already removed sodium and chloride","The fluid must leave the mouth"],
-      ["What next structure changes the concentration of primary saliva?","The duct","The nerve","The upper molar"],
-      ["Which statement distinguishes primary and final saliva?","Primary saliva precedes duct modification; final saliva reaches the mouth","Primary saliva is made by the mouth after final saliva is swallowed","Both terms refer to plasma outside the gland"],
-      ["Why can an acinar sample contain sodium and chloride?","Both enter the lumen as primary saliva forms","Neither moves until the fluid reaches a tooth","Amylase produces both in the duct"],
-      ["What would an initially watery yet solute-containing fluid in the acinar lumen represent?","Primary saliva","Acetylcholine","A cheek outlet"],
-      ["What is a useful starting comparison when following the fluid?","Compare primary saliva with plasma before inspecting the final saliva","Assume the fluid in the mouth is pure water","Compare tooth size with gland size"],
-    ],
-  },
+export const secretionQuestions = [
+  ...buildBank("transport", [
+    {
+      rationale: "An acinus is a cluster of secretory cells around a lumen, which connects to a duct.",
+      items: [
+        ["Which structure makes primary saliva?","Acinus","Duct outlet","Tongue"],
+        ["What is the lumen of an acinus?","The central space that receives secreted fluid","The nerve supplying the gland","The outer surface of a tooth"],
+        ["What surrounds the acinar lumen?","Secretory cells","Molar enamel","The whole parotid duct"],
+        ["Where does fluid go immediately after leaving the acinus?","Into the connected duct","Directly into a nerve","Straight into the stomach"],
+        ["In the hallway analogy, what is the open space into which the cells secrete?","The lumen","A capillary wall","The outer surface of the gland"],
+        ["Which direction is secretion into the acinar lumen?","From cells and surrounding fluid toward the central space","From the mouth back into the gland","From the duct into the nerve"],
+        ["What structural feature makes a path for primary saliva to leave the acinus?","Its lumen is continuous with a duct","A tooth root opens into every acinus","The brain’s nerve is a hollow tube for saliva"],
+        ["Which part of the cutaway represents a group of cells rather than a single pipe?","The acinus","The duct opening","The duct lumen"],
+        ["What is the main distinction between secretory acinar cells and duct cells in the film?","Acinar cells make the fluid; duct cells change its composition","Duct cells make the nerve signal; acinar cells digest starch","Both only provide passive tubing"],
+        ["A learner sees the word lumen in both the acinus and the duct. What does it mean in either place?","The inside space containing the fluid","The cells lining the wall","The nerve sending the signal"],
+      ],
+    },
+    {
+      rationale: "Acetylcholine raises calcium inside acinar cells, and that calcium signal opens chloride channels facing the lumen.",
+      items: [
+        ["What stimulates acinar cells in the parasympathetic pathway?","Acetylcholine","Amylase","Starch"],
+        ["Where does calcium rise after acetylcholine acts?","Inside acinar cells","In the cracker","At the upper molar"],
+        ["Which channels open in response to the calcium signal?","Chloride channels facing the lumen","Starch channels facing the mouth","Bicarbonate channels in a tooth"],
+        ["What is the direction of causation between calcium and channel opening here?","A rise in calcium helps open chloride channels","Opening a tooth duct causes calcium to rise in food","Chloride channels release acetylcholine from the tongue"],
+        ["Which sequence shows the start of acinar secretion?","Acetylcholine → rise in calcium → chloride channels open","Water enters → starch is digested → acetylcholine is released","Bicarbonate enters → chloride channels close → calcium falls"],
+        ["If the calcium signal failed to rise, which next step would be directly impaired?","Opening the calcium-sensitive chloride channels","Chewing the cracker","Amylase acting on starch already in the mouth"],
+        ["Which signal begins outside the acinar cell and is followed by a change inside it?","Acetylcholine released by nerves","Starch entering the mouth","Saliva passing the molar"],
+        ["Where do the opened chloride channels face?","The acinar lumen","The inside of a blood vessel","The outside of the cheek"],
+        ["What happens directly after acetylcholine acts on an acinar cell in this explanation?","Calcium rises inside the cell","The duct removes every sodium ion","Amylase leaves the mouth"],
+        ["Which pairing distinguishes messenger and transport component?","Calcium signals inside the cell; chloride channels allow chloride passage","Chloride channels produce acetylcholine; calcium digests starch","Calcium is the final fluid; chloride channels carry saliva to the cheek"],
+      ],
+    },
+    {
+      rationale: "Chloride enters the lumen. Sodium follows the electrical gradient mainly between cells, and water follows by osmosis.",
+      items: [
+        ["Which ion first moves into the lumen through the channel shown in the film?","Chloride","Bicarbonate from the duct","Potassium from the mouth"],
+        ["What draws sodium toward the acinar lumen in the described pathway?","The electrical gradient","Amylase digesting starch","Chewing pressure on the teeth"],
+        ["How does water enter the acinar lumen?","By osmosis","By electrical conduction of water ions","By amylase breaking water apart"],
+        ["Which sequence is the expected movement into primary saliva?","Chloride, followed by sodium and water","Water, followed by starch and calcium only","Bicarbonate, followed by acid and amylase only"],
+        ["In what direction does water follow during acinar secretion?","Into the lumen","Out of the mouth into the gland","From the duct into a nerve"],
+        ["How can moving an ion lead to movement of water?","Solute movement sets up an osmotic gradient","The ion becomes a water molecule","The ion mechanically pushes water through the jaw"],
+        ["What happens to the water gradient if fewer solutes enter the acinar lumen, all else equal?","The pull for water into the lumen can weaken","The pull necessarily gets stronger","Nothing can affect osmosis"],
+        ["Which route does sodium mainly take at this stage?","Between acinar cells toward the lumen","Inside the same chloride channel","Along the nerve to the brain"],
+        ["What best distinguishes the sodium and water movements?","Sodium follows an electrical gradient and water follows an osmotic gradient","Both move through chloride channels","Water responds to a nerve impulse inside the duct"],
+        ["What makes the acinus an actual secretory stage rather than just a conduit?","Its cells establish gradients that move solute and water into the lumen","Its duct opening carries fluid across the cheek","Its lining prevents every molecule from moving"],
+      ],
+    },
+    {
+      rationale: "Primary saliva is the fluid made by the acinus and is roughly as concentrated as plasma before ductal modification.",
+      items: [
+        ["Which sample would you call primary saliva?","Fluid collected from the acinus before duct modification","Fluid on the cracker after chewing","Blood plasma near the gland"],
+        ["How concentrated is primary saliva relative to blood plasma in the two-stage model?","Roughly as concentrated","Usually much more dilute already","It contains water with no dissolved substances"],
+        ["Which sample lets you observe production before the duct edits it?","At the acinar lumen or entrance to the duct","At the cheek opening after final delivery","On the surface of a chewed cracker"],
+        ["Why is the word primary used for the acinar fluid?","It is the first fluid in the two-stage process","It is the only fluid made in the gland","It has already been diluted by every duct"],
+        ["What must happen before primary saliva can be sampled?","Acinar cells move ions and water into the lumen","Duct cells have already removed sodium and chloride","The fluid must leave the mouth"],
+        ["What next structure changes the concentration of primary saliva?","The duct","The nerve","The upper molar"],
+        ["Which statement distinguishes primary and final saliva?","Primary saliva precedes duct modification; final saliva reaches the mouth","Primary saliva is made by the mouth after final saliva is swallowed","Both terms refer to plasma outside the gland"],
+        ["Why can an acinar sample contain sodium and chloride?","Both enter the lumen as primary saliva forms","Neither moves until the fluid reaches a tooth","Amylase produces both in the duct"],
+        ["What would an initially watery yet solute-containing fluid in the acinar lumen represent?","Primary saliva","Acetylcholine","A cheek outlet"],
+        ["What is a useful starting comparison when following the fluid?","Compare primary saliva with plasma before inspecting the final saliva","Assume the fluid in the mouth is pure water","Compare tooth size with gland size"],
+      ],
+    },
+  ]),
+  ...buildBank("acinar", [
+    {
+      rationale: "Acinar secretion depends on ions moving into the lumen before water follows osmotically.",
+      items: [
+        ["Which fluid first receives the chloride moved through an acinar channel?","Fluid in the acinar lumen","The final fluid on the cracker","Blood already leaving the mouth"],
+        ["Why does the lumen become a destination for water?","Solute entry creates a gradient for osmosis","It is filled with enzymes that make water","The duct first pumps out all the water"],
+        ["Which signal is upstream of chloride movement?","A rise in acinar-cell calcium","A completed bolus","A fall in plasma volume from swallowing"],
+        ["Which step requires an opening in the membrane of an acinar cell?","Chloride passing through a channel","Sodium moving mainly between adjacent cells","Lina looking at the lemon"],
+        ["Which part of the activity corresponds to changing an electrical gradient?","Sodium following chloride into the lumen","Saliva exiting through an oral opening","The tongue shaping food"],
+        ["Which pair enters the lumen before the water movement emphasized in the diagram?","Chloride and sodium","Starch and bicarbonate from the mouth","Amylase and acetylcholine from the nerve"],
+        ["If acinar chloride channels open, what is the immediate effect they permit?","Chloride crosses into the lumen","Starch crosses into a nerve","The duct directly pumps water into the mouth"],
+        ["If the solute difference across the acinar lining increases, what is the relevant process for water?","Osmosis","Starch digestion","Nerve impulse transmission"],
+        ["Which term best describes the initial movement of chloride into the acinar lumen?","Secretion into the lumen","Reabsorption from the duct","Digestion of starch"],
+        ["Which direction is sodium’s movement during primary saliva formation?","Toward the acinar lumen","From final saliva into duct cells","From the mouth into the brain"],
+      ],
+    },
+    {
+      rationale: "The acinus produces the first fluid. It carries water and solutes before the duct changes the mix.",
+      items: [
+        ["Which initial input is a message, rather than material making up the fluid?","Acetylcholine from a nerve","Water crossing the lining","Sodium entering the lumen"],
+        ["Which event follows water entering the lumen?","Primary saliva passes onward into a duct","The lemon first sends a visual cue to the brain","Calcium necessarily leaves all acinar cells at once"],
+        ["What can the terms secretory cells and lumen tell you together?","Cells release components into an adjoining open space","The lumen is made of nerve fibers releasing light","The cells fill the entire duct with no open path"],
+        ["Which two spaces do learners need to distinguish during the first stage?","Inside an acinar cell and inside the acinar lumen","The stomach and the tongue’s surface only","The esophagus and the oral cavity only"],
+        ["Which observation would indicate the acinus is producing fluid?","Liquid gathers in its central lumen and passes into a duct","An enzyme is missing from an untouched cracker","Water evaporates off the lemon"],
+        ["What should exist before the fluid reaches the duct’s ion-transport machinery?","A stream of primary saliva from the acinus","A fully swallowed bolus","Final saliva already mixed with lemon juice"],
+        ["Which explanation describes how a nerve signal can change the amount of fluid?","Stimulated acinar cells change ion movement and water follows","The nerve turns into a tube that pours out water","Chewing pressure alone moves water through the jawbone"],
+        ["Why is the word cluster useful in describing an acinus?","Several secretory cells surround a shared lumen","All acini are single long ducts","The lumen contains several entire glands"],
+        ["Which event completes the first stage in this lesson?","Primary fluid forms in the lumen","Duct cells add bicarbonate to final saliva","Bicarbonate buffers acid on the tongue"],
+        ["What is the acinus’s role in a sentence?","It uses ion movement and osmosis to make the primary fluid","It removes sodium and chloride from final saliva in the mouth","It acts as the nerve that senses the lemon"],
+      ],
+    },
+  ]),
+];
+
+export const ductQuestions = buildBank("transport", [
   {
     rationale: "Duct cells reabsorb sodium and chloride, add bicarbonate, and allow relatively little water to cross.",
     items: [
@@ -191,7 +228,67 @@ export const secretionQuestions = buildBank("transport", [
       ["Which explanation keeps both stages in the right order?","Acini make primary saliva; ducts change ions while little water crosses","Ducts make primary saliva; acini remove all water","The mouth makes the fluid and pushes it backward into ducts"],
     ],
   },
-]);
+  {
+    rationale: "A duct modifies a liquid already made by acinar cells. Its boundary separates fluid in the lumen from the surrounding tissue.",
+    items: [
+      ["What enters the duct immediately upstream of the editing step?","Primary saliva","Air from the mouth","Acetylcholine from a nerve"],
+      ["Which location provides a useful baseline to check what the duct changes?","The duct inlet before substantial modification","The mouth after food and saliva have mixed","The tongue before eating"],
+      ["Which location provides a useful sample of the outcome of duct modification?","The duct outlet before mixing with food","The bloodstream upstream of the gland only","An acinus before it secretes anything"],
+      ["In the duct diagram, what separates the flowing saliva from the tissue outside?","A lining made of duct cells","A layer of enamel","A sheath of starch"],
+      ["What do you need to know to decide if the duct changes composition?","What goes in and what comes out","Only how far the gland sits from the ear","Only which food Lina sees"],
+      ["What is a concise description of the duct’s role before the mouth?","It delivers saliva while changing which ions remain dissolved in it","It converts taste sensations to nerve messages before making the first fluid","It buffers the acid in the lemon before Lina sees it"],
+      ["A fluid has already been secreted, but sodium concentration falls as it moves on. Which stage is responsible in the model?","Duct modification","Initial nerve release","Chewing and bolus formation"],
+      ["Which portion of the pathway follows acinar secretion and precedes oral buffering?","Duct transport and delivery","The visual stimulus alone","Bolus swallowing after the meal"],
+      ["Why is the flow diagram drawn from acinus to duct?","It follows the direction that primary fluid takes","Nerves can only run in that direction","Saliva is produced first on the tongue"],
+      ["Which option distinguishes the two cell types?","Acinar cells secrete primary liquid and duct cells alter its ions","Duct cells secrete the first fluid and acini merely carry it","Both are parts of a nerve ending"],
+    ],
+  },
+  {
+    rationale: "Reabsorption removes sodium and chloride from the duct’s fluid. Bicarbonate secretion adds a different ion to that fluid.",
+    items: [
+      ["Which process moves chloride in the opposite direction to acinar secretion?","Ductal chloride reabsorption","Water following salt into the acinus","Primary fluid passing downstream"],
+      ["How does sodium movement in the duct differ from movement in the acinus?","Sodium is taken out of the duct fluid rather than moving into the first lumen","Sodium travels to the lumen in both stages only","Sodium is only involved after the fluid leaves the mouth"],
+      ["Which of these observations would indicate ion reabsorption in the duct?","Sodium moves from fluid into the tissue across the wall","Bicarbonate moves from duct cells into the fluid","Water moves into the acinar lumen"],
+      ["What would adding bicarbonate change first in the simplified comparison?","The mix of ions dissolved in the saliva","The number of major glands","The amount of starch in a cracker already on the counter"],
+      ["Which process helps account for bicarbonate appearing in the final fluid?","Secretion by duct cells","Calcium release from the nerve directly into the mouth","Water moving between acinar cells"],
+      ["If duct cells take up a sodium ion from saliva, where was that ion immediately before uptake?","In the duct lumen","In a tooth","Inside a neuron"],
+      ["What do the terms reabsorption and secretion tell you about an ion?","Which direction it moves relative to the fluid","Its required color in every illustration","The exact speed it travels without measurement"],
+      ["Why does the duct both adapt the saliva and allow it to keep moving?","Ions cross the duct wall while fluid continues along its lumen","Ion transport stops the fluid from flowing anywhere","The cells cannot exchange ions until after the fluid exits"],
+      ["Which ductal movement supports a job at the destination of the fluid?","Bicarbonate enters saliva and later helps buffer acids","Sodium moves into the mouth before it leaves the gland in every case","Chloride becomes the starch-digesting enzyme"],
+      ["What feature of the editing-station analogy has a physical counterpart?","Specific ions are taken out of, or added to, the stream","Duct cells decide which words to delete","All contents disappear and new water replaces them"],
+    ],
+  },
+  {
+    rationale: "Concentration depends on the amount of solute per volume. Removing solute while retaining water lowers concentration.",
+    items: [
+      ["Two samples contain equal water but different amounts of salt. Which is more dilute?","The sample with less salt","The sample with more salt","Both must have the same concentration"],
+      ["A starting illustration shows six salt units in six water units. Which remaining amounts depict dilution?","Three salt units in six water units","Three salt units in three water units","Six salt units in three water units"],
+      ["What result follows from removing the same fraction of salt and water in the hypothetical comparison?","Their ratio stays the same","Salt concentration necessarily falls to zero","Salt concentration necessarily doubles"],
+      ["How can a fluid become more dilute without receiving additional water?","Remove solute while keeping the volume about the same","Remove water while keeping all the solute","Remove equal fractions of solute and water"],
+      ["A hypothetical duct takes out water but leaves all salt behind. What happens to concentration?","It increases","It decreases","It stays constant"],
+      ["Which comparison best matches the duct selector labeled After the duct?","Fewer salt units in about the same water","More salt units in about the same water","The same salt amount in much less water"],
+      ["If you count water units alone, can you infer the salt concentration?","No, both the salt and water amounts matter","Yes, water alone tells you the salt content","Yes, all fluids with water contain the same amount of salt"],
+      ["What does the simplified ratio in the diagram stand for?","Amount of sodium and chloride relative to water","Number of teeth relative to nerves","Size of the gland relative to the jaw"],
+      ["Why does the duct’s low water permeability matter for the concentration of saliva?","It helps keep water in the lumen while salt is removed","It helps water leave in proportion to salt","It causes the duct to make plasma"],
+      ["Which observation would undermine the proposed dilution mechanism in a comparison?","Water left in the same fraction as the salt","Water amount stayed mostly the same","Less sodium and chloride stayed in the duct fluid"],
+    ],
+  },
+  {
+    rationale: "Final saliva is usually dilute compared with plasma. Its exact composition depends on flow and the balance of ions moved by duct cells.",
+    items: [
+      ["What is the appropriate reference when the film calls finished saliva more dilute?","Blood plasma","Pure distilled water","The lemon’s peel"],
+      ["Why is the word usually important in the film’s concentration comparison?","Saliva’s composition varies, including with flow rate","Duct cells are absent in most mouths","None of the flow makes it to the mouth"],
+      ["Can you tell which ions it contains just from calling saliva dilute?","No, dilute describes overall concentration relative to a reference","Yes, dilute means it contains only bicarbonate","Yes, dilute means no sodium or chloride remains"],
+      ["Which statement can be true alongside having less salt per amount of water?","Final saliva still carries bicarbonate","Final saliva must be completely pure water","Final saliva has no job left in the mouth"],
+      ["Which wording distinguishes a qualitative model from a measurement?","The diagram illustrates a typical mechanism without giving measured concentrations","The bar counts are measured concentrations for every person","The schematic determines a patient’s exact blood sodium"],
+      ["Why might two samples taken from the same gland at different flow rates differ?","The balance of ion transport in the duct can vary with flow","The position of the gland switches while the sample is taken","The mouth starts producing blood plasma at higher flow"],
+      ["If the model omits bicarbonate bars, what does that omission mean?","The bars focus on water and reabsorbed salts, while bicarbonate is described separately","The duct never adds bicarbonate","The finished fluid contains no bicarbonate under any condition"],
+      ["Which statement best describes the liquid that reaches the mouth?","It usually has a lower total solute concentration than plasma and still contains ions","It is always chemically identical to plasma","It is pure water made by the teeth"],
+      ["A learner says more dilute means the same thing as less fluid. How would you clarify?","Dilution is about concentration, not necessarily the volume present","Less fluid always means less concentrated","Both words always mean half as much water"],
+      ["Which result could coexist with the fact that bicarbonate is added in the ducts?","Finished saliva is usually more dilute overall because sodium and chloride are reabsorbed with little water loss","Finished saliva cannot contain any water","Finished saliva must be more concentrated than plasma in every condition"],
+    ],
+  },
+], 40);
 
 export const caseQuestions = buildBank("case", [
   {

@@ -73,7 +73,7 @@ export function createModuleProgress({PATH, sections, questions}) {
         state.sets[section] = ids;
       }
     }
-    state.mastered = stored.mastered === true;
+    state.mastered = stored.mastered === true && sections.every(section => state.sets[section]);
     for (const question of Object.values(questionsById)) {
       const practice = stored.practices?.[question.id];
       const choice = practice?.answers?.[question.id];

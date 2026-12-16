@@ -1,4 +1,4 @@
-import {glandQuestions, secretionQuestions, caseQuestions} from "./question-bank.mjs";
+import {glandQuestions, secretionQuestions, ductQuestions, caseQuestions} from "./question-bank.mjs";
 
 export const lessons = [
   {
@@ -9,11 +9,18 @@ export const lessons = [
     prompt: "As you move from cheek to jaw to tongue, find the gland and follow its duct to the mouth.",
   },
   {
-    tab: "Acinus and duct",
+    tab: "Acinar secretion",
     title: "How cells make saliva",
-    objective: "Trace primary saliva from the acinus into the duct and explain why the fluid becomes more dilute.",
-    intro: "Follow one stream of Lina’s saliva backward. At its source sits a cluster of secretory cells. Farther downstream, a duct adjusts the fluid’s composition before it reaches her mouth.",
-    prompt: "Compare which way sodium, chloride, and water move in each stage.",
+    objective: "Trace the signal from acetylcholine to the movement of chloride, sodium, and water into the acinar lumen.",
+    intro: "Follow one stream of Lina’s saliva back to its source. At the end of a tiny duct is an acinus, a cluster of cells arranged around a space just big enough to receive a new drop.",
+    prompt: "Follow the signal step by step, then explain why water flows into the lumen.",
+  },
+  {
+    tab: "Duct modification",
+    title: "Why finished saliva is more dilute",
+    objective: "Predict how salt and water movement through the duct changes the concentration of saliva.",
+    intro: "Lina’s acini have made primary saliva. The next stop is the duct, where cells change the mix of ions as the same stream flows toward her mouth.",
+    prompt: "Compare the fluid before and after the duct. Then try changing what happens to the water.",
   },
   {
     tab: "Applied case",
@@ -53,9 +60,23 @@ export const teaching = {
       ]],
     ],
     after: [
+      ["The first fluid", [
+        "Primary saliva collects in the acinar lumen and drains into the duct. At this first stage it is roughly as concentrated as plasma. Primary describes where it is in the pathway, before the duct changes the fluid.",
+        "The ions and water move for different reasons. Sodium follows an electrical gradient, while water moves by osmosis. Acetylcholine and calcium act earlier as signals that set up the transport.",
+      ]],
+    ],
+  },
+  "duct-modification": {
+    before: [
       ["The duct edits the fluid", [
         "As primary saliva flows through the duct, duct cells take sodium and chloride back out of the fluid and add bicarbonate. The duct wall lets relatively little water cross, so the loss of salt outweighs the loss of water in the usual comparison with plasma.",
         "Think of the duct as an editing station for a stream: its cells move particular ions between the saliva and the surrounding tissue. They do not simply filter out all solutes or add water to dilute the fluid. Final composition varies with flow rate, so the diagram describes the typical result.",
+      ]],
+    ],
+    after: [
+      ["Compare salt with water", [
+        "Imagine six measures of salt in six measures of water. Removing half the salt while keeping the same water makes a more dilute mixture. Removing half of both would leave the concentration unchanged. The measurements in the activity are illustrative.",
+        "This is why final saliva can contain bicarbonate and still be more dilute than plasma overall. At higher flow, ducts have less time to modify the passing fluid, so final saliva generally becomes less dilute.",
       ]],
     ],
   },
@@ -105,5 +126,6 @@ export const sources = [
 export const questions = {
   "glands-and-signals": glandQuestions,
   "acinus-and-duct": secretionQuestions,
+  "duct-modification": ductQuestions,
   "applied-case": caseQuestions,
 };

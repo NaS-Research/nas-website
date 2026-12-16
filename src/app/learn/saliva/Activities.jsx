@@ -57,12 +57,20 @@ function Tokens({label, count, kind}) {
   </div>;
 }
 
-export function SecretionExplorer({model, poster}) {
-  const [stage, choose] = useState("primary");
-  const {label, salt, water, text} = fluidStages[stage];
-  return <section className="rs-feature" aria-labelledby="saliva-transport-title">
-    <h2 id="saliva-transport-title">Follow the fluid</h2>
-    <p>Compare primary saliva with the fluid that leaves the duct, then predict what would happen if water left in the same proportion as salt.</p>
+const secretionSteps = [
+  ["Nerve signal", "Parasympathetic nerves release acetylcholine near the acinar cells."],
+  ["Calcium rises", "The message raises calcium inside an acinar cell. Calcium is a signal within the cell."],
+  ["Chloride enters", "Calcium opens chloride channels facing the lumen. Chloride moves into this central space."],
+  ["Sodium follows", "The electrical gradient draws sodium toward the lumen, mainly between the cells."],
+  ["Water follows", "Water moves toward the solutes by osmosis. Primary saliva forms in the lumen and flows into the duct."],
+];
+
+export function AcinusExplorer({model, poster}) {
+  const [stage, choose] = useState(0);
+  const [label, explanation] = secretionSteps[stage];
+  return <section className="rs-feature" aria-labelledby="saliva-acinus-title">
+    <h2 id="saliva-acinus-title">Build the first drop</h2>
+    <p>Follow each step from the nerve signal to the first fluid. The cutaway shows where this happens in the gland.</p>
     <div className="saliva-grid">
       <figure className="saliva-figure">
         <InlineModelPreview asset={model} className="saliva-cutaway" guidedView={acinusView}
@@ -73,17 +81,39 @@ export function SecretionExplorer({model, poster}) {
         </figcaption>
       </figure>
       <div>
-        <Switches label="Fluid stages" options={Object.entries(fluidStages).map(([id, value]) => [id, value.label])}
-          value={stage} choose={choose}/>
-        <div className="saliva-fluid" role="status" aria-atomic="true">
-          <h3>{label}</h3>
-          <Tokens label="Sodium and chloride" count={salt} kind="salt"/>
-          <Tokens label="Water" count={water} kind="water"/>
-          <p>{text}</p>
+        <div className="rs-labels" role="group" aria-label="Acinar secretion stages">
+          {secretionSteps.map(([name], index) => <button key={name} type="button" aria-pressed={stage === index} onClick={() => choose(index)}>
+            <span aria-hidden="true">{index + 1}</span>{name}<Icon size={16}/>
+          </button>)}
         </div>
-        <p className="rs-small">The bars show relative amounts in a simplified example. Duct cells also add bicarbonate.</p>
+        <div className="rs-focus" role="status" aria-atomic="true"><h3>{label}</h3><p>{explanation}</p></div>
       </div>
     </div>
+  </section>;
+}
+
+export function DuctComparison() {
+  const [stage, choose] = useState("duct");
+  const {label, salt, water, text} = fluidStages[stage];
+  return <section className="rs-feature" aria-labelledby="saliva-transport-title">
+    <h2 id="saliva-transport-title">Change the mix</h2>
+    <p>Compare the fluid at the acinus with the fluid after the duct. Then try a hypothetical duct that removes water in the same proportion as salt.</p>
+    <Switches label="Fluid stages" options={Object.entries(fluidStages).map(([id, value]) => [id, value.label])}
+      value={stage} choose={choose}/>
+    <div className="saliva-grid saliva-samples">
+      <div className="saliva-fluid">
+        <h3>At the acinus</h3>
+        <Tokens label="Sodium and chloride" count={6} kind="salt"/>
+        <Tokens label="Water" count={6} kind="water"/>
+      </div>
+      <div className="saliva-fluid" role="status" aria-atomic="true">
+        <h3>{label}</h3>
+        <Tokens label="Sodium and chloride" count={salt} kind="salt"/>
+        <Tokens label="Water" count={water} kind="water"/>
+      </div>
+    </div>
+    <p>{text}</p>
+    <p className="rs-small">The bars show relative amounts in a simplified example. Duct cells also add bicarbonate.</p>
   </section>;
 }
 

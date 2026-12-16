@@ -108,7 +108,7 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
   const finished = set.length > 0 && checked.length === set.length;
 
   return <article className="rs-lesson" id={id}>
-    <nav className="rs-steps" aria-label="Lessons">{lessons.map(({tab}, lessonIndex) => {
+    <nav className="rs-steps" aria-label="Lessons" style={{"--guided-lesson-count": sections.length}}>{lessons.map(({tab}, lessonIndex) => {
       const section = sections[lessonIndex];
       return <button type="button" key={section} aria-current={section === id ? "step" : undefined} onClick={() => go(section)}>
         <LessonNumber index={lessonIndex} total={sections.length}/>{tab}
@@ -127,7 +127,7 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
     {renderActivity(id)}
     <TeachingSections blocks={teaching[id].after}/>
     <Practice questions={set} track={progress} answer={answer} isCase={isCase} debrief={course.debrief} allowRetry={false}
-      summary={<p className="rs-small">{set.length} questions · {masteryPercent}% across all three quizzes to master the module</p>}/>
+      summary={<p className="rs-small">{set.length} questions · {masteryPercent}% across all {sections.length} quizzes to master the module</p>}/>
     {finished && <div className="rs-inline guided-quiz-result">
       <p role="status">{correct} of {set.length} correct</p>
       <button type="button" className="rs-outline" onClick={() => retake(id)}>Retake quiz</button>
@@ -277,10 +277,10 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
           <h2>{progress.mastered ? "Module mastered" : "Module mastery"}</h2>
           <p>{results.completed ?
             `${results.correct} of ${results.total} correct. This set requires ${needed} correct answers for mastery.` :
-            `Complete all three quizzes and answer at least ${needed} of ${results.total} correctly to reach ${masteryPercent}%.`}</p>
+            `Complete all ${sections.length} quizzes and answer at least ${needed} of ${results.total} correctly to reach ${masteryPercent}%.`}</p>
           {results.completed && !progress.mastered && <p>Return to a lesson to retake its quiz and improve your score.</p>}
         </div>}
-        restartLabel="Retake all three quizzes"
+        restartLabel="Retake all quizzes"
         restartDescription="Draw new questions for each lesson. Your bookmark, visited lessons, and earned mastery are kept."
         restartButton="Start new quizzes" repeat={() => retake()}/>}
       {sections.includes(section) && <Lesson key={section} id={section} module={module} renderActivity={renderActivity} progress={progress} go={open} answer={answer}

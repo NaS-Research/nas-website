@@ -43,6 +43,8 @@
 .saliva-token-track i { display: block; height: 11px; border-radius: 9px; background: #262322; }
 .saliva-token-track[data-kind="salt"] i[data-present="true"] { background: var(--rs-gold); }
 .saliva-token-track[data-kind="water"] i[data-present="true"] { background: #6da9b0; }
+.saliva-samples { margin-top: .75rem; }
+.saliva-samples + p { margin-block: .65rem .4rem; }
 .saliva-case-clue { margin-top: 1rem; }
 @media (max-width: 740px) {
   .saliva-grid { grid-template-columns: minmax(0, 1fr); }
