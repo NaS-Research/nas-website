@@ -6,6 +6,8 @@ import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
+import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioModelTaxonomy} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
@@ -58,15 +60,29 @@ function useRotatePress(reducedMotion, modelKey) {
  return {holding, didHold, heldKey, start, stop};
 }
 
-export default function StudioReview({publicAccess=false}) {
- const catalog=publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
+const guestCatalog=PUBLIC_STUDIO_MODELS.filter(model=>model.deliveryScope==='nas-public-website' &&
+ model.deliveryApproved===true && model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true);
+const guestModels=new Map(guestCatalog.map(model=>[model.id,model]));
+
+function readGuestModels(fallback) {
+ try {
+  const saved=JSON.parse(window.localStorage.getItem(studioGuestStorageKey));
+  if(Array.isArray(saved))return [...saved,...fallback];
+ } catch {}
+ return fallback;
+}
+
+export default function StudioReview({publicAccess=false,guestPreview=false}) {
+ const catalog=guestPreview?guestCatalog:publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
  const modelParam=useSearchParams()?.get('model');
- const initialModel=publicAccess&&PUBLIC_STUDIO_MODELS.some(model=>model.id===modelParam)?modelParam:'heart';
- const [organId,setOrganId]=useState(initialModel);
- useEffect(()=>{
-  if(publicAccess)setOrganId(initialModel);
- },[initialModel,publicAccess]);
- const organ=catalog.find(item=>item.id===organId),info=organ.studioInfo;
+ const requestedModel=publicAccess&&catalog.some(model=>model.id===modelParam)?modelParam:null;
+ const [organId,setOrganId]=useState(guestPreview?null:requestedModel??'heart');
+ const selectedModel=useRef(organId);
+ const guestHistory=useRef([]);
+ const [guestCount,setGuestCount]=useState(0);
+ const [blockedModel,setBlockedModel]=useState(null);
+ const accessHeading=useRef(null);
+ const organ=catalog.find(item=>item.id===(organId??'heart')),info=organ.studioInfo;
  const [load,setLoad]=useState({status:'idle',message:'Preparing the explorer…'});
  const [selection,setSelection]=useState(initialSelection);
  const [query,setQuery]=useState('');
@@ -129,11 +145,45 @@ export default function StudioReview({publicAccess=false}) {
  const ids=useMemo(()=>new Set(organ.structures.map(part=>part.id)),[organ]);
  const dispatch=useCallback(event=>setSelection(state=>reduceSelection(state,event,ids)),[ids]);
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>{setReducedMotion(media.matches);if(media.matches)setAutoRotate(false);};update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
- useEffect(()=>{loader.load(organ);return()=>loader.dispose();},[loader,organ]);
+ useEffect(()=>{if(!organId)return;loader.load(organ);return()=>loader.dispose();},[loader,organ,organId]);
  // Never mount a previous organ with the next organ’s structure mapping.
- const ready=load.status==='ready' && load.assetId===organ.id;
+ const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  const rotatePress = useRotatePress(reducedMotion, ready ? organ.id : null);
- const choose=id=>{if(id===organId)return;setRegionId(null);setAutoRotate(false);setSelection(initialSelection());setCameraCommand(null);setFillLevel(60);if(lightingControl.current)lightingControl.current.open=false;setOrganId(id);};
+ const choose=useCallback(id=>{
+  if(guestPreview){
+   const result=reserveGuestModel(readGuestModels(guestHistory.current),id,guestModels);
+   guestHistory.current=result.models;
+   setGuestCount(result.models.length);
+   if(result.status!=='allowed'){
+    setBlockedModel(guestModels.get(id)??null);
+    return false;
+   }
+   try {window.localStorage.setItem(studioGuestStorageKey,JSON.stringify(result.models));} catch {}
+  }
+  setBlockedModel(null);
+  if(id===selectedModel.current)return true;
+  selectedModel.current=id;
+  setRegionId(null);
+  setAutoRotate(false);
+  setSelection(initialSelection());
+  setCameraCommand(null);
+  setFillLevel(60);
+  if(lightingControl.current)lightingControl.current.open=false;
+  setOrganId(id);
+  return true;
+ },[guestPreview]);
+ useEffect(()=>{
+  if(!publicAccess)return;
+  if(!guestPreview){choose(requestedModel??'heart');return;}
+  if(requestedModel){choose(requestedModel);return;}
+  const {models}=reserveGuestModel(readGuestModels(guestHistory.current),null,guestModels);
+  guestHistory.current=models;
+  setGuestCount(models.length);
+  if(models.length)choose(models.at(-1));
+ },[choose,guestPreview,publicAccess,requestedModel]);
+ useEffect(()=>{
+  if(blockedModel)accessHeading.current?.focus({preventScroll:true});
+ },[blockedModel]);
  const [viewerScrollRequest, setViewerScrollRequest] = useState(null);
  useEffect(() => {
   if (viewerScrollRequest === null) return;
@@ -141,12 +191,19 @@ export default function StudioReview({publicAccess=false}) {
   scrollPageTo(stage.current);
  }, [viewerScrollRequest]);
  const openShelfModel=id=>{
-  choose(id);
-  const url=new URL(window.location.href);
-  if(url.searchParams.get('model')!==id||url.hash){url.searchParams.set('model',id);url.hash='';window.history.pushState(null,'',url);}
+  const allowed=choose(id);
+  if(allowed){
+   const url=new URL(window.location.href);
+   if(url.searchParams.get('model')!==id||url.hash){url.searchParams.set('model',id);url.hash='';window.history.pushState(null,'',url);}
+  }
   setQuickSearchOpen(false);setQuery('');
   setViewerScrollRequest(request => (request ?? 0) + 1);
  };
+ const resumeModel=()=>{
+  setBlockedModel(null);
+  stage.current?.focus({preventScroll:true});
+ };
+ const blockedReturn=blockedModel?'/learn/anatomy?model='+encodeURIComponent(blockedModel.id):null;
  const command=type=>{
   setAutoRotate(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});
@@ -172,6 +229,7 @@ export default function StudioReview({publicAccess=false}) {
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
+ const guestWaiting=guestPreview&&!organId&&!blockedModel;
  const modelFilters = <details ref={filterDisclosure} className={styles.libraryFilters} onKeyDown={event => {
   if (!publicAccess || event.key !== 'Escape' || !event.currentTarget.open) return;
   event.preventDefault();
@@ -230,7 +288,7 @@ export default function StudioReview({publicAccess=false}) {
     {publicAccess?<div className={styles.shelfGroups}>
      {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
       <h3 id={'studio-shelf-'+id}>{label}</h3><p className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</p>
-      <ul>{entries.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===organId} onClick={()=>openShelfModel(item.id)}>{item.label}<span aria-hidden="true">›</span></button></li>)}</ul>
+      <ul>{entries.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>{item.label}<span aria-hidden="true">›</span></button></li>)}</ul>
      </section>)}
      {!visibleModels.length&&<p role="status" className={styles.empty}>No models match. Try a different filter.</p>}
     </div>:<nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>
@@ -281,6 +339,7 @@ export default function StudioReview({publicAccess=false}) {
     </div>}
    </div>
   </header>
+  {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
   <div className={styles.workspace}>
    {!publicAccess&&library}
    <div className={styles.stage} ref={stage} tabIndex={yawOnly||boundedPitch?0:publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!(yawOnly||boundedPitch)||!ready||event.target!==event.currentTarget)return;
@@ -349,7 +408,24 @@ export default function StudioReview({publicAccess=false}) {
      <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
     </div>
     <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
-     {ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     {blockedModel?<div className={styles.guestStage}>
+      <p className={styles.guestEyebrow}>Guest preview complete</p>
+      <h2 ref={accessHeading} tabIndex={-1}>Keep exploring in 3D.</h2>
+      <p>Sign in or create an account to open <strong>{blockedModel.label}</strong> and explore the full model library.</p>
+      <div className={styles.guestActions}>
+       <Link href={instituteSignInHref(blockedReturn,'signup')}>Create an account <span aria-hidden="true">→</span></Link>
+       <Link href={instituteSignInHref(blockedReturn)}>Sign in</Link>
+      </div>
+      {organId?<button type="button" className={styles.guestBack} onClick={resumeModel}>Return to {organ.label}</button>
+       :<a className={styles.guestBack} href="#studio-library">Browse model library</a>}
+     </div>:guestWaiting?<div className={styles.guestStage}>
+      <h2>Explore a model in 3D</h2>
+      <p>Choose any {STUDIO_GUEST_LIMIT} models from the library to explore as a guest.</p>
+      <div className={styles.guestActions}>
+       <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
+       <a href="#studio-library">Browse models</a>
+      </div>
+     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>

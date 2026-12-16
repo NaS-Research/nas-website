@@ -5,7 +5,7 @@ import {
 } from '../../src/lib/auth/institute-access.mjs';
 
 import { guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugSlug } from '../../src/lib/auth/guest-drug-library.mjs';
-import { reserveGuestModel, studioGuestHref } from '../../src/lib/anatomy-studio/guest-preview.mjs';
+import { reserveGuestModel, studioGuestHref, studioGuestStorageKey } from '../../src/lib/anatomy-studio/guest-preview.mjs';
 
 test('allows any three published models per guest preview history and reopens seen models', () => {
   const known = new Set(['sun', 'whole-tongue', 'octopus-arm-cutaway', 'bronchial-tree']);
@@ -21,6 +21,16 @@ test('allows any three published models per guest preview history and reopens se
   assert.equal(instituteToolPath('/institute/3d-studio'), false);
   assert.equal(instituteToolPath('/learn/anatomy'), true);
   assert.equal(new URL(instituteSignInHref('/learn/anatomy?model=whole-tongue'), 'https://nasresearch.bio').searchParams.get('next'), '/learn/anatomy?model=whole-tongue');
+});
+
+test('opening Studio without a model preserves any existing guest allowance', () => {
+  const known = new Set(['heart', 'sun', 'eosinophil', 'whole-tongue']);
+  assert.equal(studioGuestStorageKey, 'nas-studio-guest-models');
+  assert.deepEqual(reserveGuestModel([], null, known), {status:'unknown', models:[]});
+  assert.deepEqual(reserveGuestModel(['sun', 'eosinophil'], null, known),
+    {status:'unknown', models:['sun', 'eosinophil']});
+  assert.deepEqual(reserveGuestModel(['sun', 'eosinophil'], 'whole-tongue', known),
+    {status:'allowed', models:['sun', 'eosinophil', 'whole-tongue']});
 });
 
 test('protects known Institute pages, static tools and Drug Library APIs', () => {

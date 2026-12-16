@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
-import { studioGuestHref } from './lib/anatomy-studio/guest-preview.mjs';
+import { studioGuestHref, studioGuestPath } from './lib/anatomy-studio/guest-preview.mjs';
 import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugLibraryPath, guestDrugSlug } from './lib/auth/guest-drug-library.mjs';
 import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
@@ -31,13 +31,14 @@ export async function proxy(request) {
  }
  const guestSlug = guestDrugSlug(pathname);
  const guestLibrary = pathname === guestDrugLibraryPath || Boolean(guestSlug);
+ const guestStudio = pathname === studioGuestPath;
  const selectedDrug = getCoreDrug(request.cookies.get(guestDrugCookie)?.value);
  const isPrefetch = request.headers.has('next-router-prefetch') ||
   [request.headers.get('purpose'),request.headers.get('sec-purpose')].some(value => value?.includes('prefetch'));
  const guestApi = request.method === 'GET' && (pathname === '/api/drugs/search' ||
   (pathname === '/api/drugs/profile' && guestDrugLabelAllowed(selectedDrug?.generic, request.nextUrl.searchParams.get('name'))));
- if (guestLibrary && authenticated) {
-  const memberPath = guestSlug ? drugLibraryPath + '/' + guestSlug : drugLibraryPath;
+ if ((guestLibrary || guestStudio) && authenticated) {
+  const memberPath = guestStudio ? '/learn/anatomy' : guestSlug ? drugLibraryPath + '/' + guestSlug : drugLibraryPath;
   const redirect = NextResponse.redirect(new URL(memberPath + search, request.url));
   response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
   response = redirect;
@@ -62,4 +63,4 @@ export async function proxy(request) {
  if (protectedPage || guestLibrary) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/institute/drug-library/:path*','/account/:path*','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};

@@ -1,10 +1,11 @@
 export const STUDIO_GUEST_LIMIT = 3;
+export const studioGuestPath = '/institute/3d-studio';
+export const studioGuestStorageKey = 'nas-studio-guest-models';
 
 export function studioGuestHref(model) {
-  const path = '/institute/3d-studio';
   return typeof model === 'string' && /^[a-z0-9-]{1,80}$/.test(model)
-    ? path + '?' + new URLSearchParams({ model })
-    : path;
+    ? studioGuestPath + '?' + new URLSearchParams({ model })
+    : studioGuestPath;
 }
 
 export function reserveGuestModel(viewed, model, knownModels) {
