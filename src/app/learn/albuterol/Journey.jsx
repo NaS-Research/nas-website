@@ -88,7 +88,7 @@ function Overview({progress, go}) {
   </>;
 }
 
-function Lesson({id, images, progress, go, answer}) {
+function Lesson({id, images, models, progress, go, answer}) {
   const index = sections.indexOf(id);
   const lesson = lessons[index];
   const isCase = index === lessons.length - 1;
@@ -110,11 +110,11 @@ function Lesson({id, images, progress, go, answer}) {
     <div data-module-reading aria-hidden="true"/>
     <TeachingSections blocks={teaching[id].before}/>
     {index === 0 && <>
-      <AirwayRoute tree={images.tree} acinus={images.acinus}/>
+      <AirwayRoute models={models} images={images}/>
       <AirwayComparison/>
     </>}
-    {index === 1 && <SignalingPathway receptor={images.receptor}/>}
-    {isCase && <CaseTimeline lungs={images.lungs}/>}
+    {index === 1 && <SignalingPathway model={models.receptor} poster={images.receptor}/>}
+    {isCase && <CaseTimeline model={models.lungs} poster={images.lungs}/>}
     <TeachingSections blocks={teaching[id].after}/>
     {index === 0 && <details className="rs-details albuterol-walkthrough">
       <summary>Read the full walkthrough</summary>
@@ -143,7 +143,7 @@ function Lesson({id, images, progress, go, answer}) {
   </article>;
 }
 
-export default function Journey({images}) {
+export default function Journey({images, models}) {
   const [progress, setProgress] = useState(emptyProgress);
   const [section, setSection] = useState(null);
   const [message, setMessage] = useState("");
@@ -248,7 +248,7 @@ export default function Journey({images}) {
       {section === "review" && <Review track={progress} questions={questions} course={course} go={open}
         lessonSections={sections} lessonTitles={lessonTitles} title="Albuterol in review." showLungsRecap={false}
         repeat={() => { commit({...state.current, practices: {}}); open(sections[0]); }}/>}
-      {sections.includes(section) && <Lesson key={section} id={section} images={images} progress={progress} go={open} answer={answer}/>}
+      {sections.includes(section) && <Lesson key={section} id={section} images={images} models={models} progress={progress} go={open} answer={answer}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Albuterol module</span>
         <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} lessons visited</span>

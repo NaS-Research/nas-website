@@ -1,5 +1,5 @@
 "use client";
-import {Component, useEffect, useMemo, useRef, useState} from 'react';
+import {Component, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, OrbitControls, useBounds} from '@react-three/drei';
 import {AgXToneMapping, BackSide, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
@@ -219,8 +219,29 @@ function AstronomySky() {
  </points></>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy}) {
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
+ const guidedModel=useRef(null);
+
+ useLayoutEffect(() => {
+  if (!guidedView || !size.width || !size.height) return;
+  const target = new Vector3(...guidedView.target);
+  const position = new Vector3(...guidedView.direction).normalize();
+  const portraitFit = Math.max(1, .85 * size.height / size.width);
+  position.multiplyScalar(guidedView.distance * portraitFit).add(target);
+  bounds.refresh(model).clip();
+
+  if (guidedModel.current !== model || reducedMotion) {
+   camera.position.copy(position);
+   camera.lookAt(target);
+   camera.updateMatrixWorld();
+  } else {
+   bounds.moveTo(position).lookAt({target, up: [0, 1, 0]});
+  }
+  guidedModel.current = model;
+  invalidate();
+ }, [bounds, camera, guidedView, invalidate, model, reducedMotion, size.height, size.width]);
+
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
  useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
@@ -296,7 +317,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
@@ -304,7 +325,7 @@ function StudioBounds(props) {
  const width=useThree(state=>state.size.width);
  const front=frontOrbitWindow(props.orbitOptions);
  const margin=props.orbitOptions?.modelTilt&&width>=700 ? .96 : 1.15;
- return <Bounds fit={!front} clip observe={!front} margin={margin} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds>;
+ return <Bounds fit={!front&&!props.guidedView} clip={!props.guidedView} observe={!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds>;
 }
 export default function StudioViewport(props) {
  const highDetail = props.orbitOptions?.highDetail;

@@ -11,7 +11,7 @@ const noRegions = [];
 const ignoreSelection = () => {};
 const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
-export default function InlineModelViewport({ asset, poster, exploration, enableZoom }) {
+export default function InlineModelViewport({ asset, poster, exploration, guidedView, enableZoom }) {
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -49,11 +49,11 @@ export default function InlineModelViewport({ asset, poster, exploration, enable
 
   return (
     <div
-      className="inline-studio-viewport"
-      tabIndex={0}
+      className={guidedView ? "inline-studio-viewport inline-studio-viewport--guided" : "inline-studio-viewport"}
+      tabIndex={guidedView ? undefined : 0}
       role="group"
-      aria-label={`${asset.label}. Drag or use the arrow keys to rotate.${enableZoom ? ' Scroll to zoom or press plus and minus.' : ''}`}
-      onKeyDown={onKeyDown}
+      aria-label={guidedView ? `Guided 3D model of ${asset.label}` : `${asset.label}. Drag or use the arrow keys to rotate.${enableZoom ? ' Scroll to zoom or press plus and minus.' : ''}`}
+      onKeyDown={guidedView ? undefined : onKeyDown}
     >
       <StudioViewport
         model={load.model}
@@ -65,6 +65,7 @@ export default function InlineModelViewport({ asset, poster, exploration, enable
         onSelectRegion={exploration?.onSelectRegion}
         showRegions={Boolean(exploration?.regions.length)}
         orbitOptions={orbitOptions}
+        guidedView={guidedView}
         interactionMode={enableZoom ? "standard" : "rotation-only"}
         lighting={asset.lighting}
         reducedMotion={reducedMotion}
