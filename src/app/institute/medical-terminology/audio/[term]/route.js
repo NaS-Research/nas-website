@@ -1,6 +1,7 @@
 import { authReady } from '@/lib/auth/config.mjs';
 import { authClient } from '@/lib/auth/server';
 import { isTerminologyOwner } from '@/lib/ownerTerminology.mjs';
+import { getTerminologyAudioSigner } from '@/lib/terminologyAudioS3.mjs';
 
 export const dynamic='force-dynamic';
 const privacy={
@@ -20,6 +21,15 @@ export async function GET(request,{params}) {
     const client=await authClient();
     const {data,error}=await client.auth.getUser();
     if (error || !isTerminologyOwner(data?.user)) return deny();
+    const signer=getTerminologyAudioSigner();
+    if (signer) {
+      const pointer=await client.from('institute_owner_terminology_audio_s3')
+        .select('sha256').eq('term_id',term).maybeSingle();
+      if (!pointer.error && pointer.data) {
+        const url=await signer.sign(term,pointer.data.sha256,request.method);
+        return new Response(null,{status:307,headers:{...privacy,Location:url}});
+      }
+    }
     const row=await client.from('institute_owner_terminology_audio').select('audio_base64').eq('term_id',term).maybeSingle();
     if (row.error || !row.data?.audio_base64) return deny();
     const bytes=Buffer.from(row.data.audio_base64,'base64');
@@ -38,3 +48,5 @@ export async function GET(request,{params}) {
     });
   } catch {return deny();}
 }
+
+export const HEAD=GET;
