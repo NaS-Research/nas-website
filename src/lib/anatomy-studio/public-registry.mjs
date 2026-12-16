@@ -127,7 +127,7 @@ const oralAnatomyModels = [
 }));
 
 const metforminBottle = Object.freeze({
- id:'metformin-bottle', label:'Metformin 500 mg Tablet — Bottle',
+ id:'metformin-bottle', label:'Metformin 500 mg — Bottle',
  deliveryURL:'/learn/pharmacy/models/metformin/heritage-metformin-bottle-v03-2473dee553ebbfb6.glb',
  sourceSHA256:'2473dee553ebbfb6732c7eaeb3f082ad37b791956dcc5163fc23767159095f46', byteBudget:1048668,
  structures:[{id:'metformin-bottle', label:'Metformin bottle'}],
@@ -141,7 +141,7 @@ const metforminBottle = Object.freeze({
 });
 
 const metforminTablet = Object.freeze({
- id:'metformin-tablet', label:'Metformin 500 mg — Single Tablet',
+ id:'metformin-tablet', label:'Metformin 500 mg — Tablet',
  deliveryURL:'/studio/anatomy/nas/metformin-tablet-35216267fa595097.glb',
  sourceSHA256:'35216267fa595097fc9cc0e6065a0deb6656f0978b4a71a76f5fc73b2cc8cb38', bytes:4635244, byteBudget:4635244,
  structures:Object.freeze([{id:'metformin-tablet',label:'Metformin tablet'}]),
