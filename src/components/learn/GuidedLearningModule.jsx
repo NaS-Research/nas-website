@@ -107,7 +107,13 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
   const correct = checked.filter(question => progress.practices[question.id].answers[question.id] === question.answer).length;
   const finished = set.length > 0 && checked.length === set.length;
 
-  return <article className="rs-lesson" id={id}>
+  function pauseOtherAudio(event) {
+    if (event.target.tagName !== "AUDIO") return;
+    for (const audio of event.currentTarget.querySelectorAll("audio")) {
+      if (audio !== event.target && !audio.paused) audio.pause();
+    }
+  }
+  return <article className="rs-lesson" id={id} onPlayCapture={pauseOtherAudio}>
     <nav className="rs-steps" aria-label="Lessons" style={{"--guided-lesson-count": sections.length}}>{lessons.map(({tab}, lessonIndex) => {
       const section = sections[lessonIndex];
       return <button type="button" key={section} aria-current={section === id ? "step" : undefined} onClick={() => go(section)}>
