@@ -415,6 +415,31 @@ const europa = Object.freeze({
  }),
 });
 
+const pluto = Object.freeze({
+ id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
+ deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true,
+  openingDirection:Object.freeze([0.81698054,0.52175289,-0.24559470]),
+  naturalSunPosition:Object.freeze([0.83750892,-0.05248150,-0.54389763]),
+  // The GLB already carries the orbital pose. The mapped north spin axis points below the orbit plane.
+  spinAxis:Object.freeze([0.87026960,-0.49257573,0]),spinDirection:1,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Dwarf planet'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Kuiper Belt dwarf planet',
+  description:'New Horizons mapped Pluto’s varied terrain, including the bright ice plain Sputnik Planitia. Pluto spins retrograde on an axis tilted 119.51° relative to its orbit.',
+  view:'Measured relief covers about 42% of the surface. Areas without data are shown in neutral tones. Rotation is sped up for viewing.',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA, Johns Hopkins APL and SwRI · New Horizons color map',href:'https://science.nasa.gov/photojournal/pluto-color-map/'}),
+   Object.freeze({label:'USGS Astrogeology · New Horizons stereo elevation data',href:'https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m'}),
+   Object.freeze({label:'NASA Pluto Fact Sheet · Axial tilt and rotation',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html'}),
+  ]),
+ }),
+});
+
 const vesta = Object.freeze({
  id:'vesta', label:'Vesta', sourceSHA256:'a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3', bytes:5898632, byteBudget:5898632,
  deliveryURL:'/studio/anatomy/nas/vesta-a625041c617bab58.glb', structures:Object.freeze([{id:'vesta',label:'Vesta'}]),
@@ -432,5 +457,5 @@ const vesta = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

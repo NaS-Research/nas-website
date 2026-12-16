@@ -12,7 +12,7 @@ test('Astronomy shelves use curated order and only include registered models',()
  assert.deepEqual(shelves.map(({label})=>label),['Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
  assert.deepEqual(shelves[1].entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn']);
  assert.deepEqual(shelves[2].entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['europa','Jupiter']]);
- assert.deepEqual(shelves[3].entries.map(({id})=>id),['ceres']);
+ assert.deepEqual(shelves[3].entries.map(({id})=>id),['ceres','pluto']);
  assert.deepEqual(shelves[4].entries.map(({id})=>id),['bennu','vesta']);
  assert.deepEqual(shelves.flatMap(({entries})=>entries.map(({id})=>id)).sort(),models.map(({id})=>id).sort());
  assert.deepEqual(studioAstronomyShelves(models.filter(({id})=>id==='europa')).map(({id,cover})=>[id,cover.id]),[['moons','europa']]);
@@ -29,8 +29,8 @@ test('Initial Chicago date rotates covers exactly once per day across DST',()=>{
   assert.equal(getNextChicagoMidnight(new Date(previous)),Date.parse(current));
   assert.equal(getNextChicagoMidnight(new Date(current)),Date.parse(next));
   assert.deepEqual(after,coverIds(new Date(Date.parse(next)-1)));
-  for(const index of [1,2,4]) assert.notEqual(before[index],after[index]);
-  for(const index of [0,3]) assert.equal(before[index],after[index]);
+  for(const index of [1,2,3,4]) assert.notEqual(before[index],after[index]);
+  assert.equal(before[0],after[0]);
  }
 });
 

@@ -1,5 +1,12 @@
 const entries = [
   {
+    "id": "pluto",
+    "path": "/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb",
+    "sha": "83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8",
+    "bytes": 4857320,
+    "key": "models/pluto/83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8/web.glb"
+  },
+  {
     "id": "europa",
     "path": "/studio/anatomy/nas/europa-fdbd6ec65371cc2d6.glb",
     "sha": "fdbd6ec65371cc2d62765321df22e919209ede2e6f7a72681f347d18d1e111d0",
