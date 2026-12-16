@@ -98,6 +98,8 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
 
 function TermDetail({term,related,wordPartsSource,onReview,saved,toggleSaved}) {
   const [answer, setAnswer] = useState(null);
+  const [showPlayer,setShowPlayer] = useState(false);
+  const [audioError,setAudioError] = useState(false);
   const [question, options, correctIndex] = term.quiz;
   return <article className={styles.detail} id="term-detail" aria-labelledby="term-name" aria-live="polite">
     <p className={styles.eyebrow}>{term.system}</p>
@@ -110,7 +112,12 @@ function TermDetail({term,related,wordPartsSource,onReview,saved,toggleSaved}) {
       <h4 id="saying-term">Say it</h4>
       <p className={styles.phonetic}>{term.pronunciation}</p>
       <p className={styles.helper}>Capital letters show the stressed syllables.</p>
-      <p className={styles.helper}>Audio pronunciation isn’t available yet.</p>
+      {term.spoken && !audioError ? (showPlayer ?
+        <audio className={styles.audio} controls preload="none"
+          src={'/institute/medical-terminology/audio/'+encodeURIComponent(term.id)}
+          aria-label={'Pronunciation of '+term.term} onError={()=>setAudioError(true)} /> :
+        <button type="button" className={styles.control} onClick={()=>setShowPlayer(true)}>Listen to pronunciation</button>) :
+        <p className={styles.helper} role="status">{audioError ? 'The recording couldn’t load.' : 'Audio pronunciation isn’t available yet.'}</p>}
     </section>
     <section className={styles.breakdown} aria-labelledby="break-it-down">
       <h4 id="break-it-down">Break it down</h4>
@@ -121,6 +128,18 @@ function TermDetail({term,related,wordPartsSource,onReview,saved,toggleSaved}) {
       </dl>
       {term.tip && <p className={styles.tip}><strong>Remember:</strong> {term.tip}</p>}
     </section>
+    {term.origin && <section aria-labelledby="word-origin" className={styles.breakdown}>
+      <h4 id="word-origin">Word origin</h4>
+      <p className={styles.helper}>{term.origin.language}</p>
+      <dl className={styles.parts}>
+        {term.origin.roots.map(({script,latin,meaning,lang})=>
+          <div key={script}><dt><strong lang={lang}>{script}</strong>{latin!==script && <small>{latin}</small>}</dt><dd>{meaning}</dd></div>)}
+      </dl>
+      <p className={styles.tip}><strong>Literal sense:</strong> {term.origin.literal}</p>
+      <p>{term.origin.shift}</p>
+      <p className={styles.sources}>{term.origin.sources.filter(([,href])=>href.startsWith('https://')).map(([label,href])=>
+        <a key={href} href={href}>{label}</a>)}</p>
+    </section>}
     <fieldset className={styles.quiz}>
       <legend>Quick check</legend>
       <p>{question}</p>

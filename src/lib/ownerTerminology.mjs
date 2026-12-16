@@ -21,8 +21,8 @@ export async function loadOwnerTerminology(clientFactory) {
     const payload = result.data?.payload;
     if (result.error || !payload?.terms?.length || !payload?.practice?.length) return null;
     // Do not serialize audio URLs, provider details, or admin-only data.
-    const terms = payload.terms.map(({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz}) =>
-      ({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz}));
+    const terms = payload.terms.map(({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken}) =>
+      ({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken}));
     return {terms,practice:payload.practice,learningPairs:payload.learningPairs,wordPartsSource:payload.wordPartsSource};
   } catch {return null;}
 }
