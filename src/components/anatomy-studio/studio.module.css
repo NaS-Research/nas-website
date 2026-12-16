@@ -158,12 +158,8 @@
 .shelfLink{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:30px;text-decoration:none;color:#eee8dd;font-size:14px}
 .shelfLink{margin:22px 0 30px}
 .modelDiscovery{margin:clamp(1.65rem,4vw,3.25rem) 0 0}
-.discoveryHeader{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.discoveryHeader h3{margin:0;font-size:clamp(1.15rem,2vw,1.55rem);font-weight:550;letter-spacing:-.025em}
-.discoveryHeader a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:#e4c999;font-size:.875rem;text-decoration:none;white-space:nowrap}
-.discoveryHeader a svg{transform:rotate(-90deg)}
-.discoveryHeader a:hover{color:#fff;text-decoration:underline;text-underline-offset:.25em}
-.discoveryHeader a:focus-visible,.modelCard:focus-visible,.organModelSummary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.discoveryHeading{margin:0 0 1rem;font-size:clamp(1.15rem,2vw,1.55rem);font-weight:550;letter-spacing:-.025em}
+.modelCard:focus-visible,.organModelSummary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .modelCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,2vw,1.6rem);padding:0;margin:0;list-style:none}
 .modelCards>li{min-width:0}
 .studio .modelCard,.organModelSummary{display:grid;justify-items:start;align-content:start;gap:.28rem;width:100%;border:0;border-radius:.6rem;background:none;padding:0;text-align:left}

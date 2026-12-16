@@ -407,11 +407,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      {!visibleModels.length&&<p className={styles.empty} role="status">No models match. Try a different search or filter.</p>}
     </nav>}
     {publicAccess&&discoveryModels.length>0&&<section className={styles.modelDiscovery} aria-labelledby="studio-discovery-title">
-     <header className={styles.discoveryHeader}>
-      <h3 id="studio-discovery-title">Discover models</h3>
-      <a href="#studio-model-catalog" aria-label="View all models"
-       onClick={()=>{if(activeFilterCount)setFilters({});}}>View all <Icon name="arrow" size={14}/></a>
-     </header>
+     <h3 id="studio-discovery-title" className={styles.discoveryHeading}>Discover models</h3>
      <ul className={styles.modelCards+' '+styles.discoveryCards}>
       {discoveryModels.map(item=><li key={item.id}>{modelCard(item,true)}</li>)}
      </ul>
