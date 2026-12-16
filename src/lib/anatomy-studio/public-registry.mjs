@@ -214,8 +214,8 @@ const humanInnerEar = Object.freeze({
 
 const humanWristCutaway = Object.freeze({
  id:'human-wrist-cutaway', label:'Human wrist cutaway',
- sourceSHA256:'b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8', bytes:6756124, byteBudget:6756124,
- deliveryURL:'/studio/anatomy/nas/human-wrist-cutaway-b2def34646fa4d3a.glb',
+ sourceSHA256:'1f0b13773e3ab279912ecf88df9374ae03af436147368588774c27e3247b3317', bytes:19189004, byteBudget:19189004,
+ deliveryURL:'/studio/anatomy/nas/human-wrist-cutaway-1f0b13773e3ab279.glb',
  structures:Object.freeze([{id:'human-wrist-cutaway',label:'Human wrist cutaway'}]),
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
