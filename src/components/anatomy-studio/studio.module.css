@@ -405,3 +405,9 @@
  margin-top:1rem; color:#d5b47a; border:0; background:none; font-size:.875rem;
  text-decoration:underline; text-underline-offset:.2em;
 }
+
+
+.studio .planetLightingModes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:3px; border:1px solid #49402f; border-radius:8px; margin-bottom:.42rem; }
+.studio .planetLightingModes button { min-height:34px; background:transparent; border:0; border-radius:5px; padding:.2rem .35rem; font-size:.78rem; color:#c6beb0; }
+.studio .planetLightingModes button[aria-pressed=true] { background:#332b1d; color:#fff1d5; }
+.studio .planetLightingModes button:focus-visible { outline:2px solid var(--gold); outline-offset:1px; }
