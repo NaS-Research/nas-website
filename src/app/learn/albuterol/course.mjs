@@ -99,6 +99,42 @@ export const signals = [
   ["Protein kinase A", "Protein kinase A (PKA) helps reduce the activity of the machinery that contracts the muscle. The airway can widen."],
 ];
 
+export const lessonAudio = [
+  {
+    "src": "/learn/albuterol/listen-1-95b6346a0650420a.m4a",
+    "transcript": "Maya pauses on the stairs, and we follow her breath into a small airway. Picture a drawstring around a soft tube. Tightening it shrinks the opening. In an airway, the drawstring represents smooth muscle. Swelling thickens the lining, and mucus occupies space inside the tube. Try the three changes in the cross-section. Then switch from During a flare to After albuterol. Notice that the opening gets wider even while the swollen lining and mucus are still there."
+  },
+  {
+    "src": "/learn/albuterol/listen-2-dfda4c8cd7fc8f45.m4a",
+    "transcript": "Now follow the medicine to the surface of an airway muscle cell. Albuterol activates the beta two receptor. The receptor signals through G S, which activates an enzyme called adenylyl cyclase. The enzyme makes cyclic A M P, and that messenger activates protein kinase A. This helps the muscle relax. Step through the pathway and notice where the signal moves from the cell surface to the inside."
+  },
+  {
+    "src": "/learn/albuterol/listen-3-37f345814dcd470b.m4a",
+    "transcript": "Back on the stairs, Maya can breathe more easily after using her inhaler. That is consistent with her airway muscle relaxing. Over the next week, she reaches for the inhaler more often. That pattern calls for a review of her asthma plan. Compare it with a different scenario. If breathing suddenly worsens right after the dose, that needs urgent medical attention. In the activity, decide what you can learn from each pattern."
+  }
+];
+
+export const caseTimeline = [
+  {
+    label: "A few minutes later",
+    observation: "Maya breathes more easily.",
+    prompt: "What most likely changed in her airway?",
+    interpretation: "Bronchodilation can explain the relief. The medicine can relax the muscle even while inflammation persists.",
+  },
+  {
+    label: "Over the next week",
+    observation: "Maya reaches for her inhaler more often.",
+    prompt: "What does this pattern add to the earlier relief?",
+    interpretation: "Increased use can signal worsening control. The pattern is a reason to review her asthma plan with her clinician.",
+  },
+  {
+    label: "If breathing worsens right away",
+    observation: "Imagine breathing suddenly becomes harder just after a dose.",
+    prompt: "Which timing clue changes the urgency?",
+    interpretation: "Sudden worsening immediately after inhalation can indicate paradoxical bronchospasm and needs urgent medical attention.",
+  },
+];
+
 export const filmText = [
   "A narrowed airway can have three changes at once. Its smooth muscle can tighten, its lining can swell and mucus can take up room inside it. Albuterol quickly targets the tightening, which is called bronchospasm.",
   "Albuterol activates β₂ receptors on airway smooth muscle. The receptor signals through Gs to adenylyl cyclase. This enzyme makes cyclic AMP, which activates protein kinase A. The pathway reduces the muscle’s tendency to contract.",

@@ -8,7 +8,8 @@ import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibil
 import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
 import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
-import {airwayStates, course, filmText, lessons, questions, signals, sources, teaching} from "./course.mjs";
+import {airwayStates, course, filmText, lessons, questions, sources, teaching} from "./course.mjs";
+import {AirwayRoute, CaseTimeline, LessonAudio, SignalingPathway} from "./Activities";
 import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
 
 const lessonTitles = lessons.map(lesson => lesson.tab);
@@ -56,19 +57,6 @@ function AirwayComparison() {
   </section>;
 }
 
-function SignalingPathway() {
-  const [step, setStep] = useState(0);
-  return <section className="rs-feature" aria-labelledby="albuterol-pathway-title">
-    <h2 id="albuterol-pathway-title">From receptor to relaxation.</h2>
-    <div className="albuterol-pathway" role="group" aria-label="Signaling steps">
-      {signals.map(([name], index) => <button key={name} type="button" aria-pressed={index === step} onClick={() => setStep(index)}>
-        <span aria-hidden="true">{index + 1}</span>{name}
-      </button>)}
-    </div>
-    <div className="rs-focus" aria-live="polite"><h3>{signals[step][0]}</h3><p>{signals[step][1]}</p></div>
-  </section>;
-}
-
 function Overview({progress, go}) {
   return <>
     <section className="rs-hero">
@@ -100,7 +88,7 @@ function Overview({progress, go}) {
   </>;
 }
 
-function Lesson({id, progress, go, answer}) {
+function Lesson({id, images, progress, go, answer}) {
   const index = sections.indexOf(id);
   const lesson = lessons[index];
   const isCase = index === lessons.length - 1;
@@ -120,9 +108,14 @@ function Lesson({id, progress, go, answer}) {
       <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
     </header>
     <div data-module-reading aria-hidden="true"/>
+    <LessonAudio index={index}/>
     <TeachingSections blocks={teaching[id].before}/>
-    {index === 0 && <AirwayComparison/>}
-    {index === 1 && <SignalingPathway/>}
+    {index === 0 && <>
+      <AirwayRoute tree={images.tree} acinus={images.acinus}/>
+      <AirwayComparison/>
+    </>}
+    {index === 1 && <SignalingPathway receptor={images.receptor}/>}
+    {isCase && <CaseTimeline lungs={images.lungs}/>}
     <TeachingSections blocks={teaching[id].after}/>
     {index === 0 && <details className="rs-details albuterol-walkthrough">
       <summary>Read the full walkthrough</summary>
@@ -151,7 +144,7 @@ function Lesson({id, progress, go, answer}) {
   </article>;
 }
 
-export default function Journey() {
+export default function Journey({images}) {
   const [progress, setProgress] = useState(emptyProgress);
   const [section, setSection] = useState(null);
   const [message, setMessage] = useState("");
@@ -256,7 +249,7 @@ export default function Journey() {
       {section === "review" && <Review track={progress} questions={questions} course={course} go={open}
         lessonSections={sections} lessonTitles={lessonTitles} title="Albuterol in review." showLungsRecap={false}
         repeat={() => { commit({...state.current, practices: {}}); open(sections[0]); }}/>}
-      {sections.includes(section) && <Lesson key={section} id={section} progress={progress} go={open} answer={answer}/>}
+      {sections.includes(section) && <Lesson key={section} id={section} images={images} progress={progress} go={open} answer={answer}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Albuterol module</span>
         <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} lessons visited</span>
