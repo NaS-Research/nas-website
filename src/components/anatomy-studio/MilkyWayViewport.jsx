@@ -29,7 +29,7 @@ export default function MilkyWayViewport({model,command,autoRotate,heldRotation,
   model.traverse(node=>{
    if(!node.isPoints)return;
    node.material.uniforms.focalPixels.value=buffer.y/fieldScale;
-   node.material.uniforms.pointEnergy.value=pointEnergy;
+   if(node.material.uniforms.pointEnergy)node.material.uniforms.pointEnergy.value=pointEnergy;
   });
   invalidate();
  },[model,size.width,size.height,fit,gl,invalidate,direction,fieldScale]);
