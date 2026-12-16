@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'saturn': '/studio/anatomy/library-thumbnails/saturn-1710a3ddd4f8b99d.webp',
   'blue-dasher': '/studio/anatomy/library-thumbnails/blue-dasher-2e4a9ce2a8069307.webp',
   'human-wrist-cutaway': '/studio/anatomy/library-thumbnails/human-wrist-cutaway-41360c16f3daca93.webp',
   'human-inner-ear': '/studio/anatomy/library-thumbnails/human-inner-ear-eef98352e833f596.webp',

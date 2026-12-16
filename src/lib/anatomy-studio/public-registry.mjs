@@ -244,6 +244,20 @@ const blueDasher = Object.freeze({
   view:'Illustrative model, not a scan'}),
 });
 
+const saturn = Object.freeze({
+ id:'saturn', label:'Saturn',
+ sourceSHA256:'79098764d4c9cb717c4f95b269df38ac6621704d1f9d56b9339697a7e10d235f', bytes:3722572, byteBudget:3722572,
+ deliveryURL:'/studio/anatomy/nas/saturn-79098764d4c9cb71.glb',
+ structures:Object.freeze([{id:'saturn', label:'Saturn'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
+  systems:Object.freeze(['Solar system']), scale:'planetary', subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system', subtitle:'Ringed planet',
+  description:'Saturn’s pale cloud bands, icy rings, and the bright trail of its 2010–11 northern storm.',
+  view:'Illustrative planetary reconstruction'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

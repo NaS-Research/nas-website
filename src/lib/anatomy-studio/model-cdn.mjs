@@ -215,6 +215,13 @@ const entries = [
     "sha": "2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353",
     "bytes": 81572728,
     "key": "models/blue-dasher/2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353/web.glb"
+  },
+  {
+    "id": "saturn",
+    "path": "/studio/anatomy/nas/saturn-79098764d4c9cb71.glb",
+    "sha": "79098764d4c9cb717c4f95b269df38ac6621704d1f9d56b9339697a7e10d235f",
+    "bytes": 3722572,
+    "key": "models/saturn/79098764d4c9cb717c4f95b269df38ac6621704d1f9d56b9339697a7e10d235f/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;
