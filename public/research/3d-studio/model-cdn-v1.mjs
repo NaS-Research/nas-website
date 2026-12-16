@@ -250,6 +250,34 @@ const entries = [
     "sha": "37e154b20d44b7312109d215645f24c312340d7807e19c6b08de4b933efb4bf9",
     "bytes": 8933984,
     "key": "models/mars/37e154b20d44b7312109d215645f24c312340d7807e19c6b08de4b933efb4bf9/web.glb"
+  },
+  {
+    "id": "bennu",
+    "path": "/studio/anatomy/nas/bennu-729956f4890a2d21.glb",
+    "sha": "729956f4890a2d21a7b3c7e08b3c400dc03222c0f1b18e12af87818b93faa18e",
+    "bytes": 7517904,
+    "key": "models/bennu/729956f4890a2d21a7b3c7e08b3c400dc03222c0f1b18e12af87818b93faa18e/web.glb"
+  },
+  {
+    "id": "ceres",
+    "path": "/studio/anatomy/nas/ceres-cfffadc0c8947c7b.glb",
+    "sha": "cfffadc0c8947c7bcf2905616b20a8e3d812c8121329d132438af20db7f3981e",
+    "bytes": 5069084,
+    "key": "models/ceres/cfffadc0c8947c7bcf2905616b20a8e3d812c8121329d132438af20db7f3981e/web.glb"
+  },
+  {
+    "id": "mercury",
+    "path": "/studio/anatomy/nas/mercury-01b1d3477320ad71.glb",
+    "sha": "01b1d3477320ad712429979197838d30cab0e992bb873bf81bae7cc7633c13fe",
+    "bytes": 6158408,
+    "key": "models/mercury/01b1d3477320ad712429979197838d30cab0e992bb873bf81bae7cc7633c13fe/web.glb"
+  },
+  {
+    "id": "vesta",
+    "path": "/studio/anatomy/nas/vesta-a625041c617bab58.glb",
+    "sha": "a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3",
+    "bytes": 5898632,
+    "key": "models/vesta/a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;

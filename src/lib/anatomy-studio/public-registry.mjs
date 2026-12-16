@@ -327,6 +327,69 @@ const mars = Object.freeze({
   ])}),
 });
 
+const bennu = Object.freeze({
+ id:'bennu', label:'Bennu', sourceSHA256:'729956f4890a2d21a7b3c7e08b3c400dc03222c0f1b18e12af87818b93faa18e', bytes:7517904, byteBudget:7517904,
+ deliveryURL:'/studio/anatomy/nas/bennu-729956f4890a2d21.glb', structures:Object.freeze([{id:'bennu',label:'Bennu'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({highDetail:true,openingDirection:Object.freeze([0.3926519533, 0.2029679392, 0.8970108468]),naturalSunPosition:Object.freeze([-0.4564823562, 0.6082359122, 0.6493634834])}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Asteroid'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:"Near-Earth asteroid",
+  description:"Bennu’s boulder-covered surface and equatorial ridge, reconstructed from OSIRIS-REx measurements.",
+  view:"Measured 3D terrain and grayscale imagery; not calibrated reflectance",
+  sources:Object.freeze([
+   Object.freeze({label:"NASA Scientific Visualization Studio · OSIRIS-REx shape and maps",href:"https://svs.gsfc.nasa.gov/5069/"}),
+  ])}),
+});
+
+const ceres = Object.freeze({
+ id:'ceres', label:'Ceres', sourceSHA256:'cfffadc0c8947c7bcf2905616b20a8e3d812c8121329d132438af20db7f3981e', bytes:5069084, byteBudget:5069084,
+ deliveryURL:'/studio/anatomy/nas/ceres-cfffadc0c8947c7b.glb', structures:Object.freeze([{id:'ceres',label:'Ceres'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({highDetail:true,openingDirection:Object.freeze([0.077859139, 0.292371705, 0.953129971]),naturalSunPosition:Object.freeze([-0.618478211, 0.669130606, 0.412005987])}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Dwarf planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:"Dwarf planet",
+  description:"Ceres’s craters and the bright deposits in Occator, shown with measured Dawn terrain and grayscale imagery.",
+  view:"Relief at 1×; unsampled imagery is neutral, and brightness is not calibrated reflectance",
+  sources:Object.freeze([
+   Object.freeze({label:"USGS Astrogeology · Dawn terrain model",href:"https://astrogeology.usgs.gov/search/map/ceres_dawn_fc2_hamo_global_dtm_137m"}),
+   Object.freeze({label:"German Aerospace Center (DLR) · Dawn image mosaic",href:"https://dawngis.dlr.de/data/Ceres/mosaic_ceres.php"}),
+  ])}),
+});
+
+const mercury = Object.freeze({
+ id:'mercury', label:'Mercury', sourceSHA256:'01b1d3477320ad712429979197838d30cab0e992bb873bf81bae7cc7633c13fe', bytes:6158408, byteBudget:6158408,
+ deliveryURL:'/studio/anatomy/nas/mercury-01b1d3477320ad71.glb', structures:Object.freeze([{id:'mercury',label:'Mercury'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({highDetail:true,openingDirection:Object.freeze([-0.8593653137, 0.3583679495, -0.3647789336]),naturalSunPosition:Object.freeze([-0.5735764364, 0.0, -0.8191520443])}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:"Rocky planet",
+  description:"Mercury’s impact craters and ancient plains, reconstructed from MESSENGER terrain and imaging data.",
+  view:"Measured relief at 1×; restrained narrowband color, not calibrated natural color",
+  sources:Object.freeze([
+   Object.freeze({label:"USGS Astrogeology · MESSENGER elevation model",href:"https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m"}),
+   Object.freeze({label:"USGS Astrogeology · MESSENGER color mosaic",href:"https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_basemap_md3_color_global_mosaic_665m"}),
+  ])}),
+});
+
+const vesta = Object.freeze({
+ id:'vesta', label:'Vesta', sourceSHA256:'a625041c617bab580a615060560cd8beac05655cffac2b144d77912c4ea8c8c3', bytes:5898632, byteBudget:5898632,
+ deliveryURL:'/studio/anatomy/nas/vesta-a625041c617bab58.glb', structures:Object.freeze([{id:'vesta',label:'Vesta'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({highDetail:true,openingDirection:Object.freeze([-0.053658, -0.788011, -0.613319]),naturalSunPosition:Object.freeze([0.565402, -0.559193, -0.60632])}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Asteroid'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:"Main belt asteroid",
+  description:"Vesta’s rugged surface and the enormous Rheasilvia impact basin, reconstructed from Dawn mission data.",
+  view:"Measured relief at 1×, with interpolated polar gaps and grayscale reflectance",
+  sources:Object.freeze([
+   Object.freeze({label:"USGS Astrogeology · Dawn terrain model",href:"https://astrogeology.usgs.gov/search/map/vesta_dawn_fc_hamo_global_dtm_93m"}),
+   Object.freeze({label:"German Aerospace Center (DLR) · Dawn image mosaic",href:"https://dawngis.dlr.de/data/Vesta/mosaic_vesta.php"}),
+  ])}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, bennu, ceres, mercury, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));
