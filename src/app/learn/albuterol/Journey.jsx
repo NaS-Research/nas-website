@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import {BookmarkIcon} from "@heroicons/react/24/outline";
 import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
+import ArticleAudioPlayer from "@/components/research/anatomy-release-preview/ArticleAudioPlayer";
 import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibility";
 import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
@@ -13,6 +14,11 @@ import {AirwayRoute, CaseTimeline, SignalingPathway} from "./Activities";
 import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
 
 const lessonTitles = lessons.map(lesson => lesson.tab);
+const lessonNarration = {
+  "airway-narrowing": "/learn/albuterol/narration/01-airway-narrowing-175cf868a146.mp3",
+  "receptor-signaling": "/learn/albuterol/narration/02-receptor-signaling-163d825adb60.mp3",
+  "applied-case": "/learn/albuterol/narration/03-applied-case-e02778016eb0.mp3",
+};
 
 function TeachingSections({blocks}) {
   return <div className="albuterol-teaching">
@@ -144,6 +150,7 @@ function Lesson({id, images, models, progress, go, answer}) {
       <p className="rs-objective">{lesson.objective}</p>
       <p className="rs-lecture">{lesson.intro}</p>
       <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
+      <ArticleAudioPlayer src={lessonNarration[id]} title={lesson.title} cover={entry.cover.src} contentType="lesson"/>
     </header>
     <div data-module-reading aria-hidden="true"/>
     <TeachingSections blocks={teaching[id].before}/>

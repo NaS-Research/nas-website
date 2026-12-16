@@ -20,7 +20,9 @@ function Icon({name}) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]}</svg>;
 }
 
-export default function ArticleAudioPlayer({src, title, cover, actions = null}) {
+export default function ArticleAudioPlayer({src, title, cover, actions = null, contentType = 'article'}) {
+  const contentLabel = contentType === 'lesson' ? 'Lesson' : 'Article';
+  const listenLabel = 'Listen to ' + contentType;
   const media = useRef(null);
   const inline = useRef(null);
   const inlinePlay = useRef(null);
@@ -248,7 +250,7 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null}) 
       onChange={event => seek(event.target.valueAsNumber)} />
   );
   return (
-    <section ref={inline} className={styles.audio} data-article-audio data-integrated={actions ? true : undefined} aria-label="Article narration">
+    <section ref={inline} className={styles.audio} data-article-audio data-integrated={actions ? true : undefined} aria-label={contentLabel + ' narration'}>
       <audio ref={media} src={src} preload="metadata"
         onLoadedMetadata={syncTime} onDurationChange={syncTime} onTimeUpdate={syncTime}
         onPlay={() => setPaused(false)}
@@ -256,15 +258,15 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null}) 
         onWaiting={() => setPlaying(false)}
         onPause={() => {setPaused(true); setPlaying(false);}}
         onEnded={() => {setPaused(true); setPlaying(false); syncTime();}}
-        onError={() => {setPaused(true); setPlaying(false); setError('Article narration is unavailable.');}}
+        onError={() => {setPaused(true); setPlaying(false); setError(contentLabel + ' narration is unavailable.');}}
       />
       <div inert={showDock} data-audio-inline-body>
         <div className={styles.row} data-audio-row>
           <div className={styles.transport} data-started={started} data-audio-transport>
             <button ref={inlinePlay} type="button" className={styles.play}
-              aria-label={started ? playbackLabel : 'Listen to article'} onClick={toggle}>
+              aria-label={started ? playbackLabel : listenLabel} onClick={toggle}>
               <span className={styles.playIcon}>{playbackIcon}</span>
-              {!started && <span>Listen to article</span>}
+              {!started && <span>{listenLabel}</span>}
             </button>
             <span className={styles.time}>{started ? elapsed : total}</span>
             {started && <>{rewind}{forward}{speedControl}</>}
@@ -276,7 +278,7 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null}) 
         {started && timeline}
       </div>
       {showDock && createPortal(
-        <section ref={dock} className={styles.dock} aria-label="Article mini player"
+        <section ref={dock} className={styles.dock} aria-label={contentLabel + ' mini player'}
           onKeyDown={event => {
             if (event.key === 'Escape' && event.target.tagName !== 'SELECT') {
               event.preventDefault();
@@ -304,7 +306,7 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null}) 
         </section>,
         document.body
       )}
-      <span className={styles.srOnly} role="status">{copied ? 'Article link copied.' : ''}</span>
+      <span className={styles.srOnly} role="status">{copied ? contentLabel + ' link copied.' : ''}</span>
       {error && !showDock && <p className={styles.error} role="status">{error}</p>}
     </section>
   );
