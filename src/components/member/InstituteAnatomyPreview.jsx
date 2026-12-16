@@ -3,7 +3,6 @@ import Link from 'next/link';
 import InstituteModelExplorer from './InstituteModelExplorer';
 import {INSTITUTE_MODEL_ROSTER} from '@/lib/anatomy-studio/institute-model-roster.mjs';
 import {getModelOfTheDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
-import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
 
 export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
   const initialModel = getModelOfTheDay(INSTITUTE_MODEL_ROSTER);
@@ -34,7 +33,6 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
         <Link className="workspace-studio-entry__link" href="/learn/anatomy?view=library" prefetch={false}>
           Explore 3D Studio <span aria-hidden="true">→</span>
         </Link>
-        <p className="workspace-studio-entry__count">{PUBLIC_STUDIO_MODELS.length} interactive models</p>
       </div>
     </section>
   );
