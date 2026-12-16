@@ -6,8 +6,9 @@ import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
 import {Icon} from "../respiratory/UI";
 import {caseTimeline, signals} from "./course.mjs";
 
-function cameraView(target, direction, distance) {
-  return {target, direction, distance};
+function cameraView(target, direction, distance, label, align = "right") {
+  const callout = label ? {label, position: target, align} : undefined;
+  return {target, direction, distance, callout};
 }
 
 const airwayOverview = cameraView([0, 0, 0], [0, 0, 1], 5.2);
@@ -15,22 +16,22 @@ const airwayRoute = [
   {
     label: "Trachea",
     description: "The windpipe carries Maya’s breath down toward the chest.",
-    view: cameraView([0, 1.2, -.3], [.3, .08, 1], 2.45),
+    view: cameraView([0, 1.2, -.3], [.3, .08, 1], 2.45, "Trachea"),
   },
   {
     label: "Main bronchi",
     description: "At the first split, one branch enters each lung.",
-    view: cameraView([0, .5, -.2], [-.28, .04, 1], 2.65),
+    view: cameraView([0, .5, -.2], [-.28, .04, 1], 2.65, "Main bronchi"),
   },
   {
     label: "Smaller bronchi",
     description: "The branches divide again to carry air toward smaller regions of the lung.",
-    view: cameraView([1.12, .12, .06], [.52, .02, 1], 2.2),
+    view: cameraView([1.12, .12, .06], [.52, .02, 1], 2.2, "Smaller bronchi", "left"),
   },
   {
     label: "Bronchiole",
     description: "The close-up shows a small airway leading toward tiny air sacs. Smooth muscle around small airways can tighten and narrow the opening.",
-    view: cameraView([-1.03, .95, -.08], [-.27, .12, 1], 3.4),
+    view: cameraView([-1.03, .95, -.08], [-.27, .12, 1], 3.4, "Bronchiole"),
   },
 ];
 

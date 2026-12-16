@@ -167,7 +167,6 @@
   align-items: center;
   gap: .5rem .75rem;
   padding: .9rem 1rem;
-  border-top: 1px solid var(--rs-rule);
   color: #c5c3bf;
   font-size: .875rem;
 }
@@ -175,7 +174,7 @@
 .albuterol-guided-model {
   position: relative;
   aspect-ratio: 1;
-  background: #070707;
+  background: inherit;
 }
 
 .albuterol-guided-model > img {
