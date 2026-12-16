@@ -478,7 +478,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       aria-pressed={autoRotate}
       aria-label={autoRotate?'Stop rotation':'Rotate automatically'}
       onClick={()=>setAutoRotate(rotating=>!rotating)}
-     ><Icon name="rotate"/><span>{autoRotate?'Stop':'Auto-rotate'}</span></button>:     <button
+     ><Icon name="rotate"/><span>{autoRotate?'Stop':'Rotate'}</span></button>:     <button
       type="button"
       className={styles.rotateButton}
       disabled={!ready}
