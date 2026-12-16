@@ -262,7 +262,10 @@
 }
 .studio .shelfModelButton{height:100%;font-size:1rem}
 .studio .shelfModelButton:hover,.studio .shelfModelButton[aria-pressed=true]{background:#1b1812}
-.shelfModelButton>span{margin-inline-start:auto;color:var(--gold);font-size:21px}
+.shelfModelButton>span[aria-hidden=true]{margin-inline-start:auto;color:var(--gold);font-size:21px}
+.shelfModelTitle{display:grid;gap:.12rem}
+.shelfModelTitle small{color:#bcb7ae;font-size:.8rem}
+.shelfOrganism .shelfRowName>.shelfModelThumb{width:38px;height:38px;align-self:center}
 .organModelSummary{cursor:pointer;list-style:none}
 .organModelSummary::-webkit-details-marker{display:none}
 .organModelSummary:hover,.organModelGroup[open]>.organModelSummary{background:#ffffff08}

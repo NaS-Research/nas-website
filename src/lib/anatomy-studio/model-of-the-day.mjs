@@ -14,6 +14,10 @@ function getChicagoDay(now) {
   return Date.UTC(Number(dateParts.year), Number(dateParts.month) - 1, Number(dateParts.day));
 }
 
+export function getChicagoDayOrdinal(now = new Date()) {
+  return getChicagoDay(now) / millisecondsPerDay;
+}
+
 export function getModelOfTheDay(models, now = new Date()) {
   if (!models.length) return null;
 

@@ -9,6 +9,8 @@ import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
+import {astronomyMoonParent,studioAstronomyShelves} from '@/lib/anatomy-studio/astronomy-shelves.mjs';
+import {watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import {STUDIO_DISCOVERY_PREVIEWS,STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
@@ -103,6 +105,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
  const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(catalog):[]);
+ const [astronomyDay,setAstronomyDay]=useState(()=>new Date());
+ useEffect(()=>publicAccess?watchChicagoDay(setAstronomyDay):undefined,[publicAccess]);
  const [warmLibraryThumbnails,setWarmLibraryThumbnails]=useState(false);
  const filterGroupId=useId();
  const filterDisclosure = useRef(null);
@@ -327,14 +331,34 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   return src&&<img className={styles.shelfModelThumb} src={src} width="52" height="52" alt=""
    loading={thumbnail&&warmLibraryThumbnails?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
  };
- const shelfModelButton=item=><button type="button" className={styles.shelfModelButton}
+ const shelfModelButton=(item,detail)=><button type="button" className={styles.shelfModelButton}
   aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
   {shelfThumbnail(item.id)}
-  {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
+  {detail?<span className={styles.shelfModelTitle}>{studioLibraryLabel(item)}<small>{detail}</small></span>:studioLibraryLabel(item)}
+  <span aria-hidden="true">›</span>
  </button>;
- const shelfItems=(entries,variants=false)=><ul className={styles.shelfModelRows+(variants?' '+styles.organModelVariants:'')}>
-  {entries.map(item=><li key={item.id}>{shelfModelButton(item)}</li>)}
+ const shelfItems=(entries,variants=false,detailFor)=><ul className={styles.shelfModelRows+(variants?' '+styles.organModelVariants:'')}>
+  {entries.map(item=><li key={item.id}>{shelfModelButton(item,detailFor?.(item))}</li>)}
  </ul>;
+ const astronomyItems=entries=>{
+  const groups=studioAstronomyShelves(entries,astronomyDay);
+  const grouped=new Set(groups.flatMap(group=>group.entries.map(item=>item.id)));
+  const other=entries.filter(item=>!grouped.has(item.id));
+  return <>
+   {groups.map(({id,label,entries:models,cover})=><details key={id} open={activeFilterCount>0} className={styles.shelfOrganism}>
+    <summary className={styles.shelfRow}>
+     <span className={styles.shelfRowName}>
+      {cover&&shelfThumbnail(cover.id)}
+      {label}
+     </span>
+     <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
+     <Icon name="arrow" size={16}/>
+    </summary>
+    <div className={styles.shelfContents}>{shelfItems(models,false,id==='moons'?astronomyMoonParent:undefined)}</div>
+   </details>)}
+   {other.length>0&&shelfItems(other)}
+  </>;
+ };
  const organismItems=entries=><ul className={styles.shelfModelRows}>
   {studioOrganModelRows(entries).map(({key,label,thumbnail,models})=><li key={key}>
    {models.length===1&&label===studioLibraryLabel(models[0])?shelfModelButton(models[0]):
@@ -383,7 +407,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
         })}
         {entries.some(item=>!studioModelTaxonomy(item).taxon)&&
          shelfItems(entries.filter(item=>!studioModelTaxonomy(item).taxon))}
-       </>:shelfItems(entries)}
+       </>:id==='astronomy'?astronomyItems(entries):shelfItems(entries)}
       </div>
      </details>)}
      {!visibleModels.length&&<p role="status" className={styles.empty}>No models match. Try a different filter.</p>}
