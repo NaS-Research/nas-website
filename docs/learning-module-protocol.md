@@ -37,7 +37,7 @@ Keep lesson labels short and use meaningful anchor IDs so learners can link to a
 
 ## 4. Connect discovery and reading tools
 
-- Supply a canonical path, title, short card description, subject, lesson count, update date, square cover, search terms and recommendation tags. Use a broad, reusable subject and consistent topic tags shared by genuinely related modules.
+- Supply a canonical path, title, short card description, subject, lesson count, update date, square cover, search terms and recommendation tags. Use a broad, reusable subject. For recommendations, assign stable concept tags to ideas the lesson teaches and reuse those tags across genuinely related modules. Keep alternate spellings, brand names and incidental mentions in search terms. For example, respiratory and albuterol share `airway-narrowing`, while a future bronchodilator lesson can share `bronchodilators` and a receptor lesson can share `receptor-signaling`.
 - Register finished modules in the [public Learning Library catalog](../src/lib/publicLearningModules.mjs). Use the shared catalog controls and relevance-first search with alphabetical tie-breaking. Related modules should come from the published catalog, ranked by relevant shared tags.
 - Provide a bookmark near the module header and a floating bookmark during reading. Reuse the research article scroll reveal for the bookmark and **Ask Nicole**, with both hidden at the top and available when the lesson body comes into view.
 - Confirm that a saved module appears in the existing **Bookmarked modules** experience and opens the learner’s last lesson when that state is available. The respiratory reference stores bookmarks and progress on the current browser.

@@ -34,30 +34,100 @@
 }
 
 .albuterol-airway-section {
+  --opening: 69%;
+  --lining: 7px;
   width: min(100%, 220px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle, #ad6760 0 53%, #7f3c36 54% 70%, transparent 71%);
+  background: radial-gradient(circle, #a55b54 0 60%, #713b35 61% 70%, transparent 71%);
 }
 
-.albuterol-airway-section > span {
+.albuterol-airway-opening {
+  position: relative;
   display: block;
-  width: 37%;
+  width: var(--opening);
   aspect-ratio: 1;
-  border-radius: 47% 53% 56% 44%;
-  background: #100d10;
-  border: 6px solid #c09970;
+  border-radius: 46% 54% 51% 49%;
+  background: #130d10;
+  border: var(--lining) solid #d19890;
+  overflow: hidden;
 }
 
-.albuterol-airway-section--open > span {
-  width: 63%;
+.albuterol-airway-section:is([data-airway-state="muscle"], [data-airway-state="flare"]) {
+  --opening: 43%;
 }
 
-.albuterol-module :is(.albuterol-airway-caption, .albuterol-reference) {
+.albuterol-airway-section:is([data-airway-state="swelling"], [data-airway-state="flare"], [data-airway-state="relief"]) {
+  --lining: clamp(8px, 1.8vw, 20px);
+}
+
+.albuterol-airway-section:is([data-airway-state="mucus"], [data-airway-state="flare"], [data-airway-state="relief"]) .albuterol-airway-opening::after {
+  content: "";
+  position: absolute;
+  inset: 65% -10% -8%;
+  border-radius: 60% 45% 0 0;
+  background: #b89052;
+}
+
+.albuterol-airway-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1.5rem;
+}
+
+.albuterol-airway-controls button {
+  border: 1px solid var(--rs-rule);
+  border-radius: 22px;
+  min-height: 44px;
+  padding: .55rem .85rem;
+}
+
+.albuterol-airway-controls button[aria-pressed=true] {
+  border-color: var(--rs-gold);
+  background: #211b14;
+  color: var(--rs-gold);
+}
+
+.albuterol-airway-caption {
   margin-top: 1rem;
-  line-height: 1.6;
+  line-height: 1.55;
+}
+
+.albuterol-airway-caption .rs-small {
+  margin-top: .45rem;
+}
+
+.albuterol-teaching {
+  display: grid;
+  gap: clamp(1.85rem, 4vw, 2.65rem);
+  padding-block: clamp(2.4rem, 5vw, 4rem);
+}
+
+.albuterol-teaching-block {
+  max-width: 72ch;
+}
+
+.albuterol-teaching-block h2 {
+  font-size: clamp(1.4rem, 2.9vw, 2.15rem);
+  text-wrap: pretty;
+}
+
+.albuterol-teaching-block > p {
+  margin-top: .85rem;
+  line-height: 1.68;
+  color: #c5c3bf;
+}
+
+.albuterol-teaching-block .rs-details {
+  margin-top: 1.3rem;
+  border-bottom: 1px solid var(--rs-rule);
+}
+
+.albuterol-module .albuterol-walkthrough {
+  margin-bottom: 1.75rem;
 }
 
 .albuterol-pathway {

@@ -8,21 +8,49 @@ import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibil
 import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
 import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
-import {course, filmText, lessons, questions, signals, sources} from "./course.mjs";
+import {airwayStates, course, filmText, lessons, questions, signals, sources, teaching} from "./course.mjs";
 import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
 
 const lessonTitles = lessons.map(lesson => lesson.tab);
 
+function TeachingSections({blocks}) {
+  return <div className="albuterol-teaching">
+    {blocks.map(([heading, paragraphs, explanation]) => <section className="albuterol-teaching-block" key={heading}>
+      <h2>{heading}</h2>
+      {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {explanation && <details className="rs-details">
+        <summary>Check your explanation</summary>
+        <div><p>{explanation}</p></div>
+      </details>}
+    </section>)}
+  </div>;
+}
+
+function AirwayCutaway({state}) {
+  return <div className="albuterol-airway-section" data-airway-state={state} aria-hidden="true">
+    <span className="albuterol-airway-opening"/>
+  </div>;
+}
+
 function AirwayComparison() {
+  const [current, setCurrent] = useState(1);
+  const selected = airwayStates[current];
   return <section className="rs-feature" aria-labelledby="albuterol-airway-title">
-    <h2 id="albuterol-airway-title">Same airway, more room.</h2>
+    <h2 id="albuterol-airway-title">Explore a cross-section.</h2>
+    <p>Choose a change and compare the opening with a resting airway. Then compare a flare with the same airway after albuterol.</p>
+    <div className="albuterol-airway-controls" role="group" aria-label="Airway changes">
+      {airwayStates.map(({id, label}, index) => <button key={id} type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}>
+        {label}
+      </button>)}
+    </div>
     <figure>
       <div className="albuterol-airway">
-        <div><div className="albuterol-airway-section" aria-hidden="true"><span/></div><h3>Muscle tight</h3></div>
-        <div><div className="albuterol-airway-section albuterol-airway-section--open" aria-hidden="true"><span/></div><h3>Muscle relaxed</h3></div>
+        <div><AirwayCutaway state="open"/><h3>Resting airway</h3></div>
+        <div><AirwayCutaway state={selected.id}/><h3>{selected.label}</h3></div>
       </div>
-      <figcaption className="rs-small albuterol-airway-caption">
-        The dark center is the space for air. It gets wider as the muscle relaxes. The pale rim represents swelling and mucus that can still remain.
+      <figcaption className="albuterol-airway-caption">
+        <p role="status">{selected.description}</p>
+        <p className="rs-small">Cross-section through one airway. The dark opening is the lumen. The outer band represents muscle, the pink ring is the lining, and the gold patch represents mucus.</p>
       </figcaption>
     </figure>
   </section>;
@@ -45,7 +73,7 @@ function Overview({progress, go, relatedModules}) {
   return <>
     <section className="rs-hero">
       <div className="rs-hero-body">
-        <p className="rs-eyebrow">Respiratory pharmacology · 10–12 min</p>
+        <p className="rs-eyebrow">Respiratory pharmacology · 15–20 min</p>
         <h1 tabIndex={-1}>{entry.title}</h1>
         <p className="rs-lead">When a rescue inhaler helps someone breathe more easily, what changed inside the airway?</p>
         <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
@@ -99,20 +127,14 @@ function Lesson({id, progress, go, answer}) {
       <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
     </header>
     <div data-module-reading aria-hidden="true"/>
-    {index === 0 && <>
-      <AirwayComparison/>
-      <details className="rs-details"><summary>Read the full walkthrough</summary>
-        <div>{filmText.map(text => <p key={text}>{text}</p>)}</div>
-      </details>
-    </>}
+    <TeachingSections blocks={teaching[id].before}/>
+    {index === 0 && <AirwayComparison/>}
     {index === 1 && <SignalingPathway/>}
-    {isCase && <section className="rs-feature">
-      <h2>Read the pattern.</h2>
-      <div className="rs-related">
-        <div><h3>Breathing is easier</h3><p>Relief is consistent with a wider airway. Swelling and mucus may still be present.</p></div>
-        <div><h3>Breathing suddenly gets worse</h3><p>Immediate worsening after a dose can be paradoxical bronchospasm and needs urgent medical attention.</p></div>
-      </div>
-    </section>}
+    <TeachingSections blocks={teaching[id].after}/>
+    {index === 0 && <details className="rs-details albuterol-walkthrough">
+      <summary>Read the full walkthrough</summary>
+      <div>{filmText.map(text => <p key={text}>{text}</p>)}</div>
+    </details>}
     <Practice questions={questions[id]} track={progress} answer={answer} isCase={isCase} debrief={course.debrief}/>
     <section aria-labelledby="albuterol-resources">
       <h2 id="albuterol-resources">Explore further</h2>

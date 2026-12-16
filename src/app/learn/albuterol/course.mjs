@@ -2,7 +2,7 @@ export const lessons = [
   {
     title: "What narrows the airway?",
     tab: "Airway narrowing",
-    objective: "Distinguish tightened muscle, swelling and mucus in a narrowed airway.",
+    objective: "Trace air to a bronchiole and explain how muscle tightening, swelling and mucus affect airflow.",
     intro: "An airway has an open center called the lumen. During an asthma flare, smooth muscle can tighten around the airway, the lining can swell inward, and mucus can occupy part of the lumen. Each can limit the space for air.",
     prompt: "Compare the same airway before and after its muscle relaxes.",
   },
@@ -20,6 +20,69 @@ export const lessons = [
     intro: "Maya uses her prescribed albuterol for wheezing and soon finds it easier to breathe. Her hands feel slightly shaky. Over the following week she notices that she needs her reliever more often than usual.",
     prompt: "Explain what likely changed in Maya’s airway and why her recent pattern matters.",
   },
+];
+
+export const teaching = {
+  "airway-narrowing": {
+    before: [
+      ["Follow the air to a bronchiole", [
+        "On a breath in, air passes through the trachea into the main bronchi. These tubes divide into smaller bronchi and then into bronchioles. At the far end of the branching system, air reaches the alveoli, where oxygen and carbon dioxide move between air and blood.",
+        "Zoom in on one bronchiole. Its open center is the lumen. A lining faces the air, and smooth muscle wraps around the wall. When the muscle contracts, it can draw the wall inward and reduce the space air moves through. Bronchospasm is this tightening of airway smooth muscle.",
+      ]],
+    ],
+    after: [
+      ["How three changes narrow the same opening", [
+        "Muscle tightening squeezes the airway from around its wall. Inflammatory swelling makes part of the wall thicker, so it takes up more space toward the center. Mucus is material inside the lumen. When it builds up, air has less open space to pass through. All three changes can occur together during an asthma flare.",
+        "A narrower opening offers more resistance to airflow. Given the same pressure difference, less air can get through a narrowed airway. Across many branches, that can make breathing feel harder and can contribute to wheezing. This comparison shows one branch so you can see what changed at the wall and in the lumen.",
+      ]],
+      ["Predict what happens after albuterol", [
+        "Imagine a bronchiole with tightened muscle, a swollen lining and mucus. Which of those three changes should improve directly when the drug takes effect? What would you expect to still see in the lumen and wall?",
+      ], "Albuterol relaxes the muscle. The lumen can widen and air can move more easily even while the lining is still swollen and mucus is still present. This widening is bronchodilation."],
+    ],
+  },
+  "receptor-signaling": {
+    before: [
+      ["From inhaler to muscle cell", [
+        "A metered-dose inhaler releases a measured spray of small aerosol droplets. Some of the medication deposits along the airways, where albuterol can reach β₂ adrenergic receptors on smooth muscle cells.",
+        "An agonist activates a receptor. In this case the receptor sits in the cell membrane. The drug starts the signal at the cell surface and a series of proteins and messengers carries it inside. The term short-acting describes how long the bronchodilator effect lasts.",
+      ]],
+    ],
+    after: [
+      ["Connect the signal to the wider opening", [
+        "As cAMP increases, it activates PKA. PKA changes the activity of proteins that help the muscle contract. The resulting drop in muscle tension lets the airway opening widen. The widening is the visible result of a signal that began at a receptor.",
+        "The target helps explain the effect, and where the drug travels helps explain the side effects. β₂ receptors occur outside the airway too. Some inhaled albuterol can reach the circulation, where it can contribute to effects such as tremor or a faster heartbeat.",
+      ]],
+      ["Check the chain in your own words", [
+        "Start at the receptor. Explain which enzyme makes the messenger, what the messenger activates, and how the airway responds.",
+      ], "Adenylyl cyclase makes cAMP. The rise in cAMP activates PKA. PKA helps reduce contraction, which allows the airway smooth muscle to relax."],
+    ],
+  },
+  "applied-case": {
+    before: [
+      ["Separate relief from asthma control", [
+        "Right after her prescribed reliever, Maya can move air more easily. Smooth muscle relaxation offers a plausible explanation. The feeling of relief alone does not tell her whether the lining is still inflamed or whether her asthma is well controlled over the week.",
+        "A reliever helps ease symptoms promptly. An inhaled corticosteroid addresses airway inflammation. Some prescribed inhalers combine anti-inflammatory and reliever medication. The appropriate plan depends on the person’s clinical assessment and prescribed treatment.",
+      ]],
+    ],
+    after: [
+      ["Put the timing in context", [
+        "A mild tremor or a brief increase in heart rate can occur after albuterol. With higher exposure, potassium can temporarily move from the blood into cells. These effects reflect activity outside the airways.",
+        "More frequent reliever use, symptoms that return sooner or less relief than usual can signal worsening control and warrant an asthma-plan review. Breathing that suddenly worsens right after a dose is an urgent situation. One possible cause is paradoxical bronchospasm.",
+      ]],
+      ["Practice explaining what changed", [
+        "In two sentences, explain what likely made Maya’s breathing easier and why the pattern over the following week still matters. Then consider how your interpretation would change if her breathing had suddenly become harder right after the dose.",
+      ], "The first response is consistent with airway muscle relaxation. It gives no direct measure of inflammation or ongoing control. More frequent symptoms call for plan review, while immediate worsening after a dose calls for urgent medical attention."],
+    ],
+  },
+};
+
+export const airwayStates = [
+  {id: "open", label: "Open airway", description: "The wall surrounds a clear lumen. Air can move through the open center."},
+  {id: "muscle", label: "Tightened muscle", description: "Smooth muscle draws the airway wall inward. The central opening gets smaller."},
+  {id: "swelling", label: "Swollen lining", description: "Inflammation thickens the lining toward the lumen, leaving less room for air."},
+  {id: "mucus", label: "Mucus buildup", description: "Mucus occupies part of the lumen. The open space becomes smaller and irregular."},
+  {id: "flare", label: "During a flare", description: "In this example muscle tightening, swelling and mucus all reduce the opening."},
+  {id: "relief", label: "After albuterol", description: "The muscle relaxes and the central opening becomes wider. Swelling and mucus are still present in this example."},
 ];
 
 export const course = {
@@ -44,6 +107,7 @@ export const filmText = [
 ];
 
 export const sources = [
+  ["NHLBI · What happens during an asthma attack", "https://www.nhlbi.nih.gov/health/asthma/attacks"],
   ["DailyMed · Ventolin HFA prescribing information", "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2ed73618-be3a-4331-9509-6401258f791f&type=display"],
   ["Global Initiative for Asthma · Reports and guidance", "https://ginasthma.org/reports/"],
   ["NCBI Bookshelf · Beta₂-agonist mechanism", "https://www.ncbi.nlm.nih.gov/books/NBK542249/"],
