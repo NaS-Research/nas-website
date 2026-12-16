@@ -1,0 +1,86 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-block: 2rem;
+}
+.lab > div { min-width: 0; }
+.diagram {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #10181f, #0c0b10 52%, #121011);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-block: .9rem;
+}
+.steps button {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  min-height: 3.2rem;
+  padding: .3rem 0;
+  font-size: clamp(.76rem, 1.35vw, .94rem);
+  color: #c6c5c2;
+  border-radius: 8px;
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 1px solid #56524d;
+  font-variant-numeric: tabular-nums;
+}
+.steps button:hover, .steps button[aria-pressed=true] { color: var(--rs-gold); }
+.steps button[aria-pressed=true] span {
+  color: black;
+  background: var(--rs-gold);
+  border-color: var(--rs-gold);
+}
+.sound { display: grid; gap: .5rem; color: #d6d2cf; font-size: .94rem; }
+.sound audio { width: 100%; min-width: 0; color-scheme: dark; }
+.explanation { min-height: 12rem; padding-top: .8rem; }
+.explanation p, .experiment p {
+  margin-top: .8rem;
+  color: #c9c7c4;
+  line-height: 1.65;
+}
+.experiment { border-top: 1px solid var(--rs-rule); padding-top: 1.6rem; margin-top: 1rem; }
+.experiment > p { margin-bottom: 1rem; }
+.experiment .compare {
+  margin-top: .75rem;
+  padding: .55rem 1.2rem;
+  min-height: 44px;
+  background: var(--rs-gold);
+  color: #19140c;
+  border-radius: 2rem;
+  font-size: .95rem;
+  font-weight: 550;
+}
+.mobileResult { display: none; }
+@media (max-width: 800px) {
+  .mobileResult { display: block; max-width: 22rem; margin-top: 1rem; }
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab > div:first-child { width: min(100%, 32rem); justify-self: center; }
+  .explanation { min-height: 0; padding: 0; }
+  .experiment { margin-top: 1.5rem; }
+}
+@media (max-width: 360px) {
+  .steps { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow { animation: transport .9s linear 4; }
+  .release { animation: signal 1.2s ease-out 3; }
+  .appear { animation: enter .55s ease-out; }
+}
+@keyframes transport { to { stroke-dashoffset: -36; } }
+@keyframes signal {
+  from { transform: translateY(13px); opacity: .1; }
+  to { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes enter { from { opacity: 0; } to { opacity: 1; } }

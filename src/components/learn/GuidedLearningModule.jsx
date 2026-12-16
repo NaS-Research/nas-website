@@ -40,8 +40,8 @@ function Overview({progress, go, module}) {
         </div>
       </div>
       <figure className="rs-hero-figure">
-        <img src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
-          alt={coverAlt} fetchPriority="high"/>
+        <Image src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
+          alt={coverAlt} sizes="(max-width: 720px) 92vw, 560px" fetchPriority="high"/>
       </figure>
     </section>
     <section className="rs-path" data-module-reading aria-labelledby="guided-module-lessons">

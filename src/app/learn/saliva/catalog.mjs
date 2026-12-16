@@ -10,7 +10,7 @@ export const entry = {
   description: "Follow the sight of a lemon from a nerve signal to the glands, cells, and ducts that put saliva to work.",
   detail: "4 lessons",
   updatedAt: "2026-12-16",
-  cover: {src: "/studio/anatomy/discovery-previews/parotid-acinus-and-duct-cutaway-76570beae1789582-640.webp", width: 640, height: 480},
+  cover: {src: "/learn/saliva/gland-profile-cover-356ef5ae0936.png", width: 1254, height: 1254},
   topics: ["Salivary glands", "Parotid", "Submandibular", "Sublingual", "Acinus", "Chloride", "Osmosis", "Bicarbonate", "Amylase", "Oral digestion"],
   recommendationTags: ["digestive-system", "oral-anatomy", "salivary-secretion", "epithelial-transport", "osmosis", "receptor-signaling"],
 };

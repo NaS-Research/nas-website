@@ -11,7 +11,7 @@ const moduleConfig = {
   storageKey: STORAGE_KEY,
   eyebrow: "Digestive physiology · 20–30 min",
   intro: "Why can just thinking about a lemon make your mouth water? Follow one stream of saliva as your nerves set the glands to work and the ducts prepare the fluid for its jobs in the mouth.",
-  coverAlt: "Cutaway of a parotid acinus and its adjoining salivary duct",
+  coverAlt: "Side profile with a cutaway showing three major salivary glands",
   reviewTitle: "Saliva in review.",
   footer: "Saliva module",
   resources: [
@@ -23,7 +23,7 @@ const moduleConfig = {
 export default function SalivaJourney({model}) {
   function renderActivity(id) {
     if (id === sections[0]) return <GlandMap/>;
-    if (id === sections[1]) return <AcinusExplorer model={model} poster={entry.cover.src}/>;
+    if (id === sections[1]) return <AcinusExplorer model={model} poster="/studio/anatomy/discovery-previews/parotid-acinus-and-duct-cutaway-76570beae1789582-640.webp"/>;
     if (id === sections[2]) return <DuctComparison/>;
     return <BiteCase/>;
   }

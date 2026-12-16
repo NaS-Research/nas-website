@@ -1,15 +1,12 @@
 "use client";
 
 import {useState} from "react";
-import Link from "next/link";
 import Image from "next/image";
-import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
 import {Icon, Switches} from "../respiratory/UI";
-import {film, glands} from "./course.mjs";
+import {glands} from "./course.mjs";
 
-// Positions within the square crop of the film’s published cutaway.
+// Positions within the square crop of the native 4K film frame.
 const markers = [[59, 46], [46, 74], [33, 63]];
-const acinusView = {target: [0, 0, 0], direction: [0, 0, 1], distance: 5.4};
 
 export function GlandMap() {
   const [active, select] = useState(0);
@@ -20,7 +17,7 @@ export function GlandMap() {
     <div className="saliva-grid">
       <figure className="saliva-figure">
         <div className="saliva-map">
-          <Image src={film.cover.src} fill sizes="(max-width: 740px) 92vw, 48vw"
+          <Image src="/learn/saliva/gland-cutaway-4k-cde5b9224cce.jpg" fill unoptimized sizes="(max-width: 740px) 92vw, 48vw"
             alt="Side-view cutaway of the cheek and jaw showing the three major salivary glands"/>
           {markers.map(([left, top], index) => <button key={glands[index][0]} type="button" className="rs-pin"
             style={{left: left + "%", top: top + "%"}} aria-label={glands[index][0]}
@@ -57,40 +54,7 @@ function Tokens({label, count, kind}) {
   </div>;
 }
 
-const secretionSteps = [
-  ["Nerve signal", "Parasympathetic nerves release acetylcholine near the acinar cells."],
-  ["Calcium rises", "The message raises calcium inside an acinar cell. Calcium is a signal within the cell."],
-  ["Chloride enters", "Calcium opens chloride channels facing the lumen. Chloride moves into this central space."],
-  ["Sodium follows", "The electrical gradient draws sodium toward the lumen, mainly between the cells."],
-  ["Water follows", "Water moves toward the solutes by osmosis. Primary saliva forms in the lumen and flows into the duct."],
-];
-
-export function AcinusExplorer({model, poster}) {
-  const [stage, choose] = useState(0);
-  const [label, explanation] = secretionSteps[stage];
-  return <section className="rs-feature" aria-labelledby="saliva-acinus-title">
-    <h2 id="saliva-acinus-title">Build the first drop</h2>
-    <p>Follow each step from the nerve signal to the first fluid. The cutaway shows where this happens in the gland.</p>
-    <div className="saliva-grid">
-      <figure className="saliva-figure">
-        <InlineModelPreview asset={model} className="saliva-cutaway" guidedView={acinusView}
-          poster={<img src={poster} alt="Cutaway of parotid secretory cells and the adjoining duct" width={640} height={480} loading="lazy"/>}/>
-        <figcaption>
-          <span>Parotid acinus and adjoining duct</span>
-          <Link className="rs-link" href="/learn/anatomy?model=parotid-acinus-and-duct-cutaway">Open in Anatomy Studio</Link>
-        </figcaption>
-      </figure>
-      <div>
-        <div className="rs-labels" role="group" aria-label="Acinar secretion stages">
-          {secretionSteps.map(([name], index) => <button key={name} type="button" aria-pressed={stage === index} onClick={() => choose(index)}>
-            <span aria-hidden="true">{index + 1}</span>{name}<Icon size={16}/>
-          </button>)}
-        </div>
-        <div className="rs-focus" role="status" aria-atomic="true"><h3>{label}</h3><p>{explanation}</p></div>
-      </div>
-    </div>
-  </section>;
-}
+export {default as AcinusExplorer} from "./AcinusExplorer";
 
 export function DuctComparison() {
   const [stage, choose] = useState("duct");

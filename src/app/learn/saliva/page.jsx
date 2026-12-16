@@ -13,7 +13,7 @@ export const metadata = completePageMetadata({
   description: entry.description,
   alternates: {canonical: entry.href},
   openGraph: {url: entry.href, images: [{url: entry.cover.src, width: entry.cover.width, height: entry.cover.height,
-    alt: "Parotid acinus and duct cutaway"}]},
+    alt: "Side profile with a cutaway showing three major salivary glands"}]},
 });
 
 const model = PUBLIC_STUDIO_MODELS.find(({id}) => id === "parotid-acinus-and-duct-cutaway");
