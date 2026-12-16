@@ -17,3 +17,9 @@ notes. Use plain descriptions of what the image shows. Keep required source
 attribution and licenses, and preserve qualifications about scientific results,
 clinical use, product availability, and the distinction between diagrams and
 measured evidence.
+
+# Public NaS Institute learning modules
+
+Follow the [learning module protocol](docs/learning-module-protocol.md) when authoring
+or releasing public Institute modules. Use the respiratory module as the reference
+for the lesson sequence, on-site practice, discovery and reading tools.
