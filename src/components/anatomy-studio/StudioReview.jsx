@@ -462,8 +462,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      }}>
       <summary className={styles.lightingButton} onClick={()=>setFillLevel(DEFAULT_FILL_LIGHT)}><Icon name="light" size={17}/><span>Lighting</span></summary>
       <div className={styles.lightingPanel}>
-       <div className={styles.planetLightingModes} role="group" aria-label="Lighting mode">
-        <button type="button" aria-label="Sunlight" aria-pressed={activeLighting==='sunlight'} onClick={()=>setLightingPreference('sunlight')}>Sunlight</button>
+       <div className={styles.lightingModes} data-active-mode={activeLighting} role="group" aria-label="Lighting mode">
+        <button type="button" aria-label="Natural" aria-pressed={activeLighting==='sunlight'} onClick={()=>setLightingPreference('sunlight')}>Natural</button>
         <button type="button" aria-label="Studio" aria-pressed={activeLighting==='studio'} onClick={()=>setLightingPreference('studio')}>Studio</button>
        </div>
        <div><label htmlFor={fillLightId}>Fill light</label><output htmlFor={fillLightId}>{fillLevel}%</output></div>
