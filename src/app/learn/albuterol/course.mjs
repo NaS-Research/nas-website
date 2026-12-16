@@ -120,12 +120,20 @@ export const caseTimeline = [
   },
 ];
 
-export const filmText = [
-  "A narrowed airway can have three changes at once. Its smooth muscle can tighten, its lining can swell and mucus can take up room inside it. Albuterol quickly targets the tightening, which is called bronchospasm.",
-  "Albuterol activates β₂ receptors on airway smooth muscle. The receptor signals through Gs to adenylyl cyclase. This enzyme makes cyclic AMP, which activates protein kinase A. The pathway reduces the muscle’s tendency to contract.",
-  "As the muscle relaxes, the opening widens. That is bronchodilation. Swelling and mucus may still be present. Easier airflow by itself gives no measure of how much inflammation remains.",
-  "Some inhaled albuterol reaches the rest of the body. Tremor or a fast heartbeat can occur. A temporary drop in blood potassium is possible, particularly with higher exposure. Breathing that worsens immediately after a dose can indicate paradoxical bronchospasm and needs urgent medical attention. Needing relief more often or getting less relief calls for a review of the asthma plan.",
-];
+export const film = {
+  id: "0Yu1mqsOpwQ",
+  title: "How Albuterol Opens Your Airways",
+  transcript: [
+    "When people say a rescue inhaler “opens the lungs,” what exactly opens? It’s not the whole lung. Albuterol acts on the tiny tubes that carry air through it. To see why that helps, let’s follow one of those tubes.",
+    "Think of the airway as a soft tube with a band of muscle around it. During an asthma flare, the lining can swell. Mucus can take up space inside the tube. And the muscle can tighten, like a drawstring around the outside. Those are three different changes, and each can leave less room for air. That squeeze from the muscle is called bronchospasm. It’s the part albuterol can relieve quickly.",
+    "A puff carries tiny droplets of medication into the airways. On the muscle cells there’s a target called a beta-two receptor. Albuterol acts as an agonist. That means it turns the receptor on. And because it works for a limited time, it’s called a short-acting beta-two agonist, or SABA.",
+    "Now zoom in on one muscle cell. The receptor sits in its outer membrane. When albuterol activates it, a protein called G-s relays the signal to an enzyme called adenylyl cyclase. That enzyme makes cyclic AMP, a messenger inside the cell. Cyclic AMP switches on protein kinase A, which helps dial down the machinery that makes the muscle contract.",
+    "Pull back to the same tube. The drawstring loosens and the opening gets wider. The swollen lining and mucus don’t suddenly disappear. Yet air has a wider path. That difference is bronchodilation.",
+    "Those receptors also exist outside the airways. Most of the medicine is meant to act locally, but some reaches the rest of the body. That’s why someone may notice shaky hands or a fast or pounding heartbeat after a puff. At higher or repeated doses, albuterol can also shift potassium from the blood into cells, so the level in the blood can temporarily fall.",
+    "The rare effect to recognize is the opposite of what we just watched: breathing gets worse right after the dose. That’s called paradoxical bronchospasm, and it needs urgent medical attention.",
+    "So when albuterol helps someone breathe, it tells us the muscle relaxed. It doesn’t tell us the underlying inflammation went away. Medicines that treat that inflammation do a different job. Needing a rescue inhaler more often than usual, or finding that it doesn’t give the relief it used to, is a reason to get the asthma plan reviewed. The take-home: albuterol opens the airway. It doesn’t treat the underlying inflammation.",
+  ],
+};
 
 export const sources = [
   ["NHLBI · What happens during an asthma attack", "https://www.nhlbi.nih.gov/health/asthma/attacks"],

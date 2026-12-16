@@ -8,7 +8,7 @@ import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibil
 import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
 import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
-import {airwayStates, course, filmText, lessons, questions, sources, teaching} from "./course.mjs";
+import {airwayStates, course, film, lessons, questions, sources, teaching} from "./course.mjs";
 import {AirwayRoute, CaseTimeline, SignalingPathway} from "./Activities";
 import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
 
@@ -88,6 +88,44 @@ function Overview({progress, go}) {
   </>;
 }
 
+function AlbuterolFilm() {
+  const [playing, setPlaying] = useState(false);
+  const player = useRef(null);
+  const play = useRef(null);
+  const watchUrl = "https://www.youtube.com/watch?v=" + film.id;
+
+  function togglePlayer() {
+    setPlaying(!playing);
+    requestAnimationFrame(() => (playing ? play : player).current?.focus());
+  }
+
+  return <section className="rs-film" aria-labelledby="albuterol-film-title">
+    <div className="rs-cinema">
+      {playing ? <iframe ref={player} title={film.title}
+        src={"https://www.youtube-nocookie.com/embed/" + film.id + "?autoplay=1&playsinline=1&rel=0"}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"/> :
+        <button type="button" ref={play} onClick={togglePlayer} aria-label={"Play " + film.title}>
+          <img className="rs-cinema-lungs" src={entry.cover.src} alt="" loading="lazy"
+            width={entry.cover.width} height={entry.cover.height}/>
+          <span className="rs-film-play"><Icon name="play" size={29}/></span>
+        </button>}
+    </div>
+    <div className="rs-film-info">
+      <h2 id="albuterol-film-title">{film.title}</h2>
+      <p>Watch what happens to the airway muscle, swollen lining, and mucus after a puff of albuterol.</p>
+      <div className="rs-inline">
+        <Away href={watchUrl}>Open on YouTube</Away>
+        {playing && <button type="button" className="rs-link" onClick={togglePlayer}>Close player</button>}
+      </div>
+    </div>
+    <details className="rs-details rs-transcript">
+      <summary><Icon name="book"/>Read the transcript</summary>
+      <div>{film.transcript.map(text => <p key={text}>{text}</p>)}</div>
+    </details>
+  </section>;
+}
+
 function Lesson({id, images, models, progress, go, answer}) {
   const index = sections.indexOf(id);
   const lesson = lessons[index];
@@ -116,11 +154,8 @@ function Lesson({id, images, models, progress, go, answer}) {
     {index === 1 && <SignalingPathway model={models.receptor} poster={images.receptor}/>}
     {isCase && <CaseTimeline model={models.lungs} poster={images.lungs}/>}
     <TeachingSections blocks={teaching[id].after}/>
-    {index === 0 && <details className="rs-details albuterol-walkthrough">
-      <summary>Read the full walkthrough</summary>
-      <div>{filmText.map(text => <p key={text}>{text}</p>)}</div>
-    </details>}
     <Practice questions={questions[id]} track={progress} answer={answer} isCase={isCase} debrief={course.debrief}/>
+    {index === 0 && <AlbuterolFilm/>}
     <section aria-labelledby="albuterol-resources">
       <h2 id="albuterol-resources">Explore further</h2>
       <div className="albuterol-resources">
