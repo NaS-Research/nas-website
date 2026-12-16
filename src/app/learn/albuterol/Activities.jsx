@@ -35,17 +35,12 @@ const airwayRoute = [
   },
 ];
 
-const receptorViews = [
-  {
-    ...cameraView([0, .1, 0], [.1, .28, 1], 5.2),
-    // Anchor on the front-facing gold TM6 ribbon of the normalized receptor.
-    callout: {label: "β₂ receptor", position: [-.14, -.04, .52], align: "right"},
-  },
-  cameraView([0, -.24, 0], [-.7, -.24, 1], 4.0),
-  cameraView([0, -.3, 0], [-1, -.37, .5], 4.5),
-  cameraView([0, -.3, 0], [.55, -.4, 1], 4.8),
-  cameraView([0, 0, 0], [.35, .02, 1], 5.05),
-];
+const receptorOverview = cameraView([0, .1, 0], [.1, .28, 1], 5.2);
+const receptorLandmarkView = {
+  ...receptorOverview,
+  // Anchor on the front-facing gold TM6 ribbon of the normalized receptor.
+  callout: {label: "β₂ receptor", position: [-.14, -.04, .52], align: "right"},
+};
 
 const lungViews = [
   cameraView([0, .26, .04], [.18, .02, 1], 4.8),
@@ -106,9 +101,9 @@ export function SignalingPathway({model, poster}) {
   const [step, setStep] = useState(0);
   return <section className="rs-feature" aria-labelledby="albuterol-pathway-title">
     <h2 id="albuterol-pathway-title">From receptor to relaxation</h2>
-    <p>Select a stage to follow the signal. The 3D model shows the β₂ receptor in the membrane. The diagram below it shows the later signaling steps.</p>
+    <p>The 3D model shows the β₂ receptor in the membrane. Select a stage to highlight it in the diagram below.</p>
     <div className="albuterol-activity-grid">
-      <GuidedModel asset={model} poster={poster} view={receptorViews[step]} diagram={<PathwayDiagram step={step}/>}>
+      <GuidedModel asset={model} poster={poster} view={step === 0 ? receptorLandmarkView : receptorOverview} diagram={<PathwayDiagram step={step}/>}>
         <span>β₂ receptor in the membrane</span>
         <Link className="rs-link" href="/learn/anatomy?model=beta2-adrenergic-receptor">Open in Anatomy Studio</Link>
       </GuidedModel>
