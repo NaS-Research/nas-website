@@ -9,6 +9,12 @@ const savedKey = 'nas-medical-terminology-saved-v1';
 export default function TerminologyExplorer({terms,practice,learningPairs,wordPartsSource}) {
   const {findMedicalTerms,relatedTerms,systems,validSavedTerms,wordPartIndex}=useMemo(()=>
     createTerminologyIndex(terms,learningPairs),[terms,learningPairs]);
+  const search = useRef(null);
+  const filter = useRef(null);
+  const [searchFocused,setSearchFocused]=useState(false);
+  const [active,setActive]=useState(-1);
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const [browse,setBrowse]=useState(false);
   const [mode,setMode] = useState('explore');
   const [part,setPart] = useState('');
   const [saved,setSaved] = useState([]);
@@ -29,73 +35,118 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   },[saved,storage]);
 
   function openTerm(id) {
-    setQuery(''); setSystem(''); setPart(''); setSavedOnly(false); setSelected(id); setMode('explore');
-    requestAnimationFrame(()=>document.getElementById('term-name')?.focus());
+    clearLookup(); selectTerm(id); setMode('explore');
   }
   const [query, setQuery] = useState('');
   const [system, setSystem] = useState('');
   const [selected, setSelected] = useState(terms[0]?.id);
   const results = findMedicalTerms(query, system, part).filter(item=>!savedOnly || saved.includes(item.id));
   const term = results.find((item) => item.id === selected) ?? results[0];
+  const suggestions = results.slice(0, 6);
+  const hasQuery = query.trim().length > 0;
+  const expanded = searchFocused && hasQuery;
+  const filterCount = Number(Boolean(system))+Number(Boolean(part))+Number(savedOnly);
+
+  function clearLookup() {
+    setQuery(''); setSystem(''); setPart(''); setSavedOnly(false); setActive(-1);
+  }
+  function selectTerm(id) {
+    setSelected(id); setSearchFocused(false); setActive(-1); setBrowse(false);
+    requestAnimationFrame(()=>document.getElementById('term-name')?.focus());
+  }
+  function lookupKey(event) {
+    if (event.key==='Escape') {
+      if (expanded) { event.preventDefault(); setSearchFocused(false); setActive(-1); }
+      return;
+    }
+    if (!hasQuery || !suggestions.length) return;
+    if (event.key==='ArrowDown'||event.key==='ArrowUp') {
+      event.preventDefault(); setSearchFocused(true);
+      const count=suggestions.length;
+      setActive(value=>event.key==='ArrowDown' ? (value+1)%count : value<0 ? count-1 : (value-1+count)%count);
+    } else if (event.key==='Enter') {
+      event.preventDefault();
+      selectTerm(suggestions[Math.max(0,active)].id);
+    }
+  }
 
   return <section className={styles.explorer} aria-label="Medical terminology learning tool">
+    <div hidden={mode!=='explore'} className={styles.lookup}>
+      <div className={styles.lookupRow}>
+        <div className={styles.searchWrap} role="search" aria-label="Medical terms">
+          <div className={styles.searchField} onBlur={event=>{if(!event.currentTarget.parentElement.contains(event.relatedTarget)){setSearchFocused(false);setActive(-1);}}}>
+            <LookupIcon name="search" />
+            <label className={styles.sr} htmlFor="medical-term-search">Search terms, definitions, or word parts</label>
+            <input id="medical-term-search" ref={search} type="search" role="combobox"
+              autoComplete="off" spellCheck={false} aria-haspopup="listbox" aria-autocomplete="list"
+              aria-controls="medical-term-matches" aria-expanded={expanded}
+              aria-activedescendant={expanded && suggestions[active] ? 'term-match-'+suggestions[active].id : undefined}
+              placeholder="Search terms or word parts" value={query}
+              onFocus={()=>setSearchFocused(true)} onKeyDown={lookupKey}
+              onChange={event=>{setQuery(event.target.value);setSearchFocused(true);setActive(-1);}} />
+            {query && <button className={styles.clearSearch} type="button" aria-label="Clear search"
+              onClick={()=>{setQuery('');setActive(-1);search.current.focus();}}><LookupIcon name="close" /></button>}
+          </div>
+          <ul id="medical-term-matches" className={styles.suggestions} role="listbox" aria-label="Matching medical terms" hidden={!expanded}>
+            {suggestions.length ? suggestions.map((item,index)=><li key={item.id} id={'term-match-'+item.id}
+              role="option" aria-selected={active===index} onPointerDown={event=>event.preventDefault()} onClick={()=>selectTerm(item.id)}>
+              <span><strong>{item.term}</strong><small>{item.definition}</small></span><span aria-hidden="true">↗</span>
+            </li>) : <li role="presentation" className={styles.noSuggestion}>No matches. Try a shorter word part.</li>}
+          </ul>
+        </div>
+        <button ref={filter} type="button" className={styles.filterTrigger} aria-expanded={filtersOpen}
+          aria-controls="terminology-filters" onClick={()=>{setFiltersOpen(!filtersOpen);setSearchFocused(false);}}>
+          <LookupIcon name="filter" /><span>Filters</span>{filterCount>0 && <b aria-label={filterCount+' active filters'}>{filterCount}</b>}
+        </button>
+      </div>
+      <div id="terminology-filters" className={styles.filterTray} hidden={!filtersOpen}
+        onKeyDown={event=>{if(event.key==='Escape'){setFiltersOpen(false);filter.current.focus();}}}>
+        <label>Body system<select value={system} onChange={event=>{setSystem(event.target.value);setActive(-1);}}>
+          <option value="">All systems</option>{systems.map(item=><option key={item}>{item}</option>)}
+        </select></label>
+        <label>Word part<select value={part} onChange={event=>{setPart(event.target.value);setActive(-1);}}>
+          <option value="">All word parts</option>{wordPartIndex.map(item=><option key={item.part} value={item.part}>{item.part} · {item.meaning}</option>)}
+        </select></label>
+        <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>Saved terms ({saved.length})</button>
+        {filterCount>0 && <button className={styles.textButton} type="button" onClick={()=>{setSystem('');setPart('');setSavedOnly(false);}}>Clear filters</button>}
+      </div>
+      <span className={styles.sr}>{storage==='loading'?'Loading saved terms…':storage==='unavailable'?'Browser storage is unavailable. Saves last for this visit.':'Saved on this browser only.'}</span>
+    </div>
     <div className={styles.modes} role="group" aria-label="Learning mode">
       <button className={styles.control} type="button" aria-pressed={mode==='explore'} onClick={()=>setMode('explore')}>Dictionary</button>
       <button className={styles.control} type="button" aria-pressed={mode==='practice'} onClick={()=>setMode('practice')}>Practice</button>
     </div>
     <div hidden={mode!=='practice'}><Practice terms={terms} practice={practice} onReview={openTerm}/></div>
     <div hidden={mode!=='explore'} className={styles.workspace}>
-    <aside className={styles.index} aria-label="Term index">
-    <div className={styles.filters} role="search" aria-label="Medical terms">
-      <label><span className={styles.sr}>Search terms or word parts</span>
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search the dictionary" />
-      </label>
-      <label><span className={styles.sr}>Body system</span>
-        <select value={system} onChange={(event) => setSystem(event.target.value)}>
-          <option value="">All systems</option>
-          {systems.map((item) => <option key={item}>{item}</option>)}
-        </select>
-      </label>
-    </div>
-    <details className={styles.wordBrowse} open={part ? true : undefined}>
-      <summary>Browse word parts</summary>
-      <label>
-        <span>Filter terms by a prefix, root, or suffix</span>
-        <select value={part} onChange={(event)=>setPart(event.target.value)}>
-          <option value="">All word parts</option>
-          {wordPartIndex.map(item=><option key={item.part} value={item.part}>{item.part} · {item.meaning} ({item.count})</option>)}
-        </select>
-      </label>
-    </details>
-    <div className={styles.savedRow}>
-      <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>Saved terms ({saved.length})</button>
-      <span className={styles.sr}>{storage==='loading' ? 'Loading saved terms…' : storage==='unavailable' ? 'Browser storage is unavailable. Saves last for this visit.' : 'Saved on this browser only.'}</span>
-    </div>
-    <p className={styles.resultCount} role="status">{results.length} {results.length === 1 ? 'term' : 'terms'}</p>
-    {term && <>
-      <label className={styles.mobileChooser}>Choose a term
-        <select value={term.id} aria-controls="term-detail" onChange={(event) => setSelected(event.target.value)}>
-          {results.map((item) => <option key={item.id} value={item.id}>{item.term}</option>)}
-        </select>
-      </label>
-      <ul className={styles.termList} aria-label="Matching terms">
-        {results.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === term.id}
-          aria-controls="term-detail" onClick={() => setSelected(item.id)}>
-          <strong>{item.term}</strong>
-        </button></li>)}
-      </ul>
-    </>}
-    </aside>
-    {term ? <TermDetail key={term.id} term={term} related={relatedTerms(term.id)} wordPartsSource={wordPartsSource} onReview={openTerm} saved={saved.includes(term.id)}
+      <aside className={styles.index} aria-label="Term index" data-browse={browse}>
+        <div className={styles.indexHeading}>
+          <p className={styles.resultCount} role="status">{results.length} {results.length === 1 ? 'term' : 'terms'}</p>
+          {results.length>0 && <button type="button" className={styles.browseToggle} aria-expanded={browse}
+            aria-controls="medical-term-index" onClick={()=>setBrowse(!browse)}>{browse?'Hide terms':'Browse terms'} <span aria-hidden="true">⌄</span></button>}
+        </div>
+        {!!results.length && <ul id="medical-term-index" className={styles.termList} aria-label="Matching terms">
+          {results.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===term?.id} aria-controls="term-detail"
+            onClick={()=>selectTerm(item.id)}><strong>{item.term}</strong></button></li>)}
+        </ul>}
+      </aside>
+      {term ? <TermDetail key={term.id} term={term} related={relatedTerms(term.id)} wordPartsSource={wordPartsSource} onReview={openTerm} saved={saved.includes(term.id)}
         toggleSaved={()=>setSaved(previous=>previous.includes(term.id) ? previous.filter(id=>id!==term.id) : [...previous,term.id])} />
-     : <div className={styles.empty}>
-      <h3>{savedOnly && !saved.length ? 'No saved terms yet' : 'No matching terms'}</h3>
-      <p>{savedOnly && !saved.length ? 'Save a term from its definition to find it here.' : 'Try a shorter word part or choose another system.'}</p>
-      <button className={styles.control} type="button" onClick={() => {setQuery('');setSystem('');setPart('');setSavedOnly(false);}}>Reset filters</button>
-    </div>}
+        : <div className={styles.empty}>
+          <h2>{savedOnly && !saved.length ? 'No saved terms yet' : 'No matching terms'}</h2>
+          <p>{savedOnly && !saved.length ? 'Save a term from its definition to find it here.' : 'Try a shorter word part, a definition like “fast heart rate,” or clear your filters.'}</p>
+          <button className={styles.control} type="button" onClick={()=>{clearLookup();search.current.focus();}}>Clear search and filters</button>
+        </div>}
     </div>
     <p className={styles.education}>For learning medical language, not for diagnosis or treatment.</p>
   </section>;
+}
+
+function LookupIcon({name}) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    {name==='search' ? <><circle cx="10.75" cy="10.75" r="6.25"/><path d="m15.4 15.4 4.35 4.35"/></>
+      :name==='filter'?<><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></>
+      :<path d="m7 7 10 10M17 7 7 17"/>}
+  </svg>;
 }
 
 function Pronunciation({term}) {

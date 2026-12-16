@@ -29,3 +29,20 @@ test('public learning interface works from supplied data alone', () => {
   assert.deepEqual(index.validSavedTerms(['prefix','unrecognized','prefix']),['prefix']);
   assert.equal(index.wordPartIndex[0].count,2);
 });
+
+test('dictionary lookup prioritizes exact words and prefixes, and searches meanings and origin roots', () => {
+  const base = {system:'Cardiovascular',aliases:[],parts:[]};
+  const terms = [
+    {...base,id:'fast',term:'Tachycardia',definition:'An abnormally fast heart rate',parts:[['tachy','Prefix','fast']],origin:{roots:[{latin:'takhýs',meaning:'swift'}],literal:'swift heart'}},
+    {...base,id:'slow',term:'Bradycardia',definition:'An abnormally slow heart rate'},
+    {...base,id:'tachy',term:'Tachy',definition:'A medical prefix meaning rapid'},
+    {...base,id:'test',term:'Stress test',definition:'A procedure that can reveal tachycardia'},
+  ];
+  const {findMedicalTerms} = createTerminologyIndex(terms,{});
+  const ids = query => findMedicalTerms(query).map(({id})=>id);
+  assert.deepEqual(ids('tachycardia'),['fast','test']);
+  assert.deepEqual(ids('tachy'),['tachy','fast','test']);
+  assert.deepEqual(ids('fast heart rate'),['fast']);
+  assert.deepEqual(ids('takhys'),['fast']);
+  assert.deepEqual(ids('nonexistent'),[]);
+});
