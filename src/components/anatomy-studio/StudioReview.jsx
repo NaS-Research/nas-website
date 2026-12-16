@@ -355,7 +355,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       <summary className={styles.lightingButton}><Icon name="light" size={17}/><span>Lighting</span></summary>
       <div className={styles.lightingPanel}>
        <div><label htmlFor={fillLightId}>Fill light</label><output htmlFor={fillLightId}>{fillLevel}%</output></div>
-       <input id={fillLightId} type="range" min="0" max="100" step="1" value={fillLevel}
+       <input id={fillLightId} className={styles.fillLightSlider} type="range" min="0" max="100" step="1"
+        value={fillLevel} aria-valuetext={fillLevel+'%'} style={{'--fill-light-level':fillLevel+'%'}}
         onChange={event=>setFillLevel(event.currentTarget.valueAsNumber)}/>
        <div aria-hidden="true"><span>Focus</span><span>Bright</span></div>
       </div>
