@@ -251,6 +251,7 @@ const saturn = Object.freeze({
  structures:Object.freeze([{id:'saturn', label:'Saturn'}]),
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ lighting:'saturn-sunlight',
  viewProfile:Object.freeze({modelTilt:Object.freeze([.63,0,-.14])}),
  taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
   systems:Object.freeze(['Solar system']), scale:'planetary', subcollection:'Planet'}),

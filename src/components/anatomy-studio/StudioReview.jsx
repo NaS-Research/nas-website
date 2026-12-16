@@ -258,7 +258,6 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   ['scale','Scale',Object.entries(MODEL_SCALES).filter(([id])=>availableScales.has(id))
    .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
  ];
- const boundedPitch=organ.viewProfile?.kind==='bounded-pitch-orbit';
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
@@ -439,9 +438,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
   <div className={styles.workspace}>
    {!publicAccess&&library}
-   <div className={styles.stage} ref={stage} tabIndex={yawOnly||boundedPitch?0:publicAccess?-1:undefined} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!(yawOnly||boundedPitch)||!ready||event.target!==event.currentTarget)return;
+   <div className={styles.stage} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
-     if(direction&&(boundedPitch||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+     if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
      {ready&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
@@ -460,7 +459,15 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      </details>}
      <button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
-     <button
+     {organ.viewMode!=='front-cutaway-orbit'&&!reducedMotion?<button
+      className={styles.rotateButton}
+      ref={autoRotateButton}
+      type="button"
+      disabled={!ready}
+      aria-pressed={autoRotate}
+      aria-label={autoRotate?'Stop rotation':'Rotate automatically'}
+      onClick={()=>setAutoRotate(rotating=>!rotating)}
+     ><Icon name="rotate"/><span>{autoRotate?'Stop':'Auto-rotate'}</span></button>:     <button
       type="button"
       className={styles.rotateButton}
       disabled={!ready}
@@ -495,7 +502,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        rotatePress.didHold.current = false;
        if (!suppress) command('right');
       }}
-     ><Icon name="rotate"/><span>Rotate</span></button>
+     ><Icon name="rotate"/><span>Rotate</span></button>}
      {!yawOnly&&<>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
@@ -503,7 +510,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      <button type="button" disabled={!regions.length} aria-pressed={showRegions&&regions.length>0} onClick={()=>setShowRegions(value=>!value)} aria-label="Toggle region markers"><Icon name="grid"/><span>Labels</span></button>
      <button type="button" disabled={!ready} aria-pressed={hidden} onClick={()=>{if(hidden)dispatch({type:'reset'});else{dispatch({type:'select',id:organ.id});dispatch({type:'hide'});}}}><Icon name="eye"/><span>{hidden?'Show':'Hide'}</span></button>
      <span className={styles.railRule}/>
-     <button type="button" disabled={!ready} onClick={reset} aria-label="Reset view"><Icon name="reset"/><span>Reset</span></button>
+     <button type="button" disabled={!ready} onClick={reset} aria-label="Recenter view"><Icon name="reset"/><span>Recenter</span></button>
     </div>
     <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
      {blockedModel?<div className={styles.guestStage}>
@@ -532,15 +539,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        {regions.length > 0 && <span className={styles.rotationHint + " " + styles.regionHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
       </div>
      </div>
-     {!yawOnly&&<button
-      className={styles.autoRotate}
-      ref={autoRotateButton}
-      type="button"
-      disabled={!ready || reducedMotion || organ.viewMode==='front-cutaway-orbit'}
-      aria-label={autoRotate ? 'Stop rotation' : 'Rotate automatically'}
-      title={reducedMotion?'Reduced motion is enabled':undefined}
-      onClick={() => setAutoRotate(rotating => !rotating)}
-     ><Icon name="rotate" size={15}/><span>{autoRotate ? 'Stop' : 'Rotate'}</span></button>}
+
     </div>
    </div>
    <aside className={styles.details} aria-label="About this model">

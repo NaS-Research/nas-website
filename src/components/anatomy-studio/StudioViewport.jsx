@@ -2,8 +2,9 @@
 import {Component, useEffect, useMemo, useRef} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, OrbitControls, useBounds} from '@react-three/drei';
-import {AgXToneMapping, Spherical, Vector3} from 'three';
+import {AgXToneMapping, BackSide, Spherical, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
+import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-light.mjs';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
 import {frontOrbitWindow,clampFrontOrbit} from '@/lib/anatomy-release-preview/orbit-window.mjs';
 
@@ -23,6 +24,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
    if (!node.isMesh) return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
+   if (lighting === "saturn-sunlight") for (const material of [node.material].flat()) applySaturnShadow(material,node);
    // Keep the approved GLB and transparent membrane intact; only lift its lit pigment.
    if (lighting === "neutral-insect") for (const material of [node.material].flat()) {
     if (material.name === "Wing membrane | clear chitin, dark capillaries") material.color?.multiplyScalar(2.9);
@@ -68,6 +70,10 @@ function ModelLights({lighting, fillLevel = 60}) {
  const brightness = 1 + Math.max(fillLevel - 60, 0) / 80;
  const mix = (focused, studio) => (focused + (studio - focused) * fill) * brightness;
 
+ if (lighting === "saturn-sunlight") return <>
+  <ambientLight intensity={.022 * brightness}/>
+  <directionalLight position={saturnSunPosition} intensity={(2.75 + fill * .55) * brightness}/>
+ </>;
  if (lighting === "neutral-insect") return <>
   <hemisphereLight color="#ffffff" groundColor="#e0dcd7" intensity={mix(.22, 2.7)}/>
   <directionalLight position={[2,3,4]} intensity={mix(2.25, 3.3)}/>
@@ -97,7 +103,7 @@ function AstronomySky() {
   for(let i=0;i<luminosity.length;i++){
    const y=random()*2-1, angle=random()*2*Math.PI, r=Math.sqrt(1-y*y);
    positions.set([r*Math.cos(angle),y,r*Math.sin(angle)],i*3);
-   luminosity[i]=.045+.24*Math.pow(random(),3.2);
+   luminosity[i]=.061+.35*Math.pow(random(),3.7);
   }
   return {positions,luminosity};
  },[]);
@@ -109,7 +115,7 @@ function AstronomySky() {
    vec3 direction=mat3(viewMatrix)*position;
    gl_Position=projectionMatrix*vec4(direction,1.0);
    gl_Position.z=.9999*gl_Position.w;
-   gl_PointSize=1.0+strength*2.3;
+   gl_PointSize=1.0+strength*2.9;
   }`;
  const fragmentShader=`
   varying float strength;
@@ -117,13 +123,46 @@ function AstronomySky() {
    float falloff=1.0-smoothstep(.12,.50,length(gl_PointCoord-.5));
    gl_FragColor=vec4(vec3(.78,.82,.9)*strength*falloff,1.0);
   }`;
- return <points frustumCulled={false} renderOrder={-100} raycast={()=>null}>
+ const dustVertex=`
+  varying vec3 skyDirection;
+  void main(){
+   skyDirection=position;
+   gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);
+   gl_Position.z=.9999*gl_Position.w;
+  }`;
+ const dustFragment=`
+  varying vec3 skyDirection;
+  float hash(vec3 p){
+   p=fract(p*.3183099+vec3(.13,.27,.39))*17.;
+   return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+  }
+  float noise(vec3 p){
+   vec3 i=floor(p),f=fract(p);
+   f=f*f*(3.-2.*f);
+   vec4 a=vec4(hash(i),hash(i+vec3(1,0,0)),hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)));
+   vec4 b=vec4(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)));
+   vec4 v=mix(a,b,f.z);
+   return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
+  }
+  void main(){
+   vec3 d=normalize(skyDirection);
+   float coarse=noise(d*3.45+vec3(9.2,.7,4.));
+   float wisps=noise(d*8.4+vec3(2.,7.,8.));
+   vec3 axis=normalize(vec3(.52,.83,.15));
+   float lane=1.-smoothstep(.0,.66,abs(dot(d,axis)+(coarse-.48)*.54));
+   float cloud=lane*smoothstep(.29,.79,coarse*.72+wisps*.28);
+   gl_FragColor=vec4(vec3(.061,.075,.091)*cloud,1.);
+  }`;
+ return <><mesh frustumCulled={false} renderOrder={-101} raycast={()=>null}>
+  <sphereGeometry args={[1,24,16]}/>
+  <shaderMaterial vertexShader={dustVertex} fragmentShader={dustFragment} side={BackSide} depthTest={false} depthWrite={false} toneMapped={false}/>
+ </mesh><points frustumCulled={false} renderOrder={-100} raycast={()=>null}>
   <bufferGeometry>
    <bufferAttribute attach="attributes-position" args={[stars.positions,3]}/>
    <bufferAttribute attach="attributes-luminosity" args={[stars.luminosity,1]}/>
   </bufferGeometry>
   <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} depthTest={false} depthWrite={false} toneMapped={false}/>
- </points>;
+ </points></>;
 }
 
 function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, fillLevel, onViewState, astronomy}) {
@@ -168,7 +207,17 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  useEffect(() => {
   const orbit = controls.current; if (!orbit || !command) return;
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
-  if (command.type==='reset') {if(frontWindow)resetFront();else bounds.refresh().clip().fit();invalidate();return;}
+  if (command.type==='reset') {
+   if(subject.current){subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
+   if(frontWindow) resetFront();
+   else {
+    // Cancel residual OrbitControls damping before restoring the opening pose.
+    const damping=orbit.enableDamping; orbit.enableDamping=false; orbit.update(); orbit.enableDamping=damping;
+    bounds.refresh().clip();const {center,distance}=bounds.getSize();
+    bounds.moveTo(center.clone().add(new Vector3(0,0,distance))).lookAt({target:center,up:[0,1,0]});
+   }
+   invalidate();return;
+  }
   // Match a real pointer interaction so Bounds cancels any pending initial fit.
   orbit.dispatchEvent({type:'start'});
   const offset = camera.position.clone().sub(orbit.target), spherical=new Spherical().setFromVector3(offset);
@@ -189,7 +238,13 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
+function StudioBounds(props) {
+ const width=useThree(state=>state.size.width);
+ const front=frontOrbitWindow(props.orbitOptions);
+ const margin=props.orbitOptions?.modelTilt&&width>=700 ? .96 : 1.15;
+ return <Bounds fit={!front} clip observe={!front} margin={margin} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds>;
+}
 export default function StudioViewport(props) {
  const highDetail = props.orbitOptions?.highDetail;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
 }
