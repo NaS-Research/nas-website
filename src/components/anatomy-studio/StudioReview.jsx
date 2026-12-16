@@ -323,7 +323,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       onClick={() => setFilters({})}>Clear filters</button>
     </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups} key={JSON.stringify(filters)}>
-     {shelves.map(({id,label,entries})=><details key={id} open={activeFilterCount>0} className={styles.shelfSubject}>
+     {shelves.map(({id,label,entries},index)=><details key={id} name={filterGroupId+'-subjects'}
+      open={activeFilterCount>0&&index===0} className={styles.shelfSubject}>
       <summary className={styles.shelfRow}>
        <span className={styles.shelfRowName}>{label}</span>
        <span className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</span>
