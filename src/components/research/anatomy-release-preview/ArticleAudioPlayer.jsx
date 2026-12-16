@@ -70,8 +70,9 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null, c
     function measure() {
       frame = 0;
       const bar = audioBar.getBoundingClientRect();
-      // The article's reading surface scrolls over its sticky header.
-      const covered = reading && reading.getBoundingClientRect().top <= bar.top;
+      // A separate reading surface can scroll over the sticky header.
+      const covered = reading && !reading.contains(audioBar)
+        && reading.getBoundingClientRect().top <= bar.top;
       const past = bar.bottom <= 64 || Boolean(covered);
       if (!past && dock.current?.contains(document.activeElement)) {
         // The inline controls become focusable again after this render.
