@@ -261,6 +261,7 @@
 .organModelSummary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .organModelSummary .shelfCount{margin-inline-start:auto;color:#bcb4a6}
 .organModelSummary>svg{flex:none;color:var(--gold)}
+.organModelGroup[open]>.organModelSummary>svg{transform:rotate(90deg)}
 .shelfGroups .organModelVariants{
  display:block;
  margin:.3rem .45rem .65rem 1.25rem;
