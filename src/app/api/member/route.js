@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {authReady,isSiteOrigin} from '@/lib/auth/config.mjs';
 import {authClient} from '@/lib/auth/server';
 import {adminSession} from '@/lib/auth/admin';
+import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';
 import {memberInitials} from '@/lib/member/presentation.mjs';
 import {memberCatalog} from '@/lib/member/catalog';
 import {validateMutation} from '@/lib/member/validation.mjs';
@@ -14,6 +15,11 @@ async function session(){
 }
 const enrich=row=>({...row,item:memberCatalog.get(row.path)});
 const archivedModule = path => typeof path === 'string' && path.startsWith('/learn/pharmacy/modules/');
+// Discoverable only to the same verified owner as the two preview routes.
+const footerPreviewLinks = [
+ {label:'Medical Terminology',href:'/institute/medical-terminology'},
+ {label:'Clinical Signs',href:'/institute/clinical-signs'},
+];
 export async function GET(request){
  const path=new URL(request.url).searchParams.get('path');
  const publicCurrent=archivedModule(path)?null:memberCatalog.get(path)||null;
@@ -23,10 +29,11 @@ export async function GET(request){
   const role=auth.isAdmin?'admin':null;
   const current=auth.isAdmin?memberCatalog.get(path)||null:publicCurrent;
   const accountInitials=memberInitials(auth.user);
+  const ownerFooter=isTerminologyOwner(auth.user)?{footerPreviewLinks}:{};
   const {data,error}=await auth.client.from('member_items').select('*').eq('user_id',auth.user.id).order('updated_at',{ascending:false});
-  if(error)return respond({error:'Your account storage is not available yet. Please try again later.',authenticated:true,role,accountInitials,current},503);
+  if(error)return respond({error:'Your account storage is not available yet. Please try again later.',authenticated:true,role,accountInitials,current,...ownerFooter},503);
   const items=data.filter(row=>memberCatalog.has(row.path) && (!archivedModule(row.path) || (auth.isAdmin && row.path===path)));
-  return respond({authenticated:true,role,accountInitials,userId:auth.user.id,items:items.map(enrich),current});
+  return respond({authenticated:true,role,accountInitials,userId:auth.user.id,items:items.map(enrich),current,...ownerFooter});
  }catch{return respond({error:'Unable to load your workspace. Please try again.',current:publicCurrent},503);}
 }
 export async function POST(request){
