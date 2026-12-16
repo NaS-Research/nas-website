@@ -38,7 +38,6 @@ export default function MemberHome({displayName='',accountName=displayName,accou
   </div>
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningModules={learningModules}
    watchSection={watchSection} anatomyPreview={anatomyPreview}/>
-  <WorkspaceDrugLibrary/>
   <WorkspaceRecommendations cards={researchHighlights}/>
  </div>;
 }
@@ -70,9 +69,9 @@ export function InstituteGuestHome({learningModules, reading, watchSection, anat
     <LearningModuleCards modules={learningModules} guestPreview/>
    </section>
    {anatomyPreview}
+   <WorkspaceDrugLibrary guestPreview/>
    {watchSection}
   </div>
-  <WorkspaceDrugLibrary guestPreview/>
  </div>;
 }
 
@@ -121,10 +120,9 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
     browse="/research" browseLabel="Browse research"
     rows={reading}/>}
   <SavedLearning rows={ready ? lists.saved : []} status={member.status} learningModules={learningModules}/>
-  {ready && <>
-   {anatomyPreview}
-   {watchSection}
-  </>}
+  {ready && anatomyPreview}
+  <WorkspaceDrugLibrary/>
+  {ready && watchSection}
  </div>;
 }
 
