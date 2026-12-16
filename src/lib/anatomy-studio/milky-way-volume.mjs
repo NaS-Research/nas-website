@@ -2,7 +2,8 @@ import {BackSide, BoxGeometry, Data3DTexture, GLSL3, LinearFilter, Mesh, RGBAFor
 
 export async function buildMilkyWay(gltf) {
  const meta = gltf.parser.json.extras?.milkyWayVolume;
- if (!meta || !(Array.isArray(meta.dim) && meta.dim.length===3 && meta.dim.every(n=>Number.isInteger(n)&&n>0&&n<=256))) throw Error('Invalid Milky Way density grid.');
+ if (!meta || !(Array.isArray(meta.dim) && meta.dim.length===3 && meta.dim.every(n=>Number.isInteger(n)&&n>0&&n<=320))) throw Error('Invalid Milky Way density grid.');
+ if(meta.dim.reduce((x,y)=>x*y,4)>46_000_000) throw Error('Milky Way density grid exceeds its memory budget.');
  const data=new Uint8Array(await gltf.parser.getDependency('bufferView', meta.bufferView));
  if(data.length!==meta.dim.reduce((x,y)=>x*y,4)) throw Error('Milky Way density grid length mismatch.');
  const root=gltf.scene;
@@ -40,11 +41,13 @@ export async function buildMilkyWay(gltf) {
  void main(){
   vec3 ray=normalize(surface-cameraPosition);
   vec2 t=rayBox(cameraPosition,ray);
-  float stepSize=(t.y-t.x)/108.;
+  float sampleCount=clamp(ceil((t.y-t.x)*9.),80.,168.);
+  float stepSize=(t.y-t.x)/sampleCount;
   if(stepSize<=0.)discard;
   vec3 light=vec3(0.);float remaining=1.;
   float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  for(int i=0;i<108;i++){
+  for(int i=0;i<168;i++){
+   if(float(i)>=sampleCount)break;
    vec4 m=coefficients(cameraPosition+ray*(t.x+(float(i)+jitter)*stepSize));
    float pass=exp(-m.a*stepSize);
    float weight=m.a>.0001?(1.-pass)/m.a:stepSize;
@@ -52,13 +55,14 @@ export async function buildMilkyWay(gltf) {
    vec3 palette=m.rgb;
    float rose=smoothstep(1.4,2.5,palette.r/max(palette.g,.001));
    float cool=smoothstep(1.0,1.38,palette.b/max(palette.r,.001));
-   palette*=mix(vec3(1.),vec3(1.55,.92,1.19),rose);
-   palette*=mix(vec3(1.),vec3(.88,1.06,1.33),cool);
+   palette*=mix(vec3(1.),vec3(1.18,.96,1.13),rose);
+   palette*=mix(vec3(1.),vec3(.93,1.04,1.20),cool);
    light+=remaining*palette*weight;
    remaining*=pass;
    if(remaining<.005)break;
   }
-  light=light*1.42/(vec3(1.)+light*1.42);
+  light*=1.64;
+  light/=1.+max(light.r,max(light.g,light.b))*.82;
   color=vec4(pow(light,vec3(1./2.2)),1.);
  }`
  });

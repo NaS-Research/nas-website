@@ -10,7 +10,7 @@ test('Milky Way uses the verified galaxy payload and has no planet controls',()=
  assert.equal(model.taxonomy.scale,'galactic');
  assert.equal(model.viewProfile.volumetricGalaxy,true);
  assert.equal(model.viewProfile.spinAxis,undefined);
- assert(model.bytes<=30_000_000);
+ assert(model.bytes+224_873<=50_000_000);
  const at=new URL('http://127.0.0.1/?assetDelivery=cdn-rollout');
  const entry=approvedCdnEntry(model,new URL(model.deliveryURL,at),at);
  assert.equal(entry.key,'models/milky-way/'+model.sourceSHA256+'/web.glb');
@@ -25,6 +25,7 @@ test('Local release payload validates and loads the embedded volume',{skip:!proc
  const points=scene.children.filter(x=>x.isPoints);
  assert(points.reduce((n,x)=>n+x.geometry.getAttribute('position').count,0)>=65000);
  const tex=points[0].material.uniforms.densityMap.value;
- assert.equal(tex.image.data.length,192*64*192*4);
+ assert.deepEqual([tex.image.width,tex.image.height,tex.image.depth],[320,108,320]);
+ assert.equal(tex.image.data.length,320*108*320*4);
  disposeModel(scene);
 });
