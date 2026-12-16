@@ -260,6 +260,19 @@ const saturn = Object.freeze({
   view:'Illustrative planetary reconstruction'}),
 });
 
+const moon = Object.freeze({
+ id:'moon', label:'Moon', sourceSHA256:'4f3ad516a97e2121133e88dab76ac0a5f88ed4590dd581e423deee1190b1804e', bytes:9519292, byteBudget:9519292,
+ deliveryURL:'/studio/anatomy/nas/moon-4f3ad516a97e2121.glb', structures:Object.freeze([{id:'moon',label:'Moon'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true, lighting:'planet-sunlight',
+ taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
+  systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:'Earth’s natural satellite',
+  description:'The Moon’s cratered highlands and dark maria, reconstructed from Lunar Reconnaissance Orbiter color imagery and laser-altimeter elevation data.',
+  view:'Visualization-grade surface; relative relief at 1×',
+  source:Object.freeze({label:'NASA Scientific Visualization Studio · CGI Moon Kit',href:'https://svs.gsfc.nasa.gov/4720/'})}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

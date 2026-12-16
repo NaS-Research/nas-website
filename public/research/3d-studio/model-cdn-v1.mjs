@@ -222,6 +222,13 @@ const entries = [
     "sha": "79098764d4c9cb717c4f95b269df38ac6621704d1f9d56b9339697a7e10d235f",
     "bytes": 3722572,
     "key": "models/saturn/79098764d4c9cb717c4f95b269df38ac6621704d1f9d56b9339697a7e10d235f/web.glb"
+  },
+  {
+    "id": "moon",
+    "path": "/studio/anatomy/nas/moon-4f3ad516a97e2121.glb",
+    "sha": "4f3ad516a97e2121133e88dab76ac0a5f88ed4590dd581e423deee1190b1804e",
+    "bytes": 9519292,
+    "key": "models/moon/4f3ad516a97e2121133e88dab76ac0a5f88ed4590dd581e423deee1190b1804e/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;
