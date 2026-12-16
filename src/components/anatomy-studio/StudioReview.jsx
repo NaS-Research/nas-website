@@ -556,8 +556,20 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     {info.href&&<Link className={styles.referenceLink} href={info.href}>View in the Drug Library <span aria-hidden="true">↗</span></Link>}
     {selectedRegion&&<a className={styles.referenceLink} href={selectedRegion.sourceURL} target="_blank" rel="noreferrer">{selectedRegion.sourceLabel} <span aria-hidden="true">↗</span></a>}
     {regions.length>0&&<div className={styles.regionIndex}><h3>Explore this organ</h3><nav aria-label={`Regions of ${organ.label}`}>{regions.map(region=><button type="button" key={region.id} aria-pressed={region.id===regionId} onClick={()=>selectRegion(region.id)}><i aria-hidden="true"/><span>{region.label}</span><span aria-hidden="true">↗</span></button>)}</nav></div>}
-    <div className={styles.facts}><h3>At a glance</h3>{info.system&&<div><span>System</span><strong>{info.system}</strong></div>}<div><span>Scale</span><strong>{MODEL_SCALES[taxonomy.scale]}</strong></div><div><span>View</span><strong>{info.view||'Illustrative surface model'}</strong></div></div>
-    <div className={styles.detailNote}><Icon name="eye" size={18}/><p>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p></div>
+    <div className={styles.detailDisclosures} key={organ.id}>
+     <details className={styles.detailDisclosure}>
+      <summary><span>At a glance</span><Icon name="arrow" size={16}/></summary>
+      <dl className={styles.modelFacts}>
+       {info.system&&<div><dt>System</dt><dd>{info.system}</dd></div>}
+       <div><dt>Scale</dt><dd>{MODEL_SCALES[taxonomy.scale]}</dd></div>
+       <div><dt>View</dt><dd>{info.view||'Illustrative surface model'}</dd></div>
+      </dl>
+     </details>
+     <details className={styles.detailDisclosure}>
+      <summary><span>{regions.length?'About the markers':'Model notes'}</span><Icon name="arrow" size={16}/></summary>
+      <p className={styles.modelNote}>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
+     </details>
+    </div>
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>
    </aside>
   </div>
