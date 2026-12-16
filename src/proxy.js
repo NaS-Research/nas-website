@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
 import { studioGuestHref } from './lib/anatomy-studio/guest-preview.mjs';
+import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugLibraryPath, guestDrugSlug } from './lib/auth/guest-drug-library.mjs';
+import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
  const protectedPage = instituteToolPath(pathname);
@@ -27,8 +29,29 @@ export async function proxy(request) {
    if (!protectedPage && !protectedApi) throw error;
   }
  }
- if ((protectedPage || protectedApi) && !authenticated) {
-  const guestPage = pathname === '/learn/anatomy' ? studioGuestHref(request.nextUrl.searchParams.get('model')) : null;
+ const guestSlug = guestDrugSlug(pathname);
+ const guestLibrary = pathname === guestDrugLibraryPath || Boolean(guestSlug);
+ const selectedDrug = getCoreDrug(request.cookies.get(guestDrugCookie)?.value);
+ const isPrefetch = request.headers.has('next-router-prefetch') ||
+  [request.headers.get('purpose'),request.headers.get('sec-purpose')].some(value => value?.includes('prefetch'));
+ const guestApi = request.method === 'GET' && (pathname === '/api/drugs/search' ||
+  (pathname === '/api/drugs/profile' && guestDrugLabelAllowed(selectedDrug?.generic, request.nextUrl.searchParams.get('name'))));
+ if (guestLibrary && authenticated) {
+  const memberPath = guestSlug ? drugLibraryPath + '/' + guestSlug : drugLibraryPath;
+  const redirect = NextResponse.redirect(new URL(memberPath + search, request.url));
+  response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+  response = redirect;
+ } else if (guestSlug && !selectedDrug && request.method === 'GET' && !isPrefetch && getCoreDrug(guestSlug)) {
+  const authCookies = response.cookies.getAll();
+  request.cookies.set(guestDrugCookie, guestSlug);
+  response = NextResponse.next({request});
+  authCookies.forEach(cookie => response.cookies.set(cookie));
+  response.cookies.set(guestDrugCookie, guestSlug, {path:'/', httpOnly:true, sameSite:'lax',
+   secure:process.env.NODE_ENV==='production', maxAge:60 * 60 * 24 * 365});
+ } else if ((protectedPage || (protectedApi && !guestApi)) && !authenticated) {
+  const drugPreview = guestDrugLibraryHref(pathname);
+  const guestPage = pathname === '/learn/anatomy' ? studioGuestHref(request.nextUrl.searchParams.get('model'))
+   : drugPreview && (drugPreview + search);
   const denied = protectedApi
    ? NextResponse.json({error:'Sign in to use the Drug Library.'}, {status:401})
    : NextResponse.redirect(new URL(guestPage ?? instituteSignInHref(pathname + search), request.url));
@@ -36,7 +59,7 @@ export async function proxy(request) {
   response = denied;
  }
  response.headers.set('Cache-Control','private, no-store');
- if (protectedPage) response.headers.set('X-Robots-Tag','noindex, nofollow');
+ if (protectedPage || guestLibrary) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/account/:path*','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/institute/drug-library/:path*','/account/:path*','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};

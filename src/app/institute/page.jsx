@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { authReady } from '@/lib/auth/config.mjs';
 import { authClient } from '@/lib/auth/server';
 import { researchItems } from '@/data/researchLibrary';
-import { researchProjects } from '@/data/researchProjects';
+import { shuffleResearch } from '@/components/sections/shuffle-research.mjs';
 import { researchReadingIndex } from '@/lib/researchSummaries.mjs';
 import { publicLearningModules } from '@/lib/publicLearningModules.mjs';
 import { InstituteGuestHome } from '@/components/member/MemberHome';
@@ -19,11 +19,16 @@ export default async function InstitutePage() {
     const { data, error } = await client.auth.getUser();
     if (!error && data?.user?.id && !data.user.is_anonymous) redirect('/account');
   }
+  const readingIndex = researchReadingIndex(researchItems, []);
   return <>
-    <InstituteGuestHome learningModules={publicLearningModules}
-      readingIndex={researchReadingIndex(researchItems, researchProjects)}
-      watchSection={<InstituteWatchSection guestPreview/>}
-      anatomyPreview={<InstituteAnatomyPreview guestPreview/>}/>
+    <InstituteGuestHome
+      learningModules={shuffleResearch(publicLearningModules.map(module => ({...module, slug:module.href})))}
+      reading={shuffleResearch(researchItems).slice(0,3).map(({slug}) => {
+        const path = '/research/' + slug;
+        return {path, href:path, ...readingIndex[path]};
+      })}
+      watchSection={<InstituteWatchSection/>}
+      anatomyPreview={<InstituteAnatomyPreview/>}/>
     <Footer/>
   </>;
 }

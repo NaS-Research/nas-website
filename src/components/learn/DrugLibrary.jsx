@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import styles from "./DrugLibraryPagination.module.css";
+import { drugLibraryPath, guestDrugLibraryPath } from "@/lib/auth/guest-drug-library.mjs";
+import { instituteSignInHref } from "@/lib/auth/institute-access.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { coreDrugs } from "@/data/drugLibrary";
 import { drugQuestions } from "@/data/drugQuestions";
@@ -15,7 +17,7 @@ function displayName(name) {
   return name.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export default function DrugLibrary() {
+export default function DrugLibrary({guestPreview = false}) {
   const toolbarRef = useRef(null);
   const resultsRef = useRef(null);
   const [mode, setMode] = useState("core");
@@ -108,6 +110,10 @@ export default function DrugLibrary() {
   }
 
   function changeMode(nextMode) {
+    if (guestPreview && nextMode === "questions") {
+      window.location.assign(instituteSignInHref(drugLibraryPath));
+      return;
+    }
     setMode(nextMode);
     setQuery("");
     setLetter("All");
@@ -181,7 +187,7 @@ export default function DrugLibrary() {
                   {drug.brand && <p>{drug.brand}</p>}
                   {drug.commonUses && <em>{drug.commonUses.slice(0, 2).join(" · ")}</em>}
                 </div>
-                <Link href={`/learn/pharmacy/drugs/${drug.slug}`}>{drug.brand ? "Study profile" : "Open profile"} <span aria-hidden="true">↗</span></Link>
+                <Link href={(guestPreview ? guestDrugLibraryPath : drugLibraryPath) + "/" + drug.slug} prefetch={!guestPreview}>{drug.brand ? "Study profile" : "Open profile"} <span aria-hidden="true">↗</span></Link>
               </article>
             ))}
           </div>

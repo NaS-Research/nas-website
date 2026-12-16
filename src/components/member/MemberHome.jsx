@@ -10,6 +10,8 @@ import {publicationArtwork} from '@/data/publicationArtwork';
 import {workspaceLists} from '@/lib/member/presentation.mjs';
 import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
+import InstituteAccessCard from './InstituteAccessCard';
+import {drugLibraryPath, guestDrugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
 import SavedLearning from './SavedLearning';
 import { LearningModuleCards } from '@/components/learn/LearningCatalog';
 import { instituteSignInHref } from '@/lib/auth/institute-access.mjs';
@@ -47,15 +49,11 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-export function InstituteGuestHome({learningModules, readingIndex, watchSection, anatomyPreview}) {
- const reading = featuredReading.flatMap(path =>
-  Object.hasOwn(readingIndex, path) ? [{path, href:path, ...readingIndex[path]}] : []);
+export function InstituteGuestHome({learningModules, reading, watchSection, anatomyPreview}) {
  return <div className="member-home member-home--personal">
-  <div className="workspace-nicole-hero workspace-nicole-hero--guest">
-   <header className="workspace-welcome"><h1>NaS Institute</h1></header>
-   <p>Learn how living systems and medicines work, with lessons, films, and interactive models.</p>
-   <Link className="workspace-text-link" href={instituteSignInHref('/account')}>Sign in or create an account</Link>
-  </div>
+  <InstituteAccessCard title="NaS Institute" next="/account">
+   Explore how living systems and medicines work through lessons, films, and interactive models.
+  </InstituteAccessCard>
   <div className="workspace-personal-library" id="workspace-collections">
    {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
     browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
@@ -170,7 +168,6 @@ function WorkspaceRecommendations({cards}) {
  );
 }
 
-const drugLibraryPath = '/learn/pharmacy/drugs';
 const featuredDrugs = [
  {slug:'albuterol', name:'Albuterol', cover:'/learn/albuterol-drug-library-902689b418561e9e.webp', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
  {slug:'metformin', name:'Metformin', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
@@ -178,6 +175,7 @@ const featuredDrugs = [
 ];
 
 function WorkspaceDrugLibrary({guestPreview = false}) {
+ const library = guestPreview ? guestDrugLibraryPath : drugLibraryPath;
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
    <header className="workspace-drug-library__header">
@@ -185,12 +183,12 @@ function WorkspaceDrugLibrary({guestPreview = false}) {
      <h2 id="workspace-drug-library-heading">Drug Library</h2>
      <p>Explore how medicines work, what they treat, and key safety information.</p>
     </div>
-    <Link className="workspace-text-link" href={guestPreview ? instituteSignInHref(drugLibraryPath) : drugLibraryPath}>Open the Drug Library</Link>
+    <Link className="workspace-text-link" href={library}>Open the Drug Library</Link>
    </header>
    <ul className="workspace-drug-library__lineup" aria-label="Featured drug profiles">
     {featuredDrugs.map(({slug, name, category, description, cover}) => (
      <li key={slug}>
-      <Link className="workspace-drug-library__drug" href={guestPreview ? instituteSignInHref(drugLibraryPath + '/' + slug) : drugLibraryPath + '/' + slug}>
+      <Link className="workspace-drug-library__drug" href={library + '/' + slug} prefetch={!guestPreview}>
        <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden="true">
         {cover ? (
          <Image src={cover} alt="" fill sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />

@@ -4,6 +4,7 @@ import {
   instituteReturnPath, instituteReturnWithAnchor, instituteSignInHref, instituteToolApi, instituteToolPath,
 } from '../../src/lib/auth/institute-access.mjs';
 
+import { guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugSlug } from '../../src/lib/auth/guest-drug-library.mjs';
 import { reserveGuestModel, studioGuestHref } from '../../src/lib/anatomy-studio/guest-preview.mjs';
 
 test('allows any three published models per guest preview history and reopens seen models', () => {
@@ -74,4 +75,22 @@ test('preserves direct lesson anchors through login and account creation', () =>
   assert.equal(instituteReturnWithAnchor(null, '#exchange'), null);
   assert.equal(instituteReturnWithAnchor(path, '#unexpected=value'), path);
   assert.equal(instituteReturnWithAnchor(path, '#//other.example'), path);
+});
+
+
+test('guest Drug Library paths preserve the selected profile and reject other tools', () => {
+  assert.equal(guestDrugLibraryHref('/learn/pharmacy/drugs'), '/institute/drug-library');
+  assert.equal(guestDrugLibraryHref('/learn/pharmacy/drugs/albuterol'), '/institute/drug-library/albuterol');
+  assert.equal(guestDrugSlug('/institute/drug-library/albuterol'), 'albuterol');
+  for (const route of ['/learn/pharmacy/atlas', '/learn/pharmacy/drugs/../atlas', '/learn/pharmacy/drugs/%2Fmetformin']) {
+    assert.equal(guestDrugLibraryHref(route), null);
+  }
+  assert.equal(guestDrugSlug('/institute/drug-library/albuterol/other'), null);
+  assert.equal(new URL(instituteSignInHref('/learn/pharmacy/drugs/metformin', 'signup'), 'https://nasresearch.bio').searchParams.get('next'), '/learn/pharmacy/drugs/metformin');
+});
+
+test('official labels are available to guests only for the selected profile', () => {
+  assert.equal(guestDrugLabelAllowed('albuterol', ' Albuterol '), true);
+  assert.equal(guestDrugLabelAllowed('albuterol', 'metformin'), false);
+  assert.equal(guestDrugLabelAllowed(undefined, 'albuterol'), false);
 });
