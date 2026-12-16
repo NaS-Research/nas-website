@@ -5,6 +5,8 @@ Use [Where Your Next Breath Goes](https://nasresearch.bio/learn/respiratory) as 
 ## 1. Plan one learning path
 
 - Start with a title, a short description, an estimated study time and a real-world question or situation that gives the topic a purpose.
+- When a topic lends itself to a story, open with a concrete moment that gives the learner a question to answer. Return to that same situation as new concepts explain what the learner observed. In the applied case, ask the learner to use what they learned to interpret the outcome.
+- Use a familiar analogy where it helps learners picture a mechanism. Connect each part of the analogy to the real structure or process and explain where the comparison ends. In the albuterol module the drawstring represents airway muscle. Swelling belongs to the lining, and mucus occupies the opening.
 - Write one observable objective per lesson. Use verbs such as trace, predict, explain or interpret. Map each activity and quiz question to an objective.
 - Move from the essential ideas to an applied case. The respiratory module uses four lessons: Airways, Ventilation, Gas exchange and Applied case. Add or remove lessons based on the objectives.
 - Publish one path for learners. Explain prerequisite ideas where they are needed and place useful depth in the lesson or its further reading.

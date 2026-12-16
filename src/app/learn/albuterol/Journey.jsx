@@ -75,7 +75,7 @@ function Overview({progress, go, relatedModules}) {
       <div className="rs-hero-body">
         <p className="rs-eyebrow">Respiratory pharmacology · 15–20 min</p>
         <h1 tabIndex={-1}>{entry.title}</h1>
-        <p className="rs-lead">When a rescue inhaler helps someone breathe more easily, what changed inside the airway?</p>
+        <p className="rs-lead">Maya stops halfway up the stairs, wheezing. After using her inhaler, breathing feels easier. Follow her breath and the medicine to see what changed.</p>
         <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
           {progress.last ? "Continue learning" : "Start learning"} <Icon/>
         </button></div>
