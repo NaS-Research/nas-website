@@ -32,3 +32,41 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'octopus-arm-cutaway': '/studio/anatomy/library-thumbnails/octopus-arm-cutaway.webp',
   'metformin-bottle': '/studio/anatomy/library-thumbnails/metformin-bottle-45a0e7447187b1d9.webp',
 });
+
+// Content-addressed WebP renditions for the larger discovery cards.
+const discoveryVersions = {
+  'alveolar-acinus': 'b3f8d149ca687d7e',
+  'beta2-adrenergic-receptor': 'cce1168e265d7f6e',
+  'blue-dasher': '0938be05bbb1d3a0',
+  'brain': '06e4e5bad61b2859',
+  'bronchial-tree': '3b62b6f8356b7e02',
+  'eosinophil': 'a63319317fadcecc',
+  'eyeball': '2a7efacbf91afc1a',
+  'generic-capped-inhaler': 'aa4a9237302c3d0c',
+  'heart': '4898444a417a9af1',
+  'human-inner-ear': '7a325827fbd25cd6',
+  'human-wrist-cutaway': '73bb559587ece2aa',
+  'internal-heart-cutaway': '29c8618994b8789c',
+  'intestine': '8b0be052be2f3cd4',
+  'kidneys': '7fd2685c31a5eb83',
+  'lipid-bilayer': '83311d3fbc44765d',
+  'liver': '2012b39332060e13',
+  'lungs': '5fd2a9d59052be20',
+  'lymphocyte': '2ca8507516dc473c',
+  'metformin-bottle': 'd1e62b24e9309957',
+  'normal-rbc': '96e28f621ec7bc88',
+  'octopus-arm-cutaway': '12eb50bf2c47f0a1',
+  'pancreas': '27bceba2b37496be',
+  'parotid-acinus-and-duct-cutaway': 'cea15c41d574990c',
+  'perrigo-8-5-g-carton': 'f9b6921c85eac227',
+  'platelet-activated': '4e00f9b343376daf',
+  'platelet-resting': '58ffb3773e126609',
+  'saturn': '03e989434ea542a1',
+  'skin': '36d6937f14e5f36f',
+  'sun': '8955c1b71b9de6f3',
+  'taste-bud-cutaway': '52f87077968340b9',
+  'whole-tongue': '76311204d108c2a4',
+};
+export const STUDIO_DISCOVERY_PREVIEWS = Object.freeze(Object.fromEntries(
+  Object.entries(discoveryVersions).map(([id, version]) => [id, `/studio/anatomy/discovery-previews/${id}-${version}`]),
+));

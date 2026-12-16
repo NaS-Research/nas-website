@@ -9,7 +9,7 @@ import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
-import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
+import {STUDIO_DISCOVERY_PREVIEWS,STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
 import {disposeModel,parseModel} from '@/lib/anatomy-studio/model-scene.mjs';
@@ -73,7 +73,7 @@ function readGuestModels(fallback) {
 }
 
 function sampleDiscoveryModels(catalog) {
- const pool=catalog.filter(model=>STUDIO_LIBRARY_THUMBNAILS[model.id]);
+ const pool=catalog.filter(model=>STUDIO_DISCOVERY_PREVIEWS[model.id]||STUDIO_LIBRARY_THUMBNAILS[model.id]);
  const picks=[];
  while(picks.length<3&&pool.length){
   const index=Math.floor(Math.random()*pool.length);
@@ -392,15 +392,21 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>{if(activeFilterCount)setFilters({});}}>View all <Icon name="arrow" size={14}/></a>
      </header>
      <ul className={styles.discoveryCards}>
-      {discoveryModels.map(item=><li key={item.id}>
-       <button className={styles.discoveryCard} type="button" onClick={()=>openShelfModel(item.id)}>
-        <span className={styles.discoveryArt}>
-         <img src={STUDIO_LIBRARY_THUMBNAILS[item.id]} alt="" loading="lazy" decoding="async"/>
-        </span>
-        <strong>{studioLibraryLabel(item)}</strong>
-        <span className={styles.discoveryCategory}>{MODEL_COLLECTIONS[studioModelTaxonomy(item).collection]}</span>
-       </button>
-      </li>)}
+      {discoveryModels.map(item=>{
+       const preview=STUDIO_DISCOVERY_PREVIEWS[item.id];
+       return <li key={item.id}>
+        <button className={styles.discoveryCard} type="button" onClick={()=>openShelfModel(item.id)}>
+         <span className={styles.discoveryArt}>
+          <img src={preview ? preview+'-640.webp' : STUDIO_LIBRARY_THUMBNAILS[item.id]}
+           srcSet={preview ? preview+'-640.webp 640w, '+preview+'.webp 1280w' : undefined}
+           sizes="(max-width: 600px) 224px, (max-width: 1720px) 32vw, 540px"
+           width="1280" height="960" alt="" loading="lazy" decoding="async"/>
+         </span>
+         <strong>{studioLibraryLabel(item)}</strong>
+         <span className={styles.discoveryCategory}>{MODEL_COLLECTIONS[studioModelTaxonomy(item).collection]}</span>
+        </button>
+       </li>;
+      })}
      </ul>
     </section>}
    </aside>;
