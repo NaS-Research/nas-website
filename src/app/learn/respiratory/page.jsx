@@ -1,6 +1,7 @@
 import { relatedLearningModules } from "@/lib/publicLearningModules.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import Footer from "@/components/Footer";
+import SuggestedModules from "@/components/learn/SuggestedModules";
 import { entry } from "./catalog.mjs";
 import { buildModulePractice } from "./questions.mjs";
 import Journey from "./Journey";
@@ -35,7 +36,8 @@ export default function RespiratoryPage() {
     lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
   };
   return <div className="nas-page">
-    <Journey art={art} acinus={acinus} practice={buildModulePractice()} relatedModules={relatedLearningModules(entry)} />
+    <Journey art={art} acinus={acinus} practice={buildModulePractice()} />
+    <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;
 }

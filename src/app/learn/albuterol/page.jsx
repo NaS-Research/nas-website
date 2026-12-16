@@ -1,4 +1,5 @@
 import Footer from "@/components/Footer";
+import SuggestedModules from "@/components/learn/SuggestedModules";
 import {completePageMetadata} from "@/lib/pageMetadata.mjs";
 import {relatedLearningModules} from "@/lib/publicLearningModules.mjs";
 import {entry} from "./catalog.mjs";
@@ -17,7 +18,8 @@ export const metadata = completePageMetadata({
 
 export default function AlbuterolPage() {
   return <div className="nas-page">
-    <Journey relatedModules={relatedLearningModules(entry)}/>
+    <Journey/>
+    <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer/>
   </div>;
 }

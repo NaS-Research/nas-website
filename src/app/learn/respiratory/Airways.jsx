@@ -120,23 +120,23 @@ export function AirwayResources({base}) {
       <div>
         <h3>See the lungs in context</h3>
         <p>Compare the shape and lobes of the left and right lungs in the companion film.</p>
-        <Away href={watch(films.lungs)}>{films.lungs.title}</Away>
+        <Away showIcon={false} href={watch(films.lungs)}>{films.lungs.title}</Away>
       </div>
       <div>
         <h3>3D Studio</h3>
         <p>Explore the full models in 3D Studio.</p>
         <div className="rs-inline">
-          <Away href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away>
-          <Away href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away>
-          <Away href={base + "/learn/anatomy?model=lungs"}>Lungs</Away>
+          <Away showIcon={false} href={base + "/learn/anatomy?model=bronchial-tree"}>Bronchial tree</Away>
+          <Away showIcon={false} href={base + "/learn/anatomy?model=alveolar-acinus"}>Alveoli</Away>
+          <Away showIcon={false} href={base + "/learn/anatomy?model=lungs"}>Lungs</Away>
         </div>
       </div>
       <div>
         <h3>Drug Library</h3>
         <p>Explore how albuterol relaxes airway smooth muscle.</p>
         <div className="rs-inline">
-          <a className="rs-link" href={base + "/learn/albuterol"}>Study how albuterol works <Icon/></a>
-          <a className="rs-link" href={base + "/learn/pharmacy/drugs/albuterol"}>Read the albuterol profile <Icon/></a>
+          <a className="rs-link" href={base + "/learn/albuterol"}>Study how albuterol works</a>
+          <a className="rs-link" href={base + "/learn/pharmacy/drugs/albuterol"}>Read the albuterol profile</a>
         </div>
       </div>
     </div>

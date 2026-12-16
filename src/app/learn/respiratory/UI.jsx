@@ -22,9 +22,9 @@ export function Icon({name = "arrow", size = 20}) {
   };
   return <svg width={size} height={size} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75">{paths[name]}</svg>;
 }
-export function Away({href, children, className = ""}) {
+export function Away({href, children, className = "", showIcon = true}) {
   return <a className={"rs-away " + className} href={href} rel="noopener noreferrer" target="_blank">
-    <span>{children}</span><Icon name="open" size={15}/><span className="rs-sr"> (opens in a new tab)</span>
+    <span>{children}</span>{showIcon && <Icon name="open" size={15}/>}<span className="rs-sr"> (opens in a new tab)</span>
   </a>;
 }
 export function Switches({label, options, value, choose, className = ""}) {

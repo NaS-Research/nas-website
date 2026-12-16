@@ -69,7 +69,7 @@ function SignalingPathway() {
   </section>;
 }
 
-function Overview({progress, go, relatedModules}) {
+function Overview({progress, go}) {
   return <>
     <section className="rs-hero">
       <div className="rs-hero-body">
@@ -97,13 +97,6 @@ function Overview({progress, go, relatedModules}) {
       })}</div>
       {progress.visited.length > 0 && <button className="rs-link" onClick={() => go("review")}>Review my practice <Icon/></button>}
     </section>
-    {relatedModules.length > 0 && <section className="rs-path">
-      <h2>Related modules</h2>
-      <div className="rs-related">{relatedModules.map(module => <div key={module.href}>
-        <h3><Link className="rs-link" href={module.href}>{module.title} <Icon/></Link></h3>
-        <p>{module.description}</p>
-      </div>)}</div>
-    </section>}
   </>;
 }
 
@@ -139,9 +132,9 @@ function Lesson({id, progress, go, answer}) {
     <section aria-labelledby="albuterol-resources">
       <h2 id="albuterol-resources">Explore further</h2>
       <div className="albuterol-resources">
-        <Link className="rs-link" href="/learn/pharmacy/drugs/albuterol">Albuterol profile <Icon/></Link>
-        <Link className="rs-link" href="/learn/anatomy?model=generic-capped-inhaler">Inhaler in 3D <Icon/></Link>
-        <Link className="rs-link" href="/learn/respiratory#airways">Respiratory module <Icon/></Link>
+        <Link className="rs-link" href="/learn/pharmacy/drugs/albuterol">Albuterol profile</Link>
+        <Link className="rs-link" href="/learn/anatomy?model=generic-capped-inhaler">Inhaler in 3D</Link>
+        <Link className="rs-link" href="/learn/respiratory#airways">Respiratory module</Link>
       </div>
     </section>
     <details className="rs-details rs-sources"><summary>Sources and further reading</summary>
@@ -158,7 +151,7 @@ function Lesson({id, progress, go, answer}) {
   </article>;
 }
 
-export default function Journey({relatedModules}) {
+export default function Journey() {
   const [progress, setProgress] = useState(emptyProgress);
   const [section, setSection] = useState(null);
   const [message, setMessage] = useState("");
@@ -259,7 +252,7 @@ export default function Journey({relatedModules}) {
       </aside>
       <div className="rs-sr" role="status">{message}</div>
       {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your progress is kept for this visit.</p>}
-      {!section && <Overview progress={progress} go={open} relatedModules={relatedModules}/>}
+      {!section && <Overview progress={progress} go={open}/>}
       {section === "review" && <Review track={progress} questions={questions} course={course} go={open}
         lessonSections={sections} lessonTitles={lessonTitles} title="Albuterol in review." showLungsRecap={false}
         repeat={() => { commit({...state.current, practices: {}}); open(sections[0]); }}/>}

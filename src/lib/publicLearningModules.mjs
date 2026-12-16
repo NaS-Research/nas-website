@@ -20,5 +20,5 @@ export function relatedLearningModules(current, entries = publicLearningModules)
     .filter(result => result.shared > 0)
     .sort((a, b) => b.shared - a.shared || a.entry.title.localeCompare(b.entry.title))
     .slice(0, 3)
-    .map(({entry: {title, href, description}}) => ({title, href, description}));
+    .map(({entry: {title, href, description, subject, detail, cover}}) => ({title, href, description, subject, detail, cover}));
 }

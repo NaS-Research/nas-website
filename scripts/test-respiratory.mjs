@@ -387,5 +387,7 @@ test("Related modules rank shared tags and exclude the current and unpublished m
   ]);
   assert.deepEqual(related.map(module => module.title), ["Exchange", "Ventilation"]);
   assert.deepEqual(relatedLearningModules(current, [current]), []);
-  assert.deepEqual(Object.keys(related[0]), ["title", "href", "description"]);
+  assert.deepEqual(Object.keys(related[0]), ["title", "href", "description", "subject", "detail", "cover"]);
+  const published = relatedLearningModules(entry);
+  assert.ok(published.length > 0 && published.every(module => module.cover?.src && module.subject && module.detail));
 });
