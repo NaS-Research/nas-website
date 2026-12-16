@@ -9,13 +9,14 @@ const coverIds = now=>studioAstronomyShelves(models,now).map(shelf=>shelf.cover?
 
 test('Astronomy shelves use curated order and only include registered models',()=>{
  const shelves=studioAstronomyShelves(models,new Date('2026-12-16T12:00:00Z'));
- assert.deepEqual(shelves.map(({label})=>label),['Galaxies','Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
- assert.deepEqual(shelves[2].entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn']);
- assert.deepEqual(shelves[3].entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter']]);
- assert.deepEqual(shelves[4].entries.map(({id})=>id),['ceres','pluto']);
- assert.deepEqual(shelves[5].entries.map(({id})=>id),['bennu','vesta']);
- assert.deepEqual(shelves[0].entries.map(({id})=>id),['milky-way']);
- assert.equal(shelves[0].cover.id,'milky-way');
+ const byId=Object.fromEntries(shelves.map(shelf=>[shelf.id,shelf]));
+ assert.deepEqual(shelves.map(({label})=>label),['Galaxies','Black Holes','Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
+ assert.deepEqual(byId.planets.entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn','uranus']);
+ assert.deepEqual(byId.moons.entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter']]);
+ assert.deepEqual(byId['dwarf-planets'].entries.map(({id})=>id),['ceres','pluto']);
+ assert.deepEqual(byId['small-bodies'].entries.map(({id})=>id),['bennu','vesta']);
+ assert.deepEqual(byId.galaxies.entries.map(({id})=>id),['milky-way']);
+ assert.equal(byId.galaxies.cover.id,'milky-way');
  assert.deepEqual(shelves.flatMap(({entries})=>entries.map(({id})=>id)).sort(),models.map(({id})=>id).sort());
  assert.deepEqual(studioAstronomyShelves(models.filter(({id})=>id==='europa')).map(({id,cover})=>[id,cover.id]),[['moons','europa']]);
  assert.deepEqual(studioAstronomyShelves([]),[]);
@@ -31,9 +32,10 @@ test('Initial Chicago date rotates covers exactly once per day across DST',()=>{
   assert.equal(getNextChicagoMidnight(new Date(previous)),Date.parse(current));
   assert.equal(getNextChicagoMidnight(new Date(current)),Date.parse(next));
   assert.deepEqual(after,coverIds(new Date(Date.parse(next)-1)));
-  for(const index of [2,3,4,5]) assert.notEqual(before[index],after[index]);
+  for(const index of [3,4,5,6]) assert.notEqual(before[index],after[index]);
   assert.equal(before[0],after[0]);
   assert.equal(before[1],after[1]);
+  assert.equal(before[2],after[2]);
  }
 });
 
@@ -51,7 +53,7 @@ test('An already-open tab updates at Chicago midnight and unsubscribes cleanly',
   assert.equal(seen.length,1);
   t.mock.timers.tick(1);
   assert.equal(seen.length,2);
-  assert.notEqual(seen[0][2],seen[1][2]);
+  assert.notEqual(seen[0][3],seen[1][3]);
   document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(seen.length,2);
   stop();

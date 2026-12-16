@@ -277,6 +277,34 @@ const saturn = Object.freeze({
   view:'Illustrative planetary reconstruction'}),
 });
 
+
+const uranus = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/uranus/927792290b203baee688a2356e73216072f35a61f9af962896b8e93840a95eb0/poster.jpg',
+ id:'uranus', label:'Uranus', sourceSHA256:'6df965d8fcb8fd657aefa69016dba6bc20e1b32ad1924e9cef9dc18150f39fd9', bytes:3205216, byteBudget:3205216,
+ deliveryURL:'/studio/anatomy/nas/uranus-6df965d8fcb8fd65.glb', structures:Object.freeze([{id:'uranus',label:'Uranus'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([0.0, -12.271822929382324, 6.738126754760742]),
+  naturalSunPosition:Object.freeze([-0.5438617467880249, -0.4965094327926636, 0.6765298843383789]),
+  openingFrame:Object.freeze({width:2.49,height:1.40,fov:16,up:Object.freeze([0.5591928958892822, 0.3990114629268646, 0.7267002463340759])}),
+  minDistance:3.6, maxDistance:26,
+  spinAxis:Object.freeze([0,0.1351955569,0.9908189357]),spinDirection:-1,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'The ice giant tipped on its side',
+  description:'Uranus has a blue-green atmosphere, 13 faint rings, and a 97.77° axial tilt. Rotate the model to see how its narrow rings line up with the tilted equator.',
+  view:'Ring positions follow measurements; some narrow bands are widened to stay visible. Atmospheric color is illustrative, not calibrated true color.',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA · Uranus facts and axial tilt',href:'https://science.nasa.gov/uranus/facts/'}),
+   Object.freeze({label:'NASA PDS Ring-Moon Systems Node · Voyager ring profiles',href:'https://pds-rings.seti.org/voyager/pps/profiles.html'}),
+   Object.freeze({label:'Hubble OPAL · Atmospheric maps',href:'https://stdatu.stsci.edu/hlsp/opal'}),
+  ]),
+ }),
+});
+
 const moon = Object.freeze({
  id:'moon', label:'Moon', sourceSHA256:'4f3ad516a97e2121133e88dab76ac0a5f88ed4590dd581e423deee1190b1804e', bytes:9519292, byteBudget:9519292,
  deliveryURL:'/studio/anatomy/nas/moon-4f3ad516a97e2121.glb', structures:Object.freeze([{id:'moon',label:'Moon'}]),
@@ -536,5 +564,5 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

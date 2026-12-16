@@ -1,5 +1,5 @@
 "use client";
-import {Component, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
 import {AgXToneMapping, BackSide, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
@@ -260,6 +260,22 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
  useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
+ // Optional artist framing: preserve the model's opening roll and keep a readable
+ // globe at narrow widths without fitting to the faintest outer dust.
+ const resetOpening=useCallback(()=>{
+  const frame=orbitOptions.openingFrame;
+  const orbit=controls.current;
+  if(!frame||!orbit||!size.width||!size.height)return;
+  const aspect=size.width/size.height;
+  const height=Math.max(frame.width/aspect,frame.height);
+  const distance=height/(2*Math.tan(camera.fov*Math.PI/360));
+  const damp=orbit.enableDamping;orbit.enableDamping=false;orbit.update();
+  orbit.target.set(0,0,0);
+  camera.position.set(...orbitOptions.openingDirection).normalize().multiplyScalar(distance);
+  orbit.update();orbit.enableDamping=damp;
+  invalidate();
+ },[camera,invalidate,orbitOptions,size.width,size.height]);
+ useLayoutEffect(()=>{resetOpening();},[model,resetOpening]);
  const subject = useRef(null);
  const sunlightBlend=useRef(lightingMode==='sunlight'?1:0);
  const spinAxis=useMemo(()=>orbitOptions.spinAxis ? new Vector3(...orbitOptions.spinAxis).normalize() : null,[orbitOptions.spinAxis]);
@@ -306,7 +322,8 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
   if (command.type==='reset') {
    if(subject.current){if(spinAxis)subject.current.quaternion.identity();else subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
-   if(frontWindow) resetFront();
+   if(orbitOptions.openingFrame) resetOpening();
+   else if(frontWindow) resetFront();
    else {
     // Cancel residual OrbitControls damping before restoring the opening pose.
     const damping=orbit.enableDamping; orbit.enableDamping=false; orbit.update(); orbit.enableDamping=damping;
@@ -331,7 +348,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
    camera.position.add(right);orbit.target.add(right);
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
- }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
+ }, [command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
  return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
@@ -339,8 +356,9 @@ export function GraphicsFallback(){return <p role="alert">3D graphics are unavai
 function StudioBounds(props) {
  const width=useThree(state=>state.size.width);
  const front=frontOrbitWindow(props.orbitOptions);
+ const customOpening=props.orbitOptions?.openingFrame;
  const margin=props.orbitOptions?.modelTilt&&width>=700 ? .96 : 1.15;
- return <Bounds fit={!front&&!props.guidedView} clip={!props.guidedView} observe={!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
+ return <Bounds fit={!customOpening&&!front&&!props.guidedView} clip={!customOpening&&!props.guidedView} observe={!customOpening&&!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
 }
 export default function StudioViewport(props) {
  if(props.orbitOptions?.blackHoleLensing) return <ViewportBoundary onError={props.onError}><Canvas
@@ -355,5 +373,6 @@ export default function StudioViewport(props) {
   dpr={[1,1.25]} camera={{position:[0,26,45],fov:38,near:.03,far:650}}
   fallback={props.fallbackPoster?<img src={props.fallbackPoster} alt="Milky Way galaxy reconstruction" style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<GraphicsFallback/>}><MilkyWayViewport {...props}/></Canvas></ViewportBoundary>;
  const highDetail = props.orbitOptions?.highDetail;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
+ const openingFrame=props.orbitOptions?.openingFrame;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, openingFrame ? 1.5 : highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100,...(openingFrame?{fov:openingFrame.fov,up:openingFrame.up}:{})}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
 }

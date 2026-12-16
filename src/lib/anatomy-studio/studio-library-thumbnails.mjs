@@ -14,6 +14,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'earth': '/studio/anatomy/library-thumbnails/earth-f479b20193e060d5.webp',
   'jupiter': '/studio/anatomy/library-thumbnails/jupiter-91d1481ed59efdaf.webp',
   'moon': '/studio/anatomy/library-thumbnails/moon-87efc946461e3495.webp',
+  'uranus': 'https://d2jscton1nmbq9.cloudfront.net/models/uranus/927792290b203baee688a2356e73216072f35a61f9af962896b8e93840a95eb0/poster.jpg',
   'saturn': '/studio/anatomy/library-thumbnails/saturn-square-870e24f87c2124a6.webp',
   'blue-dasher': '/studio/anatomy/library-thumbnails/blue-dasher-2e4a9ce2a8069307.webp',
   'human-wrist-cutaway': '/studio/anatomy/library-thumbnails/human-wrist-cutaway-41360c16f3daca93.webp',

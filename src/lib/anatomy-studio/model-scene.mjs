@@ -26,6 +26,16 @@ export async function parseModel(bytes, asset) {
   try {return await buildMilkyWay(gltf);}
   catch(error){disposeModel(gltf.scene);throw error;}
  }
+ if(asset.id==='uranus') {
+  // The native study's diffuse dust is much fainter than the web renderer's
+  // default alpha blend. Preserve the approved clear, narrow main rings.
+  gltf.scene.traverse(node=>{
+   if(!node.isMesh)return;
+   for(const material of [node.material].flat()) {
+    if(/^Uranus Ring [ζμν] dust \| dark ring particles$/.test(material.name)) material.opacity*=.23;
+   }
+  });
+ }
  const root=new Group();root.name=asset.id;
  const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
  const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);
