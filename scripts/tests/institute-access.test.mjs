@@ -38,7 +38,7 @@ test('opening Studio without a model preserves any existing guest allowance', ()
 
 test('protects known Institute pages, static tools and Drug Library APIs', () => {
   for (const path of [
-    '/learn/library', '/learn/anatomy', '/learn/resources', '/learn/respiratory', '/learn/albuterol',
+    '/learn/library', '/learn/anatomy', '/learn/resources', '/learn/respiratory', '/learn/albuterol', '/learn/saliva',
     '/learn/watch', '/learn/pharmacy', '/learn/pharmacy/drugs/albuterol',
     '/learn/pharmacy/modules/test', '/learn/body-atlas/index.html',
     '/learn/interactive/test', '/nicole',
@@ -63,6 +63,7 @@ test('keeps the requested model and lesson destination across sign-in and signup
   assert.equal(login.searchParams.get('next'), returnPath);
   assert.equal(instituteReturnPath('/learn/respiratory?_rsc=abc#gas-exchange'), '/learn/respiratory#gas-exchange');
   assert.equal(instituteReturnPath('/account'), '/account');
+  assert.equal(instituteReturnWithAnchor('/learn/saliva', '#duct-modification'), '/learn/saliva#duct-modification');
 });
 
 test('rejects external, ambiguous and unapproved returns', () => {
