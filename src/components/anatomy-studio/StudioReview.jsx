@@ -8,7 +8,7 @@ import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studi
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
-import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
+import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
@@ -289,16 +289,31 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
- const shelfItems=(entries,illustrated=false)=><ul className={illustrated?styles.organismModels:undefined}>
-  {entries.map(item=>{
-   const thumbnail=illustrated?STUDIO_LIBRARY_THUMBNAILS[item.id]:null;
-   return <li key={item.id}>
-    <button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
-     {thumbnail&&<img className={styles.organismModelThumb} src={thumbnail} width="52" height="52" alt="" loading="lazy"/>}
-     {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
-    </button>
-   </li>;
-  })}
+ const shelfThumbnail=id=>{
+  const thumbnail=STUDIO_LIBRARY_THUMBNAILS[id];
+  return thumbnail&&<img className={styles.organismModelThumb} src={thumbnail} width="52" height="52" alt="" loading="lazy"/>;
+ };
+ const shelfModelButton=(item,illustrated=false)=><button type="button"
+  aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+   {illustrated&&shelfThumbnail(item.id)}
+   {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
+ </button>;
+ const shelfItems=entries=><ul>{entries.map(item=><li key={item.id}>{shelfModelButton(item)}</li>)}</ul>;
+ const organismItems=entries=><ul className={styles.organismModels}>
+  {studioOrganModelRows(entries).map(({key,label,thumbnail,models})=><li key={key}>
+   {models.length===1&&label===studioLibraryLabel(models[0])?shelfModelButton(models[0],true):
+    <details className={styles.organModelGroup} open={activeFilterCount>0}>
+     <summary className={styles.organModelSummary}>
+      {shelfThumbnail(thumbnail)}
+      {label}
+      <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
+      <Icon name="arrow" size={15}/>
+     </summary>
+     <ul className={styles.organModelVariants}>
+      {models.map(model=><li key={model.id}>{shelfModelButton(model,true)}</li>)}
+     </ul>
+    </details>}
+  </li>)}
  </ul>;
  const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
@@ -328,7 +343,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
            <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
            <Icon name="arrow" size={16}/>
           </summary>
-          <div className={styles.shelfContents}>{shelfItems(models,true)}</div>
+          <div className={styles.shelfContents}>{organismItems(models)}</div>
          </details>;
         })}
         {entries.some(item=>!studioModelTaxonomy(item).taxon)&&

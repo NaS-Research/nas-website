@@ -246,6 +246,34 @@
  background:transparent;
 }
 .organismModels button span{margin-inline-start:auto}
+.organModelSummary{
+ display:flex;
+ align-items:center;
+ gap:.8rem;
+ min-height:72px;
+ padding:.6rem .55rem;
+ border-radius:.6rem;
+ list-style:none;
+ cursor:pointer;
+}
+.organModelSummary::-webkit-details-marker{display:none}
+.organModelSummary:hover,.organModelGroup[open]>.organModelSummary{background:#ffffff08}
+.organModelSummary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.organModelSummary .shelfCount{margin-inline-start:auto;color:#bcb4a6}
+.organModelSummary>svg{flex:none;color:var(--gold)}
+.shelfGroups .organModelVariants{
+ display:block;
+ margin:.3rem .45rem .65rem 1.25rem;
+ padding-inline-start:.5rem;
+ border:0;
+ border-inline-start:1px solid var(--line);
+ border-radius:0;
+ background:none;
+}
+.organModelVariants li{border:0}
+.organModelVariants button{min-height:56px;height:auto;padding-block:.4rem}
+.organModelVariants .organismModelThumb{width:38px;height:38px}
+
 .organismModelThumb{
  flex:none;
  width:52px;

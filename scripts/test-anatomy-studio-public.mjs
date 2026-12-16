@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganisms} from '../src/lib/anatomy-studio/library-taxonomy.mjs';
+import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '../src/lib/anatomy-studio/library-taxonomy.mjs';
 import {PUBLIC_STUDIO_ORGANS,PUBLIC_STUDIO_MODELS} from '../src/lib/anatomy-studio/public-registry.mjs';import {createOrganLoader} from '../src/lib/anatomy-studio/loader.mjs';
 const origin='https://nasresearch.bio';function h(asset,hostname='nasresearch.bio'){globalThis.window={location:{origin,hostname}};const events=[];let fetches=0,parsed=0;const loader=createOrganLoader({notify:e=>events.push(e),dispose:()=>{},digest:async()=>asset.sourceSHA256,parse:async()=>{parsed++;return {};},fetcher:async()=>{fetches++;return {ok:true,body:new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2,3]));c.close();}})};}});return {loader,events,counts:()=>({fetches,parsed})};}
 test('Exactly seventeen explicit identities are released with verified payload hashes',()=>{assert.equal(PUBLIC_STUDIO_ORGANS.length,17);for(const a of PUBLIC_STUDIO_ORGANS){const bytes=readFileSync(new URL('../public'+a.deliveryURL,import.meta.url));assert.ok(bytes.length<10_000_000 && bytes.length<=a.byteBudget && a.byteBudget-bytes.length<=1024);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sourceSHA256);assert.equal(a.publicationApproved,true);assert.equal(a.deliveryScope,'nas-public-website');if(ATELIER_ORGANS.some(o=>o.id===a.id)){assert.equal(a.rights.licenseVerified,false);assert.equal(a.rights.userProvidedLicense,'MIT');}}});
@@ -71,6 +71,20 @@ test('Studio library sorts subjects and common names, pins Human, and searches b
  assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{organism:'Pachydiplax longipennis',scale:'whole-organism'}).map(({id})=>id),['blue-dasher']);
  assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{organism:'Homo sapiens',collection:'cells-tissues',query:'eosinophil'}).map(({id})=>id),['eosinophil']);
  assert.equal(studioLibraryLabel(organisms.find(({id})=>id==='human-inner-ear')),'Inner ear');
+});
+
+test('Studio nests related organ models behind a single expandable row',()=>{
+ const human=filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'organisms',organism:'Homo sapiens'});
+ const rows=studioOrganModelRows(human);
+ const ids=label=>rows.find(row=>row.label===label).models.map(model=>model.id);
+ assert.deepEqual(ids('Heart'),['heart','internal-heart-cutaway']);
+ assert.deepEqual(ids('Lungs'),['lungs','bronchial-tree']);
+ assert.deepEqual(ids('Tongue'),['whole-tongue']);
+ assert.deepEqual(ids('Brain'),['brain']);
+ assert.equal(rows.flatMap(row=>row.models).length,human.length);
+ assert.deepEqual(filterStudioModels(human,{query:'lungs bronchial'}).map(({id})=>id),['bronchial-tree']);
+ const brainSection={id:'brain-section', label:'Brain section', taxonomy:{organGroup:'brain',collection:'organisms',biologicalGroups:['human'],systems:[],scale:'macroscopic'}};
+ assert.deepEqual(studioOrganModelRows([...human,brainSection]).find(row=>row.label==='Brain').models.map(({id})=>id),['brain','brain-section']);
 });
 
 test('Oral Anatomy Studio entries use the exact compact GLBs and preserve daily rotation',()=>{

@@ -82,12 +82,46 @@ export function studioLibraryLabel(model) {
   : model.label;
 }
 
+const organGroups = {
+ brain:{label:'Brain',thumbnail:'brain'},
+ heart:{label:'Heart',thumbnail:'heart'},
+ lungs:{label:'Lungs',thumbnail:'lungs'},
+ tongue:{label:'Tongue',thumbnail:'whole-tongue'},
+};
+
+const organGroupByModel = new Map([
+ ['brain','brain'],
+ ['heart','heart'],
+ ['internal-heart-cutaway','heart'],
+ ['lungs','lungs'],
+ ['bronchial-tree','lungs'],
+ ['whole-tongue','tongue'],
+]);
+
+export function studioOrganModelRows(models) {
+ const rows = new Map();
+ for (const model of models) {
+  const group = organGroups[model.taxonomy?.organGroup ?? organGroupByModel.get(model.id)];
+  const key = group ? 'organ:'+group.label : 'model:'+model.id;
+  if (!rows.has(key)) rows.set(key, {
+   key, label:group?.label ?? studioLibraryLabel(model), thumbnail:group?.thumbnail ?? model.id, models:[],
+  });
+  rows.get(key).models.push(model);
+ }
+ return [...rows.values()].sort((a,b)=>a.label.localeCompare(b.label,'en')).map(row=>({
+  ...row,
+  models:row.models.sort((a,b)=>Number(b.id===row.thumbnail)-Number(a.id===row.thumbnail) ||
+   studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en')),
+ }));
+}
+
 export function filterStudioModels(models, {collection, biologicalGroup, organism, system, scale, query = ''} = {}) {
  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return models.filter(model => {
   const tags = studioModelTaxonomy(model);
   const searchText = [
    model.label, model.studioInfo?.system, model.studioInfo?.subtitle, tags.subcollection, tags.taxon, knownOrganisms[tags.taxon]?.commonName,
+   organGroups[model.taxonomy?.organGroup ?? organGroupByModel.get(model.id)]?.label,
    MODEL_COLLECTIONS[tags.collection], MODEL_SCALES[tags.scale],
    ...tags.biologicalGroups.map(group => BIOLOGICAL_GROUPS[group]), ...tags.systems,
   ].join(' ').toLowerCase();
