@@ -149,7 +149,7 @@ function Lesson({id, images, models, progress, go, answer}) {
       <h1 tabIndex={-1}>{lesson.title}</h1>
       <p className="rs-objective">{lesson.objective}</p>
       <p className="rs-lecture">{lesson.intro}</p>
-      <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
+      <p className="rs-prompt">{lesson.prompt}</p>
       <ArticleAudioPlayer src={lessonNarration[id]} title={lesson.title} cover={entry.cover.src} contentType="lesson"/>
     </header>
     <div data-module-reading aria-hidden="true"/>
