@@ -29,7 +29,6 @@ const steps = [
   },
 ];
 
-const acinusView = {target: [0, 0, 0], direction: [0, 0, 1], distance: 3.2};
 const predictions = ["Less water", "Same amount", "More water"];
 
 // Keep arrowheads visible when motion is disabled or animations finish.
@@ -178,9 +177,9 @@ export default function AcinusExplorer({model, poster}) {
     </details>
     <details className="rs-details">
       <summary>See the acinus and duct in 3D</summary>
-      <div>
-        <p>Look for the cluster at the rounded end. The cells surround a narrow space that opens into the duct.</p>
-        <InlineModelPreview asset={model} className="saliva-cutaway" guidedView={acinusView}
+      <div className="saliva-orbit">
+        <p>Drag to rotate and pinch or scroll to zoom. Find the tiny opening in the cluster and follow it into the duct.</p>
+        <InlineModelPreview asset={model} className="saliva-cutaway" enableZoom
           poster={<img src={poster} alt="Cutaway of parotid secretory cells and the adjoining duct" width={640} height={480} loading="lazy"/>}/>
         <Link className="rs-link" href="/learn/anatomy?model=parotid-acinus-and-duct-cutaway">Open in Anatomy Studio</Link>
       </div>

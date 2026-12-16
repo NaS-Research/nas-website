@@ -41,57 +41,51 @@ export const teaching = {
   "glands-and-signals": {
     before: [
       ["Why the mouth can water before tasting", [
-        "Saliva is present even at rest. The sight, smell, or thought of food can increase salivation before a bite, and tasting something sour or chewing can further increase it. The brain processes these cues and regulates gland secretion through autonomic nerves.",
-        "Think of the glands as stations connected by their own delivery routes. Secretory cells make fluid, and ducts carry it into the mouth. The routes end in different places, even though the fluids mix once they arrive.",
+        "Even at rest, your glands make saliva. Seeing or smelling food can increase the flow. Your brain sends the message through autonomic nerves, and chewing or tasting something sour can strengthen the response.",
+        "Each gland has its own delivery route. Secretory cells make the fluid, and ducts carry it to different openings in the mouth.",
       ]],
     ],
     after: [
       ["One reflex, several glands", [
-        "Most saliva comes from the three major pairs. Many minor glands also contribute, and the mix of gland secretions can shift between rest and eating.",
-        "Parasympathetic nerves use acetylcholine to stimulate secretion. Acetylcholine carries a message to the cells. The liquid appears when those cells move ions and water into an open space of the gland.",
+        "The three major pairs supply most saliva. Minor glands contribute too, and the mix shifts as you eat.",
+        "Parasympathetic nerves release acetylcholine. How does that message turn into a drop of fluid?",
       ]],
     ],
   },
   "acinus-and-duct": {
     before: [
       ["Start at the acinus", [
-        "An acinus is a small cluster of secretory cells arranged around a central space called the lumen. The lumen connects to the duct. Picture a group of rooms opening into a shared hallway. The cells surround the first open space, and the duct carries fluid onward.",
-        "Acetylcholine raises calcium inside acinar cells. The rise in calcium opens chloride channels facing the lumen. Chloride moves into the lumen, sodium follows the electrical gradient mainly between cells, and water follows by osmosis. The resulting primary saliva is roughly as concentrated as blood plasma.",
+        "Picture several rooms opening onto a shared hallway. The rooms are secretory cells. The space they empty into is the lumen, which leads into the duct.",
       ]],
     ],
     after: [
       ["The first fluid", [
-        "Primary saliva collects in the acinar lumen and drains into the duct. At this first stage it is roughly as concentrated as plasma. Primary describes where it is in the pathway, before the duct changes the fluid.",
-        "The ions and water move for different reasons. Sodium follows an electrical gradient, while water moves by osmosis. Acetylcholine and calcium act earlier as signals that set up the transport.",
+        "The first fluid is called primary saliva. It’s roughly as concentrated as blood plasma. The duct changes that balance next.",
       ]],
     ],
   },
   "duct-modification": {
     before: [
       ["The duct edits the fluid", [
-        "As primary saliva flows through the duct, duct cells take sodium and chloride back out of the fluid and add bicarbonate. The duct wall lets relatively little water cross, so the loss of salt outweighs the loss of water in the usual comparison with plasma.",
-        "Think of the duct as an editing station for a stream: its cells move particular ions between the saliva and the surrounding tissue. They do not simply filter out all solutes or add water to dilute the fluid. Final composition varies with flow rate, so the diagram describes the typical result.",
+        "Duct cells take back sodium and chloride and add bicarbonate. Very little water crosses the duct wall. What does that do to the salt left in each drop?",
       ]],
     ],
     after: [
       ["Compare salt with water", [
-        "Imagine six measures of salt in six measures of water. Removing half the salt while keeping the same water makes a more dilute mixture. Removing half of both would leave the concentration unchanged. The measurements in the activity are illustrative.",
-        "This is why final saliva can contain bicarbonate and still be more dilute than plasma overall. At higher flow, ducts have less time to modify the passing fluid, so final saliva generally becomes less dilute.",
+        "Even with added bicarbonate, finished saliva is usually more dilute than plasma. At faster flow rates, the duct has less time to remove salt, so saliva generally stays closer to its starting concentration.",
       ]],
     ],
   },
   "applied-case": {
     before: [
       ["A bite turns into a bolus", [
-        "Lina’s dry cracker absorbs saliva as she chews. Moistening and lubrication help the tongue gather the fragments into a soft mass called a bolus, which is easier to swallow.",
-        "While that happens, salivary amylase begins breaking down starch. Moistening and enzyme activity happen together, but they are different processes. Saliva can soften food even before much starch has been broken down.",
+        "Saliva helps the tongue gather crumbs into a soft mass called a bolus. At the same time, an enzyme called amylase starts cutting long starch molecules into smaller pieces.",
       ]],
     ],
     after: [
-      ["Buffering is a third job", [
-        "Bicarbonate helps limit the drop in pH when acids are present. It helps protect conditions in the mouth; it does not digest the starch in the cracker.",
-        "Trace the story backward from the bite. The mouth puts the saliva to work. Before it arrives, duct cells change the mix of ions. Before that, acinar cells make the fluid when the nerves signal.",
-      ]],
+      ["What did Lina actually notice?", [
+        "Water helps the crumbs stick together, amylase breaks down starch, and bicarbonate helps limit the fall in pH. Which of these can you infer from the cracker feeling softer?",
+      ], "Softness is evidence of moistening. It cannot tell you how much starch broke down or how far the pH fell."],
     ],
   },
 };

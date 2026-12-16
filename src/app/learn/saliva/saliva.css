@@ -16,7 +16,16 @@
 .saliva-map { aspect-ratio: 1; }
 .saliva-map img { object-fit: cover; object-position: 80% center; }
 .saliva-cutaway img { display: block; width: 100%; }
-.saliva-cutaway { aspect-ratio: 4 / 3; }
+.rs-details > div.saliva-orbit { max-width: none; text-align: center; }
+.saliva-orbit > p { margin-inline: auto; }
+.saliva-cutaway { width: min(100%, 50rem); margin-inline: auto; aspect-ratio: 4 / 3; }
+.saliva-cutaway .inline-studio-viewport canvas { touch-action: none !important; }
+.saliva-experiment { margin-block: 1.5rem; }
+.saliva-experiment input[type="range"] { display: block; width: 100%; accent-color: var(--rs-gold); height: 44px; cursor: pointer; }
+.saliva-experiment svg { display: block; width: 100%; max-width: 34rem; margin-inline: auto; }
+.saliva-experiment output { color: var(--rs-gold); }
+.saliva-experiment button.rs-link { min-height: 44px; }
+.saliva-token-track i { transition: background-color .18s; }
 .saliva-cutaway img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
 .saliva-grid .saliva-figure figcaption {
   display: flex;
