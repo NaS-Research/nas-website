@@ -74,7 +74,9 @@ function readGuestModels(fallback) {
 
 export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const catalog=guestPreview?guestCatalog:publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
- const modelParam=useSearchParams()?.get('model');
+ const searchParams=useSearchParams();
+ const modelParam=searchParams?.get('model');
+ const openLibrary=publicAccess&&!modelParam&&searchParams?.get('view')==='library';
  const requestedModel=publicAccess&&catalog.some(model=>model.id===modelParam)?modelParam:null;
  const [organId,setOrganId]=useState(guestPreview?null:requestedModel??'heart');
  const selectedModel=useRef(organId);
@@ -184,6 +186,13 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  useEffect(()=>{
   if(blockedModel)accessHeading.current?.focus({preventScroll:true});
  },[blockedModel]);
+ const shelf=useRef(null);
+ useEffect(()=>{
+  if(!openLibrary)return;
+  const library=shelf.current;
+  library?.scrollIntoView({block:'start',behavior:'instant'});
+  library?.focus({preventScroll:true});
+ },[openLibrary]);
  const [viewerScrollRequest, setViewerScrollRequest] = useState(null);
  useEffect(() => {
   if (viewerScrollRequest === null) return;
@@ -194,7 +203,12 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   const allowed=choose(id);
   if(allowed){
    const url=new URL(window.location.href);
-   if(url.searchParams.get('model')!==id||url.hash){url.searchParams.set('model',id);url.hash='';window.history.pushState(null,'',url);}
+   if(url.searchParams.get('model')!==id||url.searchParams.has('view')||url.hash){
+    url.searchParams.set('model',id);
+    url.searchParams.delete('view');
+    url.hash='';
+    window.history.pushState(null,'',url);
+   }
   }
   setQuickSearchOpen(false);setQuery('');
   setViewerScrollRequest(request => (request ?? 0) + 1);
@@ -267,7 +281,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
- const library=<aside id={publicAccess?'studio-library':undefined} className={styles.library} aria-label="3D library">
+ const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div className={styles.shelfToolbar}>
      {modelFilters}

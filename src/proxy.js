@@ -51,7 +51,7 @@ export async function proxy(request) {
    secure:process.env.NODE_ENV==='production', maxAge:60 * 60 * 24 * 365});
  } else if ((protectedPage || (protectedApi && !guestApi)) && !authenticated) {
   const drugPreview = guestDrugLibraryHref(pathname);
-  const guestPage = pathname === '/learn/anatomy' ? studioGuestHref(request.nextUrl.searchParams.get('model'))
+  const guestPage = pathname === '/learn/anatomy' ? studioGuestHref(request.nextUrl.searchParams.get('model'),request.nextUrl.searchParams.get('view'))
    : drugPreview && (drugPreview + search);
   const denied = protectedApi
    ? NextResponse.json({error:'Sign in to use the Drug Library.'}, {status:401})

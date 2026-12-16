@@ -3,6 +3,10 @@ import Link from 'next/link';
 import InstituteModelExplorer from './InstituteModelExplorer';
 import {INSTITUTE_MODEL_ROSTER} from '@/lib/anatomy-studio/institute-model-roster.mjs';
 import {getModelOfTheDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
+import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
+import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
+
+const collectionPreview = ['heart', 'blue-dasher', 'sun'];
 
 export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
   const initialModel = getModelOfTheDay(INSTITUTE_MODEL_ROSTER);
@@ -34,6 +38,18 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
           </Link>
         </div>
       </div> : <InstituteModelExplorer models={INSTITUTE_MODEL_ROSTER} initialModel={initialModel}/>}
+      <Link className="workspace-studio-entry" href="/learn/anatomy?view=library" prefetch={false}>
+        <span className="workspace-studio-entry__copy">
+          <strong>Explore 3D Studio</strong>
+          <span>Browse the full collection of {PUBLIC_STUDIO_MODELS.length} interactive models.</span>
+        </span>
+        <span className="workspace-studio-entry__preview" aria-hidden="true">
+          {collectionPreview.map(id => <span key={id}>
+            <Image src={STUDIO_LIBRARY_THUMBNAILS[id]} alt="" fill sizes="(max-width: 580px) 28vw, 112px"/>
+          </span>)}
+        </span>
+        <span className="workspace-studio-entry__arrow" aria-hidden="true">→</span>
+      </Link>
     </section>
   );
 }

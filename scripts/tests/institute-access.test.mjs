@@ -18,6 +18,9 @@ test('allows any three published models per guest preview history and reopens se
   assert.deepEqual(reserveGuestModel([null, 'private', 'sun', 'sun'], 'private', known), {status: 'unknown', models: ['sun']});
   assert.equal(studioGuestHref('octopus-arm-cutaway'), '/institute/3d-studio?model=octopus-arm-cutaway');
   assert.equal(studioGuestHref('//external.example'), '/institute/3d-studio');
+  assert.equal(studioGuestHref(null, 'library'), '/institute/3d-studio?view=library');
+  assert.equal(studioGuestHref('eosinophil', 'library'), '/institute/3d-studio?model=eosinophil');
+  assert.equal(studioGuestHref(null, '//external.example'), '/institute/3d-studio');
   assert.equal(instituteToolPath('/institute/3d-studio'), false);
   assert.equal(instituteToolPath('/learn/anatomy'), true);
   assert.equal(new URL(instituteSignInHref('/learn/anatomy?model=whole-tongue'), 'https://nasresearch.bio').searchParams.get('next'), '/learn/anatomy?model=whole-tongue');
