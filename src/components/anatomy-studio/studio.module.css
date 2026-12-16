@@ -417,7 +417,7 @@
  box-sizing:border-box; pointer-events:none; border:1px solid rgba(239,226,208,.18); border-radius:inherit;
  background:linear-gradient(180deg,rgba(238,228,219,.18),rgba(238,228,219,.09));
  box-shadow:0 2px 6px rgba(0,0,0,.24);
- transition:transform 330ms cubic-bezier(.2,.75,.25,1);
+ transition:transform 550ms cubic-bezier(.3,.1,.25,1);
 }
 .studio .lightingModes[data-active-mode=studio]::before { transform:translateX(100%); }
 .studio .lightingModes button {
