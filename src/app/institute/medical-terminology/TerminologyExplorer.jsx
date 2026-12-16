@@ -15,7 +15,7 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   const [searchFocused,setSearchFocused]=useState(false);
   const [active,setActive]=useState(-1);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [browse,setBrowse]=useState(false);
+  const [termOpen,setTermOpen]=useState(false);
   const [mode,setMode] = useState('explore');
   const [part,setPart] = useState('');
   const [saved,setSaved] = useState([]);
@@ -58,11 +58,15 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   const filterCount = Number(Boolean(system))+Number(Boolean(part))+Number(savedOnly);
 
   function clearLookup() {
-    setQuery(''); setSystem(''); setPart(''); setSavedOnly(false); setActive(-1);
+    setQuery(''); setSystem(''); setPart(''); setSavedOnly(false); setActive(-1); setTermOpen(false);
   }
   function selectTerm(id) {
-    setSelected(id); setSearchFocused(false); setActive(-1); setBrowse(false);
+    setSelected(id); setSearchFocused(false); setActive(-1); setTermOpen(true);
     requestAnimationFrame(()=>document.getElementById('term-name')?.focus());
+  }
+  function backToTerms() {
+    setTermOpen(false);
+    requestAnimationFrame(()=>document.getElementById('term-index-'+term.id)?.focus());
   }
   function lookupKey(event) {
     if (event.key==='Escape') {
@@ -97,14 +101,14 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
             <span>Filter</span><span aria-hidden="true">☷</span>{filterCount>0 && <b aria-label={filterCount+' active filters'}>{filterCount}</b>}
           </button>
           <div ref={filterTray} id="terminology-filters" className={styles.filterTray} hidden={!filtersOpen}>
-            <label>Body system<select value={system} onChange={event=>{setSystem(event.target.value);setActive(-1);}}>
+            <label>Body system<select value={system} onChange={event=>{setSystem(event.target.value);setActive(-1);setTermOpen(false);}}>
               <option value="">All systems</option>{systems.map(item=><option key={item}>{item}</option>)}
             </select></label>
-            <label>Word part<select value={part} onChange={event=>{setPart(event.target.value);setActive(-1);}}>
+            <label>Word part<select value={part} onChange={event=>{setPart(event.target.value);setActive(-1);setTermOpen(false);}}>
               <option value="">All word parts</option>{wordPartIndex.map(item=><option key={item.part} value={item.part}>{item.part} · {item.meaning}</option>)}
             </select></label>
-            <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>Saved terms ({saved.length})</button>
-            {filterCount>0 && <button className={styles.textButton} type="button" onClick={()=>{setSystem('');setPart('');setSavedOnly(false);}}>Clear filters</button>}
+            <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>{setSavedOnly(!savedOnly);setTermOpen(false);}}>Saved terms ({saved.length})</button>
+            {filterCount>0 && <button className={styles.textButton} type="button" onClick={()=>{setSystem('');setPart('');setSavedOnly(false);setTermOpen(false);}}>Clear filters</button>}
           </div>
         </div>
         <div className={styles.searchWrap} role="search" aria-label="Medical terms">
@@ -117,9 +121,9 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
               aria-activedescendant={expanded && suggestions[active] ? 'term-match-'+suggestions[active].id : undefined}
               placeholder="Search terms" value={query}
               onFocus={()=>{setSearchFocused(true);setFiltersOpen(false);}} onKeyDown={lookupKey}
-              onChange={event=>{setQuery(event.target.value);setSearchFocused(true);setActive(-1);}} />
+              onChange={event=>{setQuery(event.target.value);setSearchFocused(true);setActive(-1);setTermOpen(false);}} />
             {query && <button className={styles.clearSearch} type="button" aria-label="Clear search"
-              onClick={()=>{setQuery('');setActive(-1);search.current.focus();}}><LookupIcon name="close" /></button>}
+              onClick={()=>{setQuery('');setActive(-1);setTermOpen(false);search.current.focus();}}><LookupIcon name="close" /></button>}
           </div>
           <ul id="medical-term-matches" className={styles.suggestions} role="listbox" aria-label="Matching medical terms" hidden={!expanded}>
             {suggestions.length ? suggestions.map((item,index)=><li key={item.id} id={'term-match-'+item.id}
@@ -132,19 +136,15 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
       <span className={styles.sr}>{storage==='loading'?'Loading saved terms…':storage==='unavailable'?'Browser storage is unavailable. Saves last for this visit.':'Saved on this browser only.'}</span>
     </div>
     <div hidden={mode!=='practice'}><Practice terms={terms} practice={practice} onReview={openTerm}/></div>
-    <div hidden={mode!=='explore'} className={styles.workspace}>
-      <aside className={styles.index} aria-label="Term index" data-browse={browse}>
-        <div className={styles.indexHeading}>
-          <p className={styles.resultCount} role="status">{results.length} {results.length === 1 ? 'term' : 'terms'}</p>
-          {results.length>0 && <button type="button" className={styles.browseToggle} aria-expanded={browse}
-            aria-controls="medical-term-index" onClick={()=>setBrowse(!browse)}>{browse?'Hide terms':'Browse terms'} <span aria-hidden="true">⌄</span></button>}
-        </div>
-        {!!results.length && <ul id="medical-term-index" className={styles.termList} aria-label="Matching terms">
-          {results.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===term?.id} aria-controls="term-detail"
+    <div hidden={mode!=='explore'} className={styles.workspace} data-term-open={termOpen && Boolean(term)}>
+      <aside className={styles.index} aria-label="Term index">
+        <p className={styles.resultCount} role="status">{results.length} {results.length === 1 ? 'term' : 'terms'}</p>
+        {!!results.length && <ul className={styles.termList} aria-label="Matching terms">
+          {results.map(item=><li key={item.id}><button id={'term-index-'+item.id} type="button" aria-pressed={item.id===term?.id} aria-controls="term-detail"
             onClick={()=>selectTerm(item.id)}><strong>{item.term}</strong></button></li>)}
         </ul>}
       </aside>
-      {term ? <TermDetail key={term.id} term={term} related={relatedTerms(term.id)} wordPartsSource={wordPartsSource} onReview={openTerm} saved={saved.includes(term.id)}
+      {term ? <TermDetail key={term.id} term={term} onBack={backToTerms} related={relatedTerms(term.id)} wordPartsSource={wordPartsSource} onReview={openTerm} saved={saved.includes(term.id)}
         toggleSaved={()=>setSaved(previous=>previous.includes(term.id) ? previous.filter(id=>id!==term.id) : [...previous,term.id])} />
         : <div className={styles.empty}>
           <h2>{savedOnly && !saved.length ? 'No saved terms yet' : 'No matching terms'}</h2>
@@ -207,10 +207,11 @@ function Pronunciation({term}) {
   </div>;
 }
 
-function TermDetail({term,related,wordPartsSource,onReview,saved,toggleSaved}) {
+function TermDetail({term,related,wordPartsSource,onReview,onBack,saved,toggleSaved}) {
   const [answer,setAnswer]=useState(null);
   const [question,options,correctIndex]=term.quiz;
   return <article className={styles.detail} id="term-detail" aria-labelledby="term-name">
+    <button className={styles.backToTerms} type="button" onClick={onBack}>Back to terms</button>
     <header className={styles.termHeader}>
       <div className={styles.termKicker}>
         <p className={styles.eyebrow}>{term.system}</p>
@@ -231,17 +232,19 @@ function TermDetail({term,related,wordPartsSource,onReview,saved,toggleSaved}) {
       </dl>
       {term.tip && <p className={styles.tip}>{term.tip}</p>}
     </section>
-    {term.origin && <section aria-labelledby="word-origin" className={styles.breakdown}>
-      <h3 id="word-origin">Word origin</h3>
-      <p className={styles.originLanguage}>{term.origin.language}</p>
-      <dl className={styles.roots}>
-        {term.origin.roots.map(({script,latin,meaning,lang})=><div key={script}>
-          <dt><strong lang={lang}>{script}</strong>{latin!==script && <span>{latin}</span>}</dt><dd>{meaning}</dd>
-        </div>)}
-      </dl>
-      <p className={styles.literal}>“{term.origin.literal}”</p>
-      <p className={styles.shift}>{term.origin.shift}</p>
-    </section>}
+    {term.origin && <details className={styles.disclosure}>
+      <summary>Word origin</summary>
+      <div className={styles.originBody}>
+        <p className={styles.originLanguage}>{term.origin.language}</p>
+        <dl className={styles.roots}>
+          {term.origin.roots.map(({script,latin,meaning,lang})=><div key={script}>
+            <dt><strong lang={lang}>{script}</strong>{latin!==script && <span>{latin}</span>}</dt><dd>{meaning}</dd>
+          </div>)}
+        </dl>
+        <p className={styles.literal}>“{term.origin.literal}”</p>
+        <p className={styles.shift}>{term.origin.shift}</p>
+      </div>
+    </details>}
     {!!related.length && <section className={styles.breakdown} aria-labelledby="related-terms">
       <h3 id="related-terms">Related terms</h3>
       <div className={styles.related}>{related.map(item=>
