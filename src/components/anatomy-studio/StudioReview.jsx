@@ -72,6 +72,16 @@ function readGuestModels(fallback) {
  return fallback;
 }
 
+function sampleDiscoveryModels(catalog) {
+ const pool=catalog.filter(model=>STUDIO_LIBRARY_THUMBNAILS[model.id]);
+ const picks=[];
+ while(picks.length<3&&pool.length){
+  const index=Math.floor(Math.random()*pool.length);
+  picks.push(...pool.splice(index,1));
+ }
+ return picks;
+}
+
 export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const catalog=guestPreview?guestCatalog:publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
  const searchParams=useSearchParams();
@@ -90,6 +100,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [query,setQuery]=useState('');
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
+ const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(catalog):[]);
  const filterGroupId=useId();
  const filterDisclosure = useRef(null);
  useEffect(() => {
@@ -317,7 +328,25 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  </ul>;
  const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
-    {publicAccess?<div className={styles.shelfToolbar}>
+    {publicAccess&&discoveryModels.length>0&&<section className={styles.modelDiscovery} aria-labelledby="studio-discovery-title">
+     <header className={styles.discoveryHeader}>
+      <h3 id="studio-discovery-title">Discover models</h3>
+      <a href="#studio-model-catalog" aria-label="View all models"
+       onClick={()=>{if(activeFilterCount)setFilters({});}}>View all <Icon name="arrow" size={14}/></a>
+     </header>
+     <ul className={styles.discoveryCards}>
+      {discoveryModels.map(item=><li key={item.id}>
+       <button className={styles.discoveryCard} type="button" onClick={()=>openShelfModel(item.id)}>
+        <span className={styles.discoveryArt}>
+         <img src={STUDIO_LIBRARY_THUMBNAILS[item.id]} alt="" loading="lazy" decoding="async"/>
+        </span>
+        <strong>{studioLibraryLabel(item)}</strong>
+        <span className={styles.discoveryCategory}>{MODEL_COLLECTIONS[studioModelTaxonomy(item).collection]}</span>
+       </button>
+      </li>)}
+     </ul>
+    </section>}
+    {publicAccess?<div id="studio-model-catalog" tabIndex={-1} className={styles.shelfToolbar}>
      {modelFilters}
      <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
       onClick={() => setFilters({})}>Clear filters</button>
