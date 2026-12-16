@@ -243,7 +243,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
   ['system','Body system',systems.map(value=>[value,value])],
   ['organism','Organism',organisms.map(({id,scientificName,commonName})=>
-   [id, scientificName && commonName ? `${scientificName} (${commonName})` : scientificName ?? commonName])],
+   [id, commonName && scientificName ? `${commonName} (${scientificName})` : commonName ?? scientificName])],
   ['scale','Scale',Object.entries(MODEL_SCALES).filter(([id])=>availableScales.has(id))
    .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
  ];
@@ -314,8 +314,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
          const models=entries.filter(item=>studioModelTaxonomy(item).taxon===taxon);
          return <details key={taxon} open={activeFilterCount>0} className={styles.shelfOrganism}>
           <summary className={styles.shelfRow}>
-           <span className={styles.shelfRowName}>{scientificName?<em>{scientificName}</em>:commonName}
-            {scientificName&&commonName&&<span className={styles.shelfCommonName}>{commonName}</span>}
+           <span className={styles.shelfRowName}>{commonName ?? <em>{scientificName}</em>}
+            {commonName&&scientificName&&<em className={styles.shelfScientificName}>{scientificName}</em>}
            </span>
            <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
            <Icon name="arrow" size={16}/>

@@ -70,7 +70,9 @@ export function studioOrganisms(models) {
   }
  }
  return [...organisms.values()].sort((a,b)=>
-  (a.scientificName ?? a.commonName).localeCompare(b.scientificName ?? b.commonName,'en'));
+  Number(b.id === 'Homo sapiens') - Number(a.id === 'Homo sapiens') ||
+  (a.commonName ?? a.scientificName).localeCompare(b.commonName ?? b.scientificName,'en') ||
+  a.id.localeCompare(b.id,'en'));
 }
 
 export function studioLibraryLabel(model) {
