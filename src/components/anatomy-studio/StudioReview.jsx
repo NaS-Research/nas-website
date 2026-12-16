@@ -341,8 +341,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </details>}
   </li>)}
  </ul>;
- const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
-    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
+ const library=<aside className={styles.library} aria-label="3D library">
+    {publicAccess?<div id="studio-library" ref={shelf} tabIndex={-1} className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div id="studio-model-catalog" tabIndex={-1} className={styles.shelfToolbar}>
      {modelFilters}
      <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
