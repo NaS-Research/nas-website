@@ -70,7 +70,7 @@ export default function AboutPage() {
           <figure className="about-place">
             <div className="about-place-image">
               <ArtworkFilm src="/assets/videos/ChicagoThree-trimmed-v2.mp4" poster="/research/covers/hyde-park.webp"
-                alt="Aerial footage of Chicago" showControl />
+                alt="Aerial footage of Chicago" />
             </div>
             <figcaption>Hyde Park, Chicago</figcaption>
           </figure>
