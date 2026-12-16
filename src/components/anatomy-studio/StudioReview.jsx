@@ -17,6 +17,8 @@ import StudioViewport from './StudioViewport';
 import StudioLoading from './StudioLoading';
 import styles from './studio.module.css';
 
+const DEFAULT_FILL_LIGHT = 60;
+
 function Icon({name,size=20}) {
  const paths={light:<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>,rotate:<><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.3 7a7 7 0 0 1 11.8-1L20 9M4 15l1.9 3a7 7 0 0 0 11.8-1"/></>,zoom:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></>,minus:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6"/></>,reset:<><path d="M4 4v6h6M4.5 10a8 8 0 1 1 1 7"/></>,eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,expand:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,grid:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,arrow:<path d="m9 5 7 7-7 7"/>,book:<><path d="M12 5v15M3 4c4-1 6-1 9 1 3-2 5-2 9-1v15c-4-1-6-1-9 1-3-2-5-2-9-1Z"/></>,sliders:<><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>};
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.grid}</svg>;
@@ -137,7 +139,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setAutoRotate(false);};
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
  const [cameraCommand,setCameraCommand]=useState(null);
- const [fillLevel,setFillLevel]=useState(60);
+ const [fillLevel,setFillLevel]=useState(DEFAULT_FILL_LIGHT);
  const lightingControl=useRef(null);
  const fillLightId=useId();
  const stage=useRef(null),libraryList=useRef(null),quickSearchInput=useRef(null);
@@ -161,6 +163,15 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  useEffect(()=>{if(!organId)return;loader.load(organ);return()=>loader.dispose();},[loader,organ,organId]);
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
+ useEffect(()=>{
+  if(!ready)return;
+  function dismissLightingOnOutsidePress(event) {
+   const control=lightingControl.current;
+   if(control?.open&&!control.contains(event.target))control.open=false;
+  }
+  document.addEventListener('pointerdown',dismissLightingOnOutsidePress,true);
+  return ()=>document.removeEventListener('pointerdown',dismissLightingOnOutsidePress,true);
+ },[ready]);
  const rotatePress = useRotatePress(reducedMotion, ready ? organ.id : null);
  const choose=useCallback(id=>{
   if(guestPreview){
@@ -180,7 +191,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setAutoRotate(false);
   setSelection(initialSelection());
   setCameraCommand(null);
-  setFillLevel(60);
+  setFillLevel(DEFAULT_FILL_LIGHT);
   if(lightingControl.current)lightingControl.current.open=false;
   setOrganId(id);
   return true;
@@ -448,7 +459,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       event.currentTarget.open=false;
       event.currentTarget.querySelector('summary')?.focus();
      }}>
-      <summary className={styles.lightingButton}><Icon name="light" size={17}/><span>Lighting</span></summary>
+      <summary className={styles.lightingButton} onClick={()=>setFillLevel(DEFAULT_FILL_LIGHT)}><Icon name="light" size={17}/><span>Lighting</span></summary>
       <div className={styles.lightingPanel}>
        <div><label htmlFor={fillLightId}>Fill light</label><output htmlFor={fillLightId}>{fillLevel}%</output></div>
        <input id={fillLightId} className={styles.fillLightSlider} type="range" min="0" max="100" step="1"
