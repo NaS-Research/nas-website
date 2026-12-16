@@ -69,12 +69,13 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
  const studio=useRef(null),sunlight=useRef(null),transition=useRef(null);
  const fill=Math.min(fillLevel/60,1), brightness=1+Math.max(fillLevel-60,0)/80;
  const mix=(focused,defaultValue)=>(focused+(defaultValue-focused)*fill)*brightness;
- const planet=lighting==='saturn-sunlight'||lighting==='planet-sunlight';
+ const jupiter=lighting==='jupiter-sunlight';
+ const planet=jupiter||lighting==='saturn-sunlight'||lighting==='planet-sunlight';
  const balanced=planet||lighting==='balanced', insect=lighting==='neutral-insect';
  const studioPower=insect?[mix(.22,2.7),mix(2.25,3.3),mix(.12,1.45),mix(.12,.72)]
   :balanced?[mix(.2,2.8),mix(2.25,3.6),mix(.12,3.3)]
   :[mix(.22,.65),mix(2.25,1.6),mix(.12,.5)];
- const sunPower=[(planet?.022:.065)*brightness,((planet?2.75:2.25)+fill*.55)*brightness];
+ const sunPower=[(jupiter?.008:planet?.022:.065)*brightness,((planet?2.75:2.25)+fill*.55)*brightness];
  useEffect(()=>{
   const target=lightingMode==='sunlight'?1:0;
   if(reducedMotion||sunlightBlend.current===target){
@@ -111,7 +112,7 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
   </>}</group>
   <group ref={sunlight}>
    <ambientLight intensity={0}/>
-   <directionalLight position={planet?saturnSunPosition:[-6,3,3]} intensity={0}/>
+   <directionalLight position={jupiter?[5.0882888,0,-3.1795156]:planet?saturnSunPosition:[-6,3,3]} intensity={0}/>
   </group>
  </>;
 }
@@ -264,7 +265,8 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
     // Cancel residual OrbitControls damping before restoring the opening pose.
     const damping=orbit.enableDamping; orbit.enableDamping=false; orbit.update(); orbit.enableDamping=damping;
     bounds.refresh().clip();const {center,distance}=bounds.getSize();
-    bounds.moveTo(center.clone().add(new Vector3(0,0,distance))).lookAt({target:center,up:[0,1,0]});
+    const direction=new Vector3(...(orbitOptions.openingDirection||[0,0,1])).normalize();
+    bounds.moveTo(center.clone().addScaledVector(direction,distance)).lookAt({target:center,up:[0,1,0]});
    }
    invalidate();return;
   }
@@ -296,5 +298,5 @@ function StudioBounds(props) {
 }
 export default function StudioViewport(props) {
  const highDetail = props.orbitOptions?.highDetail;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
 }
