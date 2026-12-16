@@ -87,11 +87,52 @@ function ModelLights({lighting, fillLevel = 60}) {
  </>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, fillLevel, onViewState}) {
+// Unit-sphere directions: the view rotation moves the sky, but camera translation
+// and model rotation do not. This never participates in geometry bounds or lighting.
+function AstronomySky() {
+ const stars=useMemo(()=>{
+  let seed=97153;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const positions=new Float32Array(1440*3), luminosity=new Float32Array(1440);
+  for(let i=0;i<luminosity.length;i++){
+   const y=random()*2-1, angle=random()*2*Math.PI, r=Math.sqrt(1-y*y);
+   positions.set([r*Math.cos(angle),y,r*Math.sin(angle)],i*3);
+   luminosity[i]=.045+.24*Math.pow(random(),3.2);
+  }
+  return {positions,luminosity};
+ },[]);
+ const vertexShader=`
+  attribute float luminosity;
+  varying float strength;
+  void main(){
+   strength=luminosity;
+   vec3 direction=mat3(viewMatrix)*position;
+   gl_Position=projectionMatrix*vec4(direction,1.0);
+   gl_Position.z=.9999*gl_Position.w;
+   gl_PointSize=1.0+strength*2.3;
+  }`;
+ const fragmentShader=`
+  varying float strength;
+  void main(){
+   float falloff=1.0-smoothstep(.12,.50,length(gl_PointCoord-.5));
+   gl_FragColor=vec4(vec3(.78,.82,.9)*strength*falloff,1.0);
+  }`;
+ return <points frustumCulled={false} renderOrder={-100} raycast={()=>null}>
+  <bufferGeometry>
+   <bufferAttribute attach="attributes-position" args={[stars.positions,3]}/>
+   <bufferAttribute attach="attributes-luminosity" args={[stars.luminosity,1]}/>
+  </bufferGeometry>
+  <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} depthTest={false} depthWrite={false} toneMapped={false}/>
+ </points>;
+}
+
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, fillLevel, onViewState, astronomy}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
  useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
+ const subject = useRef(null);
+ useFrame((_,delta)=>{if(astronomy&&autoRotate&&!reducedMotion&&!heldRotation&&subject.current) subject.current.rotation.y+=.0628*Math.min(delta,.05);});
  const rotating = heldRotation && !reducedMotion;
  const heldOffset = useMemo(() => new Vector3(), []);
  const heldOrbit = useMemo(() => new Spherical(), []);
@@ -144,11 +185,11 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ModelLights lighting={lighting} fillLevel={fillLevel}/><Heart lighting={lighting} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting} fillLevel={fillLevel}/><group ref={subject}><Heart lighting={lighting} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
 export default function StudioViewport(props) {
  const highDetail = props.orbitOptions?.highDetail;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}><Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, highDetail ? 2.5 : 1.5]} camera={{position:[0,0,2],near:.001,far:100}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<Bounds fit={!frontOrbitWindow(props.orbitOptions)} clip observe={!frontOrbitWindow(props.orbitOptions)} margin={1.15} maxDuration={props.reducedMotion ? 0 : .35}><Scene {...props}/></Bounds></Canvas></ViewportBoundary>;
 }
