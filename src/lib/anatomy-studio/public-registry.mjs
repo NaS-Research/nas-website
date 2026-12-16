@@ -236,6 +236,7 @@ const blueDasher = Object.freeze({
  structures:Object.freeze([{id:'blue-dasher',label:'Blue Dasher Dragonfly'}]),
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ lighting: "neutral-insect",
  taxonomy:Object.freeze({collection:'comparative-anatomy', taxon:'Pachydiplax longipennis', biologicalGroups:Object.freeze(['animal']),
   scale:'macroscopic', systems:Object.freeze([]), subcollection:'Insects'}),
  studioInfo:Object.freeze({subtitle:'Pachydiplax longipennis',

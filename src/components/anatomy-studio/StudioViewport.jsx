@@ -13,7 +13,7 @@ export class ViewportBoundary extends Component {
  componentDidCatch(error) {this.props.onError(error.message || 'Graphics initialization failed.');}
  render() {return this.state.failed ? <p role="alert">Graphics initialization failed.</p> : this.props.children;}
 }
-function Heart({model, structures, selection, onSelect, preserveMaterials=false, highDetail=false}) {
+function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, highDetail=false}) {
  const {gl, invalidate} = useThree();
  const index = useMemo(() => indexScene(model, structures), [model, structures]);
  const pointer = useRef(null);
@@ -23,6 +23,11 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false,
    if (!node.isMesh) return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
+   // Keep the approved GLB and transparent membrane intact; only lift its lit pigment.
+   if (lighting === "neutral-insect") for (const material of [node.material].flat()) {
+    if (material.name === "Wing membrane | clear chitin, dark capillaries") material.color?.multiplyScalar(2.9);
+    if (material.name === "Brown wing veins | chitin") material.color?.multiplyScalar(4.05);
+   }
    if (highDetail) for (const material of [node.material].flat()) {
     for (const texture of [material.map, material.normalMap]) {
      if (!texture) continue;
@@ -38,7 +43,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials=false,
   return () => {for (const [node, materials, visible] of saved) {
    [node.material].flat().forEach(material => material.dispose()); node.material = materials; node.visible = visible;
   }};
- }, [model,preserveMaterials,highDetail,gl]);
+ }, [model,preserveMaterials,highDetail,lighting,gl]);
  useEffect(() => {
   model.traverse(node => {
    if (!node.isMesh) return;
@@ -62,6 +67,13 @@ function ModelLights({lighting, fillLevel = 60}) {
  const fill = Math.min(fillLevel / 60, 1);
  const brightness = 1 + Math.max(fillLevel - 60, 0) / 80;
  const mix = (focused, studio) => (focused + (studio - focused) * fill) * brightness;
+
+ if (lighting === "neutral-insect") return <>
+  <hemisphereLight color="#ffffff" groundColor="#e0dcd7" intensity={mix(.22, 2.7)}/>
+  <directionalLight position={[2,3,4]} intensity={mix(2.25, 3.3)}/>
+  <directionalLight position={[-3,1,2]} intensity={mix(.12, 1.45)}/>
+  <directionalLight position={[-1,2,-4]} intensity={mix(.12, .72)}/>
+ </>;
 
  if (lighting === 'balanced') return <>
   <hemisphereLight color="#fff7ef" groundColor="#d2c7c2" intensity={mix(.2, 2.8)}/>
@@ -132,7 +144,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow]);
- return <><ModelLights lighting={lighting} fillLevel={fillLevel}/><Heart preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
+ return <><ModelLights lighting={lighting} fillLevel={fillLevel}/><Heart lighting={lighting} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/><OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/></>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
