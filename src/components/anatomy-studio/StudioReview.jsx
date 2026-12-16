@@ -103,6 +103,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
  const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(catalog):[]);
+ const [warmLibraryThumbnails,setWarmLibraryThumbnails]=useState(false);
  const filterGroupId=useId();
  const filterDisclosure = useRef(null);
  useEffect(() => {
@@ -208,6 +209,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   guestHistory.current=models;
   setGuestCount(models.length);
   if(models.length)choose(models.at(-1));
+  else setWarmLibraryThumbnails(true);
  },[choose,guestPreview,publicAccess,requestedModel]);
  useEffect(()=>{
   if(blockedModel)accessHeading.current?.focus({preventScroll:true});
@@ -276,6 +278,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const loadFailed=['error','context-lost','blocked'].includes(load.status);
+ useEffect(()=>{
+  // Let the first model finish downloading and parsing before warming closed categories.
+  if(publicAccess&&(ready||loadFailed||blockedModel))setWarmLibraryThumbnails(true);
+ },[publicAccess,ready,loadFailed,blockedModel]);
  const guestWaiting=guestPreview&&!organId&&!blockedModel;
  const modelFilters = <details ref={filterDisclosure} className={styles.libraryFilters} onKeyDown={event => {
   if (!publicAccess || event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -319,7 +325,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   const preview=STUDIO_DISCOVERY_PREVIEWS[id];
   const src=thumbnail || (preview && preview+'-640.webp');
   return src&&<img className={styles.shelfModelThumb} src={src} width="52" height="52" alt=""
-   loading={thumbnail?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
+   loading={thumbnail&&warmLibraryThumbnails?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
  };
  const shelfModelButton=item=><button type="button" className={styles.shelfModelButton}
   aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
