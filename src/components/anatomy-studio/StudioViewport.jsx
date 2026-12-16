@@ -149,9 +149,15 @@ function AstronomySky() {
    float coarse=noise(d*3.45+vec3(9.2,.7,4.));
    float wisps=noise(d*8.4+vec3(2.,7.,8.));
    vec3 axis=normalize(vec3(.52,.83,.15));
-   float lane=1.-smoothstep(.0,.66,abs(dot(d,axis)+(coarse-.48)*.54));
-   float cloud=lane*smoothstep(.29,.79,coarse*.72+wisps*.28);
-   gl_FragColor=vec4(vec3(.061,.075,.091)*cloud,1.);
+   // Broken knots on a narrow bent lane leave most of the sky empty.
+   float lane=1.-smoothstep(.05,.32,abs(dot(d,axis)+(coarse-.48)*.54));
+   float pockets=noise(d*4.6+vec3(5.,1.,9.));
+   float knots=smoothstep(.46,.75,pockets*.71+wisps*.29);
+   float cloud=lane*knots*smoothstep(.40,.78,coarse*.72+wisps*.28);
+   float tint=noise(d*2.9+vec3(8.,4.,2.));
+   vec3 color=mix(vec3(.061,.075,.091),vec3(.096,.059,.042),.58*smoothstep(.55,.78,tint));
+   color=mix(color,vec3(.077,.061,.100),.45*(1.-smoothstep(.20,.38,tint)));
+   gl_FragColor=vec4(color*cloud,1.);
   }`;
  return <><mesh frustumCulled={false} renderOrder={-101} raycast={()=>null}>
   <sphereGeometry args={[1,24,16]}/>
