@@ -273,6 +273,19 @@ const moon = Object.freeze({
   source:Object.freeze({label:'NASA Scientific Visualization Studio · CGI Moon Kit',href:'https://svs.gsfc.nasa.gov/4720/'})}),
 });
 
+const jupiter = Object.freeze({
+ id:'jupiter', label:'Jupiter', sourceSHA256:'221f14094936f90322ebf25cf7dc1548a735c1718da13c084fc87ae0655fbbcf', bytes:3230968, byteBudget:3230968,
+ deliveryURL:'/studio/anatomy/nas/jupiter-221f14094936f903.glb', structures:Object.freeze([{id:'jupiter',label:'Jupiter'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true, lighting:'planet-sunlight',
+ taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
+  systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:'Gas giant',
+  description:'Jupiter’s cloud belts and Great Red Spot, with a 3.13° axial tilt. The colors and storm textures are illustrative, inspired by Juno imagery rather than mapped from NASA data.',
+  view:'Illustrative atmosphere',
+  source:Object.freeze({label:'NASA Jupiter Fact Sheet · Axial tilt',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html'})}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));
