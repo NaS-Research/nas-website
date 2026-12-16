@@ -8,7 +8,7 @@ import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibra
 import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
- const ownerPreview = pathname === '/institute/medical-terminology';
+ const ownerPreview = pathname === '/institute/medical-terminology' || pathname === '/institute/clinical-signs';
  const protectedPage = instituteToolPath(pathname);
  const protectedApi = instituteToolApi(pathname);
  let response = NextResponse.next({request});
@@ -80,4 +80,4 @@ export async function proxy(request) {
  if (protectedPage || guestLibrary) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/institute/medical-terminology','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/institute/medical-terminology','/institute/clinical-signs','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
