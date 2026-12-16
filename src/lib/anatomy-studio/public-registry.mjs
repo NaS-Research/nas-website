@@ -497,8 +497,8 @@ const vesta = Object.freeze({
 });
 
 const milkyWay = Object.freeze({
- id:'milky-way', label:'Milky Way', thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/milky-way/72481f418bf49a0c077d0f21409ed9e78c15c72ef394bc4fbf51c4297b5e56e3/poster.jpg', sourceSHA256:'a74a41511126ecebf34cf7665c3ad0c6723c808b72f0f570d59278451546aaf2', bytes:48206684, byteBudget:48206684,
- deliveryURL:'/studio/anatomy/nas/milky-way-a74a41511126eceb.glb', structures:Object.freeze([]),
+ id:'milky-way', label:'Milky Way', thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/milky-way/72481f418bf49a0c077d0f21409ed9e78c15c72ef394bc4fbf51c4297b5e56e3/poster.jpg', sourceSHA256:'be4f766fd7f0aa22b11ef52ab5bcc0c635a33de47f8df27d8963adb45d5960d5', bytes:48206684, byteBudget:48206684,
+ deliveryURL:'/studio/anatomy/nas/milky-way-be4f766fd7f0aa22.glb', structures:Object.freeze([]),
  deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  viewProfile:Object.freeze({volumetricGalaxy:true,openingDirection:Object.freeze([-.0439,.5446,.8375])}),

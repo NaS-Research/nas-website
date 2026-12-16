@@ -1,5 +1,5 @@
 const entries = [
-  {id:'milky-way',path:'/studio/anatomy/nas/milky-way-a74a41511126eceb.glb',sha:'a74a41511126ecebf34cf7665c3ad0c6723c808b72f0f570d59278451546aaf2',bytes:48206684,key:'models/milky-way/a74a41511126ecebf34cf7665c3ad0c6723c808b72f0f570d59278451546aaf2/web.glb'},
+  {id:'milky-way',path:'/studio/anatomy/nas/milky-way-be4f766fd7f0aa22.glb',sha:'be4f766fd7f0aa22b11ef52ab5bcc0c635a33de47f8df27d8963adb45d5960d5',bytes:48206684,key:'models/milky-way/be4f766fd7f0aa22b11ef52ab5bcc0c635a33de47f8df27d8963adb45d5960d5/web.glb'},
   {
     "id": "metformin-tablet",
     "path": "/studio/anatomy/nas/metformin-tablet-35216267fa595097.glb",
