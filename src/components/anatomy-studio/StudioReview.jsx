@@ -315,9 +315,11 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      </div>
     </details>;
  const shelfThumbnail=id=>{
+  const thumbnail=STUDIO_LIBRARY_THUMBNAILS[id];
   const preview=STUDIO_DISCOVERY_PREVIEWS[id];
-  const src=STUDIO_LIBRARY_THUMBNAILS[id] || (preview && preview+'-640.webp');
-  return src&&<img className={styles.shelfModelThumb} src={src} width="52" height="52" alt="" loading="lazy"/>;
+  const src=thumbnail || (preview && preview+'-640.webp');
+  return src&&<img className={styles.shelfModelThumb} src={src} width="52" height="52" alt=""
+   loading={thumbnail?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
  };
  const shelfModelButton=item=><button type="button" className={styles.shelfModelButton}
   aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
