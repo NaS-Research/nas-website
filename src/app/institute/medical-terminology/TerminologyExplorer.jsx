@@ -11,6 +11,7 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
     createTerminologyIndex(terms,learningPairs),[terms,learningPairs]);
   const search = useRef(null);
   const filter = useRef(null);
+  const filterTray = useRef(null);
   const [searchFocused,setSearchFocused]=useState(false);
   const [active,setActive]=useState(-1);
   const [filtersOpen,setFiltersOpen]=useState(false);
@@ -33,6 +34,15 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
     try { window.localStorage.setItem(savedKey,JSON.stringify(saved)); }
     catch { setStorage('unavailable'); }
   },[saved,storage]);
+
+  useEffect(() => {
+    if (!filtersOpen) return;
+    function dismiss(event) {
+      if (!filter.current?.contains(event.target) && !filterTray.current?.contains(event.target)) setFiltersOpen(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [filtersOpen]);
 
   function openTerm(id) {
     clearLookup(); selectTerm(id); setMode('explore');
@@ -71,8 +81,32 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   }
 
   return <section className={styles.explorer} aria-label="Medical terminology learning tool">
+    <div className={styles.modes} role="group" aria-label="Learning mode">
+      <button className={styles.control} type="button" aria-pressed={mode==='explore'} onClick={()=>setMode('explore')}>Dictionary</button>
+      <button className={styles.control} type="button" aria-pressed={mode==='practice'} onClick={()=>setMode('practice')}>Practice</button>
+    </div>
     <div hidden={mode!=='explore'} className={styles.lookup}>
       <div className={styles.lookupRow}>
+        <div className={styles.filterGroup} onKeyDown={event=>{
+          if (filtersOpen && event.key==='Escape' && !event.isComposing) {
+            event.preventDefault(); setFiltersOpen(false); filter.current.focus();
+          }
+        }}>
+          <button ref={filter} type="button" className={styles.filterTrigger} aria-expanded={filtersOpen}
+            aria-controls="terminology-filters" onClick={()=>{setFiltersOpen(!filtersOpen);setSearchFocused(false);}}>
+            <span>Filter</span><span aria-hidden="true">☷</span>{filterCount>0 && <b aria-label={filterCount+' active filters'}>{filterCount}</b>}
+          </button>
+          <div ref={filterTray} id="terminology-filters" className={styles.filterTray} hidden={!filtersOpen}>
+            <label>Body system<select value={system} onChange={event=>{setSystem(event.target.value);setActive(-1);}}>
+              <option value="">All systems</option>{systems.map(item=><option key={item}>{item}</option>)}
+            </select></label>
+            <label>Word part<select value={part} onChange={event=>{setPart(event.target.value);setActive(-1);}}>
+              <option value="">All word parts</option>{wordPartIndex.map(item=><option key={item.part} value={item.part}>{item.part} · {item.meaning}</option>)}
+            </select></label>
+            <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>Saved terms ({saved.length})</button>
+            {filterCount>0 && <button className={styles.textButton} type="button" onClick={()=>{setSystem('');setPart('');setSavedOnly(false);}}>Clear filters</button>}
+          </div>
+        </div>
         <div className={styles.searchWrap} role="search" aria-label="Medical terms">
           <div className={styles.searchField} onBlur={event=>{if(!event.currentTarget.parentElement.contains(event.relatedTarget)){setSearchFocused(false);setActive(-1);}}}>
             <LookupIcon name="search" />
@@ -81,8 +115,8 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
               autoComplete="off" spellCheck={false} aria-haspopup="listbox" aria-autocomplete="list"
               aria-controls="medical-term-matches" aria-expanded={expanded}
               aria-activedescendant={expanded && suggestions[active] ? 'term-match-'+suggestions[active].id : undefined}
-              placeholder="Search terms or word parts" value={query}
-              onFocus={()=>setSearchFocused(true)} onKeyDown={lookupKey}
+              placeholder="Search terms" value={query}
+              onFocus={()=>{setSearchFocused(true);setFiltersOpen(false);}} onKeyDown={lookupKey}
               onChange={event=>{setQuery(event.target.value);setSearchFocused(true);setActive(-1);}} />
             {query && <button className={styles.clearSearch} type="button" aria-label="Clear search"
               onClick={()=>{setQuery('');setActive(-1);search.current.focus();}}><LookupIcon name="close" /></button>}
@@ -94,27 +128,8 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
             </li>) : <li role="presentation" className={styles.noSuggestion}>No matches. Try a shorter word part.</li>}
           </ul>
         </div>
-        <button ref={filter} type="button" className={styles.filterTrigger} aria-expanded={filtersOpen}
-          aria-controls="terminology-filters" onClick={()=>{setFiltersOpen(!filtersOpen);setSearchFocused(false);}}>
-          <LookupIcon name="filter" /><span>Filters</span>{filterCount>0 && <b aria-label={filterCount+' active filters'}>{filterCount}</b>}
-        </button>
-      </div>
-      <div id="terminology-filters" className={styles.filterTray} hidden={!filtersOpen}
-        onKeyDown={event=>{if(event.key==='Escape'){setFiltersOpen(false);filter.current.focus();}}}>
-        <label>Body system<select value={system} onChange={event=>{setSystem(event.target.value);setActive(-1);}}>
-          <option value="">All systems</option>{systems.map(item=><option key={item}>{item}</option>)}
-        </select></label>
-        <label>Word part<select value={part} onChange={event=>{setPart(event.target.value);setActive(-1);}}>
-          <option value="">All word parts</option>{wordPartIndex.map(item=><option key={item.part} value={item.part}>{item.part} · {item.meaning}</option>)}
-        </select></label>
-        <button className={styles.control} type="button" aria-pressed={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>Saved terms ({saved.length})</button>
-        {filterCount>0 && <button className={styles.textButton} type="button" onClick={()=>{setSystem('');setPart('');setSavedOnly(false);}}>Clear filters</button>}
       </div>
       <span className={styles.sr}>{storage==='loading'?'Loading saved terms…':storage==='unavailable'?'Browser storage is unavailable. Saves last for this visit.':'Saved on this browser only.'}</span>
-    </div>
-    <div className={styles.modes} role="group" aria-label="Learning mode">
-      <button className={styles.control} type="button" aria-pressed={mode==='explore'} onClick={()=>setMode('explore')}>Dictionary</button>
-      <button className={styles.control} type="button" aria-pressed={mode==='practice'} onClick={()=>setMode('practice')}>Practice</button>
     </div>
     <div hidden={mode!=='practice'}><Practice terms={terms} practice={practice} onReview={openTerm}/></div>
     <div hidden={mode!=='explore'} className={styles.workspace}>
@@ -137,14 +152,13 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
           <button className={styles.control} type="button" onClick={()=>{clearLookup();search.current.focus();}}>Clear search and filters</button>
         </div>}
     </div>
-    <p className={styles.education}>For learning medical language, not for diagnosis or treatment.</p>
   </section>;
 }
 
 function LookupIcon({name}) {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     {name==='search' ? <><circle cx="10.75" cy="10.75" r="6.25"/><path d="m15.4 15.4 4.35 4.35"/></>
-      :name==='filter'?<><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></>
+
       :<path d="m7 7 10 10M17 7 7 17"/>}
   </svg>;
 }
