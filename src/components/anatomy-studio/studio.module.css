@@ -212,9 +212,7 @@
 }
 .shelfToolbar .filterCategory summary,.shelfToolbar .filterOption{font-size:1rem}
 .shelfLink:hover{border-color:var(--gold)}
-.shelfHeader{scroll-margin-top:56px}
-@media(max-width:900px){.shelfHeader{scroll-margin-top:24px}}
-.shelfHeader>h2{font-size:clamp(36px,6vw,82px);line-height:1.08;letter-spacing:-.06em;margin:0}
+.shelfHeader>h2{scroll-margin-top:56px;font-size:clamp(36px,6vw,82px);line-height:1.08;letter-spacing:-.06em;margin:0}
 .shelfHeader>p:last-child,.shelfCount{color:#bcb4a6}
 .shelfSubject,.shelfOrganism{border-top:1px solid var(--line)}
 .shelfRow{
