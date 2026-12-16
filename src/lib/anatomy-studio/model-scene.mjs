@@ -10,12 +10,18 @@ export function disposeModel(root) {
   for (const material of [node.material].flat().filter(Boolean)) {
    materials.add(material);
    for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+   for (const uniform of Object.values(material.uniforms??{})) if (uniform?.value?.isTexture) textures.add(uniform.value);
   }
  });
  textures.forEach(item => item.dispose()); materials.forEach(item => item.dispose()); geometries.forEach(item => item.dispose());
 }
 export async function parseModel(bytes, asset) {
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
+ if(asset.viewProfile?.volumetricGalaxy) {
+  const {buildMilkyWay}=await import('./milky-way-volume.mjs');
+  try {return await buildMilkyWay(gltf);}
+  catch(error){disposeModel(gltf.scene);throw error;}
+ }
  const root=new Group();root.name=asset.id;
  const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
  const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);

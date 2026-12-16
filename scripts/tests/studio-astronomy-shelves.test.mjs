@@ -9,11 +9,13 @@ const coverIds = now=>studioAstronomyShelves(models,now).map(shelf=>shelf.cover?
 
 test('Astronomy shelves use curated order and only include registered models',()=>{
  const shelves=studioAstronomyShelves(models,new Date('2026-12-16T12:00:00Z'));
- assert.deepEqual(shelves.map(({label})=>label),['Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
+ assert.deepEqual(shelves.map(({label})=>label),['Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets','Galaxies']);
  assert.deepEqual(shelves[1].entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn']);
  assert.deepEqual(shelves[2].entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter']]);
  assert.deepEqual(shelves[3].entries.map(({id})=>id),['ceres','pluto']);
  assert.deepEqual(shelves[4].entries.map(({id})=>id),['bennu','vesta']);
+ assert.deepEqual(shelves[5].entries.map(({id})=>id),['milky-way']);
+ assert.equal(shelves[5].cover.id,'milky-way');
  assert.deepEqual(shelves.flatMap(({entries})=>entries.map(({id})=>id)).sort(),models.map(({id})=>id).sort());
  assert.deepEqual(studioAstronomyShelves(models.filter(({id})=>id==='europa')).map(({id,cover})=>[id,cover.id]),[['moons','europa']]);
  assert.deepEqual(studioAstronomyShelves([]),[]);
@@ -31,6 +33,7 @@ test('Initial Chicago date rotates covers exactly once per day across DST',()=>{
   assert.deepEqual(after,coverIds(new Date(Date.parse(next)-1)));
   for(const index of [1,2,3,4]) assert.notEqual(before[index],after[index]);
   assert.equal(before[0],after[0]);
+  assert.equal(before[5],after[5]);
  }
 });
 

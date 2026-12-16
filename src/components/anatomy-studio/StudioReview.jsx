@@ -254,7 +254,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setAutoRotate(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});
  };
- const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
+ const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);else if(organ.viewProfile?.volumetricGalaxy)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=publicAccess
   ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
   : sortStudioModels(catalog);
@@ -486,7 +486,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
-     {ready&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
+     {ready&&!organ.viewProfile?.volumetricGalaxy&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
       event.preventDefault();
       event.currentTarget.open=false;
@@ -555,8 +555,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
      <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
      </>}
+     {!organ.viewProfile?.volumetricGalaxy&&<>
      <button type="button" disabled={!regions.length} aria-pressed={showRegions&&regions.length>0} onClick={()=>setShowRegions(value=>!value)} aria-label="Toggle region markers"><Icon name="grid"/><span>Labels</span></button>
      <button type="button" disabled={!ready} aria-pressed={hidden} onClick={()=>{if(hidden)dispatch({type:'reset'});else{dispatch({type:'select',id:organ.id});dispatch({type:'hide'});}}}><Icon name="eye"/><span>{hidden?'Show':'Hide'}</span></button>
+     </>}
      <span className={styles.railRule}/>
      <button type="button" disabled={!ready} onClick={reset} aria-label="Recenter view"><Icon name="reset"/><span>Recenter</span></button>
     </div>
@@ -578,7 +580,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
        <a href="#studio-library">Browse models</a>
       </div>
-     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}><h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={organ.viewProfile?.volumetricGalaxy?organ.thumbnailURL:undefined} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{organ.viewProfile?.volumetricGalaxy&&organ.thumbnailURL&&<img className={styles.fallbackPreview} src={organ.thumbnailURL} alt="Milky Way galaxy reconstruction"/>}<h2>The model is unavailable.</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>

@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'milky-way': 'https://d2jscton1nmbq9.cloudfront.net/models/milky-way/72481f418bf49a0c077d0f21409ed9e78c15c72ef394bc4fbf51c4297b5e56e3/poster.jpg',
   pluto: 'https://d2jscton1nmbq9.cloudfront.net/models/pluto/5949ac600374365b947e8a1e7fe816a0a788df827685a7de273458139ebfa366/poster.jpg',
   io: 'https://d2jscton1nmbq9.cloudfront.net/models/io/f7285a12b6d3d4087843d342f7ee77bbe22cfb7d7928b2f622f3b59c50d76cb5/poster.jpg',
   europa: 'https://d2jscton1nmbq9.cloudfront.net/models/europa/c76f73a60c40ecc686b6c45e12b00f4e3c5cfb9e63e0e8d3e04895cffda811ec/poster.jpg',

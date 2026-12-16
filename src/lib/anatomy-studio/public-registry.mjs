@@ -496,6 +496,25 @@ const vesta = Object.freeze({
   ])}),
 });
 
+const milkyWay = Object.freeze({
+ id:'milky-way', label:'Milky Way', thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/milky-way/72481f418bf49a0c077d0f21409ed9e78c15c72ef394bc4fbf51c4297b5e56e3/poster.jpg', sourceSHA256:'06562256f19e5dd14eb479ff33202ccca6415736fc242e58b2be8560ca5a8c36', bytes:13407064, byteBudget:13407064,
+ deliveryURL:'/studio/anatomy/nas/milky-way-06562256f19e5dd1.glb', structures:Object.freeze([]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ viewProfile:Object.freeze({volumetricGalaxy:true,openingDirection:Object.freeze([-.0439,.5446,.8375])}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Milky Way']),scale:'galactic',subcollection:'Galaxy'}),
+ studioInfo:Object.freeze({
+  system:'Milky Way',subtitle:'Our barred spiral galaxy',
+  description:'Orbit the Milky Way to see past the bright central bar into the spiral arms. Viewed edge-on, dust in the thin disk blocks light from the stars behind it.',
+  view:'An exterior reconstruction informed by astronomical surveys, not a photograph or an exact map of individual stars. The distribution of stars and dust is schematic, especially on the far side of the Galaxy.',
+  sources:Object.freeze([
+   Object.freeze({label:'ESA Gaia · The Milky Way and its neighbours, face-on',href:'https://www.esa.int/media/about-us/directorates/science/gaia/the-milky-way-galaxy-and-its-neighbours-face-on'}),
+   Object.freeze({label:'Reid et al. · Trigonometric parallaxes and Milky Way structure',href:'https://arxiv.org/abs/1910.03357'}),
+   Object.freeze({label:'Jurić et al. · The Milky Way’s stellar density distribution',href:'https://arxiv.org/abs/astro-ph/0510520'}),
+  ]),
+ }),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

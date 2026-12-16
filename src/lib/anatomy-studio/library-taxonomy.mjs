@@ -26,6 +26,7 @@ export const MODEL_SCALES = Object.freeze({
  macroscopic:'Macroscopic',
  microscopic:'Microscopic',
  molecular:'Molecular',
+ galactic:'Galactic',
  stellar:'Stellar',
  planetary:'Planetary',
  'whole-organism':'Whole organism',
