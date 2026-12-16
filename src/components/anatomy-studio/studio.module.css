@@ -419,7 +419,7 @@
  box-shadow:0 2px 6px rgba(0,0,0,.24);
  transition:transform 550ms cubic-bezier(.3,.1,.25,1);
 }
-.studio .lightingModes[data-active-mode=studio]::before { transform:translateX(100%); }
+.studio .lightingModes[data-active-mode=studio]::before { transform:translateX(100%); transition-duration:650ms; }
 .studio .lightingModes button {
  min-height:44px; background:transparent; border:0; border-radius:999px; padding:.25rem .4rem;
  font:inherit; font-size:.83rem; color:#c6c3be; cursor:pointer; transition:color 180ms ease;
