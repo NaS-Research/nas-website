@@ -3,22 +3,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {Icon} from "../respiratory/UI";
-import {caseTimeline, lessonAudio, signals} from "./course.mjs";
-
-export function LessonAudio({index}) {
-  const {src, transcript} = lessonAudio[index];
-  return <section className="albuterol-listen" aria-labelledby="albuterol-listen-title">
-    <h2 id="albuterol-listen-title">Listen to the walkthrough</h2>
-    <audio controls preload="none" aria-label="Lesson audio walkthrough">
-      <source src={src} type="audio/mp4"/>
-      <a href={src}>Download lesson audio</a>
-    </audio>
-    <details className="rs-details">
-      <summary>Read the audio transcript</summary>
-      <div><p>{transcript}</p></div>
-    </details>
-  </section>;
-}
+import {caseTimeline, signals} from "./course.mjs";
 
 const airwayRoute = [
   {label: "Trachea", description: "The windpipe carries Maya’s breath down toward the chest.", x: 49.5, y: 20},

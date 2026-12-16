@@ -9,7 +9,7 @@ import {Practice, Review} from "../respiratory/Practice";
 import {Away, Icon, LessonNumber} from "../respiratory/UI";
 import {PATH, STORAGE_KEY, entry, sections} from "./catalog.mjs";
 import {airwayStates, course, filmText, lessons, questions, sources, teaching} from "./course.mjs";
-import {AirwayRoute, CaseTimeline, LessonAudio, SignalingPathway} from "./Activities";
+import {AirwayRoute, CaseTimeline, SignalingPathway} from "./Activities";
 import {emptyProgress, readProgress, readSection, recordAnswer} from "./progress.mjs";
 
 const lessonTitles = lessons.map(lesson => lesson.tab);
@@ -108,7 +108,6 @@ function Lesson({id, images, progress, go, answer}) {
       <p className="rs-prompt"><Icon size={18}/> {lesson.prompt}</p>
     </header>
     <div data-module-reading aria-hidden="true"/>
-    <LessonAudio index={index}/>
     <TeachingSections blocks={teaching[id].before}/>
     {index === 0 && <>
       <AirwayRoute tree={images.tree} acinus={images.acinus}/>
