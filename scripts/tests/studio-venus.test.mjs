@@ -20,7 +20,7 @@ test('Venus catalog delivery is unique, valid and uses the shared astronomy view
  assert.equal(entry.key, `models/venus/${venus.sourceSHA256}/web.glb`);
  assert.match(STUDIO_LIBRARY_THUMBNAILS.venus, /^\/studio\/anatomy\/library-thumbnails\/venus-[a-f0-9]{16}\.webp$/);
  assert.ok(readFileSync(new URL('../../public'+STUDIO_LIBRARY_THUMBNAILS.venus,import.meta.url)).length);
- for (const id of ['earth','mars','saturn','mercury']) {
+ for (const id of ['human-wrist-cutaway','lungs','milky-way','sagittarius-a']) {
   assert.equal(PUBLIC_STUDIO_MODELS.find(m => m.id===id).viewProfile?.spinAxis, undefined);
  }
 });

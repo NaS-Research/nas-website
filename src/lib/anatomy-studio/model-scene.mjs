@@ -37,7 +37,18 @@ export async function parseModel(bytes, asset) {
   });
  }
  const root=new Group();root.name=asset.id;
- const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
+ const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=asset.id==='sun'||asset.id==='bennu' ? new Vector3() : box.getCenter(new Vector3());
  const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);
+ if(asset.viewProfile?.spinAxis && !asset.viewProfile.openingFrame) {
+  let fitBox;
+  if(asset.viewProfile.fitLegacyTilt) {
+   // Preserve Saturn's previously approved size across screen aspect ratios
+   // without reapplying the artist pose to the rendered ring system.
+   const holder=new Group();
+   holder.rotation.set(...asset.viewProfile.fitLegacyTilt);
+   holder.add(root);fitBox=new Box3().setFromObject(holder);holder.remove(root);
+  } else fitBox=new Box3().setFromObject(root);
+  root.userData.astronomyFitSize=Object.freeze(fitBox.getSize(new Vector3()).toArray());
+ }
  try{indexScene(root,asset.structures);return root;}catch(error){disposeModel(root);throw error;}
 }

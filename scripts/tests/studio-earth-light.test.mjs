@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {MeshStandardMaterial,Quaternion,Vector3} from 'three';
+import {Euler,MeshStandardMaterial,Quaternion,Vector3} from 'three';
 import {applyEarthLighting,earthDirection,earthSunPosition} from '../../src/lib/anatomy-studio/earth-light.mjs';
 import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
 import {approvedCdnEntry} from '../../src/lib/anatomy-studio/model-cdn.mjs';
 
 test("Earth's opening Natural view puts Chicago in sunlight and central Europe beyond sunset",()=>{
- const sun=new Vector3(...earthSunPosition).normalize();
+ const earth=PUBLIC_STUDIO_MODELS.find(model=>model.id==='earth');
+ const toBody=new Quaternion().setFromEuler(new Euler(...earth.viewProfile.modelTilt)).invert();
+ const sun=new Vector3(...earth.viewProfile.naturalSunPosition).applyQuaternion(toBody).normalize();
  const chicago=new Vector3(...earthDirection(41.8781,-87.6298));
  const rome=new Vector3(...earthDirection(41.9028,12.4964));
- const earth=PUBLIC_STUDIO_MODELS.find(model=>model.id==='earth');
- const opening=new Vector3(...earth.viewProfile.openingDirection).normalize();
+ const opening=new Vector3(...earth.viewProfile.openingDirection).applyQuaternion(toBody).normalize();
  assert.ok(chicago.dot(opening)>.8);
  assert.ok(chicago.dot(sun)>.8);
  assert.ok(rome.dot(opening)>.15);

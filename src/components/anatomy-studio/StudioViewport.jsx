@@ -2,7 +2,7 @@
 import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
-import {AgXToneMapping, BackSide, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
+import {AgXToneMapping, BackSide, Box3, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import SagittariusViewport from './SagittariusViewport';
 import MilkyWayViewport from './MilkyWayViewport';
@@ -17,7 +17,7 @@ export class ViewportBoundary extends Component {
  componentDidCatch(error) {this.props.onError(error.message || 'Graphics initialization failed.');}
  render() {return this.state.failed ? <p role="alert">Graphics initialization failed.</p> : this.props.children;}
 }
-function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false, earthLayers}) {
+function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false, earthLayers, naturalSunPosition}) {
  const {gl, invalidate} = useThree();
  const index = useMemo(() => indexScene(model, structures), [model, structures]);
  const pointer = useRef(null);
@@ -28,8 +28,8 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
    if (!node.isMesh) return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
-   if (lighting === "saturn-sunlight") for (const material of [node.material].flat()) applySaturnShadow(material,node,sunlightBlend);
-   if (earth) for (const material of [node.material].flat()) applyEarthLighting(material,node,earth,sunlightBlend);
+   if (lighting === "saturn-sunlight") for (const material of [node.material].flat()) applySaturnShadow(material,node,sunlightBlend,naturalSunPosition);
+   if (earth) for (const material of [node.material].flat()) applyEarthLighting(material,node,earth,sunlightBlend,naturalSunPosition);
    // Keep the approved GLB and transparent membrane intact; only lift its lit pigment.
    if (lighting === "neutral-insect") for (const material of [node.material].flat()) {
     if (material.name === "Wing membrane | clear chitin, dark capillaries") material.color?.multiplyScalar(2.9);
@@ -50,7 +50,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
   return () => {earth?.dispose();for (const [node, materials, visible] of saved) {
    [node.material].flat().forEach(material => material.dispose()); node.material = materials; node.visible = visible;
   }};
- }, [model,preserveMaterials,highDetail,lighting,sunlightBlend,earthLayers,gl,invalidate]);
+ }, [model,preserveMaterials,highDetail,lighting,sunlightBlend,earthLayers,naturalSunPosition,gl,invalidate]);
  useEffect(() => {
   model.traverse(node => {
    if (!node.isMesh) return;
@@ -237,6 +237,7 @@ function GuidedLandmark({callout}) {
 function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const guidedModel=useRef(null);
+ const astronomyFitSize=astronomy?model.userData.astronomyFitSize:null;
 
  useLayoutEffect(() => {
   if (!guidedView || !size.width || !size.height) return;
@@ -265,16 +266,19 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  const resetOpening=useCallback(()=>{
   const frame=orbitOptions.openingFrame;
   const orbit=controls.current;
-  if(!frame||!orbit||!size.width||!size.height)return;
+  if((!frame&&!astronomyFitSize)||!orbit||!size.width||!size.height)return;
   const aspect=size.width/size.height;
-  const height=Math.max(frame.width/aspect,frame.height);
-  const distance=height/(2*Math.tan(camera.fov*Math.PI/360));
+  camera.aspect=aspect;
+  camera.updateProjectionMatrix();
+  const distance=frame
+   ? Math.max(frame.width/aspect,frame.height)/(2*Math.tan(camera.fov*Math.PI/360))
+   : bounds.refresh(new Box3().setFromCenterAndSize(new Vector3(),new Vector3(...astronomyFitSize))).clip().getSize().distance;
   const damp=orbit.enableDamping;orbit.enableDamping=false;orbit.update();
   orbit.target.set(0,0,0);
   camera.position.set(...orbitOptions.openingDirection).normalize().multiplyScalar(distance);
   orbit.update();orbit.enableDamping=damp;
   invalidate();
- },[camera,invalidate,orbitOptions,size.width,size.height]);
+ },[astronomyFitSize,bounds,camera,invalidate,orbitOptions,size.width,size.height]);
  useLayoutEffect(()=>{resetOpening();},[model,resetOpening]);
  const subject = useRef(null);
  const sunlightBlend=useRef(lightingMode==='sunlight'?1:0);
@@ -283,8 +287,9 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
   const step=.0628*Math.min(delta,.05);
   if(spinAxis) subject.current.rotateOnAxis(spinAxis,step*(orbitOptions.spinDirection??1));
-  else subject.current.rotation.y+=step;
+
  });
+ const worldSpin=useMemo(()=>new Vector3(),[]);
  const rotating = heldRotation && !reducedMotion;
  const heldOffset = useMemo(() => new Vector3(), []);
  const heldOrbit = useMemo(() => new Spherical(), []);
@@ -310,7 +315,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  }, -.5);
 
  const viewScale=useMemo(()=>new Vector3(),[]),viewFrame=useRef(0);
- useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray()});}});
+ useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray(),...(spinAxis&&subject.current?{spinPole:worldSpin.copy(spinAxis).transformDirection(subject.current.matrixWorld).multiplyScalar(orbitOptions.spinDirection??1).toArray(),bodyRotation:subject.current.quaternion.toArray()}:{} )});}});
  useEffect(() => {
   const canvas=gl.domElement;
   const lost=event => {event.preventDefault();onContextLost();};
@@ -322,7 +327,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
   if (command.type==='reset') {
    if(subject.current){if(spinAxis)subject.current.quaternion.identity();else subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
-   if(orbitOptions.openingFrame) resetOpening();
+   if(orbitOptions.openingFrame||astronomyFitSize) resetOpening();
    else if(frontWindow) resetFront();
    else {
     // Cancel residual OrbitControls damping before restoring the opening pose.
@@ -349,15 +354,15 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
- return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
+ return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
 function StudioBounds(props) {
  const width=useThree(state=>state.size.width);
  const front=frontOrbitWindow(props.orbitOptions);
- const customOpening=props.orbitOptions?.openingFrame;
- const margin=props.orbitOptions?.modelTilt&&width>=700 ? .96 : 1.15;
+ const customOpening=props.orbitOptions?.openingFrame||props.astronomy&&props.model.userData.astronomyFitSize;
+ const margin=width>=700 ? props.orbitOptions?.desktopFitMargin??1.15 : 1.15;
  return <Bounds fit={!customOpening&&!front&&!props.guidedView} clip={!customOpening&&!props.guidedView} observe={!customOpening&&!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
 }
 export default function StudioViewport(props) {

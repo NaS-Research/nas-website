@@ -20,7 +20,8 @@ for(const [id,[subcategory,bytes,sha]] of Object.entries(batch)) test(`${id}: re
  assert.equal(item.taxonomy.subcollection,subcategory);
  assert.equal(item.taxonomy.scale,'planetary');
  assert.equal(item.lighting,'planet-sunlight');
- assert.equal(item.viewProfile.modelTilt,undefined);
+ assert.equal(Boolean(item.viewProfile.modelTilt),id!=='mercury','Mercury already carries its tilt in the GLB');
+ assert.equal(item.viewProfile.spinAxis.length,3);
  const {openingDirection,naturalSunPosition}=item.viewProfile;
  for(const vec of [openingDirection,naturalSunPosition]) assert.ok(Math.abs(Math.hypot(...vec)-1)<2e-5);
  const phase=new Vector3(...openingDirection).angleTo(new Vector3(...naturalSunPosition));

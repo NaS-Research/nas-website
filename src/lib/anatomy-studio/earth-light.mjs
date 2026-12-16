@@ -5,7 +5,6 @@ export function earthDirection(latitude,longitude){
  return [Math.cos(p)*Math.cos(m),Math.sin(p),-Math.cos(p)*Math.sin(m)];
 }
 export const earthSunPosition=Object.freeze(earthDirection(19,-109).map(x=>x*6));
-const earthSunDirection=new Vector3(...earthSunPosition).normalize();
 
 // Scalar maps use the same UV orientation as the delivered GLB, not sRGB.
 export function loadEarthLayers(urls,onLoad){
@@ -41,7 +40,8 @@ export function loadEarthLayers(urls,onLoad){
  return {...layers,dispose(){alive=false;abort.abort();Object.values(layers).forEach(({texture})=>texture.value?.dispose());}};
 }
 
-export function applyEarthLighting(material,node,maps,sunlightBlend){
+export function applyEarthLighting(material,node,maps,sunlightBlend,sunPosition=earthSunPosition){
+ const earthSunDirection=new Vector3(...sunPosition).normalize();
  const cloud=material.name==='EarthCloudPlaceholder';
  if(!cloud&&material.name!=='EarthSurfaceDay')return;
  const mask=cloud?maps.clouds:maps.cities;

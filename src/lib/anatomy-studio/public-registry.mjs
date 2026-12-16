@@ -1,3 +1,4 @@
+import {ASTRONOMY_SPIN,withAstronomySpin} from './astronomy-spin.mjs';
 import {ALBUTEROL_MODELS} from '../albuterol-models.mjs';
 import {ATELIER_ORGANS} from './registry.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from './studio-model-catalog.mjs';
@@ -269,7 +270,6 @@ const saturn = Object.freeze({
  deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  lighting:'saturn-sunlight',
- viewProfile:Object.freeze({modelTilt:Object.freeze([.63,0,-.14])}),
  taxonomy:Object.freeze({collection:'astronomy', biologicalGroups:Object.freeze([]),
   systems:Object.freeze(['Solar system']), scale:'planetary', subcollection:'Planet'}),
  studioInfo:Object.freeze({system:'Solar system', subtitle:'Ringed planet',
@@ -290,7 +290,6 @@ const uranus = Object.freeze({
   naturalSunPosition:Object.freeze([-0.5438617467880249, -0.4965094327926636, 0.6765298843383789]),
   openingFrame:Object.freeze({width:2.49,height:1.40,fov:16,up:Object.freeze([0.5591928958892822, 0.3990114629268646, 0.7267002463340759])}),
   minDistance:3.6, maxDistance:26,
-  spinAxis:Object.freeze([0,0.1351955569,0.9908189357]),spinDirection:-1,
  }),
  taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
  studioInfo:Object.freeze({
@@ -358,7 +357,7 @@ const mars = Object.freeze({
  rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
  viewProfile:Object.freeze({
   highDetail:true,
-  // Approved north-up shot, with the Sun across Tharsis and Valles Marineris.
+  // Approved hemisphere, with the Sun across Tharsis and Valles Marineris.
   openingDirection:Object.freeze([-1.23532985,.83503861,5.81177001]),
   naturalSunPosition:Object.freeze([-3.33457125,1.95340893,4.58964358]),
  }),
@@ -426,8 +425,6 @@ const venus = Object.freeze({
  rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
  viewProfile:Object.freeze({
   highDetail:true, openingDirection:Object.freeze([0,.25,6]), naturalSunPosition:Object.freeze([-5,2.2,2.4]),
-  // The GLB already carries the 2.64° visible tilt. -axis is the physical spin pole (177.36°).
-  spinAxis:Object.freeze([Math.sin(2.64*Math.PI/180),Math.cos(2.64*Math.PI/180),0]),spinDirection:-1,
  }),
  taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
  studioInfo:Object.freeze({system:'Solar system',subtitle:'Cloud-covered rocky planet',
@@ -445,7 +442,6 @@ const io = Object.freeze({
   highDetail:true,
   openingDirection:Object.freeze([-.4367029965,-.0871557444,-.8953738809]),
   naturalSunPosition:Object.freeze([.0909678191,.3390478790,-.9363607764]),
-  spinAxis:Object.freeze([0,1,0]),spinDirection:1,
  }),
  taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite'}),
  studioInfo:Object.freeze({
@@ -468,8 +464,6 @@ const europa = Object.freeze({
   highDetail:true,
   openingDirection:Object.freeze([-0.98987287,0.14090088,0.01728256]),
   naturalSunPosition:Object.freeze([-0.78207713,0.48149300,-0.39562598]),
-  // The asset already carries the 0.1° tilt relative to its local orbit normal.
-  spinAxis:Object.freeze([0.001745223,0.999998510,0]),spinDirection:1,
  }),
  taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite'}),
  studioInfo:Object.freeze({
@@ -492,8 +486,6 @@ const pluto = Object.freeze({
   highDetail:true,
   openingDirection:Object.freeze([0.81698054,0.52175289,-0.24559470]),
   naturalSunPosition:Object.freeze([0.83750892,-0.05248150,-0.54389763]),
-  // The GLB already carries the orbital pose. The mapped north spin axis points below the orbit plane.
-  spinAxis:Object.freeze([0.87026960,-0.49257573,0]),spinDirection:1,
  }),
  taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Dwarf planet'}),
  studioInfo:Object.freeze({
@@ -565,4 +557,6 @@ const sagittarius = Object.freeze({
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
-]));
+].map(asset=>ASTRONOMY_SPIN[asset.id]
+ ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
+ : asset)));

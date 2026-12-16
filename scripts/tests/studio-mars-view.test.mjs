@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {Vector3} from 'three';
+import {Euler,Quaternion,Vector3} from 'three';
 import {earthDirection} from '../../src/lib/anatomy-studio/earth-light.mjs';
 import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
 import {approvedCdnEntry} from '../../src/lib/anatomy-studio/model-cdn.mjs';
 
 const mars=PUBLIC_STUDIO_MODELS.find(model=>model.id==='mars');
 const v=(d)=>new Vector3(...d).normalize();
-test('Mars uses its approved north-up camera and different physical Sun direction',()=>{
+test('Mars keeps its approved hemisphere and Sun direction in the physical orbit frame',()=>{
  assert.equal(mars.lighting,'planet-sunlight');
  assert.equal(mars.taxonomy.collection,'astronomy');
  assert.equal(mars.taxonomy.scale,'planetary');
- assert.equal(mars.viewProfile.modelTilt,undefined);
- const camera=v(mars.viewProfile.openingDirection);
- const sun=v(mars.viewProfile.naturalSunPosition);
+ const toBody=new Quaternion().setFromEuler(new Euler(...mars.viewProfile.modelTilt)).invert();
+ const camera=v(mars.viewProfile.openingDirection).applyQuaternion(toBody);
+ const sun=v(mars.viewProfile.naturalSunPosition).applyQuaternion(toBody);
  assert.ok(camera.distanceTo(v(earthDirection(8,-102)))<1e-8);
  assert.ok(sun.distanceTo(v(earthDirection(19,-126)))<1e-8);
  for(const [latitude,longitude] of [[-14,-69],[18.65,-133.8]]){

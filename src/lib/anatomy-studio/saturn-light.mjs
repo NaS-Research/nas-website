@@ -2,9 +2,9 @@ import {Quaternion,Vector3} from 'three';
 
 // Blender v02 directional light location transformed from Z-up to glTF Y-up.
 export const saturnSunPosition=Object.freeze([-6,5.4,3]);
-const direction=new Vector3(...saturnSunPosition).normalize();
 
-export function applySaturnShadow(material,node,sunlightBlend) {
+export function applySaturnShadow(material,node,sunlightBlend,sunPosition=saturnSunPosition) {
+ const direction=new Vector3(...sunPosition).normalize();
  const globe=material.name==='Saturn cloud bands and historical storm';
  const ring=/^[ABC] Ring \|/.test(material.name);
  if (!globe&&!ring) return;
