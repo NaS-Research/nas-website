@@ -140,6 +140,23 @@ const metforminBottle = Object.freeze({
   view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
 });
 
+const metforminTablet = Object.freeze({
+ id:'metformin-tablet', label:'Metformin 500 mg — Single Tablet',
+ deliveryURL:'/studio/anatomy/nas/metformin-tablet-35216267fa595097.glb',
+ sourceSHA256:'35216267fa595097fc9cc0e6065a0deb6656f0978b4a71a76f5fc73b2cc8cb38', bytes:4635244, byteBudget:4635244,
+ structures:Object.freeze([{id:'metformin-tablet',label:'Metformin tablet'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'medications',biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic',systems:Object.freeze(['Endocrine']),subcollection:'Oral tablet'}),
+ studioInfo:Object.freeze({
+  system:'Endocrine system', subtitle:'001 / 500 imprint',
+  description:'A single round, film-coated metformin hydrochloride tablet. Rotate it to see “001” on one face and “500” on the other.',
+  view:'Tablet exterior', href:'/learn/pharmacy/drugs/metformin',
+  source:Object.freeze({label:'DailyMed · Dosage forms and strengths',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8'}),
+ }),
+});
+
 const lipidBilayer = Object.freeze({
  id:'lipid-bilayer', label:'Lipid bilayer',
  sourceSHA256:'960f15c097f4e49ae87eeb3cccf100c2896aa766d2a2aef2550df33bb16622f6',
@@ -480,5 +497,5 @@ const vesta = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

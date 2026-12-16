@@ -1,5 +1,12 @@
 const entries = [
   {
+    "id": "metformin-tablet",
+    "path": "/studio/anatomy/nas/metformin-tablet-35216267fa595097.glb",
+    "sha": "35216267fa595097fc9cc0e6065a0deb6656f0978b4a71a76f5fc73b2cc8cb38",
+    "bytes": 4635244,
+    "key": "models/metformin-tablet/35216267fa595097fc9cc0e6065a0deb6656f0978b4a71a76f5fc73b2cc8cb38/web.glb"
+  },
+  {
     "id": "io",
     "path": "/studio/anatomy/nas/io-60c6a2f8cc46bb4b.glb",
     "sha": "60c6a2f8cc46bb4bf92e456a4c895c8db32d43949175698864c1a60768bffed4",

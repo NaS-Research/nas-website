@@ -42,6 +42,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'taste-bud-cutaway': '/studio/anatomy/library-thumbnails/taste-bud-cutaway-2fc270294dbfb1ae.webp',
   'whole-tongue': '/studio/anatomy/library-thumbnails/whole-tongue-3c22c9dfa5869f8c.webp',
   'octopus-arm-cutaway': '/studio/anatomy/library-thumbnails/octopus-arm-cutaway.webp',
+  'metformin-tablet': 'https://d2jscton1nmbq9.cloudfront.net/models/metformin-tablet/4023981786e68cda29be29e79f144f107a68952854117991b4c098136f96b7fd/poster.jpg',
   'metformin-bottle': '/studio/anatomy/library-thumbnails/metformin-bottle-45a0e7447187b1d9.webp',
 });
 
