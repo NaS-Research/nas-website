@@ -229,6 +229,20 @@ const humanWristCutaway = Object.freeze({
   view:'Illustrative cutaway'}),
 });
 
+const blueDasher = Object.freeze({
+ id:'blue-dasher', label:'Blue Dasher Dragonfly',
+ sourceSHA256:'173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159', bytes:9830116, byteBudget:9830116,
+ deliveryURL:'/studio/anatomy/nas/blue-dasher-173ecdb85d335c02.glb',
+ structures:Object.freeze([{id:'blue-dasher',label:'Blue Dasher Dragonfly'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'comparative-anatomy', taxon:'Pachydiplax longipennis', biologicalGroups:Object.freeze(['animal']),
+  scale:'macroscopic', systems:Object.freeze([]), subcollection:'Insects'}),
+ studioInfo:Object.freeze({subtitle:'Pachydiplax longipennis',
+  description:'An illustrative reconstruction of an adult male blue dasher, with a powder-blue abdomen, green compound eyes, and four finely veined wings.',
+  view:'Illustrative model, not a scan'}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

@@ -201,6 +201,13 @@ const entries = [
     "sha": "b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8",
     "bytes": 6756124,
     "key": "models/human-wrist-cutaway/b2def34646fa4d3af6dc9580796c7934a82242c933adf44a972b545228201de8/web.glb"
+  },
+  {
+    "id": "blue-dasher",
+    "path": "/studio/anatomy/nas/blue-dasher-173ecdb85d335c02.glb",
+    "sha": "173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159",
+    "bytes": 9830116,
+    "key": "models/blue-dasher/173ecdb85d335c02df5882d83cef41c84ffda38ebb9729e2dadea4464c82e159/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;
