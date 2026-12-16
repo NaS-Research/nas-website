@@ -1,42 +1,148 @@
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
-import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import ArtworkFilm from "@/components/research/ArtworkFilm";
 import "./about.css";
 
-const description = "Explore NaS today and its long-term vision: a life sciences institution connecting research, education, robotics, biological collections, and computing in Chicago.";
-export const metadata = completePageMetadata({ title: "About | NaS Research", description, alternates: { canonical: "/about" }, openGraph: { title: "About NaS Research", description, url: "/about", type: "website" } });
+const description = "NaS Research conducts computational studies and builds software and learning resources for the life sciences from Hyde Park, Chicago.";
+
+export const metadata = completePageMetadata({
+  title: "About | NaS Research",
+  description,
+  alternates: { canonical: "/about" },
+  openGraph: { title: "About NaS Research", description, url: "/about", type: "website" },
+});
+
+const currentWork = [
+  {
+    title: "Research",
+    description: "Read our computational studies, publications, and research notes, including the methods and evidence behind the results.",
+    href: "/research",
+    action: "Browse the research library",
+  },
+  {
+    title: "Products",
+    description: "Explore the software we build for research and healthcare workflows, including NaS Cortex and NaS Denials.",
+    href: "/products",
+    action: "Explore products",
+  },
+  {
+    title: "NaS Institute",
+    description: "Study the life sciences through lessons, films, interactive models in 3D Studio, and the Drug Library.",
+    href: "/institute",
+    action: "Visit NaS Institute",
+  },
+];
+
+const proposedDivisions = [
+  {
+    title: "Research & Development",
+    description: "Study questions across the life sciences and draw on chemistry, physics, materials science, and engineering to turn findings into methods and tools people can test.",
+  },
+  {
+    title: "NaS Institute",
+    description: "Expand today’s learning resources with fellowships, advanced training, mentorship, and shared labs. A proposed venture studio would help researchers assess whether discoveries could become useful products or independent companies.",
+  },
+  {
+    title: "Robotics & Manufacturing",
+    description: "Develop robotic labs, precision production, and services for handling, storing, and distributing scientific materials. Trained staff would oversee quality and safe operation.",
+  },
+  {
+    title: "BioBank & Insights",
+    description: "Build biological collections and scientific datasets with documented origins, quality, and permitted uses. Analysis tools would help researchers study those resources within their consent and access conditions.",
+  },
+];
 
 export default function AboutPage() {
-  return <div className="nas-page about-nas"><div data-page-main>
-    <header className="nas-shell about-opening">
-      <p className="about-label">About NaS Research <span>Hyde Park, Chicago</span></p>
-      <h1>A home for<br /><span>the life sciences.</span></h1>
-      <div className="about-opening-bottom"><Image src="/assets/images/NaSLogo-transparent-hd.png" alt="NaS gold emblem" width={160} height={160} preload /><p>Our ambition is to give people the tools, space, and support to turn scientific questions into useful work.</p><a href="#purpose" aria-label="Read about our purpose">↓</a></div>
-    </header>
-    <section id="purpose" className="nas-shell about-purpose">
-      <p className="about-label">01 / Our purpose</p>
-      <div><h2>From the first question<br />to practical use.</h2><p>NaS aims to bring research, education, laboratories, computing, and production together in one life sciences institution. Our interests span biology, genetics, medicine, agriculture, and the environment.</p><p>Today, we are founder-led, working on computational studies, research software, and learning resources. That is our starting point for a much larger ambition.</p><div className="about-purpose-links"><Link className="about-link" href="/research">Explore our current research ↗</Link><a className="about-link" href="#vision">Where we are headed ↓</a></div></div>
-    </section>
-    <section id="vision" className="about-vision"><div className="nas-shell">
-      <div className="about-vision-heading"><p className="about-label">02 / The long-term vision</p><h2>One institution.<br />More possibilities.</h2><p>Four proposed divisions, supported by shared computing. This is the organization we intend to build as the work, people, and resources grow.</p></div>
-      <div className="about-divisions">
-        {[
-          ["Research & Development", "Ask. Test. Develop.", "Research across the life sciences, supported by chemistry, physics, materials science, and engineering. The aim is to carry a question through careful experiments into methods, tools, and technologies that can be tested in practice."],
-          ["NaS Institute", "Learn. Investigate. Build.", "Fellowships, advanced training, mentorship, and shared laboratories. A proposed venture studio would help researchers assess whether a discovery could become a useful product or an independent company."],
-          ["Robotics & Manufacturing", "Extend what people can do.", "Robotic laboratories, precision production, and services for handling, storing, and distributing scientific materials. Trained people would remain responsible for the quality, reliability, and safe operation of these systems."],
-          ["BioBank & Insights", "Preserve what makes research possible.", "Biological collections and scientific data, with their origins, quality, and permitted uses documented. Analytical tools would help researchers study those resources while respecting consent and access conditions."],
-        ].map(([title, subtitle, copy], index) => <details className="about-division" key={title}><summary><span className="about-division-number">0{index + 1}</span><span><h3>{title}</h3><small>{subtitle}</small></span><span className="about-division-toggle" aria-hidden="true">+</span></summary><p>{copy}</p></details>)}
+  return (
+    <div className="nas-page about-nas">
+      <div data-page-main>
+        <header className="nas-shell about-opening">
+          <div className="about-opening-copy">
+            <p className="about-label">About NaS Research</p>
+            <h1>A home for the <span>life sciences.</span></h1>
+            <p className="about-lede">We conduct computational research and build software and learning resources for the life sciences.</p>
+            <div className="about-links">
+              <a className="about-primary" href="#purpose">Explore our work <span aria-hidden="true">↓</span></a>
+              <a className="about-link" href="#vision">Long-term vision <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <figure className="about-place">
+            <div className="about-place-image">
+              <ArtworkFilm src="/assets/videos/ChicagoThree-trimmed-v2.mp4" poster="/research/covers/hyde-park.webp"
+                alt="Aerial footage of Chicago" showControl />
+            </div>
+            <figcaption>Hyde Park, Chicago</figcaption>
+          </figure>
+        </header>
+
+        <section id="purpose" className="nas-shell about-section">
+          <div className="about-section-intro">
+            <h2>What we do today</h2>
+            <p>NaS is a founder-led research organization. We publish our work, build tools for people who work with scientific information, and make the life sciences easier to explore.</p>
+          </div>
+          <ul className="about-work">
+            {currentWork.map(({ title, description, href, action }) => (
+              <li key={href}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <Link className="about-link" href={href}>{action} <span aria-hidden="true">→</span></Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="vision" className="about-vision">
+          <div className="nas-shell about-section">
+            <div className="about-section-intro">
+              <h2>What we’re building toward</h2>
+              <p>Our long-term plan brings research, education, laboratories, and production into one life sciences institution. We envision four divisions supported by shared computing.</p>
+            </div>
+            <div className="about-divisions">
+              {proposedDivisions.map(({ title, description }) => (
+                <details className="about-division" name="about-divisions" key={title}>
+                  <summary>{title}<span aria-hidden="true">+</span></summary>
+                  <p>{description}</p>
+                </details>
+              ))}
+            </div>
+            <div className="about-zeta">
+              <h3>Zeta</h3>
+              <p>Our proposed shared computing resource would support simulation, data analysis, model development, and research software across the four divisions.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="nas-shell about-section about-chicago">
+          <div>
+            <h2>Rooted in Chicago</h2>
+            <p>NaS is led by Dalron J. Robertson, whose background in biology and software engineering shaped the organization. We’re building in Hyde Park with a long-term interest in supporting science education and careers on the South Side and across Chicago.</p>
+            <Link className="about-link" href="/research/why-hyde-park">Why Hyde Park <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="about-campus">
+            <p className="about-label">Proposed campus</p>
+            <h3>Nicole Park</h3>
+            <p>Our campus concept would bring research facilities, teaching spaces, and shared laboratories together. Funding, suitable sites, approvals, and operating capacity would shape its timing and scale.</p>
+            <p>We want residents and community partners to help shape how the campus would serve Chicago.</p>
+          </div>
+        </section>
+
+        <section className="nas-shell about-section about-standards">
+          <h2>How we work</h2>
+          <div className="about-values">
+            <article>
+              <h3>Scientific integrity</h3>
+              <p>We ground claims in evidence, describe methods so others can scrutinize them, and make clear where the evidence falls short.</p>
+            </article>
+            <article>
+              <h3>Care and stewardship</h3>
+              <p>We protect the people, specimens, and information entrusted to us. As we take on new kinds of work, we plan the safeguards and qualified review each activity requires.</p>
+            </article>
+          </div>
+          <Link className="about-primary" href="/support">Work with NaS <span aria-hidden="true">→</span></Link>
+        </section>
       </div>
-      <div className="about-zeta"><p className="about-label">Across all four divisions</p><h3>Zeta / Scientific computing</h3><p>Proposed off-site computing for simulation, data analysis, model development, and research software. A shared resource for all four divisions, with capacity added as research needs grow.</p></div>
-    </div></section>
-    <section className="nas-shell about-campus"><p className="about-label">03 / Nicole Park</p><div><h2>A place to build<br />a life in science.</h2><p>Nicole Park is our long-term campus concept: research facilities, teaching spaces, shared laboratories, and places to develop new companies within one scientific community.</p><p>We want NaS to become an exceptional place to spend a career. That means strong compensation, continued education, health and family support, and time to do difficult work well.</p><p className="about-planning-note">Campus development and employment programs are future plans. Their scale and timing would depend on funding, suitable sites, approvals, and operating capacity.</p></div></section>
-    <section className="nas-shell about-place"><div className="about-place-image"><ArtworkFilm src="/assets/videos/ChicagoThree-trimmed-v2.mp4" poster="/research/covers/hyde-park.webp" alt="Aerial video of Chicago, home to NaS Research" showControl /><span>Chicago, Illinois</span></div><div className="about-place-copy"><p className="about-label">04 / People & place</p><h2>Built here.<br />Looking further.</h2><p>NaS is led by Dalron J. Robertson, whose background in biology and software engineering shaped its purpose.</p><p>Our ambition begins in Hyde Park and extends across the South Side and Chicago. As NaS grows, we want to invest in local careers, schools, businesses, and places that make daily life better. Residents and community partners should help shape that work.</p><Link className="about-link" href="/research/why-hyde-park">Why Hyde Park ↗</Link></div></section>
-    <section className="about-responsibility"><div className="nas-shell"><p className="about-label">05 / What should guide us</p><h2>Ambition carries<br />responsibility.</h2><div className="about-values">
-      <article><h3>Scientific integrity</h3><p>Claims must follow evidence. Methods must be open to scrutiny. People remain accountable for decisions, supported by qualified scientific and ethics review as the institution develops.</p></article>
-      <article><h3>Care & stewardship</h3><p>Protect the people, specimens, and information entrusted to us. Build the safeguards each activity requires before that work begins, and keep testing whether they are effective.</p></article>
-    </div></div></section>
-    <section className="nas-shell about-principles"><p className="about-label">The work starts now</p><h2>Build from<br />what we can show.</h2><div><p>Read a study, explore a tool, or bring a question to the work. The institution we want to become begins with what we do today.</p><div className="about-purpose-links"><Link className="about-link" href="/research">Research library ↗</Link><Link className="about-link" href="/learn">NaS Learn ↗</Link><Link className="about-link" href="/support">Work with NaS ↗</Link></div></div></section>
-  </div><Footer /></div>;
+      <Footer />
+    </div>
+  );
 }
