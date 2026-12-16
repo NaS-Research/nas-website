@@ -8,7 +8,7 @@ import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studi
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
-import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioModelTaxonomy} from '@/lib/anatomy-studio/library-taxonomy.mjs';
+import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
@@ -223,21 +223,29 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setCameraCommand({type,serial:Date.now()+Math.random()});
  };
  const reset=()=>{setRegionId(null);dispatch({type:'reset'});command('reset');};
- const sortedModels=sortStudioModels(catalog);
+ const sortedModels=publicAccess
+  ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
+  : sortStudioModels(catalog);
  const visibleModels=filterStudioModels(sortedModels,{...filters,query:publicAccess?'':query});
  const quickResults=publicAccess&&query.trim()?filterStudioModels(sortedModels,{query}):[];
  const shelves=SORTED_MODEL_COLLECTIONS.map(([id,label])=>({id,label,entries:visibleModels.filter(item=>studioModelTaxonomy(item).collection===id)})).filter(({entries})=>entries.length);
  const availableTags=catalog.map(studioModelTaxonomy);
+ const organisms=studioOrganisms(catalog);
  const availableCollections = new Set(availableTags.map(tags => tags.collection));
+ const availableScales = new Set(availableTags.map(tags => tags.scale));
  const shelfCategories = SORTED_MODEL_COLLECTIONS.filter(([id]) => availableCollections.has(id));
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
  const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
  const setFilter=(name,value)=>setFilters(current=>({...current,[name]:value}));
  const filterFields=[
-  ['collection','Collection',SORTED_MODEL_COLLECTIONS],
-  ['biologicalGroup','Biological group',Object.entries(BIOLOGICAL_GROUPS).filter(([value])=>groups.has(value))],
+  ['collection','Collection',shelfCategories],
+  ['biologicalGroup','Biological group',Object.entries(BIOLOGICAL_GROUPS).filter(([value])=>groups.has(value))
+   .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
   ['system','Body system',systems.map(value=>[value,value])],
-  ['scale','Scale',Object.entries(MODEL_SCALES)],
+  ['organism','Organism',organisms.map(({id,scientificName,commonName})=>
+   [id, scientificName && commonName ? `${scientificName} (${commonName})` : scientificName ?? commonName])],
+  ['scale','Scale',Object.entries(MODEL_SCALES).filter(([id])=>availableScales.has(id))
+   .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
  ];
  const boundedPitch=organ.viewProfile?.kind==='bounded-pitch-orbit';
  const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
@@ -281,6 +289,11 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        onClick={()=>setFilters({})}>Clear filters</button>}
      </div>
     </details>;
+ const shelfItems=entries=><ul>{entries.map(item=><li key={item.id}>
+  <button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+   {studioLibraryLabel(item)}<span aria-hidden="true">›</span>
+  </button>
+ </li>)}</ul>;
  const library=<aside id={publicAccess?'studio-library':undefined} ref={shelf} tabIndex={publicAccess?-1:undefined} className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div className={styles.shelfToolbar}>
@@ -302,7 +315,13 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     {publicAccess?<div className={styles.shelfGroups}>
      {shelves.map(({id,label,entries})=><section key={id} aria-labelledby={'studio-shelf-'+id}>
       <h3 id={'studio-shelf-'+id}>{label}</h3><p className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</p>
-      <ul>{entries.map(item=><li key={item.id}><button type="button" aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>{item.label}<span aria-hidden="true">›</span></button></li>)}</ul>
+      {id==='organisms'?studioOrganisms(entries).map(({id:taxon,scientificName,commonName})=><div key={taxon} className={styles.shelfOrganism}>
+       <h4>{scientificName?<em>{scientificName}</em>:commonName}
+        {scientificName&&commonName&&<span>{commonName}</span>}</h4>
+       {shelfItems(entries.filter(item=>studioModelTaxonomy(item).taxon===taxon))}
+      </div>):shelfItems(entries)}
+      {id==='organisms'&&entries.some(item=>!studioModelTaxonomy(item).taxon)&&
+       shelfItems(entries.filter(item=>!studioModelTaxonomy(item).taxon))}
      </section>)}
      {!visibleModels.length&&<p role="status" className={styles.empty}>No models match. Try a different filter.</p>}
     </div>:<nav aria-label="Choose a model" tabIndex={0} ref={libraryList} className={styles.organList}>

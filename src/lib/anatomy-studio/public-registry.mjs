@@ -238,7 +238,7 @@ const blueDasher = Object.freeze({
  rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
  lighting: "neutral-insect",
  taxonomy:Object.freeze({collection:'comparative-anatomy', taxon:'Pachydiplax longipennis', biologicalGroups:Object.freeze(['animal']),
-  scale:'macroscopic', systems:Object.freeze([]), subcollection:'Insects'}),
+  scale:'whole-organism', systems:Object.freeze([]), subcollection:'Insects'}),
  studioInfo:Object.freeze({subtitle:'Pachydiplax longipennis',
   description:'An illustrative reconstruction of an adult male blue dasher, with a powder-blue abdomen, green compound eyes, and four finely veined wings.',
   view:'Illustrative model, not a scan'}),

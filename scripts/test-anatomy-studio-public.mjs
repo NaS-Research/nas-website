@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {filterStudioModels,studioModelTaxonomy} from '../src/lib/anatomy-studio/library-taxonomy.mjs';
+import {ATELIER_ORGANS,deliveryBlock} from '../src/lib/anatomy-studio/registry.mjs';import {SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganisms} from '../src/lib/anatomy-studio/library-taxonomy.mjs';
 import {PUBLIC_STUDIO_ORGANS,PUBLIC_STUDIO_MODELS} from '../src/lib/anatomy-studio/public-registry.mjs';import {createOrganLoader} from '../src/lib/anatomy-studio/loader.mjs';
 const origin='https://nasresearch.bio';function h(asset,hostname='nasresearch.bio'){globalThis.window={location:{origin,hostname}};const events=[];let fetches=0,parsed=0;const loader=createOrganLoader({notify:e=>events.push(e),dispose:()=>{},digest:async()=>asset.sourceSHA256,parse:async()=>{parsed++;return {};},fetcher:async()=>{fetches++;return {ok:true,body:new ReadableStream({start(c){c.enqueue(new Uint8Array([1,2,3]));c.close();}})};}});return {loader,events,counts:()=>({fetches,parsed})};}
 test('Exactly seventeen explicit identities are released with verified payload hashes',()=>{assert.equal(PUBLIC_STUDIO_ORGANS.length,17);for(const a of PUBLIC_STUDIO_ORGANS){const bytes=readFileSync(new URL('../public'+a.deliveryURL,import.meta.url));assert.ok(bytes.length<10_000_000 && bytes.length<=a.byteBudget && a.byteBudget-bytes.length<=1024);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sourceSHA256);assert.equal(a.publicationApproved,true);assert.equal(a.deliveryScope,'nas-public-website');if(ATELIER_ORGANS.some(o=>o.id===a.id)){assert.equal(a.rights.licenseVerified,false);assert.equal(a.rights.userProvidedLicense,'MIT');}}});
@@ -52,7 +52,22 @@ test('Biological group, scale, and collection remain independent',()=>{
   systems:[],scale:'molecular',subcollection:'Enzymes'}};
  const models=[...PUBLIC_STUDIO_MODELS,example];
  assert.deepEqual(filterStudioModels(models,{biologicalGroup:'bacterium',collection:'molecules',scale:'molecular',query:'enzyme'}),[example]);
- assert.deepEqual(filterStudioModels(models,{biologicalGroup:'human',collection:'molecules'}),[]);
+ assert.deepEqual(filterStudioModels(models,{biologicalGroup:'human',collection:'molecules'}).map(({id})=>id),
+  ['beta2-adrenergic-receptor','lipid-bilayer']);
+});
+
+test('Studio library catalogs subjects and organisms alphabetically and searches both names',()=>{
+ const visibleCollections=new Set(PUBLIC_STUDIO_MODELS.map(model=>studioModelTaxonomy(model).collection));
+ assert.deepEqual(SORTED_MODEL_COLLECTIONS.filter(([id])=>visibleCollections.has(id)).map(([,label])=>label),
+  ['Cells & Tissues','Earth & Space','Medicines & Devices','Molecules','Organisms']);
+ const organisms=filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'organisms'});
+ assert.deepEqual(studioOrganisms(organisms).map(({id})=>id),['Homo sapiens','Octopus','Pachydiplax longipennis']);
+ for(const query of ['homo sapiens heart','human heart']){
+  assert.ok(filterStudioModels(organisms,{query}).some(({id})=>id==='heart'));
+ }
+ assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{organism:'Pachydiplax longipennis',scale:'whole-organism'}).map(({id})=>id),['blue-dasher']);
+ assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{organism:'Homo sapiens',collection:'cells-tissues',query:'eosinophil'}).map(({id})=>id),['eosinophil']);
+ assert.equal(studioLibraryLabel(organisms.find(({id})=>id==='human-inner-ear')),'Inner ear');
 });
 
 test('Oral Anatomy Studio entries use the exact compact GLBs and preserve daily rotation',()=>{
@@ -88,7 +103,7 @@ test('Octopus arm is an approved macroscopic comparative cutaway, not a human or
  assert.ok(!PUBLIC_STUDIO_ORGANS.some(a=>a.id===id));
  assert.deepEqual(filterStudioModels(PUBLIC_STUDIO_MODELS,{query:'cephalopods',biologicalGroup:'animal'}).map(a=>a.id),[id]);
  assert.ok(!filterStudioModels(PUBLIC_STUDIO_MODELS,{biologicalGroup:'human'}).some(a=>a.id===id));
- assert.equal(studioModelTaxonomy(model).collection,'comparative-anatomy');
+ assert.equal(studioModelTaxonomy(model).collection,'organisms');
  assert.equal(studioModelTaxonomy(model).scale,'macroscopic');
  const glb=readFileSync(new URL('../public'+model.deliveryURL,import.meta.url));
  assert.equal(glb.toString('ascii',0,4),'glTF');

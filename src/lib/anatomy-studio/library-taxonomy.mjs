@@ -1,10 +1,11 @@
 export const MODEL_COLLECTIONS = Object.freeze({
- anatomy:'Anatomy',
+ organisms:'Organisms',
  'cells-tissues':'Cells & Tissues',
- 'comparative-anatomy':'Animals',
- medications:'Medications & Devices',
+ medications:'Medicines & Devices',
  molecules:'Molecules',
- astronomy:'Astronomy',
+ astronomy:'Earth & Space',
+ viruses:'Viruses',
+ 'lab-tools':'Lab & Research Tools',
 });
 
 export const SORTED_MODEL_COLLECTIONS = Object.freeze(Object.entries(MODEL_COLLECTIONS)
@@ -26,36 +27,72 @@ export const MODEL_SCALES = Object.freeze({
  microscopic:'Microscopic',
  molecular:'Molecular',
  stellar:'Stellar',
+ planetary:'Planetary',
+ 'whole-organism':'Whole organism',
+ atomic:'Atomic',
+ subatomic:'Subatomic',
 });
 
 const legacyMicroscopic = new Set([
  'alveolar-acinus', 'eosinophil', 'lymphocyte', 'normal-rbc', 'platelet-activated', 'platelet-resting',
 ]);
 
-// The original Studio catalog is human anatomy. Add explicit taxonomy to new models.
+// Keep existing registry entries usable as the public library grows.
+const legacyCollections = {anatomy:'organisms', 'comparative-anatomy':'organisms'};
+
+const knownOrganisms = {
+ 'Homo sapiens': {scientificName:'Homo sapiens', commonName:'Human'},
+ 'Pachydiplax longipennis': {scientificName:'Pachydiplax longipennis', commonName:'Blue Dasher Dragonfly'},
+ Octopus: {commonName:'Octopuses'},
+};
+
 export function studioModelTaxonomy(model) {
- if (model.taxonomy) return model.taxonomy;
  const microscopic = legacyMicroscopic.has(model.id);
- return {
+ const tags = model.taxonomy ?? {
   collection:microscopic ? 'cells-tissues' : 'anatomy',
   biologicalGroups:['human'],
   systems:model.studioInfo?.system ? [model.studioInfo.system.replace(/ system$/i, '')] : [],
   scale:microscopic ? 'microscopic' : 'macroscopic',
  };
+ let collection = legacyCollections[tags.collection] ?? tags.collection;
+ if (collection === 'cells-tissues' && tags.scale === 'molecular') collection = 'molecules';
+ const taxon = tags.taxon ?? (tags.biologicalGroups.includes('human') && collection !== 'medications' ? 'Homo sapiens' : undefined);
+ return {...tags, collection, taxon};
 }
 
-export function filterStudioModels(models, {collection, biologicalGroup, system, scale, query = ''} = {}) {
+export function studioOrganisms(models) {
+ const organisms = new Map();
+ for (const model of models) {
+  const {taxon} = studioModelTaxonomy(model);
+  if (taxon && !organisms.has(taxon)) {
+   const names = knownOrganisms[taxon] ?? {scientificName:taxon};
+   organisms.set(taxon, {id:taxon, ...names});
+  }
+ }
+ return [...organisms.values()].sort((a,b)=>
+  (a.scientificName ?? a.commonName).localeCompare(b.scientificName ?? b.commonName,'en'));
+}
+
+export function studioLibraryLabel(model) {
+ const {collection,taxon} = studioModelTaxonomy(model);
+ return collection === 'organisms' && taxon === 'Homo sapiens'
+  ? model.label.replace(/^Human (.)/, (_, first)=>first.toUpperCase())
+  : model.label;
+}
+
+export function filterStudioModels(models, {collection, biologicalGroup, organism, system, scale, query = ''} = {}) {
  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return models.filter(model => {
   const tags = studioModelTaxonomy(model);
   const searchText = [
-   model.label, model.studioInfo?.system, model.studioInfo?.subtitle, tags.subcollection, tags.taxon,
+   model.label, model.studioInfo?.system, model.studioInfo?.subtitle, tags.subcollection, tags.taxon, knownOrganisms[tags.taxon]?.commonName,
    MODEL_COLLECTIONS[tags.collection], MODEL_SCALES[tags.scale],
    ...tags.biologicalGroups.map(group => BIOLOGICAL_GROUPS[group]), ...tags.systems,
   ].join(' ').toLowerCase();
 
-  return (!collection || tags.collection === collection) &&
+  return (!collection || tags.collection === (legacyCollections[collection] ?? collection)) &&
    (!biologicalGroup || tags.biologicalGroups.includes(biologicalGroup)) &&
+   (!organism || tags.taxon === organism) &&
    (!system || tags.systems.includes(system)) &&
    (!scale || tags.scale === scale) &&
    terms.every(term => searchText.includes(term));
