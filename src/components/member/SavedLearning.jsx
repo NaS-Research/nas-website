@@ -4,6 +4,9 @@ import {PATH as respiratoryPath, cardDescription, entry as respiratoryEntry} fro
 import {entry as albuterolEntry} from '@/app/learn/albuterol/catalog.mjs';
 import {resumeHref as albuterolResumeHref} from '@/app/learn/albuterol/progress.mjs';
 import useAlbuterolProgress from '@/app/learn/albuterol/useAlbuterolProgress';
+import {entry as salivaEntry} from '@/app/learn/saliva/catalog.mjs';
+import {resumeHref as salivaResumeHref} from '@/app/learn/saliva/progress.mjs';
+import useSalivaProgress from '@/app/learn/saliva/useSalivaProgress';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
 import LearningCatalog from '@/components/learn/LearningCatalog';
@@ -22,6 +25,7 @@ function Chevron({direction}) {
 export default function SavedLearning({rows, status, learningModules}) {
   const respiratory = useRespiratoryProgress();
   const albuterol = useAlbuterolProgress();
+  const saliva = useSalivaProgress();
   const accountCards = savedLearningCards(rows);
   const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
     ? {...respiratoryEntry, href:respiratory.href, description:cardDescription, local:true}
@@ -29,7 +33,10 @@ export default function SavedLearning({rows, status, learningModules}) {
   const albuterolCard = albuterol?.saved && !accountCards.some(card => card.href.split('#')[0] === albuterolEntry.href)
     ? {...albuterolEntry, href: albuterolResumeHref(albuterol), local:true}
     : null;
-  const saved = [localCard, albuterolCard, ...accountCards].filter(Boolean);
+  const salivaCard = saliva?.saved && !accountCards.some(card => card.href.split('#')[0] === salivaEntry.href)
+    ? {...salivaEntry, href: salivaResumeHref(saliva), local:true}
+    : null;
+  const saved = [localCard, albuterolCard, salivaCard, ...accountCards].filter(Boolean);
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 

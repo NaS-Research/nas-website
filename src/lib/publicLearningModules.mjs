@@ -1,5 +1,6 @@
 import {cardDescription, entry as respiratoryEntry} from '../app/learn/respiratory/catalog.mjs';
 import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
+import {entry as salivaEntry} from '../app/learn/saliva/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
 
 const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) && safeSearchHref(entry.href);
@@ -8,6 +9,7 @@ const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) &
 export const publicLearningModules = [
   {...respiratoryEntry, subject: 'Respiratory', description: cardDescription},
   albuterolEntry,
+  salivaEntry,
 ].filter(isPublicModule);
 
 export function relatedLearningModules(current, entries = publicLearningModules) {

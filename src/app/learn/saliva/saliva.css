@@ -1,0 +1,49 @@
+
+.saliva-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  margin-top: 1.8rem;
+}
+.saliva-figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b0b0b;
+}
+.saliva-map, .saliva-cutaway { position: relative; }
+.saliva-map { aspect-ratio: 1; }
+.saliva-map img { object-fit: cover; object-position: 80% center; }
+.saliva-cutaway img { display: block; width: 100%; }
+.saliva-cutaway { aspect-ratio: 4 / 3; }
+.saliva-cutaway img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+.saliva-grid .saliva-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem .85rem;
+  max-width: none;
+  margin: 0;
+  padding: .9rem 1rem;
+  text-align: start;
+}
+.saliva-fluid {
+  display: grid;
+  gap: .9rem;
+  background: #111;
+  border: 1px solid var(--rs-rule);
+  border-radius: 16px;
+  padding: clamp(1rem, 2.25vw, 1.4rem);
+  margin-block: .8rem;
+}
+.saliva-tokens { display: grid; gap: .3rem; font-size: .82rem; color: #ded6cb; }
+.saliva-token-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .24rem; }
+.saliva-token-track i { display: block; height: 11px; border-radius: 9px; background: #262322; }
+.saliva-token-track[data-kind="salt"] i[data-present="true"] { background: var(--rs-gold); }
+.saliva-token-track[data-kind="water"] i[data-present="true"] { background: #6da9b0; }
+.saliva-case-clue { margin-top: 1rem; }
+@media (max-width: 740px) {
+  .saliva-grid { grid-template-columns: minmax(0, 1fr); }
+}
