@@ -11,7 +11,7 @@ test('Astronomy shelves use curated order and only include registered models',()
  const shelves=studioAstronomyShelves(models,new Date('2026-12-16T12:00:00Z'));
  assert.deepEqual(shelves.map(({label})=>label),['Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
  assert.deepEqual(shelves[1].entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn']);
- assert.deepEqual(shelves[2].entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['europa','Jupiter']]);
+ assert.deepEqual(shelves[2].entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter']]);
  assert.deepEqual(shelves[3].entries.map(({id})=>id),['ceres','pluto']);
  assert.deepEqual(shelves[4].entries.map(({id})=>id),['bennu','vesta']);
  assert.deepEqual(shelves.flatMap(({entries})=>entries.map(({id})=>id)).sort(),models.map(({id})=>id).sort());

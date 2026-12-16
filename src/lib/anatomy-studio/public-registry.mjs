@@ -391,6 +391,29 @@ const venus = Object.freeze({
   source:Object.freeze({label:'NASA Venus Fact Sheet · Axial tilt and rotation',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html'})}),
 });
 
+const io = Object.freeze({
+ id:'io', label:'Io', sourceSHA256:'60c6a2f8cc46bb4bf92e456a4c895c8db32d43949175698864c1a60768bffed4', bytes:5881532, byteBudget:5881532,
+ deliveryURL:'/studio/anatomy/nas/io-60c6a2f8cc46bb4b.glb', structures:Object.freeze([{id:'io',label:'Io'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true,
+  openingDirection:Object.freeze([-.4367029965,-.0871557444,-.8953738809]),
+  naturalSunPosition:Object.freeze([.0909678191,.3390478790,-.9363607764]),
+  spinAxis:Object.freeze([0,1,0]),spinDirection:1,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Jupiter’s volcanic moon',
+  description:'The opening view centers near Pele, a volcano surrounded by a broad red deposit. Io keeps the same face toward Jupiter as it turns once every 1.769 Earth days.',
+  view:'A smooth globe mapped from the USGS Galileo and Voyager mosaic at a nominal 1 km grid. The imagery uses interpretive color and shows reflected light. Rotation is sped up for viewing.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS Astrogeology · Io Galileo and Voyager color mosaic',href:'https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km'}),
+   Object.freeze({label:'NASA · Io orbit and rotation',href:'https://science.nasa.gov/jupiter/jupiter-moons/io/facts/'}),
+  ]),
+ }),
+});
+
 const europa = Object.freeze({
  id:'europa', label:'Europa', sourceSHA256:'fdbd6ec65371cc2d62765321df22e919209ede2e6f7a72681f347d18d1e111d0', bytes:12274756, byteBudget:12274756,
  deliveryURL:'/studio/anatomy/nas/europa-fdbd6ec65371cc2d6.glb', structures:Object.freeze([{id:'europa',label:'Europa'}]),
@@ -457,5 +480,5 @@ const vesta = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));
