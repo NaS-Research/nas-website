@@ -243,6 +243,13 @@ const entries = [
     "sha": "d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0",
     "bytes": 13313152,
     "key": "models/earth/d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0/web.glb"
+  },
+  {
+    "id": "mars",
+    "path": "/studio/anatomy/nas/mars-37e154b20d44b731.glb",
+    "sha": "37e154b20d44b7312109d215645f24c312340d7807e19c6b08de4b933efb4bf9",
+    "bytes": 8933984,
+    "key": "models/mars/37e154b20d44b7312109d215645f24c312340d7807e19c6b08de4b933efb4bf9/web.glb"
   }
 ];
 export const productionAssetCdnEnabled = true;

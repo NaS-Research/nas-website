@@ -306,6 +306,27 @@ const earth = Object.freeze({
   source:Object.freeze({label:'NASA Earth Observatory · Blue Marble',href:'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/'})}),
 });
 
+const mars = Object.freeze({
+ id:'mars', label:'Mars', sourceSHA256:'37e154b20d44b7312109d215645f24c312340d7807e19c6b08de4b933efb4bf9', bytes:8933984, byteBudget:8933984,
+ deliveryURL:'/studio/anatomy/nas/mars-37e154b20d44b731.glb', structures:Object.freeze([{id:'mars',label:'Mars'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true,
+  // Approved north-up shot, with the Sun across Tharsis and Valles Marineris.
+  openingDirection:Object.freeze([-1.23532985,.83503861,5.81177001]),
+  naturalSunPosition:Object.freeze([-3.33457125,1.95340893,4.58964358]),
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({system:'Solar system',subtitle:'Rocky planet',
+  description:'Mars’s Tharsis volcanoes and Valles Marineris, shown with measured MOLA relief and color from the colorized Viking orbital mosaic.',
+  view:'Relative topography at 1×; color graded for visualization',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA Planetary Data System · MOLA elevation',href:'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html'}),
+   Object.freeze({label:'USGS Astrogeology · Viking color mosaic',href:'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m'}),
+  ])}),
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, lipidBilayer, sun, saturn, moon, jupiter, earth, mars, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ]));

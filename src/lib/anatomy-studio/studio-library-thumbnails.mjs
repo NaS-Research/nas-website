@@ -1,5 +1,6 @@
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'mars': '/studio/anatomy/library-thumbnails/mars-f3fb917d6de6c256.webp',
   'earth': '/studio/anatomy/library-thumbnails/earth-f479b20193e060d5.webp',
   'jupiter': '/studio/anatomy/library-thumbnails/jupiter-91d1481ed59efdaf.webp',
   'moon': '/studio/anatomy/library-thumbnails/moon-87efc946461e3495.webp',
