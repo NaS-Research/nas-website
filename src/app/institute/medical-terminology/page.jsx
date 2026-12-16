@@ -18,10 +18,9 @@ export default async function MedicalTerminologyPage() {
   return <>
     <div className={styles.page}>
       <header className={styles.intro}>
-        <Link className={styles.back} href="/institute">← NaS Institute</Link>
-        <p className={styles.eyebrow}>NaS INSTITUTE · LEARNING TOOLS</p>
+        <Link className={styles.back} href="/institute">‹ NaS Institute</Link>
         <h1>Medical terminology</h1>
-        <p className={styles.lede}>Break a word into parts. Learn what it means, how to say it, and how to recognize it next time.</p>
+        <p className={styles.lede}>A dictionary for the language of medicine.</p>
       </header>
       <TerminologyExplorer {...data} />
     </div>
