@@ -1,7 +1,6 @@
 'use client';
 
 import {useEffect, useId, useRef, useState} from 'react';
-import Link from 'next/link';
 import {getModelOfTheDay, getNextChicagoMidnight} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
 
@@ -76,9 +75,6 @@ function ModelExplorer({model: {asset, description, category, regions}}) {
             ))}
           </div>
         </div>}
-        <Link className="workspace-studio-feature__open" href={`/learn/anatomy?model=${asset.id}`}>
-          Open in 3D Studio <span aria-hidden="true">↗</span>
-        </Link>
       </div>
     </div>
   );
