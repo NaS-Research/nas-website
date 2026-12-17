@@ -1,0 +1,2030 @@
+// Individually sourced public 3D Studio educational records.
+export default [
+ [
+  "active-comet",
+  {
+   "subtitle": "Two views of an active comet · Illustration",
+   "watchFor": "Orbit Telescope View to separate the broad dust tail from the narrow ion tail. Switch to Nucleus to see the core without the coma or tails.",
+   "facts": [
+    {
+     "label": "Nucleus",
+     "value": "The solid core is a mixture of ice, dust and rocky material.",
+     "sourceHref": "https://science.nasa.gov/solar-system/comets/facts/"
+    },
+    {
+     "label": "Coma",
+     "value": "As sunlight heats the nucleus, released gas and dust form a cloud around it.",
+     "sourceHref": "https://science.nasa.gov/solar-system/comets/facts/"
+    },
+    {
+     "label": "Two tails",
+     "value": "The ion tail points away from the Sun. The dust tail can curve as dust spreads along its orbit.",
+     "sourceHref": "https://www.esa.int/media/structure-of-a-comet-en-270391"
+    }
+   ],
+   "observed": "Coma formation and separated dust and ion tails are observed in active comets. The way the tails appear depends on viewing angle.",
+   "illustrated": "Both views are a general comet illustration, not Tempel 1 or any other measured comet. Nucleus shape and texture, relative scale, colors and volume density are illustrative.",
+   "sources": [
+    {
+     "label": "NASA · Comet facts and activity",
+     "href": "https://science.nasa.gov/solar-system/comets/facts/"
+    },
+    {
+     "label": "ESA · Structure of a comet",
+     "href": "https://www.esa.int/media/structure-of-a-comet-en-270391"
+    }
+   ]
+  }
+ ],
+ [
+  "alveolar-acinus",
+  {
+   "subtitle": "The airways at their smallest",
+   "watchFor": "Look for clustered, rounded air spaces along the small airway and the fine vessels around them.",
+   "facts": [
+    {
+     "label": "Acinus",
+     "value": "The acinus is the part of the lung distal to a terminal bronchiole.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902601/"
+    },
+    {
+     "label": "Respiratory passages",
+     "value": "The acinus includes respiratory bronchioles, alveolar ducts and alveoli.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902601/"
+    },
+    {
+     "label": "Gas exchange",
+     "value": "Gases diffuse between alveolar air and capillary blood across a thin barrier.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Fleischner Society thoracic glossary",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902601/"
+    },
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "observed": "An acinus is the gas-exchanging region supplied by a terminal bronchiole; pulmonary capillaries run along alveolar walls.",
+   "illustrated": "The enlarged cluster makes the air spaces and surrounding vessels easy to compare without showing gas diffusion."
+  }
+ ],
+ [
+  "bennu",
+  {
+   "subtitle": "A boulder-covered near-Earth asteroid",
+   "watchFor": "Rotate to catch the equatorial ridge in silhouette. Then compare the larger angular boulders with the fine rubble around them.",
+   "facts": [
+    {
+     "label": "Mean diameter",
+     "value": "About 490 m",
+     "sourceHref": "https://doi.org/10.1038/s41586-019-1033-6"
+    },
+    {
+     "label": "Rotation",
+     "value": "About 4.3 hours",
+     "sourceHref": "https://science.nasa.gov/solar-system/asteroids/101955-bennu/"
+    },
+    {
+     "label": "Sample returned",
+     "value": "2023",
+     "sourceHref": "https://science.nasa.gov/solar-system/asteroids/101955-bennu/"
+    }
+   ],
+   "observed": "OSIRIS-REx shape measurements and images support the ridge, boulders and surface relief.",
+   "illustrated": "Grayscale and lighting are for viewing, not a calibrated map of reflected light.",
+   "sources": [
+    {
+     "label": "NASA Scientific Visualization Studio · OSIRIS-REx shape and maps",
+     "href": "https://svs.gsfc.nasa.gov/5069/"
+    },
+    {
+     "label": "NASA · Bennu facts",
+     "href": "https://science.nasa.gov/solar-system/asteroids/101955-bennu/"
+    },
+    {
+     "label": "OSIRIS-REx · Measured shape and rotation",
+     "href": "https://doi.org/10.1038/s41586-019-1033-6"
+    }
+   ]
+  }
+ ],
+ [
+  "beta2-adrenergic-receptor",
+  {
+   "subtitle": "Seven-helix receptor in a membrane",
+   "watchFor": "Rotate from the side to the top to see how the helical bundle spans both leaflets of the membrane.",
+   "observed": "Structural studies show a membrane-spanning β₂ receptor and how its intracellular surface couples to Gs.",
+   "illustrated": "This ribbon-style teaching model is not a coordinate-accurate rendering of 3SN6 and does not establish a ligand pose or exact activation state.",
+   "facts": [
+    {
+     "label": "Receptor family",
+     "value": "β₂ is a G protein-coupled receptor with seven membrane-spanning helices.",
+     "sourceHref": "https://www.rcsb.org/structure/3SN6"
+    },
+    {
+     "label": "Signal partner",
+     "value": "The receptor can couple to the stimulatory G protein Gs on the cell’s inner side.",
+     "sourceHref": "https://www.rcsb.org/structure/3SN6"
+    },
+    {
+     "label": "Shape change",
+     "value": "In a solved active complex, the intracellular end of helix 6 moves outward.",
+     "sourceHref": "https://www.rcsb.org/structure/3SN6"
+    }
+   ],
+   "sources": [
+    {
+     "label": "RCSB PDB · β₂ receptor–Gs structure (3SN6)",
+     "href": "https://www.rcsb.org/structure/3SN6"
+    }
+   ]
+  }
+ ],
+ [
+  "blue-dasher",
+  {
+   "subtitle": "Adult male · Pachydiplax longipennis",
+   "watchFor": "Look at the dusty blue abdomen and green compound eyes, then turn the body to count the two pairs of veined wings.",
+   "observed": "A mature male blue dasher often has a blue abdomen, green eyes and a white face. Appearance varies with sex and maturity.",
+   "illustrated": "This is an adult-male reconstruction, not a measured specimen. Male coloration should not be applied to every individual.",
+   "facts": [
+    {
+     "label": "Species",
+     "value": "The blue dasher is Pachydiplax longipennis, a skimmer dragonfly.",
+     "sourceHref": "https://unsm-ento.unl.edu/Odonata/palo.html"
+    },
+    {
+     "label": "Adult male",
+     "value": "A white face and green eyes accompany the typical blue abdomen of mature males.",
+     "sourceHref": "https://unsm-ento.unl.edu/Odonata/palo.html"
+    },
+    {
+     "label": "Wing appearance",
+     "value": "Wings can be partly brown-tinted; the tint varies among individuals.",
+     "sourceHref": "https://unsm-ento.unl.edu/Odonata/palo.html"
+    },
+    {
+     "label": "Perching",
+     "value": "Males often perch conspicuously, sometimes with their wings angled forward.",
+     "sourceHref": "https://uwm.edu/field-station/bug-of-the-week/blue-dasher-dragonflies-family-libellulidae/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "University of Nebraska State Museum · Blue dasher",
+     "href": "https://unsm-ento.unl.edu/Odonata/palo.html"
+    },
+    {
+     "label": "University of Wisconsin–Milwaukee · Blue dasher",
+     "href": "https://uwm.edu/field-station/bug-of-the-week/blue-dasher-dragonflies-family-libellulidae/"
+    }
+   ]
+  }
+ ],
+ [
+  "brain",
+  {
+   "subtitle": "Landmarks of the brain",
+   "watchFor": "Find the folds across the cerebrum and the smaller cerebellum tucked below its back edge.",
+   "facts": [
+    {
+     "label": "Frontal lobe",
+     "value": "Includes regions involved in voluntary movement and executive function.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+    },
+    {
+     "label": "Temporal lobe",
+     "value": "Includes areas involved in hearing and memory.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+    },
+    {
+     "label": "Cerebellum",
+     "value": "Helps coordinate movement and maintain balance.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
+    }
+   ],
+   "observed": "The cerebellum lies below the back of the cerebrum.",
+   "illustrated": "The exterior shows the folds and relative placement; it does not map functional boundaries."
+  }
+ ],
+ [
+  "bronchial-tree",
+  {
+   "subtitle": "The branching airways",
+   "watchFor": "Start at the main fork and follow a branch into progressively smaller passages.",
+   "facts": [
+    {
+     "label": "Main bronchi",
+     "value": "The trachea splits into right and left main bronchi.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    },
+    {
+     "label": "Lobar bronchi",
+     "value": "Branches of the main bronchi serve the individual lung lobes.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    },
+    {
+     "label": "Bronchioles",
+     "value": "Smaller airway branches lack the cartilage support found in bronchi.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "observed": "The trachea divides into the two main bronchi, which branch into smaller conducting airways.",
+   "illustrated": "The larger-to-smaller branching pattern is emphasized; this is the airway tree, not a view of alveoli."
+  }
+ ],
+ [
+  "callisto",
+  {
+   "subtitle": "Jupiter’s heavily cratered outer Galilean moon",
+   "watchFor": "Start at Valhalla’s light center, then trace the concentric rings that ripple out across the older cratered surface.",
+   "facts": [
+    {
+     "label": "Orbit around Jupiter",
+     "value": "About 16.69 Earth days",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+    },
+    {
+     "label": "Spin",
+     "value": "Synchronous with its orbit",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+    },
+    {
+     "label": "Surface",
+     "value": "Rock and ice, heavily cratered",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+    }
+   ],
+   "observed": "Voyager and Galileo imagery support the map, including Valhalla.",
+   "illustrated": "The brown-gray tint is approximate and sharpness varies with coverage. Brightness does not represent measured terrain height.",
+   "sources": [
+    {
+     "label": "USGS · Galileo and Voyager global mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km"
+    },
+    {
+     "label": "NASA · Voyager image of the Valhalla basin",
+     "href": "https://science.nasa.gov/resource/callisto-mosaic/"
+    },
+    {
+     "label": "NASA · Galileo color reference",
+     "href": "https://science.nasa.gov/photojournal/global-color-variations-on-callisto/"
+    },
+    {
+     "label": "NASA · Callisto facts",
+     "href": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "ceres",
+  {
+   "subtitle": "The dwarf planet in the asteroid belt",
+   "watchFor": "Look inside Occator crater for a bright central patch and smaller bright deposits nearby. Contrast them with the darker surrounding floor.",
+   "facts": [
+    {
+     "label": "Mean radius",
+     "value": "About 476 km",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+    },
+    {
+     "label": "Rotation",
+     "value": "About 9 hours",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+    },
+    {
+     "label": "Occator deposits",
+     "value": "Salt-rich",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+    }
+   ],
+   "observed": "Dawn terrain and grayscale images support the measured topography and bright deposits.",
+   "illustrated": "Relief is shown at 1×. Unobserved image areas are neutral rather than painted in, and brightness is not calibrated reflectance.",
+   "sources": [
+    {
+     "label": "USGS Astrogeology · Dawn terrain model",
+     "href": "https://astrogeology.usgs.gov/search/map/ceres_dawn_fc2_hamo_global_dtm_137m"
+    },
+    {
+     "label": "German Aerospace Center (DLR) · Dawn image mosaic",
+     "href": "https://dawngis.dlr.de/data/Ceres/mosaic_ceres.php"
+    },
+    {
+     "label": "NASA · Ceres facts",
+     "href": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "charon",
+  {
+   "subtitle": "Pluto’s largest moon",
+   "watchFor": "Follow the equatorial canyon belt, including Serenity Chasma, then turn north to the rusty polar cap.",
+   "facts": [
+    {
+     "label": "Reference radius",
+     "value": "About 606 km",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/"
+    },
+    {
+     "label": "Orbit around Pluto",
+     "value": "About 6.39 Earth days",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/"
+    },
+    {
+     "label": "Spin",
+     "value": "Mutually locked with Pluto",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/"
+    }
+   ],
+   "observed": "New Horizons imaged roughly 74% of the surface in this mosaic, with stereo elevation over about 44%. Measured heights are shown at natural scale.",
+   "illustrated": "Color is approximate. Heights taper to a smooth reference sphere at the data boundary; that surface is a placeholder, not evidence of flat terrain.",
+   "sources": [
+    {
+     "label": "USGS · New Horizons LORRI/MVIC elevation map",
+     "href": "https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m"
+    },
+    {
+     "label": "USGS · New Horizons LORRI/MVIC imagery",
+     "href": "https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m"
+    },
+    {
+     "label": "NASA · Charon facts",
+     "href": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/"
+    }
+   ]
+  }
+ ],
+ [
+  "earth",
+  {
+   "subtitle": "Our ocean-covered home planet",
+   "watchFor": "Rotate from daylight into night. Coastlines and cloud bands give way to clusters of city lights.",
+   "facts": [
+    {
+     "label": "Sidereal rotation",
+     "value": "About 23.9 hours",
+     "sourceHref": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "About 365.25 days",
+     "sourceHref": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+     "label": "Ocean coverage",
+     "value": "About 71%",
+     "sourceHref": "https://science.nasa.gov/earth/facts/"
+    }
+   ],
+   "observed": "NASA imagery informs surface color and city lights; terrain uses NOAA ETOPO data.",
+   "illustrated": "Clouds, illumination and city lights are presented as a composite. This is not a live weather or night-light feed.",
+   "sources": [
+    {
+     "label": "NASA Earth Observatory · Blue Marble",
+     "href": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/"
+    },
+    {
+     "label": "NASA · Earth facts",
+     "href": "https://science.nasa.gov/earth/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "enceladus",
+  {
+   "subtitle": "Saturn’s small ice moon with an ocean below",
+   "watchFor": "Tilt the south pole into view and look for four long, roughly parallel fractures, called tiger stripes.",
+   "facts": [
+    {
+     "label": "Diameter",
+     "value": "About 500 km",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/enceladus/"
+    },
+    {
+     "label": "Orbit around Saturn",
+     "value": "About 1.37 Earth days",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/enceladus/"
+    },
+    {
+     "label": "Below the ice",
+     "value": "Global ocean",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/enceladus/"
+    }
+   ],
+   "observed": "Cassini’s imagery and elevation grids are sampled at 100 m and 200 m, respectively. Resolving power varies with coverage; relative relief is shown at natural scale.",
+   "illustrated": "Surface shading is for viewing. Cassini observed plumes above the fractures; this globe does not depict them.",
+   "sources": [
+    {
+     "label": "USGS · Cassini elevation model",
+     "href": "https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk"
+    },
+    {
+     "label": "USGS · Cassini global mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk"
+    },
+    {
+     "label": "NASA · South polar fractures",
+     "href": "https://science.nasa.gov/resource/a-tectonic-feast/"
+    },
+    {
+     "label": "NASA · Enceladus facts",
+     "href": "https://science.nasa.gov/saturn/moons/enceladus/"
+    }
+   ]
+  }
+ ],
+ [
+  "eosinophil",
+  {
+   "subtitle": "Granule-rich white blood cell",
+   "watchFor": "Rotate the granular surface. Compare the way this reconstruction emphasizes granules with a stained blood smear, where granules sit in the cytoplasm and the nucleus usually shows two lobes.",
+   "observed": "In a stained blood smear, eosinophils usually have two nuclear lobes and conspicuous granules.",
+   "illustrated": "The model emphasizes granularity. It is not a verified reconstruction of the internal nucleus or a measurement of individual granules.",
+   "facts": [
+    {
+     "label": "Nuclear shape",
+     "value": "Usually two lobes, unlike the more frequently multilobed nucleus of a neutrophil.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Granules",
+     "value": "The large cytoplasmic granules stain strongly with eosin.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Cell family",
+     "value": "Eosinophils are granulocytes, alongside neutrophils and basophils.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Histology Guide · Human blood smear",
+     "href": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    }
+   ]
+  }
+ ],
+ [
+  "europa",
+  {
+   "subtitle": "An icy moon with a likely ocean underneath",
+   "watchFor": "Look for dark lines that cross and overlap on the pale ice. Follow one line as it crosses brighter terrain.",
+   "facts": [
+    {
+     "label": "Orbit around Jupiter",
+     "value": "About 3.55 Earth days",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/"
+    },
+    {
+     "label": "Surface",
+     "value": "Water ice",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/"
+    },
+    {
+     "label": "Below the ice",
+     "value": "Evidence for a salty ocean",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/"
+    }
+   ],
+   "observed": "Galileo and Voyager images inform the 500 m grid mosaic; the original image resolution varies.",
+   "illustrated": "A smooth globe with interpretive colors, not measured elevation or a depiction of the ocean. Rotation is accelerated.",
+   "sources": [
+    {
+     "label": "USGS Astrogeology · Europa Galileo and Voyager mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m"
+    },
+    {
+     "label": "NASA · Europa facts",
+     "href": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "eyeball",
+  {
+   "subtitle": "From cornea to optic nerve",
+   "watchFor": "Compare the domed front of the eye with the optic nerve projecting from the back.",
+   "facts": [
+    {
+     "label": "Cornea",
+     "value": "The clear front surface helps bend incoming light.",
+     "sourceHref": "https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work"
+    },
+    {
+     "label": "Iris",
+     "value": "The iris controls pupil size and changes how much light enters.",
+     "sourceHref": "https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work"
+    },
+    {
+     "label": "Optic nerve",
+     "value": "Carries visual signals from the retina to the brain.",
+     "sourceHref": "https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work"
+    }
+   ],
+   "sources": [
+    {
+     "label": "National Eye Institute: How Eyes Work",
+     "href": "https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work"
+    }
+   ],
+   "observed": "The cornea covers the front of the eye, and the optic nerve exits at the back.",
+   "illustrated": "The exterior emphasizes these two landmarks without tracing light or showing the retinal layers."
+  }
+ ],
+ [
+  "ganymede",
+  {
+   "subtitle": "Jupiter’s largest moon",
+   "watchFor": "Compare the dark, cratered patches with the paler grooved terrain. Look for bright rays spreading away from impact craters.",
+   "facts": [
+    {
+     "label": "Mean radius",
+     "value": "About 2,631 km",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+    },
+    {
+     "label": "Orbit around Jupiter",
+     "value": "About 7.15 Earth days",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+    },
+    {
+     "label": "Magnetic field",
+     "value": "Its own internally generated field",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+    }
+   ],
+   "observed": "The globe combines Galileo and Voyager mapping with JunoCam detail from the 2021 flyby.",
+   "illustrated": "Color is approximate and sharpness varies with coverage. The globe does not show measured terrain height.",
+   "sources": [
+    {
+     "label": "USGS · Galileo and Voyager global color mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_color_global_mosaic_1_4km"
+    },
+    {
+     "label": "NASA/JPL-Caltech/SwRI/MSSS · JunoCam close-up",
+     "href": "https://www.jpl.nasa.gov/images/pia24681-junos-ganymede-close-up/"
+    },
+    {
+     "label": "NASA · Ganymede facts",
+     "href": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "generic-capped-inhaler",
+  {
+   "subtitle": "Generic metered-dose inhaler exterior",
+   "watchFor": "Follow the top canister into the plastic actuator and locate the capped mouthpiece. The printed strength is a per-actuation label claim.",
+   "observed": "A pressurized metered-dose inhaler combines a canister with an actuator that directs a metered spray.",
+   "illustrated": "The blue housing and cap are illustrative and do not identify a commercial product. This exterior model does not show the valve or demonstrate technique.",
+   "facts": [
+    {
+     "label": "Device type",
+     "value": "A pressurized metered-dose device delivers aerosol through an actuator mouthpiece.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    },
+    {
+     "label": "Canister and actuator",
+     "value": "The canister holds the formulation; the actuator provides the mouthpiece and spray path.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    },
+    {
+     "label": "Label strength",
+     "value": "The illustrated 90 mcg per actuation refers to the labeled amount of albuterol base per spray for the reference product.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    }
+   ],
+   "sources": [
+    {
+     "label": "DailyMed · Albuterol sulfate inhalation aerosol, NDC 45802-088",
+     "href": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    }
+   ]
+  }
+ ],
+ [
+  "heart",
+  {
+   "subtitle": "The heart from the outside",
+   "watchFor": "Look for the vessels at the broad top and the pointed lower end. This view shows the exterior, not the chambers.",
+   "facts": [
+    {
+     "label": "Apex",
+     "value": "The pointed apex is formed mainly by the left ventricle.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    },
+    {
+     "label": "Pulmonary trunk",
+     "value": "Carries blood from the right ventricle toward the lungs.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    },
+    {
+     "label": "Aorta",
+     "value": "Carries blood from the left ventricle into systemic circulation.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    }
+   ],
+   "observed": "The apex is formed mainly by the left ventricle; the aorta and pulmonary trunk emerge near the broad upper end.",
+   "illustrated": "The exterior shows vessel positions, not the valves or the route inside the chambers."
+  }
+ ],
+ [
+  "human-inner-ear",
+  {
+   "subtitle": "Cochlea and balance organs",
+   "watchFor": "Compare the tight spiral of the cochlea with the three curved loops that meet near the vestibule.",
+   "facts": [
+    {
+     "label": "Cochlea",
+     "value": "The spiral-shaped cochlea contains structures that convert sound vibrations into nerve signals.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/how-do-we-hear"
+    },
+    {
+     "label": "Semicircular canals",
+     "value": "Detect turning movements of the head.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/balance-disorders"
+    },
+    {
+     "label": "Vestibule",
+     "value": "The utricle and saccule respond to gravity and linear movement.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/balance-disorders"
+    }
+   ],
+   "sources": [
+    {
+     "label": "NIDCD: How Do We Hear?",
+     "href": "https://www.nidcd.nih.gov/health/how-do-we-hear"
+    },
+    {
+     "label": "NIDCD: Balance Disorders",
+     "href": "https://www.nidcd.nih.gov/health/balance-disorders"
+    }
+   ],
+   "observed": "The cochlea has a spiral shape, and the three semicircular canals connect to the region around the vestibule.",
+   "illustrated": "The model emphasizes the spiral and loops, not the microscopic sensory cells or motion of inner-ear fluid."
+  }
+ ],
+ [
+  "human-wrist-cutaway",
+  {
+   "subtitle": "The palm-side wrist",
+   "watchFor": "Rock the palm-up model side to side and look for the exposed tendons beside the nerves and vessels.",
+   "facts": [
+    {
+     "label": "Carpal tunnel",
+     "value": "A narrow passage on the palm side of the wrist formed by carpal bones and the transverse carpal ligament.",
+     "sourceHref": "https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/"
+    },
+    {
+     "label": "Flexor tendons",
+     "value": "Nine flexor tendons pass through the carpal tunnel on their way to the fingers and thumb.",
+     "sourceHref": "https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/"
+    },
+    {
+     "label": "Median nerve",
+     "value": "Also passes through the carpal tunnel and provides sensation to the thumb, index, middle and part of the ring finger.",
+     "sourceHref": "https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "AAOS: Carpal Tunnel Anatomy",
+     "href": "https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/"
+    }
+   ],
+   "observed": "The median nerve and finger flexor tendons pass through the carpal tunnel on the palm side of the wrist.",
+   "illustrated": "The palm-up cutaway exposes relationships among tendons, nerves, and vessels; it is not a diagnostic image."
+  }
+ ],
+ [
+  "internal-heart-cutaway",
+  {
+   "subtitle": "Inside the heart",
+   "watchFor": "Look through the open section to compare the chambers and the thickness of their muscular walls.",
+   "facts": [
+    {
+     "label": "Atria",
+     "value": "The upper chambers receive blood returning to the heart.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    },
+    {
+     "label": "Ventricles",
+     "value": "The lower chambers pump blood out toward the lungs or body.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    },
+    {
+     "label": "Left ventricular wall",
+     "value": "Thicker than the right ventricular wall because it pumps against higher systemic pressure.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy"
+    }
+   ],
+   "observed": "The two ventricles have different wall thicknesses; the left ventricular wall is thicker.",
+   "illustrated": "The section opens the chamber interiors to view; it is not intended to show a heartbeat or valve movement."
+  }
+ ],
+ [
+  "intestine",
+  {
+   "subtitle": "Small and large intestine",
+   "watchFor": "Follow the outer colon around the tighter loops of the small intestine.",
+   "facts": [
+    {
+     "label": "Small intestine",
+     "value": "The duodenum, jejunum and ileum make up the small intestine.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines"
+    },
+    {
+     "label": "Colon",
+     "value": "The colon helps recover water and electrolytes from intestinal contents.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines"
+    },
+    {
+     "label": "Rectum",
+     "value": "Stores stool before elimination.",
+     "sourceHref": "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines"
+    },
+    {
+     "label": "NIDDK: Digestive System",
+     "href": "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+    }
+   ],
+   "observed": "The colon frames much of the coiled small intestine before continuing to the rectum.",
+   "illustrated": "The layout keeps the two routes easy to distinguish; individual intestinal loops do not hold this exact shape."
+  }
+ ],
+ [
+  "io",
+  {
+   "subtitle": "Jupiter’s volcanic moon",
+   "watchFor": "Find the broad red deposit around Pele in the opening view. Orbit to compare it with brighter yellow and darker patches.",
+   "facts": [
+    {
+     "label": "Orbit around Jupiter",
+     "value": "About 1.77 Earth days",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/"
+    },
+    {
+     "label": "Spin",
+     "value": "Synchronous with its orbit",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/"
+    },
+    {
+     "label": "Volcanic energy",
+     "value": "Tidal heating",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/"
+    }
+   ],
+   "observed": "The USGS map combines Galileo and Voyager images on a nominal 1 km grid.",
+   "illustrated": "The globe is smooth, not a measured elevation model. Colors interpret reflected light; rotation is accelerated.",
+   "sources": [
+    {
+     "label": "USGS Astrogeology · Io Galileo and Voyager color mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km"
+    },
+    {
+     "label": "NASA · Io facts",
+     "href": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "jupiter",
+  {
+   "subtitle": "The gas giant with the Great Red Spot",
+   "watchFor": "Find the reddish oval below the equator and compare it with the alternating light and dark cloud belts.",
+   "facts": [
+    {
+     "label": "Rotation",
+     "value": "About 10 hours",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "About 12 Earth years",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+     "label": "Great Red Spot",
+     "value": "A long-lived atmospheric storm",
+     "sourceHref": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    }
+   ],
+   "observed": "Juno images inform the appearance of the visible belts and storm.",
+   "illustrated": "The clouds and storm textures are illustrated, not projected from NASA imagery or updated to show current weather.",
+   "sources": [
+    {
+     "label": "NASA Jupiter Fact Sheet · Axial tilt",
+     "href": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+    },
+    {
+     "label": "NASA · Jupiter facts",
+     "href": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "kidneys",
+  {
+   "subtitle": "Kidneys, vessels and ureters",
+   "watchFor": "Look at the inward-facing notch on each kidney and follow the tube extending down from it.",
+   "facts": [
+    {
+     "label": "Renal hilum",
+     "value": "The medial opening is where renal vessels and the ureter enter or leave the kidney.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+    },
+    {
+     "label": "Renal vessels",
+     "value": "The renal artery supplies blood; the renal vein carries it away.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+    },
+    {
+     "label": "Ureter",
+     "value": "Carries urine from the renal pelvis toward the bladder.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney"
+    }
+   ],
+   "observed": "The renal hilum is the inward-facing junction for vessels and the collecting system that drains into the ureter.",
+   "illustrated": "The paired exterior shows the notch and outgoing tubes, not the filtering units inside each kidney."
+  }
+ ],
+ [
+  "lipid-bilayer",
+  {
+   "subtitle": "Two leaflets of a cell membrane",
+   "watchFor": "View the exposed edge. The heads line the two outer faces, and the tails from both leaflets point into the middle.",
+   "observed": "Amphipathic phospholipids assemble into a bilayer in water, with their polar heads outside and hydrophobic tails inside.",
+   "illustrated": "The two colors distinguish the leaflets, not measured compositions. The model does not simulate motion or represent every component of a membrane.",
+   "facts": [
+    {
+     "label": "Two leaflets",
+     "value": "Each leaflet is a layer of lipids with a water-facing surface.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/books/NBK26871/"
+    },
+    {
+     "label": "Water-facing heads",
+     "value": "Polar phospholipid head groups contact water on both sides of the membrane.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/books/NBK26871/"
+    },
+    {
+     "label": "Hidden tails",
+     "value": "Hydrophobic tails from opposite leaflets meet inside the bilayer.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/books/NBK26871/"
+    },
+    {
+     "label": "Fluid structure",
+     "value": "Membrane lipids are able to move laterally within a leaflet.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/books/NBK26871/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "NCBI Bookshelf · The lipid bilayer",
+     "href": "https://www.ncbi.nlm.nih.gov/books/NBK26871/"
+    }
+   ]
+  }
+ ],
+ [
+  "liver",
+  {
+   "subtitle": "Lobes of the liver",
+   "watchFor": "Compare the broad right lobe with the smaller projection to the left.",
+   "facts": [
+    {
+     "label": "Lobes",
+     "value": "The gross anatomy distinguishes right and left lobes as well as caudate and quadrate lobes.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    },
+    {
+     "label": "Blood supply",
+     "value": "The liver receives blood from both the hepatic artery and the hepatic portal vein.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    },
+    {
+     "label": "Bile",
+     "value": "The liver makes bile; the gallbladder stores and concentrates it.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    }
+   ],
+   "observed": "The right lobe is larger than the left lobe.",
+   "illustrated": "The exterior shows the contrast in lobe size; it does not map the internal segments or trace bile flow."
+  }
+ ],
+ [
+  "lungs",
+  {
+   "subtitle": "Lungs and central airway",
+   "watchFor": "Find the trachea above the paired lungs and compare the contours of the right and left lungs.",
+   "facts": [
+    {
+     "label": "Right lung",
+     "value": "Has three lobes.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    },
+    {
+     "label": "Left lung",
+     "value": "Has two lobes and a notch that accommodates the heart.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    },
+    {
+     "label": "Trachea",
+     "value": "Divides into two main bronchi, one for each lung.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+    }
+   ],
+   "observed": "The right lung has three lobes; the left has two and makes room for the heart.",
+   "illustrated": "The paired exterior shows overall contours, not breathing motion or the microscopic air spaces."
+  }
+ ],
+ [
+  "lymphocyte",
+  {
+   "subtitle": "Human white blood cell",
+   "watchFor": "Rotate the rounded cell to read its overall shape. Compare it with a stained smear to see the nucleus and the thin cytoplasmic rim typical of a small lymphocyte.",
+   "observed": "A small resting lymphocyte on a blood smear typically has a dense, round nucleus and scant cytoplasm.",
+   "illustrated": "The reconstruction does not identify a B cell, T cell, or natural killer cell by appearance alone.",
+   "facts": [
+    {
+     "label": "Nuclear profile",
+     "value": "The large round nucleus dominates a typical small lymphocyte.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Cytoplasm",
+     "value": "Small lymphocytes usually have only a narrow cytoplasmic rim in a smear.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Different roles",
+     "value": "B cells make antibodies after differentiation; T cells can coordinate immune responses or kill infected cells.",
+     "sourceHref": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Histology Guide · Human blood smear",
+     "href": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "American Society of Hematology · Blood basics",
+     "href": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ]
+  }
+ ],
+ [
+  "mars",
+  {
+   "subtitle": "A rocky planet carved by impacts and volcanism",
+   "watchFor": "Trace the long gash of Valles Marineris, then look west toward the Tharsis volcanoes.",
+   "facts": [
+    {
+     "label": "Solar day",
+     "value": "About 24.6 hours",
+     "sourceHref": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "687 Earth days",
+     "sourceHref": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+     "label": "Valles Marineris",
+     "value": "More than 4,000 km long",
+     "sourceHref": "https://science.nasa.gov/mars/facts/"
+    }
+   ],
+   "observed": "NASA’s MOLA laser altimetry supplies relative relief at 1×; the Viking mosaic supplies the image pattern.",
+   "illustrated": "The orbital mosaic is colorized and graded; this is not calibrated natural color or a live view.",
+   "sources": [
+    {
+     "label": "NASA Planetary Data System · MOLA elevation",
+     "href": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html"
+    },
+    {
+     "label": "USGS Astrogeology · Viking color mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m"
+    },
+    {
+     "label": "NASA · Mars facts",
+     "href": "https://science.nasa.gov/mars/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "mercury",
+  {
+   "subtitle": "The heavily cratered planet closest to the Sun",
+   "watchFor": "Orbit to compare densely cratered regions with smoother ancient plains. Low-angle light makes crater rims stand out.",
+   "facts": [
+    {
+     "label": "Mean radius",
+     "value": "About 2,440 km",
+     "sourceHref": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "88 Earth days",
+     "sourceHref": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+     "label": "Solar day",
+     "value": "About 176 Earth days",
+     "sourceHref": "https://science.nasa.gov/mercury/facts/"
+    }
+   ],
+   "observed": "MESSENGER imagery and elevation underpin the cratered surface and plains. Relative relief is displayed at 1×.",
+   "illustrated": "Narrowband colors are interpreted for visibility, not a calibrated natural-color photograph.",
+   "sources": [
+    {
+     "label": "USGS Astrogeology · MESSENGER elevation model",
+     "href": "https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m"
+    },
+    {
+     "label": "USGS Astrogeology · MESSENGER color mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_basemap_md3_color_global_mosaic_665m"
+    },
+    {
+     "label": "NASA · Mercury facts",
+     "href": "https://science.nasa.gov/mercury/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "metformin-bottle",
+  {
+   "subtitle": "Heritage 500 mg tablet bottle",
+   "watchFor": "Compare “500 mg” with “500 tablets” on the label. One states the strength of each tablet; the other is a count.",
+   "observed": "The referenced Heritage label lists 500 mg metformin hydrochloride tablets and a package of 500 tablets.",
+   "illustrated": "The exterior label is reconstructed. The separate 001 / 500 Studio tablet follows a different product label and is not a representation of this bottle’s contents.",
+   "facts": [
+    {
+     "label": "Strength",
+     "value": "500 mg refers to the amount of metformin hydrochloride in each tablet.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2c6eb3db-d27e-4b25-b5f3-2a4473dae97f&type=display"
+    },
+    {
+     "label": "Package count",
+     "value": "500 tablets refers to the number of tablets in this bottle presentation.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2c6eb3db-d27e-4b25-b5f3-2a4473dae97f&type=display"
+    },
+    {
+     "label": "Heritage imprint",
+     "value": "The cited Heritage 500 mg tablet has H/102 on one face and a plain reverse.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2c6eb3db-d27e-4b25-b5f3-2a4473dae97f&type=display"
+    }
+   ],
+   "sources": [
+    {
+     "label": "DailyMed · Heritage metformin label",
+     "href": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2c6eb3db-d27e-4b25-b5f3-2a4473dae97f&type=display"
+    }
+   ]
+  }
+ ],
+ [
+  "metformin-tablet",
+  {
+   "subtitle": "Round tablet · 001 / 500 imprint",
+   "watchFor": "Turn the tablet over to see the other debossed face. This is the 001 / 500 variant, not the tablet associated with the separate Heritage bottle model.",
+   "observed": "The cited label describes a white to off-white, round, film-coated tablet with 001 on one face and 500 on the other.",
+   "illustrated": "The contour and engravings illustrate this product variant. A render cannot authenticate an individual tablet, and appearances vary among products.",
+   "facts": [
+    {
+     "label": "Form",
+     "value": "Round, white to off-white and film coated.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8"
+    },
+    {
+     "label": "Two-sided imprint",
+     "value": "001 is debossed on one face and 500 on the other.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8"
+    },
+    {
+     "label": "Labeled tablet strength",
+     "value": "This imprint pair corresponds to 500 mg of metformin hydrochloride per tablet in the cited label.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8"
+    }
+   ],
+   "sources": [
+    {
+     "label": "DailyMed · Metformin label for 001 / 500 imprint",
+     "href": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8"
+    }
+   ]
+  }
+ ],
+ [
+  "milky-way",
+  {
+   "subtitle": "Our home, a barred spiral galaxy",
+   "watchFor": "Start face-on to see the spiral arms and central bar. Tip it edge-on and look for dust crossing the bright bulge.",
+   "facts": [
+    {
+     "label": "Galaxy type",
+     "value": "Barred spiral",
+     "sourceHref": "https://www.esa.int/media/the-best-milky-way-map-by-gaia-labelled"
+    },
+    {
+     "label": "Stellar disk",
+     "value": "About 100,000 light-years across",
+     "sourceHref": "https://science.nasa.gov/universe/galaxies/"
+    },
+    {
+     "label": "Distance to center",
+     "value": "About 26,000 light-years",
+     "sourceHref": "https://science.nasa.gov/asset/hubble/milky-way-bulge/"
+    }
+   ],
+   "observed": "Gaia stellar measurements and radio parallax surveys constrain the bar, spiral structure and the Sun’s place in the disk.",
+   "illustrated": "No spacecraft has photographed the Milky Way from the outside. The exterior, glow and distribution of individual stars and dust are schematic, especially on the far side.",
+   "sources": [
+    {
+     "label": "ESA Gaia · The Milky Way and its neighbours, face-on",
+     "href": "https://www.esa.int/media/about-us/directorates/science/gaia/the-milky-way-galaxy-and-its-neighbours-face-on"
+    },
+    {
+     "label": "Reid et al. · Trigonometric parallaxes and Milky Way structure",
+     "href": "https://arxiv.org/abs/1910.03357"
+    },
+    {
+     "label": "Jurić et al. · The Milky Way’s stellar density distribution",
+     "href": "https://arxiv.org/abs/astro-ph/0510520"
+    },
+    {
+     "label": "ESA Gaia · Structure of the Milky Way",
+     "href": "https://www.esa.int/media/the-best-milky-way-map-by-gaia-labelled"
+    },
+    {
+     "label": "NASA · Galactic disk",
+     "href": "https://science.nasa.gov/universe/galaxies/"
+    },
+    {
+     "label": "NASA Hubble · Distance to the galactic center",
+     "href": "https://science.nasa.gov/asset/hubble/milky-way-bulge/"
+    }
+   ]
+  }
+ ],
+ [
+  "moon",
+  {
+   "subtitle": "Earth’s natural satellite",
+   "watchFor": "Turn from dark, broad maria to the densely cratered highlands. Near the light–dark boundary, shallow shadows make the relief easier to see.",
+   "facts": [
+    {
+     "label": "Mean radius",
+     "value": "About 1,737 km",
+     "sourceHref": "https://science.nasa.gov/moon/facts/"
+    },
+    {
+     "label": "Sidereal orbit",
+     "value": "About 27.3 Earth days",
+     "sourceHref": "https://science.nasa.gov/moon/facts/"
+    },
+    {
+     "label": "Dark maria",
+     "value": "Ancient basalt plains",
+     "sourceHref": "https://science.nasa.gov/moon/facts/"
+    }
+   ],
+   "observed": "Lunar Reconnaissance Orbiter imagery and laser altimetry support the surface map and elevation.",
+   "illustrated": "Relief is retained at 1× in the visualization. Texture resolution, lighting and color are for viewing rather than calibrated measurement.",
+   "sources": [
+    {
+     "label": "NASA Scientific Visualization Studio · CGI Moon Kit",
+     "href": "https://svs.gsfc.nasa.gov/4720/"
+    },
+    {
+     "label": "NASA · Moon facts",
+     "href": "https://science.nasa.gov/moon/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "neptune",
+  {
+   "subtitle": "The ice giant in Voyager 2’s 1989 view",
+   "watchFor": "Look for the dark storm and its bright companion clouds. Turn the model to pick out the faint rings against the dark background.",
+   "facts": [
+    {
+     "label": "Voyager 2 flyby",
+     "value": "1989",
+     "sourceHref": "https://science.nasa.gov/neptune/neptune-facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "About 165 Earth years",
+     "sourceHref": "https://science.nasa.gov/neptune/neptune-facts/"
+    },
+    {
+     "label": "Main rings",
+     "value": "Five",
+     "sourceHref": "https://science.nasa.gov/neptune/neptune-facts/"
+    },
+    {
+     "label": "Axial tilt",
+     "value": "About 28.3°",
+     "sourceHref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+    }
+   ],
+   "observed": "Voyager 2 photographed the Great Dark Spot and bright clouds. Ring dimensions draw on measured profiles.",
+   "illustrated": "Historical atmosphere, not present-day weather. Fine cloud texture and ring brightness are illustrative; narrow rings are widened in places.",
+   "sources": [
+    {
+     "label": "NASA · Voyager views of Neptune’s Great Dark Spot",
+     "href": "https://science.nasa.gov/photojournal/neptune-through-a-clear-filter/"
+    },
+    {
+     "label": "NASA Planetary Data System · Measured Neptune ring dimensions",
+     "href": "https://pds-rings.seti.org/neptune/neptune_rings_table.html"
+    },
+    {
+     "label": "NASA · Neptune axial tilt",
+     "href": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+    },
+    {
+     "label": "NASA · Neptune facts",
+     "href": "https://science.nasa.gov/neptune/neptune-facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "normal-rbc",
+  {
+   "subtitle": "Human red blood cell",
+   "watchFor": "Turn the disc edge-on to see where the rim thickens. Tilt it back to see the shallow depression in the middle; it isn’t a hole.",
+   "observed": "Mature human red blood cells are biconcave and lack a nucleus.",
+   "illustrated": "The surface finish and red color are illustrative; this is not a scan or measurement of an individual cell.",
+   "facts": [
+    {
+     "label": "Shape",
+     "value": "A thin center between two concave faces gives the cell its characteristic profile.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Typical diameter",
+     "value": "About 7.5 micrometers.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Oxygen transport",
+     "value": "Hemoglobin binds oxygen and carries it from the lungs to tissues.",
+     "sourceHref": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Histology Guide · Human blood smear",
+     "href": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "American Society of Hematology · Blood basics",
+     "href": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ]
+  }
+ ],
+ [
+  "octopus-arm-cutaway",
+  {
+   "subtitle": "Suckers, muscle and an internal nerve cord",
+   "watchFor": "Compare the rows of cupped suckers on the underside with the cutaway near the thicker base, where the model exposes the arm interior.",
+   "observed": "Octopus arms contain an axial nerve cord and several differently oriented groups of muscle. Suckers contribute to manipulation and sensing.",
+   "illustrated": "The cutaway is an illustrative reconstruction, not a scan of a known species or specimen. Relative dimensions and individual fibers are simplified.",
+   "facts": [
+    {
+     "label": "Arm wiring",
+     "value": "An axial nerve cord runs along the arm and communicates with the suckers.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6478645/"
+    },
+    {
+     "label": "Muscle directions",
+     "value": "Longitudinal, transverse and oblique muscle groups appear in anatomical sections.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6478645/"
+    },
+    {
+     "label": "Sensing by touch",
+     "value": "Receptor cells in suckers can respond to chemicals on touched surfaces.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/33125889/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Octopus arm motor pathways study",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6478645/"
+    },
+    {
+     "label": "Cell · Octopus sucker touch and chemical sensing",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/pmid/33125889/"
+    }
+   ]
+  }
+ ],
+ [
+  "pancreas",
+  {
+   "subtitle": "Head, body and tail",
+   "watchFor": "Find the broad head, then follow the model through the body to its tapering tail.",
+   "facts": [
+    {
+     "label": "Head",
+     "value": "Lies within the curve of the duodenum.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    },
+    {
+     "label": "Tail",
+     "value": "Extends toward the spleen.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    },
+    {
+     "label": "Pancreatic juice",
+     "value": "The exocrine pancreas sends digestive enzymes and bicarbonate-rich fluid into the small intestine.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"
+    }
+   ],
+   "observed": "The head sits in the curve of the duodenum, and the tail points toward the spleen.",
+   "illustrated": "The isolated organ emphasizes the head, body, and tail; use the description for their positions relative to nearby organs."
+  }
+ ],
+ [
+  "parotid-acinus-and-duct-cutaway",
+  {
+   "subtitle": "A salivary gland and its duct",
+   "watchFor": "Compare the rounded secretory cluster with the open channel beside it. The cut surface exposes the duct lining.",
+   "facts": [
+    {
+     "label": "Acinus",
+     "value": "The parotid gland is made up primarily of serous secretory units.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/sites/books/NBK538325/"
+    },
+    {
+     "label": "Small ducts",
+     "value": "Intercalated ducts receive secretions from acini and lead into striated ducts.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/sites/books/NBK538325/"
+    },
+    {
+     "label": "Parotid duct",
+     "value": "The main duct opens into the cheek near the upper second molar.",
+     "sourceHref": "https://www.ncbi.nlm.nih.gov/sites/books/NBK538325/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "NCBI Bookshelf: Salivary Gland Anatomy",
+     "href": "https://www.ncbi.nlm.nih.gov/sites/books/NBK538325/"
+    }
+   ],
+   "observed": "A secretory acinus drains into a small duct, which joins larger ducts toward the mouth.",
+   "illustrated": "The enlarged cutaway shows one secretory cluster and nearby duct, not the entire parotid gland or main duct."
+  }
+ ],
+ [
+  "perrigo-8-5-g-carton",
+  {
+   "subtitle": "Perrigo albuterol sulfate packaging",
+   "watchFor": "Rotate the carton to compare three different label quantities: net contents, the number of metered inhalations, and the strength per actuation.",
+   "observed": "The referenced 8.5 g carton’s label lists a 200-actuation inhaler and 90 mcg albuterol base per actuation.",
+   "illustrated": "This is a reconstruction of the carton exterior, not the inhaler or its contents. Package appearance varies by labeler and product.",
+   "facts": [
+    {
+     "label": "8.5 g net contents",
+     "value": "The total mass of formulation in the canister, not the amount of albuterol in each spray.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    },
+    {
+     "label": "200 actuations",
+     "value": "The labeled number of metered sprays the canister provides.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    },
+    {
+     "label": "90 mcg per actuation",
+     "value": "The albuterol base equivalent delivered from the actuator mouthpiece per metered spray.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    }
+   ],
+   "sources": [
+    {
+     "label": "DailyMed · Albuterol sulfate inhalation aerosol, NDC 45802-088",
+     "href": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=489201d2-9ed0-419b-81dc-a7f7f86b59ed&type=display"
+    }
+   ]
+  }
+ ],
+ [
+  "platelet-activated",
+  {
+   "subtitle": "Platelet after activation",
+   "watchFor": "Follow the thin projections from the rounded center; compare them with the flat outline of the resting platelet.",
+   "observed": "Experiments on human platelets show rounding and the appearance of slender projections during activation.",
+   "illustrated": "The mesh shows one illustrative shape, not the timing or universal sequence of activation.",
+   "facts": [
+    {
+     "label": "Shape change",
+     "value": "Activated platelets can round up and extend fingerlike filopodia.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2111783/"
+    },
+    {
+     "label": "Internal support",
+     "value": "Reorganization of actin helps produce and support the extensions.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2111783/"
+    },
+    {
+     "label": "Plug formation",
+     "value": "Platelets adhere and clump to help form an early plug at a vessel injury.",
+     "sourceHref": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Journal of Cell Biology · Platelet shape and activation",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2111783/"
+    },
+    {
+     "label": "American Society of Hematology · Blood basics",
+     "href": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ]
+  }
+ ],
+ [
+  "platelet-resting",
+  {
+   "subtitle": "Platelet before activation",
+   "watchFor": "Turn it edge-on to see how flat it is. Then compare the smooth outline with the projecting arms on the activated platelet.",
+   "observed": "Resting platelets generally circulate as small flattened discs.",
+   "illustrated": "This enlarged teaching model does not depict an individual platelet, measure its dimensions, or show its internal granules.",
+   "facts": [
+    {
+     "label": "Disc shape",
+     "value": "Resting platelets are generally discoid rather than round with many projections.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2111783/"
+    },
+    {
+     "label": "Typical diameter",
+     "value": "About 2 to 4 micrometers in the referenced human blood smear.",
+     "sourceHref": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "Cell fragment",
+     "value": "Platelets are fragments that help stop bleeding.",
+     "sourceHref": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Journal of Cell Biology · Platelet shape and activation",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2111783/"
+    },
+    {
+     "label": "Histology Guide · Human blood smear",
+     "href": "https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html"
+    },
+    {
+     "label": "American Society of Hematology · Blood basics",
+     "href": "https://www.hematology.org/resources/patients/blood-basics"
+    }
+   ]
+  }
+ ],
+ [
+  "pluto",
+  {
+   "subtitle": "A dwarf planet beyond Neptune",
+   "watchFor": "Find the bright heart-shaped region, then look for the broad, relatively smooth ice plain in its western half, Sputnik Planitia.",
+   "facts": [
+    {
+     "label": "Mean radius",
+     "value": "About 1,188 km",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+    },
+    {
+     "label": "Orbit around the Sun",
+     "value": "About 248 Earth years",
+     "sourceHref": "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+    },
+    {
+     "label": "Axial tilt",
+     "value": "About 119.5°, retrograde",
+     "sourceHref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+    }
+   ],
+   "observed": "New Horizons mapped Pluto’s encounter hemisphere in detail. Measured relief in the source covers about 42% of the surface.",
+   "illustrated": "Areas without measurements are neutral; coverage and detail are not uniform. Color and accelerated rotation are adapted for viewing.",
+   "sources": [
+    {
+     "label": "NASA, Johns Hopkins APL and SwRI · New Horizons color map",
+     "href": "https://science.nasa.gov/photojournal/pluto-color-map/"
+    },
+    {
+     "label": "USGS Astrogeology · New Horizons stereo elevation data",
+     "href": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m"
+    },
+    {
+     "label": "NASA Pluto Fact Sheet · Axial tilt and rotation",
+     "href": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+    },
+    {
+     "label": "NASA · Pluto facts",
+     "href": "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "sagittarius-a",
+  {
+   "subtitle": "The supermassive black hole at the center of the Milky Way",
+   "watchFor": "Orbit the model and watch for light from behind the black hole bending into view above and below the dark center.",
+   "facts": [
+    {
+     "label": "Distance",
+     "value": "About 26,000 light-years",
+     "sourceHref": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole"
+    },
+    {
+     "label": "Mass",
+     "value": "About 4 million Suns",
+     "sourceHref": "https://www.eso.org/public/news/eso2119/"
+    },
+    {
+     "label": "First image",
+     "value": "Published in 2022",
+     "sourceHref": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole"
+    },
+    {
+     "label": "Radio ring",
+     "value": "About 52 microarcseconds across",
+     "sourceHref": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole"
+    }
+   ],
+   "observed": "The Event Horizon Telescope measured a ring of radio emission from glowing gas, not the event horizon. Stellar motions measured by ESO constrain the black hole’s mass on much larger scales.",
+   "illustrated": "This is a non-spinning light-bending simulation, not a true-color photograph. The gas colors, filaments and alternate viewpoints are illustrative.",
+   "sources": [
+    {
+     "label": "Event Horizon Telescope · Sagittarius A* ring diameter and variability",
+     "href": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-iv-variability-morphology-and"
+    },
+    {
+     "label": "ESO GRAVITY · Stellar orbits and the black hole’s mass",
+     "href": "https://www.eso.org/public/news/eso2119/"
+    },
+    {
+     "label": "Event Horizon Telescope · 2022 results",
+     "href": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole"
+    }
+   ]
+  }
+ ],
+ [
+  "saturn",
+  {
+   "subtitle": "The gas giant with bright icy rings",
+   "watchFor": "Tilt the view until the rings become a thin line, then return to the pale cloud bands and bright northern storm trail.",
+   "facts": [
+    {
+     "label": "Rotation",
+     "value": "About 10.7 hours",
+     "sourceHref": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "About 29 Earth years",
+     "sourceHref": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+     "label": "Ring material",
+     "value": "Mostly water ice",
+     "sourceHref": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+     "label": "Northern storm",
+     "value": "Observed by Cassini in 2010–11",
+     "sourceHref": "https://science.nasa.gov/resource/encircling-a-giant/"
+    }
+   ],
+   "observed": "Cassini recorded the northern storm and observed the rings.",
+   "illustrated": "The bands, storm trail and lighting form an illustrative reconstruction, not a synchronized spacecraft image.",
+   "sources": [
+    {
+     "label": "NASA · Saturn facts",
+     "href": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+     "label": "NASA Cassini · The northern storm",
+     "href": "https://science.nasa.gov/resource/encircling-a-giant/"
+    }
+   ]
+  }
+ ],
+ [
+  "skin",
+  {
+   "subtitle": "Skin in cross-section",
+   "watchFor": "Track the outer surface inward through the section and look for a follicle around a hair root.",
+   "facts": [
+    {
+     "label": "Epidermis",
+     "value": "The outer layer of skin is an epithelium.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+    },
+    {
+     "label": "Dermis",
+     "value": "The deeper skin layer is mainly connective tissue and contains vessels and hair follicles.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+    },
+    {
+     "label": "Hypodermis",
+     "value": "Lies below the skin proper and contains connective and adipose tissue.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin"
+    }
+   ],
+   "observed": "The epidermis overlies the dermis, which contains hair follicles in hair-bearing skin.",
+   "illustrated": "The enlarged cross-section exposes layers and a follicle that would not be visible from the surface."
+  }
+ ],
+ [
+  "sun",
+  {
+   "subtitle": "The star at the center of our solar system",
+   "watchFor": "Orbit to see the textured photosphere and the arches of plasma rising above its edge.",
+   "facts": [
+    {
+     "label": "Visible layer",
+     "value": "Photosphere",
+     "sourceHref": "https://science.nasa.gov/sun/facts/"
+    },
+    {
+     "label": "Energy source",
+     "value": "Hydrogen fusion",
+     "sourceHref": "https://science.nasa.gov/sun/facts/"
+    },
+    {
+     "label": "Light to Earth",
+     "value": "About 8 minutes",
+     "sourceHref": "https://science.nasa.gov/sun/facts/"
+    }
+   ],
+   "observed": "Solar observations show plasma following magnetic fields into prominences.",
+   "illustrated": "Surface texture, loop placement and color are illustrative, not an observation of one date.",
+   "sources": [
+    {
+     "label": "NASA · Sun facts",
+     "href": "https://science.nasa.gov/sun/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "taste-bud-cutaway",
+  {
+   "subtitle": "One taste bud in section",
+   "watchFor": "Find the cluster of elongated cells and the fine fibers gathered at its base.",
+   "facts": [
+    {
+     "label": "Taste cells",
+     "value": "Specialized sensory cells are grouped in taste buds.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/taste-disorders"
+    },
+    {
+     "label": "Chemical sensing",
+     "value": "Dissolved substances in food stimulate taste cells.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/taste-disorders"
+    },
+    {
+     "label": "Nerve signals",
+     "value": "Taste cells communicate with sensory nerves that relay information to the brain.",
+     "sourceHref": "https://www.nidcd.nih.gov/health/taste-disorders"
+    }
+   ],
+   "sources": [
+    {
+     "label": "NIDCD: Taste Disorders",
+     "href": "https://www.nidcd.nih.gov/health/taste-disorders"
+    }
+   ],
+   "observed": "Taste receptor cells respond to dissolved chemicals and signal nearby sensory nerve fibers.",
+   "illustrated": "This enlarged cutaway shows the cell cluster and fibers at its base, not the distribution of taste buds across the tongue."
+  }
+ ],
+ [
+  "titan",
+  {
+   "subtitle": "Saturn’s largest moon, shown beneath its haze",
+   "watchFor": "Look near the north pole for Kraken Mare and Ligeia Mare. The dark shapes mark seas, not depressions shaded by sunlight.",
+   "facts": [
+    {
+     "label": "Atmosphere",
+     "value": "Mostly nitrogen",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/titan/facts/"
+    },
+    {
+     "label": "Surface seas",
+     "value": "Liquid methane and ethane",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/titan/facts/"
+    },
+    {
+     "label": "Orbit around Saturn",
+     "value": "About 15.95 Earth days",
+     "sourceHref": "https://science.nasa.gov/saturn/moons/titan/facts/"
+    }
+   ],
+   "observed": "Cassini infrared and radar observations reveal the surface features under the haze. The image and radar coverage vary.",
+   "illustrated": "False color distinguishes features; it is not the naked-eye view or a map of elevation or sea depth.",
+   "sources": [
+    {
+     "label": "USGS/NASA · Cassini ISS 938 nm infrared mosaic",
+     "href": "https://doi.org/10.5066/P14FAEKS"
+    },
+    {
+     "label": "NASA/JPL-Caltech/ASI/USGS · Cassini north polar radar map",
+     "href": "https://science.nasa.gov/resource/titans-north-annotated-with-text/"
+    },
+    {
+     "label": "NASA · Titan facts",
+     "href": "https://science.nasa.gov/saturn/moons/titan/facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "triton",
+  {
+   "subtitle": "Neptune’s largest moon, seen by Voyager 2",
+   "watchFor": "Compare the bright southern frost with the pitted region called cantaloupe terrain. The dark areas without texture are not evidence of dark material.",
+   "facts": [
+    {
+     "label": "Orbit around Neptune",
+     "value": "About 5.88 Earth days",
+     "sourceHref": "https://science.nasa.gov/neptune/moons/triton/"
+    },
+    {
+     "label": "Orbital direction",
+     "value": "Retrograde",
+     "sourceHref": "https://science.nasa.gov/neptune/moons/triton/"
+    },
+    {
+     "label": "Flyby",
+     "value": "Voyager 2 in 1989",
+     "sourceHref": "https://science.nasa.gov/neptune/moons/triton/"
+    }
+   ],
+   "observed": "Voyager 2 images cover about 67% of the surface in this edition, mapped to a 600 m grid.",
+   "illustrated": "Color is an approximate interpretation. Unobserved regions are dark placeholders; the spherical model does not encode measured relief.",
+   "sources": [
+    {
+     "label": "NASA · Triton facts",
+     "href": "https://science.nasa.gov/neptune/moons/triton/"
+    },
+    {
+     "label": "USGS · Voyager 2 color mosaic",
+     "href": "https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m"
+    },
+    {
+     "label": "NASA · Voyager imagery",
+     "href": "https://science.nasa.gov/resource/map-of-triton/"
+    }
+   ]
+  }
+ ],
+ [
+  "uranus",
+  {
+   "subtitle": "The ice giant tipped on its side",
+   "watchFor": "Follow the narrow rings around the tilted equator. Turn it toward edge-on to see how thin the ring plane is.",
+   "facts": [
+    {
+     "label": "Axial tilt",
+     "value": "About 97.8°",
+     "sourceHref": "https://science.nasa.gov/uranus/facts/"
+    },
+    {
+     "label": "Orbit",
+     "value": "About 84 Earth years",
+     "sourceHref": "https://science.nasa.gov/uranus/facts/"
+    },
+    {
+     "label": "Known rings",
+     "value": "13",
+     "sourceHref": "https://science.nasa.gov/uranus/facts/"
+    },
+    {
+     "label": "Blue-green color",
+     "value": "Methane absorbs red light",
+     "sourceHref": "https://science.nasa.gov/uranus/facts/"
+    }
+   ],
+   "observed": "Ring positions follow measurements; telescope maps inform the atmospheric appearance.",
+   "illustrated": "Some narrow ring bands are widened for visibility. Atmospheric color is illustrative, not calibrated true color.",
+   "sources": [
+    {
+     "label": "NASA · Uranus facts",
+     "href": "https://science.nasa.gov/uranus/facts/"
+    },
+    {
+     "label": "NASA PDS Ring-Moon Systems Node · Voyager ring profiles",
+     "href": "https://pds-rings.seti.org/voyager/pps/profiles.html"
+    },
+    {
+     "label": "Hubble OPAL · Atmospheric maps",
+     "href": "https://stdatu.stsci.edu/hlsp/opal"
+    }
+   ]
+  }
+ ],
+ [
+  "venus",
+  {
+   "subtitle": "A rocky planet hidden under bright clouds",
+   "watchFor": "Rotate to see the cloud bands without mistaking their swirls for solid terrain. The globe spins backward compared with most planets.",
+   "facts": [
+    {
+     "label": "Atmosphere",
+     "value": "Mostly carbon dioxide",
+     "sourceHref": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+     "label": "Cloud droplets",
+     "value": "Sulfuric acid",
+     "sourceHref": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+     "label": "Sidereal rotation",
+     "value": "About 243 Earth days, retrograde",
+     "sourceHref": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+     "label": "Axial tilt",
+     "value": "About 177.4°",
+     "sourceHref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+    }
+   ],
+   "observed": "Visible-light observations inform the cloud-top appearance, not the ground beneath it.",
+   "illustrated": "Cloud styling and lighting are illustrative. The globe is not a radar terrain map and rotation is sped up.",
+   "sources": [
+    {
+     "label": "NASA Venus Fact Sheet · Axial tilt and rotation",
+     "href": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+    },
+    {
+     "label": "NASA · Venus facts",
+     "href": "https://science.nasa.gov/venus/venus-facts/"
+    }
+   ]
+  }
+ ],
+ [
+  "vesta",
+  {
+   "subtitle": "A rocky asteroid with a giant south-polar basin",
+   "watchFor": "Tilt the south pole toward you to see the enormous Rheasilvia impact basin and its central mountain.",
+   "facts": [
+    {
+     "label": "Mean diameter",
+     "value": "About 525 km",
+     "sourceHref": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+    },
+    {
+     "label": "Rotation",
+     "value": "About 5.3 hours",
+     "sourceHref": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+    },
+    {
+     "label": "Main-belt mission",
+     "value": "Dawn, 2011–12",
+     "sourceHref": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+    }
+   ],
+   "observed": "Dawn imagery and terrain observations support the rugged shape and Rheasilvia basin. Relative relief is displayed at 1×.",
+   "illustrated": "Polar gaps are interpolated, and the grayscale view is not calibrated natural color.",
+   "sources": [
+    {
+     "label": "USGS Astrogeology · Dawn terrain model",
+     "href": "https://astrogeology.usgs.gov/search/map/vesta_dawn_fc_hamo_global_dtm_93m"
+    },
+    {
+     "label": "German Aerospace Center (DLR) · Dawn image mosaic",
+     "href": "https://dawngis.dlr.de/data/Vesta/mosaic_vesta.php"
+    },
+    {
+     "label": "NASA · Vesta facts",
+     "href": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+    }
+   ]
+  }
+ ],
+ [
+  "whole-tongue",
+  {
+   "subtitle": "The tongue surface",
+   "watchFor": "Compare the bumps on the upper surface with the smoother contours along the sides.",
+   "facts": [
+    {
+     "label": "Papillae",
+     "value": "The raised features on the upper surface are lingual papillae.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-3-the-mouth-pharynx-and-esophagus"
+    },
+    {
+     "label": "Filiform papillae",
+     "value": "These help provide friction and usually do not contain taste buds.",
+     "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-3-the-mouth-pharynx-and-esophagus"
+    },
+    {
+     "label": "Swallowing",
+     "value": "The tongue pushes the food bolus backward into the throat.",
+     "sourceHref": "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenStax Anatomy and Physiology",
+     "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-3-the-mouth-pharynx-and-esophagus"
+    },
+    {
+     "label": "NIDDK: Digestive System",
+     "href": "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+    }
+   ],
+   "observed": "Papillae texture the tongue’s upper surface; the numerous filiform papillae do not contain taste buds.",
+   "illustrated": "The exterior shows surface contours at organ scale; individual taste buds are not resolved."
+  }
+ ]
+];

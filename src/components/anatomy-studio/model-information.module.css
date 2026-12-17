@@ -1,0 +1,46 @@
+
+.card{grid-column:1/-1;width:min(100%,1040px);margin-inline:auto;--info-line:#282622;--info-text:#f4efe7;--info-muted:#bdb5aa;--info-gold:#cbb386;background:#111110;border:1px solid var(--info-line);border-radius:22px;color:var(--info-text);min-width:0;overflow:hidden}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,2.5vw,32px);padding:clamp(23px,3vw,32px)}
+.intro>div,.facts>div,.notes,.cue{min-width:0}
+.card .title{margin:0 0 10px;font:normal clamp(32px,4vw,48px)/1.05 Georgia,serif;letter-spacing:-.04em;color:var(--info-text);overflow-wrap:anywhere}
+.eyebrow{margin:0 0 8px;color:var(--info-gold);text-transform:uppercase;letter-spacing:.15em;font-size:.72rem;font-weight:640;line-height:1.4}
+.subtitle,.cue>p:last-child{margin:0;font-size:1rem;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
+.subtitle{color:var(--info-muted)}
+.cue{align-self:center;border-inline-start:1px solid var(--info-line);padding-inline-start:clamp(15px,2.2vw,24px)}
+.cue>p:last-child{max-inline-size:45ch}
+.section,.drugRow{border-block-start:1px solid var(--info-line)}
+.section>summary{min-height:50px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;padding:14px clamp(20px,3vw,32px);font-size:1rem;font-weight:650;line-height:1.4}
+.section>summary::-webkit-details-marker{display:none}
+.section>summary::after{content:"+";color:var(--info-gold);font-size:1.35rem;font-weight:400;line-height:1}
+.section[open]>summary::after{content:"−"}
+.section>summary:hover{background:#1b1916}
+.section>summary:focus-visible,.factLink:focus-visible,.sourceLink:focus-visible{outline:2px solid var(--info-gold);outline-offset:-2px;border-radius:3px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 19px;margin:0;padding:2px clamp(20px,3vw,32px) 20px}
+.facts[data-fact-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.facts dt{color:var(--info-muted);font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+.facts dd{margin:3px 0 0;line-height:1.45;letter-spacing:-.01em;font-size:1.04rem;font-weight:620}
+.factLink,.sourceLink{display:inline-flex;align-items:baseline;min-width:0;gap:.32rem;text-underline-offset:.28em;text-decoration-color:#9d885d;color:inherit}
+.factLink{min-height:36px;padding-block:5px;align-items:start}
+.factLink>span:first-child,.sourceLink>span:first-child{min-width:0;overflow-wrap:anywhere}
+.factLink:hover,.sourceLink:hover{color:#ede0bc;text-decoration-color:currentColor}
+.arrow{color:var(--info-gold);flex-shrink:0;font-size:.86em}
+.notes{padding:0 clamp(20px,3vw,32px) 20px}
+.notes>p{margin:0 0 .62rem;max-inline-size:68ch;color:var(--info-muted);font-size:.98rem;line-height:1.55;overflow-wrap:anywhere}
+.notes p strong{color:var(--info-text)}
+.notes .viewerNote{font-size:.87rem}
+.sources{display:grid;gap:0;max-inline-size:68ch;margin-top:10px;border-block-start:1px solid var(--info-line)}
+.sourceLink{justify-content:space-between;width:100%;min-height:44px;padding:10px 0;color:var(--info-gold);font-size:.94rem;line-height:1.5}
+.sources>.sourceLink+.sourceLink{border-block-start:1px solid var(--info-line)}
+.drugRow{padding:0 clamp(20px,3vw,32px)}
+.drugRow .sourceLink{justify-content:flex-start}
+@media(max-width:760px){
+ .facts,.facts[data-fact-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts[data-fact-count="3"]>div:last-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .card{border-radius:17px}
+ .intro{grid-template-columns:1fr;gap:18px;padding:23px 20px}
+ .cue{padding-inline-start:13px}
+ .factLink{min-height:44px}
+ .facts dd{font-size:.99rem}
+}

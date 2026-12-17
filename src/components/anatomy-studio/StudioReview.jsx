@@ -6,6 +6,8 @@ import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {STUDIO_MODEL_INFORMATION} from '@/lib/anatomy-studio/model-information.mjs';
+import ModelInformationPanel from './ModelInformationPanel';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
@@ -154,6 +156,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [showRegions,setShowRegions]=useState(true);
  const regions=REGIONS[organId]||[];
  const selectedRegion=regions.find(item=>item.id===regionId);
+ const overviewInfo=publicAccess&&!selectedRegion?STUDIO_MODEL_INFORMATION[organ.id]:null;
  const detailHeading=useRef(null);
  const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setRotationOverride(false);};
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
@@ -635,14 +638,19 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
 
     </div>
    </div>
-   <aside className={styles.details} aria-label="About this model">
+   <aside className={styles.details+(overviewInfo?' '+styles.publicOverview:'')} aria-label="About this model">
+    {overviewInfo?<ModelInformationPanel key={organ.id} record={overviewInfo} modelId={organ.id} title={organ.label}
+     category={MODEL_COLLECTIONS[taxonomy.collection]} headingRef={detailHeading} referenceHref={info.href}
+     viewNote={organ.viewMode==='front-cutaway-orbit'?info.view:undefined}
+     rotationNote={solarMotion?`In Rotate mode, one second shows ${SOLAR_DISPLAY_MINUTES_PER_SECOND} minutes of body rotation. The camera slowly circles against a fixed star field.${solarMotion.note?' '+solarMotion.note:''}`:undefined}/>:<>
     <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':MODEL_COLLECTIONS[taxonomy.collection]}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
     <p className={styles.description}>{selectedRegion?.description||info.description}</p>
     {(info.sources??(info.source?[info.source]:[])).map(source=><a key={source.href} className={styles.referenceLink} href={source.href} target="_blank" rel="noreferrer">{source.label} <span aria-hidden="true">↗</span></a>)}
     {info.href&&<Link className={styles.referenceLink} href={info.href}>View in the Drug Library <span aria-hidden="true">↗</span></Link>}
     {selectedRegion&&<a className={styles.referenceLink} href={selectedRegion.sourceURL} target="_blank" rel="noreferrer">{selectedRegion.sourceLabel} <span aria-hidden="true">↗</span></a>}
+    </>}
     {regions.length>0&&<div className={styles.regionIndex}><h3>Explore this organ</h3><nav aria-label={`Regions of ${organ.label}`}>{regions.map(region=><button type="button" key={region.id} aria-pressed={region.id===regionId} onClick={()=>selectRegion(region.id)}><i aria-hidden="true"/><span>{region.label}</span><span aria-hidden="true">↗</span></button>)}</nav></div>}
-    <div className={styles.detailDisclosures} key={organ.id}>
+    {!overviewInfo&&<div className={styles.detailDisclosures} key={organ.id}>
      <details className={styles.detailDisclosure}>
       <summary><span>At a glance</span><Icon name="arrow" size={16}/></summary>
       <dl className={styles.modelFacts}>
@@ -657,7 +665,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       <summary><span>{regions.length?'About the markers':'Model notes'}</span><Icon name="arrow" size={16}/></summary>
       <p className={styles.modelNote}>{regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
      </details>
-    </div>
+    </div>}
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>
    </aside>
   </div>

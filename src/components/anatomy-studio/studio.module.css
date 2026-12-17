@@ -444,3 +444,10 @@
  background:#13110f;
 }
 .galaxyShelf>.shelfRow .shelfRowName{align-items:center;font-weight:600}
+
+/* The public overview is the approved standalone card below the full viewer. */
+.editorialStudio .details.publicOverview {
+ padding:0; gap:10px 0; border:0; background:transparent; overflow:visible;
+}
+.publicOverview .regionIndex,.publicOverview .detailFoot {padding-inline:clamp(12px,2vw,24px);}
+.publicOverview .detailFoot {margin-block-start:10px;}
