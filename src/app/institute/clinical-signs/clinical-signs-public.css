@@ -103,3 +103,10 @@
 .clinical-study[data-interactive-state="unavailable"] .directory-filters {display:none;}
 .clinical-study footer>span {display:inline-block;}
 @media(max-width:620px){.clinical-study .study-frame{padding-block-start:5.3rem}}
+
+/* Keep the mobile phase label and disclosure clear of the site assistant. */
+@media(max-width:620px){
+  .clinical-study .trace-head {display:grid;justify-content:start;gap:.26rem;}
+  .clinical-study #phase {justify-self:start;text-align:left;}
+  .clinical-study footer {max-inline-size:calc(100% - 8rem);}
+}
