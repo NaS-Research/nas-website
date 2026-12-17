@@ -4,7 +4,7 @@ import { authClient } from '@/lib/auth/server';
 import { researchItems } from '@/data/researchLibrary';
 import { shuffleResearch } from '@/components/sections/shuffle-research.mjs';
 import { researchReadingIndex } from '@/lib/researchSummaries.mjs';
-import { featuredLearningModules } from '@/lib/publicLearningModules.mjs';
+import { shuffledLearningModules } from '@/lib/publicLearningModules.mjs';
 import { InstituteGuestHome } from '@/components/member/MemberHome';
 import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import InstituteAnatomyPreview from '@/components/member/InstituteAnatomyPreview';
@@ -22,7 +22,7 @@ export default async function InstitutePage() {
   const readingIndex = researchReadingIndex(researchItems, []);
   return <>
     <InstituteGuestHome
-      learningModules={featuredLearningModules()}
+      learningModules={shuffledLearningModules()}
       reading={shuffleResearch(researchItems).slice(0,3).map(({slug}) => {
         const path = '/research/' + slug;
         return {path, href:path, ...readingIndex[path]};

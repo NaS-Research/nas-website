@@ -2,7 +2,7 @@ import {researchItems} from '@/data/researchLibrary';
 import {researchProjects} from '@/data/researchProjects';
 import {researchReadingIndex} from '@/lib/researchSummaries.mjs';
 import {researchHighlightCards} from '@/lib/member/research-highlights.mjs';
-import {featuredLearningModules} from '@/lib/publicLearningModules.mjs';
+import {shuffledLearningModules} from '@/lib/publicLearningModules.mjs';
 import Footer from "@/components/Footer";
 import MemberHome from "@/components/member/MemberHome";
 import InstituteWatchSection from '@/components/member/InstituteWatchSection';
@@ -23,7 +23,7 @@ export default async function AccountPage({searchParams}){
  return (
   <>
    <MemberHome displayName={memberFirstName(user)}
-    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningModules={featuredLearningModules()} readingIndex={researchReadingIndex(researchItems, researchProjects)} researchHighlights={researchHighlightCards(researchItems)}/>
+    watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningModules={shuffledLearningModules()} readingIndex={researchReadingIndex(researchItems, researchProjects)} researchHighlights={researchHighlightCards(researchItems)}/>
    <Footer />
   </>
  );

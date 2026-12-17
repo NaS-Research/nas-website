@@ -22,3 +22,10 @@ export function savedLearningCards(rows) {
       href: canResumeLesson(row) ? resumePath(row) : row.path,
     }));
 }
+
+export function previewLearningModules(modules, bookmarks) {
+  const savedPaths = new Set(bookmarks.map(({href}) => href.split(/[?#]/, 1)[0]));
+  const available = modules.filter(({href}) => !savedPaths.has(href));
+  if (available.length >= 2) return available.slice(0, 2);
+  return [...available, ...modules.filter(({href}) => savedPaths.has(href))].slice(0, 2);
+}

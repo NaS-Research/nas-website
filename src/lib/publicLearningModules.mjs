@@ -13,8 +13,8 @@ export const publicLearningModules = [
   salivaEntry,
 ].filter(isPublicModule);
 
-export function featuredLearningModules() {
-  return shuffleResearch(publicLearningModules.map(module => ({...module, slug: module.href}))).slice(0, 2);
+export function shuffledLearningModules() {
+  return shuffleResearch(publicLearningModules.map(module => ({...module, slug: module.href})));
 }
 
 export function relatedLearningModules(current, entries = publicLearningModules) {

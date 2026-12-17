@@ -15,9 +15,7 @@
   line-height: 1.05;
 }
 
-.saved-learning__intro p,
-.saved-learning__card p,
-.saved-learning__empty {
+.saved-learning__intro p {
   margin: 0;
   color: #c0b9ae;
   font-size: .96rem;
@@ -28,7 +26,7 @@
 
 .saved-learning__library-link { margin-top: clamp(1.25rem, 3vw, 1.8rem); }
 
-.saved-learning__bookmarks { margin-top: clamp(1.8rem, 4vw, 3rem); }
+.saved-learning__bookmarks { margin-bottom: clamp(1.8rem, 4vw, 3rem); }
 
 .saved-learning__cards-heading {
   margin: 0 0 1rem;
@@ -48,41 +46,36 @@
 }
 
 .saved-learning__card {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
   height: 100%;
-  color: inherit;
-  text-decoration: none;
-}
-
-.saved-learning__card--text {
-  height: auto;
-  padding: 1rem;
+  min-height: 68px;
+  padding: .45rem .65rem;
   border: 1px solid #c9a77532;
   border-radius: .65rem;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .saved-learning__cover {
   position: relative;
+  flex: 0 0 52px;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: .65rem;
-  border: 1px solid #c9a77532;
+  border-radius: .4rem;
   background: #171512;
 }
 
 .saved-learning__cover img { object-fit: cover; }
 
-.saved-learning__card h4 {
-  margin: .85rem 0 .4rem;
-  font-size: clamp(1.03rem, 1.6vw, 1.25rem);
-  letter-spacing: -.025em;
+.saved-learning__card strong {
   font-weight: 520;
   line-height: 1.25;
 }
 
-.saved-learning__card.saved-learning__card--text h4 { margin-top: 0; }
-
-.saved-learning__card:hover h4 { color: #edd3a8; }
+.saved-learning__card:hover strong { color: #edd3a8; }
 .saved-learning a:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
 
 .saved-learning__cards--rail {

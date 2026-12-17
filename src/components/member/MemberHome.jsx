@@ -109,7 +109,7 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse="/research" browseLabel="Browse research"
     rows={reading}/>}
-  <SavedLearning rows={ready ? lists.saved : []} status={member.status} learningModules={learningModules}/>
+  <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules}/>
   {ready && anatomyPreview}
   <WorkspaceDrugLibrary/>
   {ready && watchSection}

@@ -21,7 +21,7 @@ function Chevron({direction}) {
   </svg>;
 }
 
-export default function SavedLearning({rows, status, learningModules}) {
+export default function SavedLearning({rows, learningModules}) {
   const respiratory = useRespiratoryProgress();
   const albuterol = useAlbuterolProgress();
   const saliva = useSalivaProgress();
@@ -40,41 +40,36 @@ export default function SavedLearning({rows, status, learningModules}) {
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 
   return (
-    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-      <InstituteModulesPreview modules={learningModules}/>
-      <div className="saved-learning__bookmarks">
-        <h3 id={cardsHeadingId} className="saved-learning__cards-heading">Bookmarked modules</h3>
-        {saved.length > 0 ? (
-          <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
-            id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
-            tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
-            {saved.map(({href, title, description, cover, local}) => (
-              <li key={href}>
-                <Link href={href} className={cover ? 'saved-learning__card' : 'saved-learning__card saved-learning__card--text'} onFocus={hasOverflow ? revealFocusedCard : undefined}>
-                  {cover && <div className="saved-learning__cover" aria-hidden="true">
-                    <Image src={cover.src} alt="" fill sizes="(max-width: 660px) 90vw, (max-width: 900px) 44vw, 30vw" />
-                  </div>}
-                  <h4>{title}</h4>
-                  {description && <p>{description}</p>}
+    <div className="saved-learning" id="workspace-modules">
+      {saved.length > 0 && <section className="saved-learning__bookmarks" aria-labelledby={cardsHeadingId}>
+        <h2 id={cardsHeadingId} className="saved-learning__cards-heading">Bookmarked modules</h2>
+        <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
+          id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
+          tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
+          {saved.map(({href, title, cover, local}) => (
+            <li key={href}>
+              <Link href={href} className="saved-learning__card" onFocus={hasOverflow ? revealFocusedCard : undefined}>
+                {cover && <div className="saved-learning__cover" aria-hidden="true">
+                  <Image src={cover.src} alt="" fill sizes="52px" />
+                </div>}
+                <span>
+                  <strong>{title}</strong>
                   {local && <span className="saved-learning__local">Saved on this browser</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="saved-learning__empty" role="status">
-            {status === 'loading' ? 'Loading bookmarks…' : status === 'error' || status === 'guest'
-              ? 'Your account bookmarks are unavailable.'
-              : 'Bookmark a module to find it here.'}
-          </p>
-        )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
         {hasOverflow && <div className="saved-learning__arrows">
           <button type="button" aria-label="Previous saved lesson" aria-controls={trackId}
             aria-disabled={!position.previous} onClick={() => move(-1)}><Chevron direction={-1}/></button>
           <button type="button" aria-label="Next saved lesson" aria-controls={trackId}
             aria-disabled={!position.next} onClick={() => move(1)}><Chevron direction={1}/></button>
         </div>}
-      </div>
-    </section>
+      </section>}
+      <section aria-labelledby="workspace-modules-heading">
+        <InstituteModulesPreview modules={learningModules} bookmarks={saved}/>
+      </section>
+    </div>
   );
 }
