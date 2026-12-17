@@ -38,8 +38,8 @@ export const medicalTerminologyRelease = {
       ]
     }
   ],
-  "sourcesHeading": "Sources and pronunciation",
-  "sourcesPresentation": "note",
+  "sourcesHeading": "Sources and further reading",
+  "sourcesPresentation": "disclosure",
   "sourcesIntro": "offers plain-language definitions and pronunciation audio for many terms. NaS consults references like this when preparing our spoken clips and adds word breakdowns and practice questions.",
   "sources": [
     {

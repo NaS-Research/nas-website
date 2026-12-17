@@ -120,7 +120,7 @@ export default async function ResearchPublicationPage({ params }) {
     return <AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/>;
   }
 
-  const hasInlineSourceNote = item.sourcesPresentation === "note" && item.sources?.length === 1;
+  const hasCollapsibleSourceNote = item.sourcesPresentation === "disclosure" && item.sources?.length === 1;
   const isResearchPublication = ["Publications", "Research Notes"].includes(item.type) || Boolean(item.citable);
   const pdfUrl = getResearchPdfUrl(item);
   const openingLabel = getResearchOpeningLabel(item);
@@ -297,12 +297,14 @@ export default async function ResearchPublicationPage({ params }) {
             </div>
           )}
 
-          {item.sources?.length > 0 && (
-            <section id="sources" className={`publication-section ${hasInlineSourceNote ? "publication-sources-note" : "publication-sources"}`}>
+          {item.sources?.length > 0 && (hasCollapsibleSourceNote ? (
+            <details className="publication-sources-note">
+              <summary id="sources">{item.sourcesHeading ?? "Sources and further reading"}</summary>
+              <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
+            </details>
+          ) : (
+            <section id="sources" className="publication-section publication-sources">
               <h2>{item.sourcesHeading ?? "Sources and further reading"}</h2>
-              {hasInlineSourceNote ? (
-                <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
-              ) : <>
               <p>
                 {item.sourcesIntro ?? "This publication draws on the institutional and government sources listed below. Links open in a new tab."}
               </p>
@@ -321,9 +323,8 @@ export default async function ResearchPublicationPage({ params }) {
                 ))}
               </ol>
               )}
-              </>}
             </section>
-          )}
+          ))}
 
           {item.collaboration && (
             <section className="publication-collaboration" aria-labelledby="publication-collaboration-title">

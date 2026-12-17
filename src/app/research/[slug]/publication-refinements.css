@@ -86,9 +86,33 @@ html:has(.publication-page), body:has(.publication-page) { overflow-x: clip; }
   padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
 
-.publication-page .publication-sources-note p { scroll-margin-top: 6rem; }
+.publication-page .publication-sources-note {
+  margin-top: 22px;
+  color: #b5b5b5;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.publication-page .publication-sources-note > summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  scroll-margin-top: 136px;
+}
+.publication-page .publication-sources-note > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.publication-page .publication-sources-note p {
+  margin: 1px 0 0;
+  scroll-margin-top: 136px;
+}
 .publication-page .publication-sources-note p a {
   color: var(--nas-gold-light);
   text-decoration: underline;
   text-underline-offset: .21em;
+}
+@media (max-width: 767px) {
+  .publication-page .publication-sources-note > summary,
+  .publication-page .publication-sources-note p { scroll-margin-top: 5rem; }
 }
