@@ -50,24 +50,23 @@
 .hives-case .hives-help {font-size: .79rem; line-height: 1.4}
 
 .hives-notes {padding-top: .5rem}
-.hives-notes h2, .hives-references h2 {font-size: 1.45rem; letter-spacing: -.035em; line-height: 1.2}
+.hives-notes h2 {font-size: 1.45rem; letter-spacing: -.035em; line-height: 1.2}
 .hives-notes h3 {margin-top: 1.65rem; padding-top: 1.15rem; border-top: 1px solid var(--line); font-size: 1.06rem}
 .hives-notes p {font-size: .98rem; line-height: 1.62; margin: .65rem 0; color: #ccc8c0}
-.hives-notes .hives-disclaimer {border-inline-start: 1px solid var(--gold); padding-inline-start: .75rem; margin-top: 1.25rem; color: #bdbbb4; font-size: .86rem}
 
-.hives-references {margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1.4rem}
-.hives-references ul {display: flex; flex-wrap: wrap; gap: .55rem 1.25rem; list-style: none; padding: 0; margin: .65rem 0 0}
+.hives-references {margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem}
+.hives-references ul {list-style: disc; padding-inline-start: 1.3rem; margin: .45rem 0 0}
+.hives-references summary, .hives-more summary {cursor: pointer; width: fit-content; padding: .45rem 0; color: var(--gold)}
+.hives-references summary:focus-visible, .hives-more summary:focus-visible {outline: 2px solid var(--gold); outline-offset: 3px}
+.hives-more {margin-top: .4rem}
+.case-related-type {margin-inline-start: .55rem; color: var(--muted); font-size: .75rem}
+.case-associations .case-related-link {display:inline; margin:0; font-size:inherit}
 .hives-case .hives-source {display: inline-block; padding-block: .3rem}
-
-@media (pointer: coarse) {
-  .hives-keyboard-help {display: none}
-}
 
 @media(max-width: 720px) {
   .hives-case .hives-grid {grid-template-columns: 1fr}
   .hives-case .hives-stage {height: clamp(18rem, 100vw, 25rem)}
   .hives-notes {padding-top: 0}
-  .hives-references ul {display: grid; gap: .25rem}
 }
 
 .clinical-study .case-associations {

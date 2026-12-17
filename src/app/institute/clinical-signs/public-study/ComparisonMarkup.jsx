@@ -9,6 +9,11 @@ export default function ComparisonMarkup({example, backHref}) {
   const [selected, setSelected] = useState(0);
   const [failed, setFailed] = useState(false);
   const group = useId();
+  const sources = [...new Map([
+    ...example.sources,
+    ...example.associatedConditions.map(item => item.source),
+    ...example.medicationTriggers.items.map(item => item.source),
+  ].map(source => [source.href, source])).values()];
 
   return <article className="study-frame hives-case" data-example={example.id}>
     <a className="hives-back" href={backHref}>← Back to Clinical Signs</a>
@@ -35,7 +40,7 @@ export default function ComparisonMarkup({example, backHref}) {
         </div>
         <figcaption>
           <span className="sr" role="status">{views[selected].alt}</span>
-          {!failed && <span className="hives-help">Drag to turn<span className="hives-keyboard-help"> · Arrow keys to turn · Home to reset</span></span>}
+          {!failed && <span className="hives-help">Drag to turn</span>}
         </figcaption>
       </figure>
       <section className="hives-notes" aria-labelledby="hives-look">
@@ -44,18 +49,17 @@ export default function ComparisonMarkup({example, backHref}) {
         <p>{example.color}</p>
         <h3>Medication context</h3>
         <p>{example.context}</p>
-        <p className="hives-disclaimer">Educational illustration only. This comparison cannot establish a diagnosis.</p>
       </section>
     </div>
     <CaseAssociations associatedConditions={example.associatedConditions}
       medicationTriggers={example.medicationTriggers} />
-    <section className="hives-references" aria-labelledby="hives-sources">
-      <h2 id="hives-sources">Clinical sources</h2>
+    <details className="hives-references">
+      <summary>Clinical sources</summary>
       <ul>
-        {example.sources.map(source => <li key={source.href}>
+        {sources.map(source => <li key={source.href}>
           <a className="hives-source" href={source.href} rel="noreferrer">{source.label}</a>
         </li>)}
       </ul>
-    </section>
+    </details>
   </article>;
 }

@@ -1,88 +1,205 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
-/* One mesh; switching skin changes material and shape, never camera. */
+// Revision 4 uses a normalized RGB triplet plus its original linear gain.
+// Reassemble before rendering so the light centers survive the glTF 0–1 color range.
+function prepareSkin(T, mesh) {
+  const {geometry} = mesh;
+  const tint = geometry.getAttribute('color');
+  if (!tint) return;
+  const gain = geometry.getAttribute('_wheal_gain');
+  if (!gain || gain.count !== tint.count) throw Error('Expected the Revision 4 forearm');
+  const rgb = new Float32Array(tint.count * 3);
+  for (let i = 0; i < tint.count; i++) {
+    const k = gain.getX(i);
+    rgb[3*i] = tint.getX(i)*k;
+    rgb[3*i + 1] = tint.getY(i)*k;
+    rgb[3*i + 2] = tint.getZ(i)*k;
+  }
+  geometry.setAttribute('color', new T.BufferAttribute(rgb, 3));
+
+  const source = mesh.material;
+  const skin = new T.MeshPhysicalMaterial();
+  T.MeshStandardMaterial.prototype.copy.call(skin, source);
+  skin.specularIntensity = .27;
+  skin.clearcoat = 0;
+  skin.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+      '#include <roughnessmap_fragment>\nroughnessFactor = max(.695, roughnessFactor);').replace(
+      '#include <colorspace_fragment>',
+      '#include <colorspace_fragment>\n' +
+      'gl_FragColor.rgb = clamp((gl_FragColor.rgb - 0.45)*1.14 + 0.45, 0.0, 1.0);');
+  };
+  mesh.material = skin;
+  source.dispose();
+}
+
 export default function HivesOrbit({model, affected, onUnavailable}) {
-  const slot=useRef(null), api=useRef(null), initial=useRef(affected), errorRef=useRef(onUnavailable);
-  const [status, setStatus]=useState('loading');
-  useLayoutEffect(()=>{initial.current=!!affected; api.current?.set(!!affected);},[affected]);
-  useEffect(()=>{errorRef.current=onUnavailable;},[onUnavailable]);
-  useEffect(()=>{
-    const host=slot.current;
-    let dead=false,render=null,sc=null,control=null,obs=null,gltf=null;
-    const disposer=()=>{if(!gltf)return;const mats=new Set(),textures=new Set();gltf.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [o.material].flat()){mats.add(m);Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v);});}});textures.forEach(t=>{t.dispose();t.source?.data?.close?.();});mats.forEach(m=>m.dispose());};
-    const ok=()=>!dead&&host.isConnected;
-    async function start(){
-      const [T,{GLTFLoader},{OrbitControls}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/controls/OrbitControls.js')]);if(!ok())return;
-      render=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});render.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=2.45;const canvas=render.domElement;canvas.style.cssText='width:100%;height:100%;display:block;touch-action:none';canvas.tabIndex=0;canvas.setAttribute('aria-label','3D forearm. Drag or use arrow keys to rotate. Press Home to reset.');host.append(canvas);canvas.addEventListener('webglcontextlost',()=>{if(ok()) errorRef.current?.();});
-      sc=new T.Scene();sc.background=new T.Color('#111314');const camera=new T.OrthographicCamera(-.55,.55,.31,-.31,.01,20);
-      const lamp=(x,y,z,l,c)=>{const v=new T.DirectionalLight(c,l);v.position.set(x,y,z);sc.add(v);};
-      lamp(-4,5,-6,2.2,0xfff5ed);lamp(5,1,-2,.75,0xe4eefb);lamp(-2,4,4,1.35,0xfff4ea);sc.add(new T.HemisphereLight(0xe5eaf2,0x806859,.95));
-      control=new OrbitControls(camera,canvas);control.enableDamping=false;control.enablePan=false;control.minZoom=.8;control.maxZoom=1.75;control.rotateSpeed=.55;control.zoomSpeed=.65;
-      // Keep both skin states on the teaching side of the wrist.
+  const slot = useRef(null), api = useRef(null), initial = useRef(affected), fail = useRef(onUnavailable);
+  const [ready, setReady] = useState(false);
+  const [detail, setDetail] = useState(false);
+  useLayoutEffect(() => {
+    initial.current = !!affected;
+    api.current?.set(!!affected);
+  }, [affected]);
+  useEffect(() => {fail.current = onUnavailable;}, [onUnavailable]);
+  useEffect(() => {
+    const host = slot.current;
+    let dead = false, renderer, controls, observer, gltf;
+    const active = () => !dead && host.isConnected;
+    const dispose = () => {
+      const materials = new Set(), textures = new Set();
+      gltf?.scene.traverse(o => {
+        if (!o.isMesh) return;
+        o.geometry.dispose();
+        for (const m of [o.material].flat()) {
+          materials.add(m);
+          Object.values(m).forEach(v => { if (v?.isTexture) textures.add(v); });
+        }
+      });
+      textures.forEach(t => {t.dispose(); t.source?.data?.close?.();});
+      materials.forEach(m => m.dispose());
+    };
+    async function start() {
+      const [T, {GLTFLoader}, {OrbitControls}] = await Promise.all([
+        import('three'), import('three/addons/loaders/GLTFLoader.js'),
+        import('three/addons/controls/OrbitControls.js'),
+      ]);
+      if (!active()) return;
+      renderer = new T.WebGLRenderer({antialias:true, powerPreference:'low-power'});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = T.AgXToneMapping;
+      renderer.toneMappingExposure = 3.49;
+      const canvas = renderer.domElement;
+      canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
+      canvas.tabIndex = 0;
+      canvas.setAttribute('aria-label', '3D hand and forearm. Drag or use arrow keys to rotate. Plus and minus zoom toward the wrist. Home resets the view.');
+      host.append(canvas);
+      canvas.addEventListener('webglcontextlost', () => { if (active()) fail.current?.(); });
+      const scene = new T.Scene();
+      scene.background = new T.Color('#171a1d');
+      const lamp = (x,y,z,intensity,color) => {
+        const light = new T.DirectionalLight(color, intensity);
+        light.position.set(x,y,z);
+        scene.add(light);
+      };
+      lamp(.81,.90,-.52,3.73,0xc9e7fc);
+      lamp(-.69,-.06,-.82,1.03,0xd3eaff);
+      lamp(-.75,.41,.73,1.33,0xffebdc);
+      scene.add(new T.HemisphereLight(0xffffff,0xd8c6b2,.53));
+
+      // Orbit the dorsal teaching side only. Compose the display camera separately
+      // so its roll and wrist focus never alter the anatomical orbit limits.
+      const pivot = new T.OrthographicCamera(-1,1,1,-1,.01,20);
+      const view = pivot.clone(), shift = new T.Vector3();
+      const full = new T.Vector3(.028,.586,-.020);
+      const wrist = new T.Vector3(.052,.260,-.077);
       const opening = new T.Vector3(.34,.12,-1).normalize().multiplyScalar(2);
       const center = new T.Spherical().setFromVector3(opening);
       const yaw = T.MathUtils.degToRad(15), pitch = T.MathUtils.degToRad(5);
-      control.minAzimuthAngle = center.theta - yaw;
-      control.maxAzimuthAngle = center.theta + yaw;
-      control.minPolarAngle = center.phi - pitch;
-      control.maxPolarAngle = center.phi + pitch;
+      const clamp = T.MathUtils.clamp, maxZoom = 2.4;
+      controls = new OrbitControls(pivot,canvas);
+      Object.assign(controls, {
+        enablePan:false, enableDamping:false, minZoom:1, maxZoom, rotateSpeed:.55, zoomSpeed:.65,
+        minAzimuthAngle:center.theta-yaw, maxAzimuthAngle:center.theta+yaw,
+        minPolarAngle:center.phi-pitch, maxPolarAngle:center.phi+pitch,
+      });
       function reset() {
-        camera.zoom = 1;
-        control.target.set(.006, .51, 0);
-        camera.position.copy(control.target).add(opening);
-        control.update();
-        camera.updateProjectionMatrix();
+        pivot.zoom = 1;
+        controls.target.copy(full);
+        pivot.position.copy(full).add(opening);
+        controls.update();
+        pivot.updateProjectionMatrix();
       }
       function draw() {
-        if (!ok() || !render) return;
-        const width = host.clientWidth, height = host.clientHeight;
-        if (width === 0 || height === 0) return;
-        const aspect = width / height;
-        const halfHeight = Math.max(.55, .32 / aspect);
-        camera.top = halfHeight;
-        camera.bottom = -halfHeight;
-        camera.left = -aspect * halfHeight;
-        camera.right = aspect * halfHeight;
-        camera.updateProjectionMatrix();
-        const pixelRatio = render.getPixelRatio();
-        if (canvas.clientWidth !== width || canvas.clientHeight !== height ||
-            canvas.width !== Math.floor(width * pixelRatio) ||
-            canvas.height !== Math.floor(height * pixelRatio)) {
-          render.setSize(width, height, false);
+        if (!active() || !gltf) return;
+        const w=host.clientWidth, h=host.clientHeight;
+        if (w===0 || h===0) return;
+        const ar = w/h;
+        const fraction = clamp((pivot.zoom-1)/(maxZoom-1),0,1);
+        const angle = T.MathUtils.degToRad(clamp(45+(ar-1)*49,0,65));
+        const c = Math.cos(angle), s = Math.sin(angle);
+        // Reserve fingertip clearance through both orbit stops on narrow and wide displays.
+        const span = 1.075 * Math.max(.827*c+.168*s, (.806*s+.214*c)/ar, .615/ar, .667);
+        const detailSpan = Math.max(.405,.295/ar);
+        const half = .5/((1-fraction)/span + fraction/detailSpan);
+        shift.copy(wrist).sub(full).multiplyScalar(fraction);
+        view.position.copy(pivot.position).add(shift);
+        view.quaternion.copy(pivot.quaternion);
+        view.rotateZ(angle*(1-fraction));
+        view.top=half; view.bottom=-half; view.left=-ar*half; view.right=ar*half;
+        view.updateProjectionMatrix();
+        if (canvas.width !== Math.floor(w*renderer.getPixelRatio()) || canvas.height !== Math.floor(h*renderer.getPixelRatio())) {
+          renderer.setSize(w,h,false);
         }
-        render.render(sc, camera);
-        host.dataset.angle = control.getAzimuthalAngle().toFixed(3);
-        host.dataset.polar = control.getPolarAngle().toFixed(3);
+        renderer.render(scene,view);
+        host.dataset.angle = controls.getAzimuthalAngle().toFixed(3);
+        host.dataset.polar = controls.getPolarAngle().toFixed(3);
+        host.dataset.zoom = pivot.zoom.toFixed(3);
+        setDetail(fraction > .5);
       }
-      const t=new T.Vector3(),sp=new T.Spherical();
-      canvas.onkeydown=(ev)=>{if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','+','=','-'].includes(ev.key))return;ev.preventDefault();if(ev.key==='Home')reset();else if(['+','=','-'].includes(ev.key)){camera.zoom=T.MathUtils.clamp(camera.zoom*(ev.key==='-'?.9:1.10),control.minZoom,control.maxZoom);camera.updateProjectionMatrix();}else{sp.setFromVector3(t.copy(camera.position).sub(control.target));if(ev.key==='ArrowLeft')sp.theta-=.14;if(ev.key==='ArrowRight')sp.theta+=.14;if(ev.key==='ArrowUp')sp.phi-=.06;if(ev.key==='ArrowDown')sp.phi+=.06;sp.theta=T.MathUtils.clamp(sp.theta,control.minAzimuthAngle,control.maxAzimuthAngle);sp.phi=T.MathUtils.clamp(sp.phi,control.minPolarAngle,control.maxPolarAngle);camera.position.copy(control.target).add(t.setFromSpherical(sp));control.update();}draw();};
-      reset();control.addEventListener('change',draw);obs=new ResizeObserver(draw);obs.observe(host);draw();
-      gltf=await new GLTFLoader().loadAsync(model);if(!ok()){disposer();return;}
-      // Apply the matched views’ gentle sRGB highlight rolloff after tone mapping.
-      // One scalar per pixel keeps channel differences and the welt color cues intact.
-      gltf.scene.traverse(o=>{
-        if (!o.isMesh) return;
-        for (const material of [o.material].flat()) {
-          material.onBeforeCompile = shader => {
-            shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', `
-              #include <colorspace_fragment>
-              float luminanceCode = dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722)) * 255.0;
-              float highlight = smoothstep(138.0, 220.0, luminanceCode);
-              gl_FragColor.rgb = max(vec3(0.0), gl_FragColor.rgb - vec3(highlight * (12.0 / 255.0)));
-            `);
-          };
-        }
-      });
-      sc.add(gltf.scene);
-      function set(value){gltf.scene.traverse(o=>{if(!o.isMesh)return;if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=value?1:0;for(const m of [o.material].flat()){const use=value&&!!o.geometry.getAttribute('color');if(!!m.vertexColors!==use){m.vertexColors=use;m.needsUpdate=true;}}});host.dataset.skin=value?'hives':'typical';draw();}
-      api.current={set};set(initial.current);setStatus('ready');
+      function zoom(value) {
+        pivot.zoom = clamp(value,1,maxZoom);
+        pivot.updateProjectionMatrix();
+        draw();
+      }
+      canvas.onkeydown = event => {
+        const k = event.key;
+        if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','+','=','-'].includes(k)) return;
+        event.preventDefault();
+        if (k==='Home') {reset(); draw(); return;}
+        if (['+','=','-'].includes(k)) {zoom(pivot.zoom*(k==='-' ? .84 : 1.19)); return;}
+        const sp = new T.Spherical().setFromVector3(pivot.position.clone().sub(controls.target));
+        if (k==='ArrowLeft') sp.theta-=.14;
+        if (k==='ArrowRight') sp.theta+=.14;
+        if (k==='ArrowUp') sp.phi-=.06;
+        if (k==='ArrowDown') sp.phi+=.06;
+        sp.theta=clamp(sp.theta,controls.minAzimuthAngle,controls.maxAzimuthAngle);
+        sp.phi=clamp(sp.phi,controls.minPolarAngle,controls.maxPolarAngle);
+        pivot.position.setFromSpherical(sp).add(controls.target);
+        controls.update();
+        draw();
+      };
+      reset();
+      gltf = await new GLTFLoader().loadAsync(model);
+      if (!active()) {dispose(); return;}
+      gltf.scene.traverse(o => { if (o.isMesh) prepareSkin(T,o); });
+      scene.add(gltf.scene);
+      function set(value) {
+        gltf.scene.traverse(o => {
+          if (!o.isMesh) return;
+          if (o.morphTargetInfluences?.length) o.morphTargetInfluences[0] = value ? 1 : 0;
+          const use = value && !!o.geometry.getAttribute('color');
+          if (o.material.vertexColors !== use) {
+            o.material.vertexColors = use;
+            o.material.needsUpdate = true;
+          }
+        });
+        host.dataset.skin = value ? 'hives' : 'typical';
+        draw();
+      }
+      controls.addEventListener('change',draw);
+      observer = new ResizeObserver(draw);
+      observer.observe(host);
+      api.current = {set,focus:near=>zoom(near ? maxZoom : 1)};
+      set(initial.current);
+      setReady(true);
     }
-    start().catch(()=>{if(!ok())return;errorRef.current?.();});
-    return ()=>{dead=true;api.current=null;obs?.disconnect();control?.dispose();disposer();if(render){render.dispose();render.forceContextLoss();render.domElement.remove();}};
-  },[model]);
-  return <div style={{position:'absolute',inset:0,background:'transparent',borderRadius:'inherit',overflow:'hidden'}}>
-    <div ref={slot} data-hives-orbit="" style={{visibility:status==="ready"?"visible":"hidden",position:'absolute',inset:0}}/>
-    {status!=='ready'&&<div role="status" style={{position:'absolute',bottom:20,left:20,color:'#e2e2e2',fontSize:14,pointerEvents:'none'}}>Loading 3D forearm…</div>}
+    start().catch(() => {if (active()) fail.current?.();});
+    return () => {
+      dead=true; api.current=null; observer?.disconnect(); controls?.dispose(); dispose();
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+        renderer.domElement.remove();
+      }
+    };
+  }, [model]);
+  return <div style={{position:'absolute',inset:0,background:'#171a1d',overflow:'hidden'}}>
+    <div ref={slot} data-hives-orbit="" style={{visibility:ready?'visible':'hidden',position:'absolute',inset:0}}/>
+    {ready ? <button type="button" className="hives-focus" onClick={()=>api.current?.focus(!detail)}
+      style={{position:'absolute',left:8,top:8,minHeight:44,padding:'0 11px',border:'1px solid #ffffff42',borderRadius:24,background:'#151719ed',fontSize:13,color:'#f6e6cd',cursor:'pointer'}}>
+      {detail ? 'Full hand' : 'Wrist detail'}
+    </button> : <div role="status" style={{position:'absolute',bottom:20,left:20,color:'#e2e2e2',fontSize:14}}>Loading 3D forearm…</div>}
   </div>;
 }

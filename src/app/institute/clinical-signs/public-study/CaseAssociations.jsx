@@ -1,24 +1,29 @@
-function EvidenceList({items}) {
-  return <ul>{items.map(({name, detail, label, href}) => (
+function RelatedList({items}) {
+  return <ul>{items.map(({name, detail, href, badge}) => (
     <li key={name}>
-      <strong>{name}</strong>
+      {href ? <a className="case-related-link" href={href}><strong>{name}</strong></a> : <strong>{name}</strong>}
+      {badge && <small className="case-related-type">{badge}</small>}
       {detail && <p>{detail}</p>}
-      <a href={href} rel="noreferrer">{label}</a>
     </li>
   ))}</ul>;
 }
 
 export default function CaseAssociations({associatedConditions, medicationTriggers}) {
-  if (!associatedConditions?.length && !medicationTriggers?.items?.length) return null;
+  const medications = medicationTriggers?.items ?? [];
+  if (!associatedConditions?.length && !medications.length) return null;
   return <div className="case-associations">
     {!!associatedConditions?.length && <section>
       <h2>Associated conditions</h2>
-      <EvidenceList items={associatedConditions} />
+      <RelatedList items={associatedConditions} />
     </section>}
-    {!!medicationTriggers?.items?.length && <section>
+    {!!medications.length && <section>
       <h2>{medicationTriggers.heading}</h2>
       <p>{medicationTriggers.note}</p>
-      <EvidenceList items={medicationTriggers.items} />
+      <RelatedList items={medications.slice(0, 5)} />
+      {medications.length > 5 && <details className="hives-more">
+        <summary>See all {medications.length} examples</summary>
+        <RelatedList items={medications.slice(5)} />
+      </details>}
     </section>}
   </div>;
 }

@@ -1,4 +1,7 @@
+import {hivesLabelExamples} from './hives-label-examples.mjs';
+
 const assetRoot = '/clinical-signs/urticaria/v08r3-r03-light01';
+const modelAsset = '/clinical-signs/urticaria/v08r3-r04/hives-comparison.glb';
 
 export const hivesCase = Object.freeze({
   id: 'urticaria',
@@ -14,26 +17,23 @@ export const hivesCase = Object.freeze({
   context: 'Medicines are one possible trigger. The appearance of a welt alone cannot tell you what caused it.',
   associatedConditions: [
     {name: 'Viral illness', detail: 'A viral infection can trigger an episode of acute hives.',
-      label: 'American Academy of Dermatology · Hives and infections', href: 'https://www.aad.org/public/diseases/a-z/hives-causes'},
+      source: {label: 'American Academy of Dermatology · Causes', href: 'https://www.aad.org/public/diseases/a-z/hives-causes'}},
     {name: 'Thyroid autoimmunity', detail: 'Chronic spontaneous hives can occur alongside thyroid autoimmunity. Hives alone do not establish thyroid disease.',
-      label: 'AAAAI · Chronic hives and autoimmunity', href: 'https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/hives-%28urticaria%29-and-angioedema-overview'},
+      source: {label: 'AAAAI · Chronic hives and autoimmunity', href: 'https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/hives-%28urticaria%29-and-angioedema-overview'}},
   ],
   medicationTriggers: {
     heading: 'Medications that can trigger hives',
-    note: 'These labels list hives as a possible reaction. The appearance of hives alone cannot identify a cause. Many cases have no clear trigger.',
-    items: [
-      {name: 'Amoxicillin', label: 'DailyMed · Amoxicillin label', href: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6a3f7e6c-fec2-41da-a070-00a02e64c920'},
-      {name: 'Ibuprofen', label: 'DailyMed · Ibuprofen label', href: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=790d2917-733b-4b59-933c-2701dbf0ee16'},
-    ],
+    note: 'Some labels report hives as a reaction. NSAIDs can also worsen hives in some people. Hives alone cannot identify the cause. These are examples from the Drug Library.',
+    items: hivesLabelExamples,
   },
   sources: [
+    {label: 'AAAAI · NSAIDs and chronic hives', href: 'https://www.aaaai.org/allergist-resources/ask-the-expert/answers/2021/nsaidinto'},
     {label: 'International urticaria guideline', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13466004/'},
     {label: 'American Academy of Dermatology · Signs and symptoms', href: 'https://www.aad.org/public/diseases/a-z/hives-symptoms'},
-    {label: 'American Academy of Dermatology · Causes', href: 'https://www.aad.org/public/diseases/a-z/hives-causes'},
   ],
   media: {
     type: 'comparison',
-    model: assetRoot + '/hives-comparison.glb',
+    model: modelAsset,
     views: [
       {id: 'typical', label: 'Typical skin', asset: assetRoot + '/typical.png',
         alt: 'Back of a wrist and forearm with natural skin creases and no raised welts.'},
