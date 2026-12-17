@@ -7,7 +7,7 @@ export function earthDirection(latitude,longitude){
 export const earthSunPosition=Object.freeze(earthDirection(19,-109).map(x=>x*6));
 
 // Scalar maps use the same UV orientation as the delivered GLB, not sRGB.
-export function loadEarthLayers(urls,onLoad){
+export function loadEarthLayers(urls,onLoad,{readBytes,onError}={}){
  const loader=new TextureLoader();
  const abort=new AbortController();
  let alive=true;
@@ -18,12 +18,15 @@ export function loadEarthLayers(urls,onLoad){
   if(asset) void (async()=>{
    const local=['127.0.0.1','localhost','[::1]'].includes(window.location.hostname);
    const fromCdn=!local||new URLSearchParams(window.location.search).get('assetDelivery')==='cdn-rollout';
-   const response=await fetch(fromCdn?asset.url:asset.local,{signal:abort.signal,credentials:'omit',redirect:'error'});
-   if(!response.ok) return;
-   const bytes=await response.arrayBuffer();
-   if(bytes.byteLength!==asset.bytes) return;
+   const bytes=readBytes ? await readBytes(asset.local,abort.signal) : await (async()=>{
+    const response=await fetch(fromCdn?asset.url:asset.local,{signal:abort.signal,credentials:'omit',redirect:'error'});
+    if(!response.ok) throw Error('An Earth map could not be loaded.');
+    return response.arrayBuffer();
+   })();
+   if(bytes.byteLength!==asset.bytes)throw Error('Earth map byte check failed.');
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-   if(digest!==asset.sha||!alive) return;
+   if(!alive)return;
+   if(digest!==asset.sha)throw Error('Earth map checksum failed.');
    const objectURL=URL.createObjectURL(new Blob([bytes],{type:asset.type}));
    try {
     const map=await loader.loadAsync(objectURL);
@@ -34,7 +37,7 @@ export function loadEarthLayers(urls,onLoad){
     available.value=true;
     onLoad();
    }finally{URL.revokeObjectURL(objectURL);}
-  })().catch(()=>{});
+  })().catch(error=>{if(alive)onError?.(error);});
   return [layer,{available,texture}];
  }));
  return {...layers,dispose(){alive=false;abort.abort();Object.values(layers).forEach(({texture})=>texture.value?.dispose());}};

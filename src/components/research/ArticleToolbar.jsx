@@ -12,11 +12,11 @@ export function ArticleByline({item}) {
   </div>;
 }
 
-export default function ArticleToolbar({item}) {
+export default function ArticleToolbar({item, reviewedPdfUrl}) {
   const hasAudio = Boolean(item.narrationSrc);
   const actions = <PublicationActions compact
     citation={getArticleCitation(item)}
-    pdfUrl={getResearchPdfUrl(item)}
+    pdfUrl={reviewedPdfUrl ?? getResearchPdfUrl(item)}
     dataUrl={item.reproducibilityUrl}
     dataLabel="Data & analysis"
     title={item.title}

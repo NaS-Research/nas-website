@@ -274,3 +274,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dock { animation: none; }
 }
+
+.dock .dockDismiss{position:absolute;right:.6rem;bottom:.45rem}
+.dock .dockDismiss svg{width:16px;height:16px}

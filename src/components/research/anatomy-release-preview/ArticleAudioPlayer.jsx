@@ -15,12 +15,13 @@ function Icon({name}) {
     pause: <path d="M9 5v14m6-14v14" strokeWidth="3"/>,
     back: <><path d="M4 10a8 8 0 1 1 2 9M4 4v6h6"/><text x="12.5" y="15" textAnchor="middle" fill="currentColor" stroke="none" fontSize="7.5">15</text></>,
     forward: <><path d="M20 10a8 8 0 1 0-2 9m2-15v6h-6"/><text x="11.5" y="15" textAnchor="middle" fill="currentColor" stroke="none" fontSize="7.5">15</text></>,
+    close: <path d="M6 6l12 12M18 6 6 18"/>,
     link: <path d="m10 13 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 2 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(1 1)"/>,
   };
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]}</svg>;
 }
 
-export default function ArticleAudioPlayer({src, title, cover, actions = null, contentType = 'article'}) {
+export default function ArticleAudioPlayer({src, title, cover, actions = null, contentType = 'article', hideInlineShare = false, allowDockClose = false}) {
   const contentLabel = contentType === 'lesson' ? 'Lesson' : 'Article';
   const listenLabel = 'Listen to ' + contentType;
   const media = useRef(null);
@@ -88,16 +89,17 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null, c
     const observer = new ResizeObserver(schedule);
     observer.observe(audioBar);
     if (audioBar.parentElement) observer.observe(audioBar.parentElement);
-    window.addEventListener('scroll', schedule, {passive: true});
+    const updateOnScroll = allowDockClose ? measure : schedule;
+    window.addEventListener('scroll', updateOnScroll, {passive: true});
     window.addEventListener('resize', schedule);
     measure();
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('scroll', updateOnScroll);
       window.removeEventListener('resize', schedule);
       window.cancelAnimationFrame(frame);
     };
-  }, [started, dockDismissed]);
+  }, [started, dockDismissed, allowDockClose]);
 
   function dismissDock() {
     media.current.pause();
@@ -272,14 +274,14 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null, c
             <span className={styles.time}>{started ? elapsed : total}</span>
             {started && <>{rewind}{forward}{speedControl}</>}
           </div>
-          {actions || <button type="button" className={styles.share} aria-label={copied ? 'Link copied' : 'Share'} onClick={share}>
+          {actions || (!hideInlineShare && <button type="button" className={styles.share} aria-label={copied ? 'Link copied' : 'Share'} onClick={share}>
             <Icon name="link" /><span>{copied ? 'Copied' : 'Share'}</span>
-          </button>}
+          </button>)}
         </div>
         {started && timeline}
       </div>
       {showDock && createPortal(
-        <section ref={dock} className={styles.dock} aria-label={contentLabel + ' mini player'}
+        <section ref={dock} className={styles.dock} data-dismissable-narration-dock={allowDockClose||undefined} aria-label={contentLabel + ' mini player'}
           onKeyDown={event => {
             if (event.key === 'Escape' && event.target.tagName !== 'SELECT') {
               event.preventDefault();
@@ -301,6 +303,7 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null, c
               <span>{playbackIcon}</span>
             </button>
             {forward}
+            {allowDockClose&&<button className={styles.dockDismiss} type="button" aria-label="Close narration player" onClick={dismissDock}><Icon name="close"/></button>}
           </div>
           {speedControl}
           {error && <p className={styles.dockError} role="status">{error}</p>}
