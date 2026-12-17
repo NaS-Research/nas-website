@@ -4,11 +4,6 @@
 }
 
 .saved-learning__intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: .5rem 1.5rem;
   margin: 0 0 1.3rem;
 }
 
@@ -31,22 +26,7 @@
 
 .saved-learning__intro p { margin-top: .65rem; }
 
-.saved-learning__actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 44px;
-  color: #e6cda6;
-  font-size: .9rem;
-  text-decoration: underline;
-  text-underline-offset: .3em;
-  text-decoration-color: #c9a77580;
-}
-
-.saved-learning__actions a:hover {
-  color: #fff2d8;
-  text-decoration-color: currentColor;
-}
+.saved-learning__library-link { margin-top: clamp(1.25rem, 3vw, 1.8rem); }
 
 .saved-learning__bookmarks { margin-top: clamp(1.8rem, 4vw, 3rem); }
 

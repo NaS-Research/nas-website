@@ -13,8 +13,7 @@ import WorkspaceAccount from './WorkspaceAccount';
 import InstituteAccessCard from './InstituteAccessCard';
 import {drugLibraryPath, guestDrugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
 import SavedLearning from './SavedLearning';
-import { LearningModuleCards } from '@/components/learn/LearningCatalog';
-import { instituteSignInHref } from '@/lib/auth/institute-access.mjs';
+import InstituteModulesPreview from './InstituteModulesPreview';
 import './workspace-home.css';
 import './workspace-editorial.css';
 
@@ -57,16 +56,7 @@ export function InstituteGuestHome({learningModules, reading, watchSection, anat
    {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
     browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-    <header className="saved-learning__intro">
-     <div>
-      <h2 id="workspace-modules-heading">Browse modules</h2>
-      <p>Preview available topics. Sign in to open a module.</p>
-     </div>
-     <div className="saved-learning__actions">
-      <Link href={instituteSignInHref('/learn/library')}>Browse the Learning Library</Link>
-     </div>
-    </header>
-    <LearningModuleCards modules={learningModules} guestPreview/>
+    <InstituteModulesPreview modules={learningModules} guestPreview/>
    </section>
    {anatomyPreview}
    <WorkspaceDrugLibrary guestPreview/>
