@@ -383,7 +383,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    loading={thumbnail&&warmLibraryThumbnails?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
  };
  const shelfModelButton=(item,detail)=><button type="button" className={styles.shelfModelButton}
-  aria-pressed={item.id===studioLibraryId(organId)&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+  aria-pressed={item.id===(handForearmView(item.id)?organId:studioLibraryId(organId))&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
   {shelfThumbnail(item.id)}
   {detail?<span className={styles.shelfModelTitle}>{studioLibraryLabel(item)}<small>{detail}</small></span>:studioLibraryLabel(item)}
   <span aria-hidden="true">›</span>
@@ -412,7 +412,11 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   </>;
  };
  const organismItems=(entries,taxon)=>{
-  const rows=studioOrganModelRows(entries);
+  const rows=studioOrganModelRows(entries).map(row=>{
+   if(!publicAccess||!row.models.some(model=>model.id===HAND_FOREARM_VIEWS[0].id))return row;
+   const models=HAND_FOREARM_VIEWS.map(view=>catalog.find(model=>model.id===view.id)).filter(Boolean);
+   return models.length===2?{...row,models}:row;
+  });
   const isExpandable=({label,models})=>models.length!==1||label!==studioLibraryLabel(models[0]);
   const firstExpandable=activeFilterCount>0?rows.findIndex(isExpandable):-1;
   return <ul className={styles.shelfModelRows}>
