@@ -4,6 +4,7 @@ import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
 import RespiratoryReturn from "../respiratory/RespiratoryReturn";
 import AlbuterolReturn from "../albuterol/AlbuterolReturn";
 import SalivaReturn from "../saliva/SalivaReturn";
+import SaturnReturn from "../saturn-rings/SaturnReturn";
 import "./library.css";
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default function LearningLibraryPage() {
       <RespiratoryReturn/>
       <AlbuterolReturn/>
       <SalivaReturn/>
+      <SaturnReturn/>
     </div>
     <Footer />
   </div>;

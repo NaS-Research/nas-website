@@ -36,12 +36,12 @@ function Overview({progress, go, module}) {
         <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
           {progress.last ? "Continue learning" : "Start learning"} <Icon/>
         </button>
-          <Away href={"https://www.youtube.com/watch?v=" + film.id}>Watch the companion video</Away>
+          {film && <Away href={"https://www.youtube.com/watch?v=" + film.id}>Watch the companion video</Away>}
         </div>
       </div>
       <figure className="rs-hero-figure">
-        <Image src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
-          alt={coverAlt} sizes="(max-width: 720px) 92vw, 560px" fetchPriority="high"/>
+        {module.Cover ? <module.Cover/> : <Image src={entry.cover.src} width={entry.cover.width} height={entry.cover.height}
+          alt={coverAlt} sizes="(max-width: 720px) 92vw, 560px" fetchPriority="high"/>}
       </figure>
     </section>
     <section className="rs-path" data-module-reading aria-labelledby="guided-module-lessons">
@@ -114,12 +114,12 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
     }
   }
   return <article className="rs-lesson" id={id} onPlayCapture={pauseOtherAudio}>
-    <nav className="rs-steps" aria-label="Lessons" style={{"--guided-lesson-count": sections.length}}>{lessons.map(({tab}, lessonIndex) => {
+    {sections.length > 1 && <nav className="rs-steps" aria-label="Lessons" style={{"--guided-lesson-count": sections.length}}>{lessons.map(({tab}, lessonIndex) => {
       const section = sections[lessonIndex];
       return <button type="button" key={section} aria-current={section === id ? "step" : undefined} onClick={() => go(section)}>
         <LessonNumber index={lessonIndex} total={sections.length}/>{tab}
       </button>;
-    })}</nav>
+    })}</nav>}
     <header className="rs-intro">
       <p className="rs-eyebrow">Lesson {index + 1} of {lessons.length} · {lesson.tab}</p>
       <h1 tabIndex={-1}>{lesson.title}</h1>
@@ -132,14 +132,14 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
     <TeachingSections blocks={teaching[id].before}/>
     {renderActivity(id)}
     <TeachingSections blocks={teaching[id].after}/>
-    <Practice questions={set} track={progress} answer={answer} isCase={isCase} debrief={course.debrief} allowRetry={false}
-      summary={<p className="rs-small">{set.length} questions · {masteryPercent}% across all {sections.length} quizzes to master the module</p>}/>
+    <Practice questions={set} track={progress} answer={answer} isCase={isCase && lesson.caseStudy !== false} debrief={course.debrief} allowRetry={false}
+      summary={<p className="rs-small">{set.length} questions · {masteryPercent}% {sections.length === 1 ? "on this quiz" : `across all ${sections.length} quizzes`} to master the module</p>}/>
     {finished && <div className="rs-inline guided-quiz-result">
       <p role="status">{correct} of {set.length} correct</p>
       <button type="button" className="rs-outline" onClick={() => retake(id)}>Retake quiz</button>
       <button type="button" className="rs-link" onClick={() => go("review")}>Module results <Icon size={16}/></button>
     </div>}
-    {index === 0 && <CompanionFilm film={film} cover={film.cover ?? entry.cover} id="guided-module-film"/>}
+    {index === 0 && film && <CompanionFilm film={film} cover={film.cover ?? entry.cover} id="guided-module-film"/>}
     <section aria-labelledby="guided-resources">
       <h2 id="guided-resources">Explore further</h2>
       <div className="guided-resources">
@@ -283,17 +283,17 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
           <h2>{progress.mastered ? "Module mastered" : "Module mastery"}</h2>
           <p>{results.completed ?
             `${results.correct} of ${results.total} correct. This set requires ${needed} correct answers for mastery.` :
-            `Complete all ${sections.length} quizzes and answer at least ${needed} of ${results.total} correctly to reach ${masteryPercent}%.`}</p>
+            `Complete ${sections.length === 1 ? "the quiz" : `all ${sections.length} quizzes`} and answer at least ${needed} of ${results.total} correctly to reach ${masteryPercent}%.`}</p>
           {results.completed && !progress.mastered && <p>Return to a lesson to retake its quiz and improve your score.</p>}
         </div>}
-        restartLabel="Retake all quizzes"
+        restartLabel={sections.length === 1 ? "Retake quiz" : "Retake all quizzes"}
         restartDescription="Draw new questions for each lesson. Your bookmark, visited lessons, and earned mastery are kept."
-        restartButton="Start new quizzes" repeat={() => retake()}/>}
+        restartButton={sections.length === 1 ? "Start new quiz" : "Start new quizzes"} repeat={() => retake()}/>}
       {sections.includes(section) && <Lesson key={section} id={section} module={module} renderActivity={renderActivity} progress={progress} go={open} answer={answer}
         set={sets[section]} retake={retake}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · {footer}</span>
-        <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} lessons visited</span>
+        <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} visited</span>
       </aside>
     </div>
   </div>;

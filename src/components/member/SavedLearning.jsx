@@ -5,8 +5,11 @@ import {entry as albuterolEntry} from '@/app/learn/albuterol/catalog.mjs';
 import {resumeHref as albuterolResumeHref} from '@/app/learn/albuterol/progress.mjs';
 import useAlbuterolProgress from '@/app/learn/albuterol/useAlbuterolProgress';
 import {entry as salivaEntry} from '@/app/learn/saliva/catalog.mjs';
+import {entry as saturnEntry} from '@/app/learn/saturn-rings/catalog.mjs';
 import {resumeHref as salivaResumeHref} from '@/app/learn/saliva/progress.mjs';
+import {resumeHref as saturnResumeHref} from '@/app/learn/saturn-rings/progress.mjs';
 import useSalivaProgress from '@/app/learn/saliva/useSalivaProgress';
+import useSaturnProgress from '@/app/learn/saturn-rings/useSaturnProgress';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
 import InstituteModulesPreview from './InstituteModulesPreview';
@@ -24,6 +27,7 @@ function Chevron({direction}) {
 export default function SavedLearning({rows, learningModules}) {
   const respiratory = useRespiratoryProgress();
   const albuterol = useAlbuterolProgress();
+  const saturn = useSaturnProgress();
   const saliva = useSalivaProgress();
   const accountCards = savedLearningCards(rows);
   const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
@@ -35,7 +39,10 @@ export default function SavedLearning({rows, learningModules}) {
   const salivaCard = saliva?.saved && !accountCards.some(card => card.href.split('#')[0] === salivaEntry.href)
     ? {...salivaEntry, href: salivaResumeHref(saliva), local:true}
     : null;
-  const saved = [localCard, albuterolCard, salivaCard, ...accountCards].filter(Boolean);
+  const saturnCard = saturn?.saved && !accountCards.some(card => card.href.split('#')[0] === saturnEntry.href)
+    ? {...saturnEntry, href: saturnResumeHref(saturn), local:true}
+    : null;
+  const saved = [localCard, albuterolCard, salivaCard, saturnCard, ...accountCards].filter(Boolean);
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 

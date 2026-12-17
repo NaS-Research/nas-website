@@ -1,10 +1,9 @@
 import {practiceVersion} from "../member/practice.mjs";
 
 const minQuestions = 6;
-const maxQuestions = 20;
 export const masteryPercent = 90;
 
-export function createModuleProgress({PATH, sections, questions}) {
+export function createModuleProgress({PATH, sections, questions, maxQuestions = 20}) {
   const questionsById = Object.fromEntries(Object.values(questions).flat().map(question => [question.id, question]));
   const idsBySection = Object.fromEntries(sections.map(section => [section, new Set(questions[section].map(q => q.id))]));
   const emptyProgress = () => ({version: 1, saved: false, visited: [], last: null, practices: {}, sets: {}, mastered: false});
