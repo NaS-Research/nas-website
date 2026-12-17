@@ -130,6 +130,38 @@ export default [
   }
  ],
  [
+  "atorvastatin-tablet",
+  {
+   "subtitle": "Generic 10 mg shown",
+   "watchFor": "Turn the same tablet over to compare the recessed A 53 and 10 marks. The rounded edge is easier to see in profile.",
+   "facts": [
+    {
+     "label": "Appearance in this label",
+     "value": "White to off-white, oval, film-coated and unscored.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f15094eb-3161-441e-b8ea-c33db2af6b50"
+    },
+    {
+     "label": "Opposite imprints",
+     "value": "A 53 on one face; 10 on the other.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f15094eb-3161-441e-b8ea-c33db2af6b50"
+    },
+    {
+     "label": "Listed length",
+     "value": "10 millimeters for this specific labeled generic tablet.",
+     "sourceHref": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f15094eb-3161-441e-b8ea-c33db2af6b50"
+    }
+   ],
+   "observed": "The exact DailyMed label lists the tablet’s color, oval shape, 10 mm length and the two imprints for one generic atorvastatin calcium 10 mg product.",
+   "illustrated": "Width and thickness are estimates; color and lighting are illustrative. This is not branded Lipitor or a pill identification tool. Other generic tablets and strengths may look different.",
+   "sources": [
+    {
+     "label": "DailyMed · Exact generic atorvastatin 10 mg label",
+     "href": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f15094eb-3161-441e-b8ea-c33db2af6b50"
+    }
+   ]
+  }
+ ],
+ [
   "bennu",
   {
    "subtitle": "A boulder-covered near-Earth asteroid",

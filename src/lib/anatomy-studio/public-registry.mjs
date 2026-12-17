@@ -1,4 +1,5 @@
 import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_POSTER,ACTIVE_COMET_MODEL_PATH} from './active-comet-delivery.mjs';
+import {ATORVASTATIN_TABLET_SHA,ATORVASTATIN_TABLET_BYTES,ATORVASTATIN_TABLET_PATH,ATORVASTATIN_COVER,ATORVASTATIN_LABEL} from './atorvastatin-tablet-delivery.mjs';
 import {ASTRONOMY_SPIN,withAstronomySpin} from './astronomy-spin.mjs';
 import {ALBUTEROL_MODELS} from '../albuterol-models.mjs';
 import {ATELIER_ORGANS} from './registry.mjs';
@@ -159,6 +160,27 @@ const metforminTablet = Object.freeze({
  }),
 });
 
+const atorvastatinTablet=Object.freeze({
+ id:'atorvastatin-tablet',label:'Atorvastatin 10 mg — Tablet',
+ deliveryURL:ATORVASTATIN_TABLET_PATH,thumbnailURL:ATORVASTATIN_COVER,
+ sourceSHA256:ATORVASTATIN_TABLET_SHA,bytes:ATORVASTATIN_TABLET_BYTES,byteBudget:ATORVASTATIN_TABLET_BYTES,
+ structures:Object.freeze([{id:'atorvastatin-tablet',label:'Atorvastatin tablet'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'tablet-deboss',
+ viewProfile:Object.freeze({
+  stillFallback:true,
+  openingDirection:Object.freeze([0,.031,.006]),minDistance:6.85,maxDistance:42,
+  openingFrame:Object.freeze({width:5.586,height:2.65,fov:16,up:Object.freeze([0,.1900217831,-.9817798138])}),
+ }),
+ taxonomy:Object.freeze({collection:'medications',biologicalGroups:Object.freeze(['human']),scale:'macroscopic',systems:Object.freeze(['Cardiovascular']),subcollection:'Oral tablet'}),
+ studioInfo:Object.freeze({
+  system:'Cardiovascular system',subtitle:'Generic 10 mg shown',
+  description:'Turn the same unscored tablet over to see A 53 on one face and 10 on the other. This example follows one generic atorvastatin calcium label, not branded Lipitor.',
+  view:'The label lists a 10 mm length. Rounded width and thickness are estimated. Other generic tablets and strengths may look different. For learning, not medication identification.',
+  href:'/learn/pharmacy/drugs/atorvastatin',
+  source:Object.freeze({label:'DailyMed · Exact generic atorvastatin 10 mg label',href:ATORVASTATIN_LABEL}),
+ }),
+});
 const lipidBilayer = Object.freeze({
  id:'lipid-bilayer', label:'Lipid bilayer',
  sourceSHA256:'960f15c097f4e49ae87eeb3cccf100c2896aa766d2a2aef2550df33bb16622f6',
@@ -786,7 +808,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

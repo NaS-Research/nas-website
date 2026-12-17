@@ -1,9 +1,12 @@
 import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 
 // Still images of the published models, cropped for the Studio library.
+import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
+
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'hand-and-forearm': '/studio/anatomy/library-thumbnails/hand-and-forearm-9d968a772d93cf80.webp',
   'active-comet': ACTIVE_COMET_POSTER.url,
+ 'atorvastatin-tablet': ATORVASTATIN_COVER,
   'sagittarius-a': 'https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/800d1ba15a8e9aecc575909e3212809d40e8d9a017baa895e8d04c513cfd81ff/poster.jpg',
   'milky-way': '/studio/anatomy/library-thumbnails/milky-way-v07d.webp',
   pluto: 'https://d2jscton1nmbq9.cloudfront.net/models/pluto/5949ac600374365b947e8a1e7fe816a0a788df827685a7de273458139ebfa366/poster.jpg',

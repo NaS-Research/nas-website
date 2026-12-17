@@ -35,7 +35,7 @@ test("all guest catalogue share images represent their model, with valid bundled
   const metadata=publicStudioMetadata(id);
   const {url,alt}=metadata.openGraph.images[0];
   assert.equal(metadata.title,title+" | NaS 3D Studio");
-  assert.equal(alt,title+" in NaS 3D Studio",id);
+  assert.equal(alt,id==="atorvastatin-tablet"?"Opposite faces of one generic atorvastatin 10 mg tablet, marked A 53 and 10":title+" in NaS 3D Studio",id);
   if(url.startsWith("/")) assert.ok(fs.existsSync(new URL("../../public"+url,import.meta.url)),id);
  }
 });

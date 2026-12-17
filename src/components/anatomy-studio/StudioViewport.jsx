@@ -81,7 +81,8 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
  const earth=lighting==='earth-sunlight';
  const planet=jupiter||earth||lighting==='saturn-sunlight'||lighting==='planet-sunlight';
  const balanced=planet||lighting==='balanced', insect=lighting==='neutral-insect';
- const studioPower=insect?[mix(.22,2.7),mix(2.25,3.3),mix(.12,1.45),mix(.12,.72)]
+ const deboss=lighting==='tablet-deboss';
+ const studioPower=deboss?[mix(.23,1.15),mix(1.8,2.4),mix(1.8,2.4),mix(.3,1.2)]:insect?[mix(.22,2.7),mix(2.25,3.3),mix(.12,1.45),mix(.12,.72)]
   :balanced?[mix(.2,2.8),mix(2.25,3.6),mix(.12,3.3)]
   :[mix(.22,.65),mix(2.25,1.6),mix(.12,.5)];
  const sunPower=[(earth?.012:jupiter?.008:planet?.022:.065)*brightness,((planet?2.75:2.25)+fill*.55)*brightness];
@@ -105,7 +106,12 @@ function ModelLights({lighting, fillLevel=60, lightingMode, sunlightBlend, reduc
   sunlight.current?.children.forEach((light,i)=>{light.intensity=sunPower[i]*p;});
  },-1);
  return <>
-  <group ref={studio}>{insect?<>
+  <group ref={studio}>{deboss?<>
+   <hemisphereLight color="#cddcf8" groundColor="#69625c" intensity={0}/>
+   <directionalLight color="#fff8ea" position={[-1,1.2,.8]} intensity={0}/>
+   <directionalLight color="#fff8ea" position={[1,-1.2,.8]} intensity={0}/>
+   <directionalLight color="#e0ecf8" position={[.4,.2,-1]} intensity={0}/>
+  </>:insect?<>
    <hemisphereLight color="#ffffff" groundColor="#e0dcd7" intensity={0}/>
    <directionalLight position={[2,3,4]} intensity={0}/>
    <directionalLight position={[-3,1,2]} intensity={0}/>

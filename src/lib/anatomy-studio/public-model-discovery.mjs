@@ -1,4 +1,5 @@
 import {HAND_FOREARM_ID,HAND_FOREARM_SEARCH,WRIST_CUTAWAY_ID,studioLibraryId,studioPublicLibraryModels} from './hand-forearm-views.mjs';
+import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 import {PUBLIC_STUDIO_MODELS} from "./public-registry.mjs";
 import {STUDIO_LIBRARY_THUMBNAILS,STUDIO_DISCOVERY_PREVIEWS} from "./studio-library-thumbnails.mjs";
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,studioModelTaxonomy} from "./library-taxonomy.mjs";
@@ -35,6 +36,8 @@ function approvedImage(model) {
  const discovery=STUDIO_DISCOVERY_PREVIEWS[model.id];
  const image=(discovery ? discovery+"-640.webp" : "") ||
   STUDIO_LIBRARY_THUMBNAILS[model.id] || model.thumbnailURL || "";
+ if(model.id==='atorvastatin-tablet'&&image===ATORVASTATIN_COVER)
+  return {url:image,alt:'Opposite faces of one generic atorvastatin 10 mg tablet, marked A 53 and 10'};
  // Only accept actual release assets: no untrusted requests or private image URLs.
  return /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
   ? {url:image,alt:model.label+" in NaS 3D Studio"}
