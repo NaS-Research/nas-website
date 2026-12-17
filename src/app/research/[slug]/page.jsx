@@ -289,16 +289,19 @@ export default async function ResearchPublicationPage({ params }) {
 
           {item.releaseCta && (
             <div className="studio-announcement-cta">
-              <Link href={item.releaseCta.href} className="studio-announcement-cta__link" aria-describedby="release-access-note">
-                {item.releaseCta.label} <span aria-hidden="true">→</span>
+              <Link href={item.releaseCta.href} className="studio-announcement-cta__link" aria-describedby={item.releaseCta.note ? "release-access-note" : undefined}>
+                {item.releaseCta.label}
               </Link>
-              <p id="release-access-note" className="studio-announcement-cta__note">{item.releaseCta.note}</p>
+              {item.releaseCta.note && <p id="release-access-note" className="studio-announcement-cta__note">{item.releaseCta.note}</p>}
             </div>
           )}
 
           {item.sources?.length > 0 && (
             <section id="sources" className="publication-section publication-sources">
-              <h2>Sources and further reading</h2>
+              <h2>{item.sourcesHeading ?? "Sources and further reading"}</h2>
+              {item.sourcesPresentation === "note" && item.sources.length === 1 ? (
+                <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
+              ) : <>
               <p>
                 {item.sourcesIntro ?? "This publication draws on the institutional and government sources listed below. Links open in a new tab."}
               </p>
@@ -317,6 +320,7 @@ export default async function ResearchPublicationPage({ params }) {
                 ))}
               </ol>
               )}
+              </>}
             </section>
           )}
 

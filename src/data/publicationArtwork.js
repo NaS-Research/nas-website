@@ -2,6 +2,7 @@
 export const publicationArtwork = {
   "introducing-medical-terminology": {
     src: "/research/introducing-medical-terminology/cholestasis-cover-v4.webp",
+    heroSrc: "/research/introducing-medical-terminology/cholestasis-hero-v5.svg",
     width: 1600,
     height: 900,
     alt: "Cholestasis, pronounced koh-leh-STAY-sis. Chole means bile; stasis means stoppage. Bile flow slows or stops.",

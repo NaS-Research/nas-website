@@ -79,3 +79,9 @@ html:has(.publication-page), body:has(.publication-page) { overflow-x: clip; }
 .publication-page[data-article-slug="introducing-nas-workspace"] .publication-hero{border-bottom:0}
 
 .publication-page[data-article-slug="clinvar-conflict-atlas"] .publication-hero{border-bottom:0}
+
+/* Space, not a rule, separates the final paragraph from this article’s Institute link. */
+.publication-page[data-article-slug="introducing-medical-terminology"] #next-word {
+  border-bottom: 0;
+  padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}

@@ -38,17 +38,18 @@ export const medicalTerminologyRelease = {
       ]
     }
   ],
-  "sourcesIntro": "The National Cancer Institute provides a definition and pronunciation for the example term.",
+  "sourcesHeading": "Sources and pronunciation",
+  "sourcesPresentation": "note",
+  "sourcesIntro": "offers plain-language definitions and pronunciation audio for many terms. NaS consults references like this when preparing our spoken clips and adds word breakdowns and practice questions.",
   "sources": [
     {
-      "title": "Cholestasis | National Cancer Institute Dictionary of Cancer Terms",
-      "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/cholestasis"
+      "title": "The NCI Dictionary of Cancer Terms",
+      "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms"
     }
   ],
   "releaseCta": {
-    "href": "/institute/medical-terminology",
-    "label": "Medical Terminology preview",
-    "note": "Currently available to the NaS owner account."
+    "href": "/institute",
+    "label": "Explore the Institute"
   },
   "publicationStatus": "published",
   "visibility": "unlisted",
