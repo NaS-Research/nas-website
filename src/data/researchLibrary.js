@@ -12,7 +12,7 @@ import { brcaRepeatabilityRelease } from "@/data/brcaRepeatabilityRelease";
 import { bbbRelease } from "@/data/bbbRelease";
 import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 
-export const researchItems = [
+const researchCatalog = [
   medicalTerminologyRelease,
   studioAnnouncement,
   computingMilestoneRelease,
@@ -539,8 +539,11 @@ export const researchItems = [
   },
 ];
 
-// Editorial previews can be read directly without entering public directories.
-export const researchDrafts = [];
+// Discovery uses only listed publications. Exact direct URLs also resolve unlisted entries.
+export const researchItems = researchCatalog.filter(item => item.visibility !== "unlisted");
+export const researchDrafts = researchCatalog
+  .filter(item => item.visibility === "unlisted")
+  .map(item => ({ ...item, noindex: true }));
 
 validateResearchTaxonomy(researchItems);
 

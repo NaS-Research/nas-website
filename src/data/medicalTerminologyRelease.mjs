@@ -51,6 +51,7 @@ export const medicalTerminologyRelease = {
     "note": "Currently available to the NaS owner account."
   },
   "publicationStatus": "published",
+  "visibility": "unlisted",
   "theme": "dark",
   "pdfStatus": "none"
 };
