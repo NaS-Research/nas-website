@@ -48,8 +48,8 @@ export const medicalTerminologyRelease = {
     }
   ],
   "releaseCta": {
-    "href": "/institute",
-    "label": "Explore the Institute"
+    "href": "/institute/medical-terminology",
+    "label": "Explore the tool"
   },
   "publicationStatus": "published",
   "visibility": "unlisted",
