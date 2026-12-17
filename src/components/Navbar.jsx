@@ -9,50 +9,19 @@ import SiteSearch from "./search/SiteSearch";
 import { AccountDisclosure, WorkspaceAccountSlot } from "./member/WorkspaceAccount";
 import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
-import { researchTypeGroups } from "@/data/researchTaxonomy.mjs";
 
 const primaryLinks = [
   { label: "Research", href: "/research" },
   { label: "Products", href: "/products" },
 ];
-const researchDestinations = [
-  { label: "Research areas", href: "/research/areas" },
-  { label: "Research library", href: "/research" },
-  ...Object.keys(researchTypeGroups).map(label => ({
-    label,
-    href: `/research?type=${encodeURIComponent(label)}`,
-  })),
-];
-
-const instituteDestinations = [
+const quickLinks = [
   { label: "3D Studio", href: "/learn/anatomy" },
-  { label: "Cumulative Review", href: "/learn/pharmacy/review", memberOnly: true },
+  { label: "Learning Library", href: "/learn/library" },
   { label: "Drug Library", href: "/learn/pharmacy/drugs" },
-  { label: "Learning Library", href: "/learn/library", memberOnly: true },
-  { label: "Video Lessons", href: "/learn/watch" },
-];
-
-const aboutDestinations = [
-  { label: "Our purpose", href: "/about" },
+  { label: "Publications", href: "/research?type=Publications" },
   { label: "Work with NaS", href: "/support" },
-  { label: "Page directory", href: "/sitemap" },
+  { label: "Page directory", href: "/sitemap", secondary: true },
 ];
-
-function menuDestinations({ signedIn, instituteHref, previewLinks }) {
-  const tools = instituteDestinations
-    .filter(item => !item.memberOnly || signedIn)
-    .concat(previewLinks)
-    .sort((a, b) => a.label.localeCompare(b.label, "en"));
-
-  return [
-    { title: "Research", links: researchDestinations },
-    {
-      title: "Institute",
-      links: [{ label: signedIn ? "Institute workspace" : "Institute home", href: instituteHref }, ...tools],
-    },
-    { title: "About NaS", links: aboutDestinations },
-  ];
-}
 
 function isActivePath(pathname, href) {
   if (href === "/products") {
@@ -78,8 +47,6 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const showLogin = !authEnabled || member?.status === "guest";
   const instituteHref = signedIn ? "/account" : "/institute";
   const navigation = [...primaryLinks, { label: "Institute", href: instituteHref, institute: true }];
-  const previewLinks = signedIn && member.footerPath === pathname ? member.footerPreviewLinks ?? [] : [];
-  const menuSections = menuDestinations({ signedIn, instituteHref, previewLinks });
   const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
     root => pathname === root || pathname.startsWith(root + "/")
   );
@@ -252,23 +219,15 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
         <div className="nas-nav-backdrop" onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }} />
         <div id="nas-navigation-panel" className="nas-nav-panel">
           <nav aria-label="Explore NaS" onClick={event => { if(event.target.closest('a')) setMenuOpen(false); }}>
-            <p className="nas-nav-eyebrow">Explore NaS</p>
-            <div className="nas-nav-grid">
-              {menuSections.map(({ title, links }) => (
-                <section className="nas-nav-group" key={title}>
-                  <h2>{title}</h2>
-                  <ul>
-                    {links.map(({ label, href }) => (
-                      <li key={href}>
-                        <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+            <ul className="nas-menu-links">
+              {quickLinks.map(({ label, href, secondary }) => (
+                <li key={href} className={secondary ? "nas-menu-links__secondary" : undefined}>
+                  <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
+                    {label}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </nav>
         </div>
       </>}
