@@ -9,9 +9,8 @@ import {resumeHref as salivaResumeHref} from '@/app/learn/saliva/progress.mjs';
 import useSalivaProgress from '@/app/learn/saliva/useSalivaProgress';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
-import LearningCatalog from '@/components/learn/LearningCatalog';
+import InstituteModulesPreview from './InstituteModulesPreview';
 import useWorkspaceRail from './useWorkspaceRail';
-import './workspace-saved-learning.css';
 
 const trackId = 'workspace-saved-learning-cards';
 const cardsHeadingId = 'workspace-lesson-cards-heading';
@@ -42,18 +41,7 @@ export default function SavedLearning({rows, status, learningModules}) {
 
   return (
     <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-      <header className="saved-learning__intro">
-        <div>
-          <h2 id="workspace-modules-heading">Browse modules</h2>
-          <p>Explore available modules by topic, or pick up a module you’ve bookmarked.</p>
-        </div>
-        <div className="saved-learning__actions">
-          <Link href="/learn/library">
-            Browse the Learning Library <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </header>
-      <LearningCatalog entries={learningModules} />
+      <InstituteModulesPreview modules={learningModules}/>
       <div className="saved-learning__bookmarks">
         <h3 id={cardsHeadingId} className="saved-learning__cards-heading">Bookmarked modules</h3>
         {saved.length > 0 ? (

@@ -2,6 +2,7 @@ import {cardDescription, entry as respiratoryEntry} from '../app/learn/respirato
 import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
 import {entry as salivaEntry} from '../app/learn/saliva/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
+import {shuffleResearch} from '../components/sections/shuffle-research.mjs';
 
 const isPublicModule = entry => entry.type === 'Module' && publicRecord(entry) && safeSearchHref(entry.href);
 
@@ -11,6 +12,10 @@ export const publicLearningModules = [
   albuterolEntry,
   salivaEntry,
 ].filter(isPublicModule);
+
+export function featuredLearningModules() {
+  return shuffleResearch(publicLearningModules.map(module => ({...module, slug: module.href}))).slice(0, 2);
+}
 
 export function relatedLearningModules(current, entries = publicLearningModules) {
   const tags = new Set(current.recommendationTags ?? []);
