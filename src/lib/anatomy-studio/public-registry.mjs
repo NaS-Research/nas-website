@@ -584,6 +584,33 @@ const callisto = Object.freeze({
  }),
 });
 
+const charon = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/charon/951dfd992052de3bd408dea4488e4fbbb7684b51f1e711cd9879eba90d422e49/poster.jpg',
+ id:'charon', label:'Charon', sourceSHA256:'b6e0c47fd8149eaf5a4edb27250ec7080190e2336062d2c97cd35ccc87337f67', bytes:23682564, byteBudget:23682564,
+ deliveryURL:'/studio/anatomy/nas/charon-b6e0c47fd8149eaf.glb', structures:Object.freeze([{id:'charon',label:'Charon'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([-0.794819712638855,0.5735764503479004,-0.19817082583904266]),
+  naturalSunPosition:Object.freeze([-0.5435018539428711,0.6691305637359619,-0.5068235993385315]),
+  openingFrame:Object.freeze({width:7.790000,height:4.381875,fov:16,up:Object.freeze([0.5495669841766357,0.8188326358795166,0.16579872369766235])}),
+  minDistance:4.850000, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Pluto'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Pluto’s moon, mapped by New Horizons',
+  description:'New Horizons photographed Charon’s cratered ice, its dark reddish northern region and the canyon system that includes Serenity Chasma. Charon and Pluto always present the same faces to each other, rotating once every 6.387 Earth days.',
+  view:'About 74% of Charon’s surface area has imagery in this mosaic and about 44% has measured elevation. Elevations are shown at actual scale relative to a 606 km radius; unmeasured regions use that smooth sphere as a placeholder, not a claim that the terrain is flat. Heights taper into the datum at the data boundary. Color is approximate.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS · New Horizons LORRI/MVIC elevation map',href:'https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m'}),
+   Object.freeze({label:'USGS · New Horizons LORRI/MVIC imagery',href:'https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m'}),
+   Object.freeze({label:'NASA · Charon and mutual tidal locking',href:'https://science.nasa.gov/dwarf-planets/pluto/moons/charon/'}),
+  ]),
+
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -663,7 +690,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

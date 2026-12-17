@@ -1,4 +1,5 @@
 const entries = [
+  {"id": "charon", "path": "/studio/anatomy/nas/charon-b6e0c47fd8149eaf.glb", "sha": "b6e0c47fd8149eaf5a4edb27250ec7080190e2336062d2c97cd35ccc87337f67", "bytes": 23682564, "key": "models/charon/b6e0c47fd8149eaf5a4edb27250ec7080190e2336062d2c97cd35ccc87337f67/web.glb"},
   {"id": "callisto", "path": "/studio/anatomy/nas/callisto-09c980be3a6ece03.glb", "sha": "09c980be3a6ece036964decd37127023ffced04daa208894cdf003cdac608442", "bytes": 12678316, "key": "models/callisto/09c980be3a6ece036964decd37127023ffced04daa208894cdf003cdac608442/web.glb"},
   {"id": "titan", "path": "/studio/anatomy/nas/titan-2ac01d9c688bfc46.glb", "sha": "2ac01d9c688bfc462c15ba3c372f4a1153751c99b46fe414f6df8ffe4e15fa49", "bytes": 4132592, "key": "models/titan/2ac01d9c688bfc462c15ba3c372f4a1153751c99b46fe414f6df8ffe4e15fa49/web.glb"},
   {"id": "ganymede", "path": "/studio/anatomy/nas/ganymede-a4b0496fa5785a16.glb", "sha": "a4b0496fa5785a16b0bf0c80f904f1a3e43713562c1f9c055889848a34ca359b", "bytes": 13285672, "key": "models/ganymede/a4b0496fa5785a16b0bf0c80f904f1a3e43713562c1f9c055889848a34ca359b/web.glb"},

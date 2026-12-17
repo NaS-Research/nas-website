@@ -35,6 +35,9 @@ export const ASTRONOMY_SPIN=Object.freeze({
  // A nominal predicted offset from Callisto's own orbit normal, not its
  // inclination to Jupiter's equator or an epoch-specific measurement.
  callisto:tilt(.13,localOrbit('Jupiter'),'https://pmc.ncbi.nlm.nih.gov/articles/PMC11797539/',{approximate:true}),
+ // Show the synchronized spin axis in the local Pluto–Charon frame;
+ // nominally aligned, not the binary's retrograde Solar System pole.
+ charon:tilt(0,localOrbit('Pluto'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html',{approximate:true}),
  ceres:tilt(4.02,orbit,'https://doi.org/10.1002/2016GL072250',{approximate:true}),
  // Pluto and Bennu's body-fixed +Y is the positive/right-hand rotation pole,
  // which points down in these scenes. Do not reverse the spin a second time.
