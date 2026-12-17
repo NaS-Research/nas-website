@@ -60,8 +60,8 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
   assert.match(html,/Open dictionary/);
-  assert.match(html,/A word, decoded/);
-  assert.doesNotMatch(html,/cholestasis/);
+  assert.match(html,/<figure class="workspace-terminology__sample" aria-hidden="true">/);
+  assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
 });
 test('guests and ordinary members get no new card or private link',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:false})]) {
@@ -109,7 +109,7 @@ test('rotation uses every selected term once and avoids a repeat at cycle bounda
  }
  assert.equal(preview.startFeaturedRotation([{title:'another'}]).current,0);
  assert.deepEqual(preview.advanceFeaturedRotation({current:null,remaining:[]},0),{current:null,remaining:[]});
- assert.equal(preview.FEATURED_TERM_INTERVAL,5000);
+ assert.equal(preview.FEATURED_TERM_INTERVAL,7000);
 });
 test('the private API uses the existing owner reader, fails closed, and sends no-store even for denials',async()=>{
  let available=true, calls=0, payload=null;
