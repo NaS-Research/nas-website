@@ -261,7 +261,7 @@
   align-items: start;
   column-gap: clamp(1.5rem, 5.25vw, 5rem);
   row-gap: 1.25rem;
-  margin-top: clamp(2.6rem, 5.5vw, 4.75rem);
+  margin-top: clamp(3.1rem, 6.3vw, 5.5rem);
   padding: clamp(1.15rem, 4vw, 3.6rem);
   border-radius: clamp(1.25rem, 2.2vw, 2rem);
   background: #f7f7f5;
@@ -299,8 +299,17 @@
   background: #e9eae7;
 }
 
+.workspace-terminology__sample-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  margin-bottom: .3rem;
+}
+
 .workspace-terminology__kicker {
-  margin: 0 0 .48rem;
+  margin: 0;
   color: var(--term-muted);
   font-size: .81rem;
   font-weight: 600;
@@ -308,36 +317,57 @@
   line-height: 1.4;
 }
 
+.workspace-terminology__rotation {
+  min-width: 68px;
+  min-height: 44px;
+  padding-inline: .6rem;
+  border: 1px solid #aeb0ab;
+  border-radius: .65rem;
+  color: var(--term-ink);
+  font-size: .81rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-terminology__rotation:hover { background: #dfe0dc; }
+.workspace-terminology__rotation:focus-visible { outline: 2px solid #20211f; outline-offset: 3px; }
+
+.workspace-terminology__sample-body {
+  display: grid;
+  grid-template-rows: clamp(3.8rem, 6.4vw, 5rem) 2.35rem 4rem;
+  gap: .35rem;
+}
+
 .workspace-terminology__word {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.95rem, 4.4vw, 4rem);
+  font-size: clamp(1.85rem, 4.1vw, 3.45rem);
   font-weight: 400;
   letter-spacing: -.05em;
-  line-height: 1.05;
+  line-height: 1.04;
 }
 
-.workspace-terminology__roots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .38rem .75rem;
-  margin: .75rem 0 0;
-}
+.workspace-terminology__word--medium { font-size: clamp(1.5rem, 3.15vw, 2.65rem); }
+.workspace-terminology__word--long { font-size: clamp(1.2rem, 2.4vw, 2.1rem); }
 
-.workspace-terminology__roots > div {
-  display: flex;
-  align-items: baseline;
-  gap: .38rem;
+.workspace-terminology__word span, .workspace-terminology__definition span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
+.workspace-terminology__word span { -webkit-line-clamp: 2; }
+.workspace-terminology__definition span { -webkit-line-clamp: 3; }
 
-.workspace-terminology__roots > div + div {
-  border-inline-start: 1px solid #a5a7a0;
-  padding-inline-start: .75rem;
-}
-
+.workspace-terminology__roots { display: flex; gap: .68rem; margin: 0; }
+.workspace-terminology__roots > div { min-width: 0; flex: 0 1 auto; }
+.workspace-terminology__roots > div + div { border-inline-start: 1px solid #a5a7a0; padding-inline-start: .68rem; }
 .workspace-terminology__roots dt { font-weight: 650; }
 .workspace-terminology__roots dd { margin: 0; color: var(--term-muted); }
-.workspace-terminology__roots :is(dt, dd) { font-size: .875rem; line-height: 1.35; }
-.workspace-terminology__sample figcaption { margin-top: .58rem; color: var(--term-muted); font-size: .9rem; line-height: 1.45; }
+.workspace-terminology__roots :is(dt, dd) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; line-height: 1.4; }
+.workspace-terminology__definition { margin: 0; color: var(--term-muted); font-size: .9rem; line-height: 1.42; }
 
 .workspace-terminology__action {
   grid-area: action;
@@ -357,7 +387,7 @@
 
 .workspace-terminology__action:hover { background: #414340; }
 .workspace-terminology__action:focus-visible { outline: 2px solid #20211f; outline-offset: 4px; }
-.workspace-terminology + .institute-watch { margin-block-start: clamp(.5rem, 2vw, 1.9rem); }
+.workspace-terminology + .institute-watch { margin-block-start: clamp(1.1rem, 3vw, 2.75rem); }
 
 @media (max-width: 690px) {
   .workspace-terminology { grid-template-columns: 1fr; grid-template-areas: "intro" "sample" "action"; row-gap: .95rem; }

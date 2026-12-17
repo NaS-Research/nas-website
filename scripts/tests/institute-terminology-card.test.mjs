@@ -7,6 +7,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from 'next/dist/build/swc/index.js';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
+import * as preview from '../../src/lib/featured-terminology.mjs';
 
 const nativeRequire=createRequire(import.meta.url);
 const workspaceFile=new URL('../../src/components/member/MemberHome.jsx',import.meta.url);
@@ -20,7 +21,7 @@ const compile=source=>transformSync(source,{
 
 function fixture(source,mocks) {
   const exports={};
-  vm.runInNewContext(compile(source),{exports,require(name) {
+  vm.runInNewContext(compile(source),{exports,Response,require(name) {
     if(Object.hasOwn(mocks,name))return mocks[name];
     if(name.endsWith('.css'))return {};
     return nativeRequire(name);
@@ -29,9 +30,14 @@ function fixture(source,mocks) {
 }
 const link=({children,href,className})=>React.createElement('a',{href,className},children);
 const empty=()=>null;
+const featureFile = new URL('../../src/components/member/WorkspaceMedicalTerminology.jsx',import.meta.url);
+const {default:featuredComponent}=fixture(readFileSync(featureFile,'utf8'),{
+  'next/link':link,'@/lib/featured-terminology.mjs':preview,
+});
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
-  './MemberProvider':{useMember:()=>({status:'ready',items:[]})},
+  './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/account',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
+  './WorkspaceMedicalTerminology':featuredComponent,
   '@/components/nicole/NicoleProvider':{NicoleEntry:empty},
   '@/components/research/ArtworkFilm':empty,
   '@/data/publicationArtwork':{publicationArtwork:{}},
@@ -54,9 +60,8 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
   assert.match(html,/Open dictionary/);
-  assert.match(html,/cholestasis/);
-  assert.match(html,/<dt>chole<\/dt><dd>bile<\/dd>/);
-  assert.match(html,/<dt>stasis<\/dt><dd>stoppage<\/dd>/);
+  assert.match(html,/A word, decoded/);
+  assert.doesNotMatch(html,/cholestasis/);
 });
 test('guests and ordinary members get no new card or private link',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:false})]) {
@@ -70,4 +75,60 @@ test('the account uses only the confirmed server user for the new visibility fla
   assert.match(accountSource,/const \{user\}=await adminSession\(\);\s*if\(!user\)redirect\('\/login'\)/);
   assert.match(accountSource,/showMedicalTerminology=\{isTerminologyOwner\(user\)\}/);
   assert.ok(!isTerminologyOwner({id:'not-the-owner',is_anonymous:false,email_confirmed_at:'2026-12-16',app_metadata:{role:'admin'}}));
+});
+test('featured previews send only safe, bounded fields, with every real selectable row available',()=>{
+ const shelf=[
+  {id:'private-id',term:'cholestasis',definition:'Reduced or blocked bile flow.',parts:[['chole','root','bile'],['stasis','root','stoppage']],audio:'https://private.invalid/audio.mp3',system:'Internal value',quiz:{hidden:true}},
+  {term:'Paresthesia',definition:'x'.repeat(350),parts:[],provider:{key:'secret'}},
+  {term:' Long term \u202e test ',definition:'Definition text https://private.invalid/audio.mp3',parts:[null,['',null,'no'],['valid','Root','plain meaning']],diagnosticData:'secret'},
+ ];
+ const features=preview.selectFeaturedTerminology(shelf);
+ assert.equal(features.length,3);
+ assert.deepEqual(features[0],{title:'cholestasis',definition:'Reduced or blocked bile flow.',roots:[{label:'chole',meaning:'bile'},{label:'stasis',meaning:'stoppage'}]});
+ assert.deepEqual(features[1].roots,[]);
+ assert.ok(features[1].definition.endsWith('…'));
+ assert.ok(features[1].definition.length<=136);
+ assert.equal(features[2].title,'Long term test');
+ assert.equal(features[2].definition,'Definition text');
+ assert.ok(!/private|secret|quiz|system|audio|provider|diagnosticData/.test(JSON.stringify(features)));
+ assert.deepEqual(preview.selectFeaturedTerminology(null),[]);
+});
+test('rotation uses every selected term once and avoids a repeat at cycle boundaries',()=>{
+ const terms=['Fatigue','Edema','cholestasis','Dysphagia','Glossitis'].map(title=>({title}));
+ let rotation=preview.startFeaturedRotation(terms,()=>.25);
+ assert.equal(rotation.current,2);
+ for(let cycle=0;cycle<8;cycle++){
+  const seen=new Set();
+  for(let i=0;i<terms.length;i++){
+   seen.add(rotation.current);
+   const advanced=preview.advanceFeaturedRotation(rotation,terms.length,()=>.4);
+   assert.notEqual(advanced.current,rotation.current);
+   rotation=advanced;
+  }
+  assert.equal(seen.size,terms.length);
+ }
+ assert.equal(preview.startFeaturedRotation([{title:'another'}]).current,0);
+ assert.deepEqual(preview.advanceFeaturedRotation({current:null,remaining:[]},0),{current:null,remaining:[]});
+ assert.equal(preview.FEATURED_TERM_INTERVAL,5000);
+});
+test('the private API uses the existing owner reader, fails closed, and sends no-store even for denials',async()=>{
+ let available=true, calls=0, payload=null;
+ const authClient=()=>{};
+ const {GET}=fixture(readFileSync(new URL('../../src/app/api/member/terminology-featured/route.js',import.meta.url),'utf8'),{
+  '@/lib/auth/config.mjs':{authReady:()=>available},
+  '@/lib/auth/server':{authClient},
+  '@/lib/ownerTerminology.server':{loadOwnerTerminology:async fn=>{assert.equal(fn,authClient);calls++;return payload;}},
+  '@/lib/featured-terminology.mjs':preview,
+ });
+ for (const condition of ['not-configured','nonowner','expired','owner']) {
+  available=condition!=='not-configured';
+  payload=condition==='owner'?{terms:[{term:'Item',definition:'Fixture',parts:[],private:'test-secret'}],practice:['test-secret']}:null;
+  const response=await GET();
+  const body=await response.json();
+  for(const header of ['Cache-Control','CDN-Cache-Control','Netlify-CDN-Cache-Control']) assert.match(response.headers.get(header),/no-store/);
+  assert.equal(response.headers.get('Vary'),'Cookie');
+  assert.equal(response.status,condition==='owner'?200:404);
+  assert.deepEqual(body,condition==='owner'?{terms:[{title:'Item',definition:'Fixture',roots:[]}]}:{error:'Not found'});
+ }
+ assert.equal(calls,3);
 });

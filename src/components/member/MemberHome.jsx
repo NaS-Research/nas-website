@@ -10,6 +10,7 @@ import {publicationArtwork} from '@/data/publicationArtwork';
 import {workspaceLists} from '@/lib/member/presentation.mjs';
 import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
+import WorkspaceMedicalTerminology from './WorkspaceMedicalTerminology';
 import InstituteAccessCard from './InstituteAccessCard';
 import {drugLibraryPath, guestDrugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
 import SavedLearning from './SavedLearning';
@@ -112,30 +113,9 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules}/>
   {ready && anatomyPreview}
   <WorkspaceDrugLibrary/>
-  {showMedicalTerminology && <WorkspaceMedicalTerminology/>}
+  {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
   {ready && watchSection}
  </div>;
-}
-
-function WorkspaceMedicalTerminology() {
- return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading">
-  <div className="workspace-terminology__intro">
-   <h2 id="workspace-terminology-heading">Medical Terminology</h2>
-   <p>Learn to read, say, and understand medical terms.</p>
-  </div>
-  <figure className="workspace-terminology__sample">
-   <p className="workspace-terminology__kicker">A word, decoded</p>
-   <div className="workspace-terminology__word">cholestasis</div>
-   <dl className="workspace-terminology__roots">
-    <div><dt>chole</dt><dd>bile</dd></div>
-    <div><dt>stasis</dt><dd>stoppage</dd></div>
-   </dl>
-   <figcaption>Reduced or blocked bile flow.</figcaption>
-  </figure>
-  <Link className="workspace-terminology__action" href="/institute/medical-terminology" prefetch={false}>
-   Open dictionary
-  </Link>
- </section>;
 }
 
 function WorkspaceRecommendations({cards}) {
