@@ -196,6 +196,23 @@ const lipidBilayer = Object.freeze({
   view:'Membrane cutaway'}),
 });
 
+const lipoproteinCutaway = Object.freeze({
+ id:'lipoprotein-cutaway', label:'Lipoprotein cutaway',
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/lipoprotein-cutaway/8dc437fb7ec9467d3740c12a927201e45894e19832a7af18b9b047ed8de90b3f/poster.png',
+ sourceSHA256:'13565b9f4a1099d7cec512ba9a2c3efd296f6f86dd97a13bf978db897807c14e',
+ bytes:2986248, byteBudget:2986248,
+ deliveryURL:'/studio/anatomy/nas/lipoprotein-cutaway-13565b9f4a1099d7.glb',
+ structures:Object.freeze([{id:'lipoprotein-cutaway', label:'Lipoprotein cutaway'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze([]), scale:'molecular', subcollection:'Lipid transport'}),
+ viewProfile:Object.freeze({stillFallback:true, openingDirection:Object.freeze([0.38,0.27,1])}),
+ studioInfo:Object.freeze({system:'Cell biology', subtitle:'Lipid transport',
+  description:'A cutaway of an LDL-like particle shows a lipid core, one surface layer of phospholipids, and the protein ApoB-100.',
+  view:'Particle cutaway'}),
+});
+
 const sun = Object.freeze({
  id:'sun', label:'Sun',
  sourceSHA256:'0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541', bytes:7981188, byteBudget:7981188,
@@ -808,7 +825,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

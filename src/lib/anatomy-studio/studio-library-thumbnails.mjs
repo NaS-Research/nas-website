@@ -4,6 +4,7 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'lipoprotein-cutaway': 'https://d2jscton1nmbq9.cloudfront.net/models/lipoprotein-cutaway/8dc437fb7ec9467d3740c12a927201e45894e19832a7af18b9b047ed8de90b3f/poster.png',
   'hand-and-forearm': '/studio/anatomy/library-thumbnails/hand-and-forearm-9d968a772d93cf80.webp',
   'active-comet': ACTIVE_COMET_POSTER.url,
  'atorvastatin-tablet': ATORVASTATIN_COVER,

@@ -39,7 +39,9 @@ function approvedImage(model) {
  if(model.id==='atorvastatin-tablet'&&image===ATORVASTATIN_COVER)
   return {url:image,alt:'Opposite faces of one generic atorvastatin 10 mg tablet, marked A 53 and 10'};
  // Only accept actual release assets: no untrusted requests or private image URLs.
- return /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
+ const isLipoproteinPoster=model.id==="lipoprotein-cutaway" &&
+  image==="https://d2jscton1nmbq9.cloudfront.net/models/lipoprotein-cutaway/8dc437fb7ec9467d3740c12a927201e45894e19832a7af18b9b047ed8de90b3f/poster.png";
+ return isLipoproteinPoster || /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
   ? {url:image,alt:model.label+" in NaS 3D Studio"}
   : studioCover;
 }

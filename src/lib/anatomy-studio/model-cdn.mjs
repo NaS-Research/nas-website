@@ -2,6 +2,7 @@ import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_MODEL_PATH} from './active-comet-deliv
 import {ATORVASTATIN_TABLET_SHA,ATORVASTATIN_TABLET_BYTES,ATORVASTATIN_TABLET_PATH,ATORVASTATIN_TABLET_KEY} from './atorvastatin-tablet-delivery.mjs';
 
 const entries = [
+  {"id":"lipoprotein-cutaway","path":"/studio/anatomy/nas/lipoprotein-cutaway-13565b9f4a1099d7.glb","sha":"13565b9f4a1099d7cec512ba9a2c3efd296f6f86dd97a13bf978db897807c14e","bytes":2986248,"key":"models/lipoprotein-cutaway/13565b9f4a1099d7cec512ba9a2c3efd296f6f86dd97a13bf978db897807c14e/web.glb","type":"model/gltf-binary"},
   {"id":"hand-and-forearm","path":"/studio/anatomy/nas/hand-and-forearm-d5b14c7c6de77d60.glb","sha":"d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492","bytes":18213016,"key":"models/hand-and-forearm/d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492/web.glb","type":"model/gltf-binary"},
   {id:'active-comet',path:ACTIVE_COMET_MODEL_PATH,...ACTIVE_COMET_NUCLEUS},
  {id:'atorvastatin-tablet',path:ATORVASTATIN_TABLET_PATH,sha:ATORVASTATIN_TABLET_SHA,bytes:ATORVASTATIN_TABLET_BYTES,key:ATORVASTATIN_TABLET_KEY,type:'model/gltf-binary'},
