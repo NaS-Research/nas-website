@@ -173,6 +173,7 @@ const nsaids = new Set([
 export const hivesLabelExamples = reviewedLabels.map(([slug, name, setId]) => ({
   name,
   href: `/learn/pharmacy/drugs/${slug}`,
+  ...(slug === 'albuterol' ? {aliases: ['salbutamol']} : {}),
   ...(nsaids.has(slug) ? {badge: 'NSAID'} : {}),
   source: {
     label: `DailyMed · ${name}`,

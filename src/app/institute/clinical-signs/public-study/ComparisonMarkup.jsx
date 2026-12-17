@@ -24,7 +24,7 @@ export default function ComparisonMarkup({example, backHref}) {
     </header>
     <div className="hives-grid">
       <figure className="hives-viewer" aria-label="Forearm comparison">
-        <fieldset className="hives-toggle">
+        <fieldset className="hives-toggle" data-selected={selected}>
           <legend className="sr">Choose a forearm view</legend>
           {views.map((view, i) => <label key={view.id}>
             <input name={group} type="radio" checked={selected === i} value={view.id}
@@ -37,11 +37,9 @@ export default function ComparisonMarkup({example, backHref}) {
             <p role="status">The 3D forearm could not load. Check your connection and WebGL support.</p>
             <button type="button" onClick={() => setFailed(false)}>Try again</button>
           </div> : <HivesOrbit model={model} affected={selected === 1} onUnavailable={() => setFailed(true)} />}
+          {!failed && <span className="hives-help" aria-hidden="true">Drag to turn</span>}
         </div>
-        <figcaption>
-          <span className="sr" role="status">{views[selected].alt}</span>
-          {!failed && <span className="hives-help">Drag to turn</span>}
-        </figcaption>
+        <figcaption className="sr" role="status">{views[selected].alt}</figcaption>
       </figure>
       <section className="hives-notes" aria-labelledby="hives-look">
         <h2 id="hives-look">What to look for</h2>

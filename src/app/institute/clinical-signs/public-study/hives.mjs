@@ -17,7 +17,7 @@ export const hivesCase = Object.freeze({
   color: 'The pink flush is one possible appearance. Welts may also be close to the surrounding skin tone, lighter or darker.',
   context: 'Medicines are one possible trigger. The appearance of a welt alone cannot tell you what caused it.',
   associatedConditions: [
-    {name: 'Viral illness', href: conditionHref('viral-infections'), detail: 'A viral infection can trigger an episode of acute hives.',
+    {name: 'Viral illness', aliases: ['viral infection', 'viral infections'], href: conditionHref('viral-infections'), detail: 'A viral infection can trigger an episode of acute hives.',
       source: {label: 'American Academy of Dermatology · Causes', href: 'https://www.aad.org/public/diseases/a-z/hives-causes'}},
     {name: 'Thyroid autoimmunity', href: conditionHref('autoimmune-thyroid-disease'), detail: 'Chronic spontaneous hives can occur alongside thyroid autoimmunity. Hives alone do not establish thyroid disease.',
       source: {label: 'AAAAI · Chronic hives and autoimmunity', href: 'https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/hives-%28urticaria%29-and-angioedema-overview'}},

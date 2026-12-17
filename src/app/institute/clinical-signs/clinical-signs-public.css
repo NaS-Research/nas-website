@@ -1,4 +1,6 @@
-.clinical-study{color-scheme:dark;--page:#101112;--plate:#191b1d;--line:#ffffff17;--text:#f2efe8;--muted:#afaea6;--gold:#d9b584;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:var(--page);color:var(--text)}
+.clinical-study,.clinical-study + .site-closing{--page:#101112}
+.clinical-study + .site-closing{background:var(--page)}
+.clinical-study{color-scheme:dark;--plate:#191b1d;--line:#ffffff17;--text:#f2efe8;--muted:#afaea6;--gold:#d9b584;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:var(--page);color:var(--text)}
 .clinical-study *{box-sizing:border-box}
 .clinical-study{margin:0}
 .clinical-study .study-frame{width:min(100% - 3rem,65rem);margin-inline:auto;padding:4rem 0 2.5rem}
