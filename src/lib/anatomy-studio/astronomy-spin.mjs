@@ -1,6 +1,7 @@
 import {Euler,Quaternion,Vector3} from 'three';
 import {earthSunPosition} from './earth-light.mjs';
 import {saturnSunPosition} from './saturn-light.mjs';
+import {SOLAR_ROTATION} from './solar-motion.mjs';
 
 // +Y is the normal to the reference plane, not the camera's screen up.
 // Tilt azimuth and opening longitude are presentation choices, not ephemerides.
@@ -57,6 +58,7 @@ export function withAstronomySpin(id, profile={}) {
  const spec=ASTRONOMY_SPIN[id];
  if(!spec) return profile;
  const {degrees,baked}=spec;
+ const solarMotion=SOLAR_ROTATION[id];
  const spinDirection=spec.direction??1;
  const visualTilt=radians(spinDirection===-1 ? 180-degrees : degrees);
  const spinAxis=baked==='uranus'
@@ -70,19 +72,19 @@ export function withAstronomySpin(id, profile={}) {
   // rather than turning the body again. Use orbital north as the camera up.
   const {modelTilt,...untwisted}=profile;
   const correction=new Quaternion().setFromEuler(new Euler(...SATURN_LEGACY_ARTIST_POSE)).invert();
-  return Object.freeze({...untwisted,spinAxis,spinDirection,desktopFitMargin:.96,fitLegacyTilt:SATURN_LEGACY_ARTIST_POSE,
+  return Object.freeze({...untwisted,spinAxis,spinDirection,solarMotion,desktopFitMargin:.96,fitLegacyTilt:SATURN_LEGACY_ARTIST_POSE,
    openingDirection:frozenVector(profile.openingDirection??defaultDirection,correction),
    naturalSunPosition:frozenVector(profile.naturalSunPosition??saturnSunPosition,correction),
   });
  }
- if(baked) return Object.freeze({...profile,spinAxis,spinDirection});
+ if(baked) return Object.freeze({...profile,spinAxis,spinDirection,solarMotion});
  // For body-fixed transports, pose only the parent. Carry the previously
  // approved viewing direction and key light with it, preserving the pictured
  // hemisphere and local Sun incidence without hiding the physical tilt in roll.
  const modelTilt=radial(0,0,-visualTilt);
  const pose=new Quaternion().setFromEuler(new Euler(...modelTilt));
  const sun=profile.naturalSunPosition??spec.sun;
- return Object.freeze({...profile,modelTilt,spinAxis,spinDirection,
+ return Object.freeze({...profile,modelTilt,spinAxis,spinDirection,solarMotion,
   openingDirection:frozenVector(profile.openingDirection??defaultDirection,pose),
   ...(sun?{naturalSunPosition:frozenVector(sun,pose)}:{}),
  });

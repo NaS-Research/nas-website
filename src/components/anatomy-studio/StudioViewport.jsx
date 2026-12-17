@@ -10,6 +10,7 @@ import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-l
 import {applyEarthLighting,earthSunPosition,loadEarthLayers} from '@/lib/anatomy-studio/earth-light.mjs';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
 import {frontOrbitWindow,clampFrontOrbit} from '@/lib/anatomy-release-preview/orbit-window.mjs';
+import {solarMotionDelta} from '@/lib/anatomy-studio/solar-motion.mjs';
 
 export class ViewportBoundary extends Component {
  state = {failed:false};
@@ -286,13 +287,30 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  const targetHome=useMemo(()=>spinTarget?.quaternion.clone(),[spinTarget]);
  const targetAxis=useMemo(()=>orbitOptions.targetSpinAxis?new Vector3(...orbitOptions.targetSpinAxis).normalize():null,[orbitOptions.targetSpinAxis]);
  const spinAxis=useMemo(()=>orbitOptions.spinAxis ? new Vector3(...orbitOptions.spinAxis).normalize() : null,[orbitOptions.spinAxis]);
+ const solarOffset=useMemo(()=>new Vector3(),[]),solarUp=useMemo(()=>new Vector3(),[]);
+ const solarHours=orbitOptions.solarMotion?.hours;
+ const solarRotating=!!solarHours&&astronomy&&autoRotate&&!reducedMotion&&!heldRotation&&!guidedView;
+ useEffect(()=>{
+  const orbit=controls.current;
+  if(solarRotating&&orbit) orbit.dispatchEvent({type:'start'}); // Cancel any pending Bounds opening fit.
+ },[solarRotating]);
  useFrame((_,delta)=>{
   if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
-  const step=.0628*Math.min(delta,.05);
-  if(spinTarget&&targetAxis) spinTarget.rotateOnAxis(targetAxis,step*(orbitOptions.spinDirection??1));
-  else if(spinAxis) subject.current.rotateOnAxis(spinAxis,step*(orbitOptions.spinDirection??1));
+  const direction=orbitOptions.spinDirection??1;
+  const step=solarRotating?solarMotionDelta(solarHours,direction,delta):null;
+  const bodyRadians=step?.bodyRadians??.0628*Math.min(delta,.05)*direction;
+  // Neptune's dedicated cloud pivot leaves the illustrative ring arcs fixed.
+  if(spinTarget&&targetAxis) spinTarget.rotateOnAxis(targetAxis,bodyRadians);
+  else if(spinAxis) subject.current.rotateOnAxis(spinAxis,bodyRadians);
+  const orbit=controls.current;
+  if(!step||!orbit)return;
+  // Move the observer, never the background or the Sun. AstronomySky uses
+  // view orientation without camera translation, so the fixed sky moves on screen.
+  solarOffset.copy(camera.position).sub(orbit.target).applyAxisAngle(solarUp.copy(camera.up).normalize(),step.cameraRadians);
+  camera.position.copy(solarOffset).add(orbit.target);
+  orbit.update();
+ },-.5);
 
- });
  const worldSpin=useMemo(()=>new Vector3(),[]);
  const rotating = heldRotation && !reducedMotion;
  const heldOffset = useMemo(() => new Vector3(), []);

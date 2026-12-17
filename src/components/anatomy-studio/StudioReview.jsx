@@ -10,6 +10,7 @@ import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {astronomyMoonParent,studioAstronomyShelves} from '@/lib/anatomy-studio/astronomy-shelves.mjs';
+import {SOLAR_DISPLAY_MINUTES_PER_SECOND,solarPeriodLabel} from '@/lib/anatomy-studio/solar-motion.mjs';
 import {watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import {STUDIO_DISCOVERY_PREVIEWS,STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
@@ -128,6 +129,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [reducedMotion,setReducedMotion]=useState(true);
  const [autoRotate,setAutoRotate]=useState(false);
  const autoRotateButton = useRef(null);
+ const solarMotion=organ.viewProfile?.solarMotion;
  useEffect(() => {
   if (!autoRotate) return;
 
@@ -135,9 +137,16 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    if (!autoRotateButton.current?.contains(event.target)) setAutoRotate(false);
   }
 
+  function stopForVisibility() {
+   if (document.hidden) setAutoRotate(false);
+  }
   document.addEventListener('pointerdown', stopForPointer, true);
-  return () => document.removeEventListener('pointerdown', stopForPointer, true);
- }, [autoRotate]);
+  if(solarMotion) document.addEventListener('visibilitychange', stopForVisibility);
+  return () => {
+   document.removeEventListener('pointerdown', stopForPointer, true);
+   if(solarMotion) document.removeEventListener('visibilitychange', stopForVisibility);
+  };
+ }, [autoRotate,solarMotion]);
  const [regionId,setRegionId]=useState(null);
  const [showRegions,setShowRegions]=useState(true);
  const regions=REGIONS[organId]||[];
@@ -513,7 +522,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
   <div className={styles.workspace}>
    {!publicAccess&&library}
-   <div className={styles.stage} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined} onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
+   <div className={styles.stage} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined}
+    onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setAutoRotate(false);}}
+    onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
@@ -616,7 +627,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>
       <div className={styles.stageHints}>
-       <span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>Rotate to explore</span>
+       <span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>{solarMotion?'Spinning · slow camera orbit':'Rotate to explore'}</span>
        {regions.length > 0 && <span className={styles.rotationHint + " " + styles.regionHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
       </div>
      </div>
@@ -637,7 +648,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        {info.system&&<div><dt>System</dt><dd>{info.system}</dd></div>}
        <div><dt>Scale</dt><dd>{MODEL_SCALES[taxonomy.scale]}</dd></div>
        <div><dt>View</dt><dd>{info.view||'Illustrative surface model'}</dd></div>
+       {solarMotion&&<div><dt>Rotation period</dt><dd><a href={solarMotion.source} target="_blank" rel="noreferrer" title={solarMotion.label}>{solarPeriodLabel(solarMotion.hours)}</a></dd></div>}
       </dl>
+      {solarMotion&&<p className={styles.modelNote}>In Rotate mode, one second shows {SOLAR_DISPLAY_MINUTES_PER_SECOND} minutes of body rotation. The camera slowly circles against a fixed star field. {solarMotion.note}</p>}
      </details>
      <details className={styles.detailDisclosure}>
       <summary><span>{regions.length?'About the markers':'Model notes'}</span><Icon name="arrow" size={16}/></summary>
