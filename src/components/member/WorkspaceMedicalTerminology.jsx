@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {advanceFeaturedRotation, FEATURED_TERM_INTERVAL, FEATURED_TERM_RECHECK, startFeaturedRotation} from '@/lib/featured-terminology.mjs';
 
 const dictionaryPath = '/institute/medical-terminology';
-const emptyState = {terms:[],rotation:{current:null,remaining:[]},signature:'',status:'loading'};
+const emptyState = {terms:[],rotation:{current:null,remaining:[]},signature:'',status:'loading',previousIndex:null};
 function usePreviewConditions(ref) {
  const [visible,setVisible] = useState(false);
  const [inView,setInView] = useState(false);
@@ -58,7 +58,7 @@ function useFeaturedDictionary(entitled, visible) {
     const signature=JSON.stringify(terms);
     setSnapshot(previous=>previous.signature===signature
      ? {...previous,status:'ready'}
-     : {terms,rotation:startFeaturedRotation(terms),signature,status:'ready'});
+     : {...emptyState,terms,rotation:startFeaturedRotation(terms),signature,status:'ready'});
    } catch {
     if (active) setSnapshot({...emptyState,status:'unavailable'});
    } finally {window.clearTimeout(deadline);inflight=undefined;}
@@ -72,21 +72,38 @@ function useFeaturedDictionary(entitled, visible) {
  return [snapshot,setSnapshot];
 }
 
+function advancePreview(snapshot) {
+ return {...snapshot,previousIndex:snapshot.rotation.current,
+  rotation:advanceFeaturedRotation(snapshot.rotation,snapshot.terms.length)};
+}
+
+function PreviewTerm({term, ready, className, hidden}) {
+ return <div className={'workspace-terminology__sample-body '+className} aria-hidden={hidden}>
+  <div className={'workspace-terminology__word'+(term?.title.length>34?' workspace-terminology__word--long':term?.title.length>18?' workspace-terminology__word--medium':'')}>
+   <span>{term?.title || 'Dictionary preview'}</span>
+  </div>
+  <div className="workspace-terminology__root-slot">
+   {term?.roots.length>0 && <dl className="workspace-terminology__roots">
+    {term.roots.map(({label,meaning},index)=><div key={index}><dt>{label}</dt><dd>{meaning}</dd></div>)}
+   </dl>}
+  </div>
+  <p className="workspace-terminology__definition"><span>{term?.definition || (ready?'':'The preview loads when the dictionary is available.')}</span></p>
+ </div>;
+}
+
 export default function WorkspaceMedicalTerminology({member}) {
  const section=useRef(null);
  const {visible,inView,reduced}=usePreviewConditions(section);
  const [paused,setPaused]=useState(false);
- const [hovered,setHovered]=useState(false);
- const [focused,setFocused]=useState(false);
  const entitled = member.authenticated===true && member.footerPath==='/account' &&
   member.footerPreviewLinks?.some(link=>link.href===dictionaryPath);
  const [snapshot,setSnapshot]=useFeaturedDictionary(Boolean(entitled),visible);
  const ready=Boolean(entitled) && snapshot.status==='ready';
  const term=ready ? snapshot.terms[snapshot.rotation.current] : undefined;
+ const previousTerm=ready && !reduced ? snapshot.terms[snapshot.previousIndex] : undefined;
  const canAdvance=ready && snapshot.terms.length>1;
- const automaticallyRotating=canAdvance && visible && inView && !reduced && !paused && !hovered && !focused;
- const advance = () => setSnapshot(previous=>({...previous,
-  rotation:advanceFeaturedRotation(previous.rotation,previous.terms.length)}));
+ const automaticallyRotating=canAdvance && visible && inView && !reduced && !paused;
+ const advance = () => setSnapshot(advancePreview);
  useEffect(() => {
   if (!automaticallyRotating) return;
   const timer=window.setTimeout(()=>{
@@ -94,17 +111,13 @@ export default function WorkspaceMedicalTerminology({member}) {
    const rect=section.current?.getBoundingClientRect();
    if (document.hidden || !rect || rect.bottom<=0 || rect.top>=window.innerHeight ||
        rect.right<=0 || rect.left>=window.innerWidth) return;
-   setSnapshot(previous=>({...previous,
-    rotation:advanceFeaturedRotation(previous.rotation,previous.terms.length)}));
+   setSnapshot(advancePreview);
   },FEATURED_TERM_INTERVAL);
   return () => window.clearTimeout(timer);
  },[automaticallyRotating,snapshot.rotation,setSnapshot]);
 
  if (member.status==='guest' || (member.status==='ready' && !entitled) || snapshot.status==='denied') return null;
- return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading" ref={section}
-  onPointerEnter={event=>{if (event.pointerType==='mouse') setHovered(true);}}
-  onPointerLeave={()=>setHovered(false)}
-  onFocus={()=>setFocused(true)} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);}}>
+ return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading" ref={section}>
   <div className="workspace-terminology__intro">
    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
    <p>Learn to read, say, and understand medical terms.</p>
@@ -116,16 +129,11 @@ export default function WorkspaceMedicalTerminology({member}) {
       aria-label={reduced?'Next term':paused?'Resume rotation':'Pause rotation'}
       onClick={reduced?advance:()=>setPaused(value=>!value)}>{reduced?'Next term':paused?'Resume':'Pause'}</button>}
    </div>
-   <div className="workspace-terminology__sample-body" aria-live={reduced?'polite':'off'}>
-    <div className={'workspace-terminology__word'+(term?.title.length>34?' workspace-terminology__word--long':term?.title.length>18?' workspace-terminology__word--medium':'')}>
-     <span>{term?.title || 'Dictionary preview'}</span>
-    </div>
-    <div className="workspace-terminology__root-slot">
-     {term?.roots.length>0 && <dl className="workspace-terminology__roots">
-      {term.roots.map(({label,meaning},index)=><div key={index}><dt>{label}</dt><dd>{meaning}</dd></div>)}
-     </dl>}
-    </div>
-    <p className="workspace-terminology__definition"><span>{term?.definition || (ready?'':'The preview loads when the dictionary is available.')}</span></p>
+   <div className="workspace-terminology__slides" aria-live={reduced?'polite':'off'}>
+    {previousTerm && <PreviewTerm key={'out-'+snapshot.rotation.current} term={previousTerm} ready
+      className="workspace-terminology__sample-body--outgoing" hidden/>}
+    <PreviewTerm key={'in-'+(ready?snapshot.rotation.current:'preview')} term={term} ready={ready}
+      className={previousTerm?'workspace-terminology__sample-body--incoming':''}/>
    </div>
   </figure>
   <Link className="workspace-terminology__action" href={dictionaryPath} prefetch={false}>Open dictionary</Link>
