@@ -282,11 +282,15 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  useLayoutEffect(()=>{resetOpening();},[model,resetOpening]);
  const subject = useRef(null);
  const sunlightBlend=useRef(lightingMode==='sunlight'?1:0);
+ const spinTarget=useMemo(()=>orbitOptions.spinTarget?model.getObjectByName(orbitOptions.spinTarget):null,[model,orbitOptions.spinTarget]);
+ const targetHome=useMemo(()=>spinTarget?.quaternion.clone(),[spinTarget]);
+ const targetAxis=useMemo(()=>orbitOptions.targetSpinAxis?new Vector3(...orbitOptions.targetSpinAxis).normalize():null,[orbitOptions.targetSpinAxis]);
  const spinAxis=useMemo(()=>orbitOptions.spinAxis ? new Vector3(...orbitOptions.spinAxis).normalize() : null,[orbitOptions.spinAxis]);
  useFrame((_,delta)=>{
   if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
   const step=.0628*Math.min(delta,.05);
-  if(spinAxis) subject.current.rotateOnAxis(spinAxis,step*(orbitOptions.spinDirection??1));
+  if(spinTarget&&targetAxis) spinTarget.rotateOnAxis(targetAxis,step*(orbitOptions.spinDirection??1));
+  else if(spinAxis) subject.current.rotateOnAxis(spinAxis,step*(orbitOptions.spinDirection??1));
 
  });
  const worldSpin=useMemo(()=>new Vector3(),[]);
@@ -315,7 +319,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  }, -.5);
 
  const viewScale=useMemo(()=>new Vector3(),[]),viewFrame=useRef(0);
- useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray(),...(spinAxis&&subject.current?{spinPole:worldSpin.copy(spinAxis).transformDirection(subject.current.matrixWorld).multiplyScalar(orbitOptions.spinDirection??1).toArray(),bodyRotation:subject.current.quaternion.toArray()}:{} )});}});
+ useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;const pivot=spinTarget??subject.current;const axis=spinTarget&&targetAxis?targetAxis:spinAxis;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray(),...(axis&&pivot?{spinPole:worldSpin.copy(axis).transformDirection(pivot.matrixWorld).multiplyScalar(orbitOptions.spinDirection??1).toArray(),bodyRotation:pivot.quaternion.toArray()}:{} )});}});
  useEffect(() => {
   const canvas=gl.domElement;
   const lost=event => {event.preventDefault();onContextLost();};
@@ -326,6 +330,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   const orbit = controls.current; if (!orbit || !command) return;
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
   if (command.type==='reset') {
+   if(spinTarget&&targetHome){spinTarget.quaternion.copy(targetHome);spinTarget.updateMatrixWorld(true);}
    if(subject.current){if(spinAxis)subject.current.quaternion.identity();else subject.current.rotation.y=0;subject.current.updateMatrixWorld(true);}
    if(orbitOptions.openingFrame||astronomyFitSize) resetOpening();
    else if(frontWindow) resetFront();

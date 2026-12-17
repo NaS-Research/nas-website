@@ -8,7 +8,7 @@ import {earthSunPosition} from '../../src/lib/anatomy-studio/earth-light.mjs';
 
 const bodyNorth=new Vector3(0,1,0);
 const table={
- sun:7.25,mercury:.034,venus:177.36,earth:23.44,mars:25.19,jupiter:3.13,saturn:26.73,uranus:97.77,
+ sun:7.25,mercury:.034,venus:177.36,earth:23.44,mars:25.19,jupiter:3.13,saturn:26.73,uranus:97.77,neptune:28.32,
  moon:6.68,io:.0022,europa:.1,ceres:4.02,pluto:119.51,bennu:177.6,vesta:27.46,
 };
 // Quaternion tuples independently read from each exact, SHA-matched delivered
@@ -19,12 +19,13 @@ const baked={
  jupiter:[-.02731100469827652,0,0,.9996269941329956],
  saturn:[0,0,-.23115363717079163,.9729172587394714],
  uranus:[.6575726270675659,0,0,.7533912062644958],
+ neptune:[0,0,-0.2446305751800537,0.9696163535118103],
  europa:[0,0,-.0008726119995117188,1],
  pluto:[0,0,-.8638795614242554,.503698468208313],
 };
 const bakedAssetPrefix={
  mercury:'01b1d3477320ad71',venus:'f4f3b38e11b9b73e',jupiter:'221f14094936f903',
- saturn:'79098764d4c9cb71',uranus:'e62470aa4fbb9bd4',europa:'fdbd6ec65371cc2d',pluto:'83c1f4ff6656eb63',
+ saturn:'79098764d4c9cb71',uranus:'e62470aa4fbb9bd4',neptune:'4af2f68c85c12b6f',europa:'fdbd6ec65371cc2d',pluto:'83c1f4ff6656eb63',
 };
 const asset=id=>PUBLIC_STUDIO_MODELS.find(m=>m.id===id);
 const profile=id=>asset(id)?.viewProfile;

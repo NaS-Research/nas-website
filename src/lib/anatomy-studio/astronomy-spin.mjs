@@ -20,6 +20,7 @@ export const ASTRONOMY_SPIN=Object.freeze({
  jupiter:tilt(3.13,orbit,fact('jupiter'),{baked:'x'}),
  saturn:tilt(26.73,orbit,fact('saturn'),{baked:'z',retireArtistPose:true}),
  uranus:tilt(97.77,orbit,fact('uranus'),{baked:'uranus',direction:-1}),
+ neptune:tilt(28.32,orbit,fact('neptune'),{baked:'z'}),
  moon:tilt(6.68,localOrbit('Earth'),fact('moon')),
  // These are local-orbit nominal display values, not Jovicentric equatorial
  // inclinations or an assertion about the instantaneous axial orientation.

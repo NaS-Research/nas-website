@@ -37,6 +37,10 @@ export async function parseModel(bytes, asset) {
   });
  }
  const root=new Group();root.name=asset.id;
+ if(asset.viewProfile?.spinTarget&&!gltf.scene.getObjectByName(asset.viewProfile.spinTarget)){
+  disposeModel(gltf.scene);
+  throw Error('The model is missing its approved cloud rotation pivot.');
+ }
  const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=asset.id==='sun'||asset.id==='bennu' ? new Vector3() : box.getCenter(new Vector3());
  const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);
  if(asset.viewProfile?.spinAxis && !asset.viewProfile.openingFrame) {

@@ -11,7 +11,7 @@ test('Astronomy shelves use curated order and only include registered models',()
  const shelves=studioAstronomyShelves(models,new Date('2026-12-16T12:00:00Z'));
  const byId=Object.fromEntries(shelves.map(shelf=>[shelf.id,shelf]));
  assert.deepEqual(shelves.map(({label})=>label),['Galaxies','Black Holes','Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
- assert.deepEqual(byId.planets.entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn','uranus']);
+ assert.deepEqual(byId.planets.entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']);
  assert.deepEqual(byId.moons.entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter']]);
  assert.deepEqual(byId['dwarf-planets'].entries.map(({id})=>id),['ceres','pluto']);
  assert.deepEqual(byId['small-bodies'].entries.map(({id})=>id),['bennu','vesta']);

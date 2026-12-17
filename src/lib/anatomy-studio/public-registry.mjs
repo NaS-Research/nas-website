@@ -304,6 +304,33 @@ const uranus = Object.freeze({
  }),
 });
 
+const neptune = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/neptune/355926298a7cc9c7adf7f3f93cd1f548c801d625c4104bc239fdcc1f3c731085/poster.jpg',
+ id:'neptune', label:'Neptune', sourceSHA256:'4af2f68c85c12b6f0e7f9600288a6f19a1eadc880284b692764dfe283f7a4abe', bytes:26864196, byteBudget:26864196,
+ deliveryURL:'/studio/anatomy/nas/neptune-4af2f68c85c12b6f.glb', structures:Object.freeze([{id:'neptune',label:'Neptune'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([0.0,-4.800000190734863,14.0]),
+  naturalSunPosition:Object.freeze([0.5665682554244995,0.3216955363750458,0.758625328540802]),
+  openingFrame:Object.freeze({width:3.26,height:1.834,fov:16,up:Object.freeze([0.0,0.9459457993507385,0.32432472705841064])}),
+  minDistance:3.3, maxDistance:28,
+  spinTarget:'neptune-cloud-turntable', targetSpinAxis:Object.freeze([0,1,0]),
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Planet'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'The ice giant as Voyager 2 saw it',
+  description:'A reconstruction of Neptune during Voyager 2’s 1989 flyby, showing the Great Dark Spot, bright methane-ice clouds, and five faint rings. Neptune’s spin axis is tilted 28.32° from the normal to its orbit.',
+  view:'Historical atmosphere, not present-day weather. Fine cloud texture and ring brightness are illustrative; some narrow rings are widened for visibility.',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA · Voyager views of Neptune’s Great Dark Spot',href:'https://science.nasa.gov/photojournal/neptune-through-a-clear-filter/'}),
+   Object.freeze({label:'NASA Planetary Data System · Measured Neptune ring dimensions',href:'https://pds-rings.seti.org/neptune/neptune_rings_table.html'}),
+   Object.freeze({label:'NASA · Neptune axial tilt',href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html'}),
+  ]),
+ }),
+});
+
 const moon = Object.freeze({
  id:'moon', label:'Moon', sourceSHA256:'4f3ad516a97e2121133e88dab76ac0a5f88ed4590dd581e423deee1190b1804e', bytes:9519292, byteBudget:9519292,
  deliveryURL:'/studio/anatomy/nas/moon-4f3ad516a97e2121.glb', structures:Object.freeze([{id:'moon',label:'Moon'}]),
@@ -556,7 +583,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
