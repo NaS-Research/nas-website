@@ -24,7 +24,7 @@ const baked={
 };
 const bakedAssetPrefix={
  mercury:'01b1d3477320ad71',venus:'f4f3b38e11b9b73e',jupiter:'221f14094936f903',
- saturn:'79098764d4c9cb71',uranus:'6df965d8fcb8fd65',europa:'fdbd6ec65371cc2d',pluto:'83c1f4ff6656eb63',
+ saturn:'79098764d4c9cb71',uranus:'e62470aa4fbb9bd4',europa:'fdbd6ec65371cc2d',pluto:'83c1f4ff6656eb63',
 };
 const asset=id=>PUBLIC_STUDIO_MODELS.find(m=>m.id===id);
 const profile=id=>asset(id)?.viewProfile;

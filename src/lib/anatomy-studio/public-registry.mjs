@@ -279,9 +279,9 @@ const saturn = Object.freeze({
 
 
 const uranus = Object.freeze({
- thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/uranus/927792290b203baee688a2356e73216072f35a61f9af962896b8e93840a95eb0/poster.jpg',
- id:'uranus', label:'Uranus', sourceSHA256:'6df965d8fcb8fd657aefa69016dba6bc20e1b32ad1924e9cef9dc18150f39fd9', bytes:3205216, byteBudget:3205216,
- deliveryURL:'/studio/anatomy/nas/uranus-6df965d8fcb8fd65.glb', structures:Object.freeze([{id:'uranus',label:'Uranus'}]),
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/uranus/b9567a8310db666fa7651be1dd2e69b7b6fbcd46dae0517d6769c17ff9848543/poster.jpg',
+ id:'uranus', label:'Uranus', sourceSHA256:'e62470aa4fbb9bd4fec511dc1f685f7f4cf8773d929d23375f12f81cb3084157', bytes:11716380, byteBudget:11716380,
+ deliveryURL:'/studio/anatomy/nas/uranus-e62470aa4fbb9bd4.glb', structures:Object.freeze([{id:'uranus',label:'Uranus'}]),
  deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
  viewProfile:Object.freeze({
