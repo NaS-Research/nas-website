@@ -463,3 +463,11 @@
 
 /* Keep the hand clear of the selector on touch-size viewports. */
 @media(max-width:760px){.handViewStage .viewport{margin-top:4.25rem;height:calc(100% - 4.25rem)}}
+
+/* The ApoB-100 selector changes a scene layer, never the camera. */
+.proteinModes{display:flex;width:max-content;max-width:100%;gap:3px;padding:3px;margin:0 0 12px;border-radius:24px;border:1px solid rgb(255 255 255 / 16%)}
+.proteinModes label{position:relative;display:block;cursor:pointer}
+.proteinModes input{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%)}
+.proteinModes span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:20px;color:#e9e9e9;font-size:14px;white-space:nowrap}
+.proteinModes input:checked+span{color:#121212;background:#fafafa}
+.proteinModes input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}

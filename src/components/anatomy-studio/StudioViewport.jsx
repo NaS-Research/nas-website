@@ -20,10 +20,22 @@ export class ViewportBoundary extends Component {
  componentDidCatch(error) {this.props.onError(error.message || 'Graphics initialization failed.');}
  render() {return this.state.failed ? <p role="alert">Graphics initialization failed.</p> : this.props.children;}
 }
-function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false, earthLayers, naturalSunPosition}) {
+function Heart({model, structures, selection, onSelect, preserveMaterials, lighting=false, sunlightBlend, highDetail=false, earthLayers, naturalSunPosition, hiddenLayerNames}) {
  const {gl, invalidate} = useThree();
  const index = useMemo(() => indexScene(model, structures), [model, structures]);
  const pointer = useRef(null);
+ const hiddenLayerMeshes = useMemo(() => {
+  const meshes=new Set();
+  for(const name of hiddenLayerNames??[])model.getObjectByName(name)?.traverse(node=>{if(node.isMesh)meshes.add(node);});
+  return meshes;
+ }, [model,hiddenLayerNames]);
+ useLayoutEffect(() => {
+  const layers=(hiddenLayerNames??[]).map(name=>model.getObjectByName(name)).filter(Boolean);
+  if(!layers.length)return;
+  for(const layer of layers)layer.visible=false;
+  invalidate();
+  return ()=>{for(const layer of layers)layer.visible=true;invalidate();};
+ }, [model,hiddenLayerNames,invalidate]);
  useEffect(() => {
   const saved = [];
   const earth=lighting==='earth-sunlight'?loadEarthLayers(earthLayers,invalidate):null;
@@ -57,7 +69,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
  useEffect(() => {
   model.traverse(node => {
    if (!node.isMesh) return;
-   const state = appearance(index.resolve(node), selection); node.visible = state.visible;
+   const state = appearance(index.resolve(node), selection); node.visible = state.visible&&!hiddenLayerMeshes.has(node);
    if (!preserveMaterials || state.opacity!==1 || state.selected) for (const material of [node.material].flat()) {
     material.transparent = state.opacity < 1; material.opacity = state.opacity;
     material.depthWrite = state.opacity >= 1;
@@ -65,10 +77,11 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
     material.emissiveIntensity = state.selected ? .25 : 0; material.needsUpdate = true;
    }
   }); invalidate();
- }, [model, index, selection, invalidate, preserveMaterials]);
+ }, [model, index, selection, invalidate, preserveMaterials, hiddenLayerMeshes]);
  return <primitive object={model} onPointerDown={event => {pointer.current={x:event.clientX,y:event.clientY};}} onPointerUp={event => {
   const start = pointer.current; pointer.current = null;
   if (!start || Math.hypot(event.clientX-start.x,event.clientY-start.y)>6) return;
+  if(hiddenLayerMeshes.has(event.object))return;
   const id = index.resolve(event.object); if (id) {event.stopPropagation();onSelect(id);}
  }} onPointerCancel={() => {pointer.current=null;}} />;
 }
@@ -245,7 +258,7 @@ function GuidedLandmark({callout}) {
  </Html>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView}) {
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const guidedModel=useRef(null);
  const astronomyFitSize=astronomy?model.userData.astronomyFitSize:null;
@@ -408,7 +421,7 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
  }, [command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
- return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
+ return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart hiddenLayerNames={hiddenLayerNames} lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}
@@ -435,5 +448,5 @@ export default function StudioViewport(props) {
   fallback={props.fallbackPoster?<img src={props.fallbackPoster} alt={props.fallbackAlt||"Milky Way galaxy reconstruction"} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<GraphicsFallback/>}>{sky}<MilkyWayViewport {...props}/></Canvas></ViewportBoundary>;
  const highDetail = props.orbitOptions?.highDetail;
  const openingFrame=props.orbitOptions?.openingFrame;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, openingFrame ? 1.5 : highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100,...(openingFrame?{fov:openingFrame.fov,up:openingFrame.up}:{})}} fallback={<GraphicsFallback/>}>{sky}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, openingFrame ? 1.5 : highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100,...(openingFrame?{fov:openingFrame.fov,up:openingFrame.up}:{})}} fallback={props.fallbackPoster&&props.fallbackAlt?<img src={props.fallbackPoster} alt={props.fallbackAlt} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<GraphicsFallback/>}>{sky}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
 }

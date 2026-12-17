@@ -115,6 +115,11 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  const [selection,setSelection]=useState(initialSelection);
+ const [showProteinContext,setShowProteinContext]=useState(false);
+ const proteinContext=organ.viewProfile?.proteinContext;
+ const proteinView=showProteinContext?'on-ldl':'protein-only';
+ const proteinPoster=proteinContext?(showProteinContext?proteinContext.contextPoster:organ.thumbnailURL):undefined;
+ const proteinFallbackAlt=proteinContext?(showProteinContext?'Still preview of ApoB-100 on an LDL particle':'Still preview of ApoB-100 protein only'):undefined;
  const [query,setQuery]=useState('');
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
@@ -174,7 +179,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [lightingPreference,setLightingPreference]=useState(null);
  const specializedAstronomy=organ.viewProfile?.volumetricGalaxy||organ.viewProfile?.blackHoleLensing||organ.viewProfile?.activeComet;
  const stillFallback=specializedAstronomy||organ.viewProfile?.stillFallback;
- const fallbackPoster=edgeProfile?MILKY_WAY_EDGE_POSTER:stillFallback?organ.thumbnailURL:undefined;
+ const fallbackPoster=proteinPoster??(edgeProfile?MILKY_WAY_EDGE_POSTER:stillFallback?organ.thumbnailURL:undefined);
  const isPlanet=organ.taxonomy?.collection==='astronomy'&&organ.taxonomy?.scale==='planetary';
  const activeLighting=lightingPreference??(isPlanet?'sunlight':'studio');
  const lightingControl=useRef(null);
@@ -241,6 +246,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(id===selectedModel.current)return true;
   selectedModel.current=id;
   setRegionId(null);
+  setShowProteinContext(false);
   setRotationOverride(null);
   setSelection(initialSelection());
   setCameraCommand(null);
@@ -535,13 +541,17 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    </div>
   </header>
   {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
+  {proteinContext&&organId&&!blockedModel&&<div className={styles.proteinModes} role="radiogroup" aria-label="ApoB-100 view">
+   <label><input type="radio" name="apob100-view" checked={!showProteinContext} onChange={()=>setShowProteinContext(false)}/><span>Protein only</span></label>
+   <label><input type="radio" name="apob100-view" checked={showProteinContext} onChange={()=>setShowProteinContext(true)}/><span>On LDL</span></label>
+  </div>}
   <div className={styles.workspace}>
    {!publicAccess&&library}
    <div className={styles.stage+(handView?' '+styles.handViewStage:'')} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined}
     onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setRotationOverride(false);}}
     onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
-     if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+     if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-protein-view={proteinContext&&!blockedModel?proteinView:undefined} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
      {handView&&!blockedModel&&<div className={styles.modelViewModes} role="group" aria-label="Hand and forearm view">
       {HAND_FOREARM_VIEWS.map(({id,label})=><button key={id} type="button" aria-pressed={handView.id===id}
@@ -641,7 +651,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
        <a href="#studio-library">Browse models</a>
       </div>
-     </div>:ready?<StudioViewport onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={fallbackPoster} fallbackAlt={edgeProfile?'Milky Way galaxy reconstruction seen edge-on':undefined} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     </div>:ready?<StudioViewport label={proteinContext?'Interactive ApoB-100 model':undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={showProteinContext?undefined:proteinContext?.layerNames} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>

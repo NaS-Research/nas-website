@@ -213,6 +213,23 @@ const lipoproteinCutaway = Object.freeze({
   view:'Particle cutaway'}),
 });
 
+const apob100 = Object.freeze({
+ id:'apob-100', label:'ApoB-100',
+ sourceSHA256:'a03a4e9c293e34e0b57892e89a0341d2220055ede7c8e8c6b0b3403a09730eee', bytes:5710668, byteBudget:5710668,
+ deliveryURL:'/studio/anatomy/nas/apob-100-a03a4e9c293e34e0.glb',
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/apob-100/3da487e110d8f706d67375e8fa49945718dd156bfcce7e940a0dcf99c921dc60/poster.png',
+ structures:Object.freeze([{id:'apob-100',label:'ApoB-100'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues',biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze([]),scale:'molecular',subcollection:'Lipid transport'}),
+ viewProfile:Object.freeze({stillFallback:true,openingDirection:Object.freeze([0,0,1]),
+  proteinContext:Object.freeze({layerNames:Object.freeze(['ldl-context']),contextPoster:'https://d2jscton1nmbq9.cloudfront.net/models/apob-100/1fed6b424d25b82648208ed4041fae6193ce93333db159841686aabf300e697b/poster.png'})}),
+ studioInfo:Object.freeze({system:'Cell biology',subtitle:'Human apolipoprotein B-100',
+  description:'Explore the large protein that wraps around human LDL. Switch between the protein on its own and the same structure on an illustrative LDL particle.',
+  view:'Protein and particle context'}),
+});
+
 const sun = Object.freeze({
  id:'sun', label:'Sun',
  sourceSHA256:'0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541', bytes:7981188, byteBudget:7981188,
@@ -825,7 +842,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
