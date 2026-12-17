@@ -556,6 +556,34 @@ const titan = Object.freeze({
  }),
 });
 
+const callisto = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/callisto/f2d15ed27f53539a14a77e6cbd548b3c84ffbff8d068d918449a479368073f08/poster.jpg',
+ id:'callisto', label:'Callisto', sourceSHA256:'09c980be3a6ece036964decd37127023ffced04daa208894cdf003cdac608442', bytes:12678316, byteBudget:12678316,
+ deliveryURL:'/studio/anatomy/nas/callisto-09c980be3a6ece03.glb', structures:Object.freeze([{id:'callisto',label:'Callisto'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([-1.9507317543029785,0.3140157461166382,-5.665336608886719]),
+  naturalSunPosition:Object.freeze([0.2777426540851593,0.43837106227874756,-0.8548038005828857]),
+  openingFrame:Object.freeze({width:7.847000,height:4.413938,fov:16,up:Object.freeze([0.01703883707523346,0.998629629611969,0.04948452115058899])}),
+  minDistance:4.75, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Jupiter'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Valhalla and Callisto’s cratered surface',
+  description:'Callisto’s dark, heavily cratered surface opens on Valhalla, a bright impact basin surrounded by concentric rings. This icy moon turns once per orbit around Jupiter, about every 16.69 Earth days.',
+  view:'The map uses Voyager and Galileo imagery. The matte brown-gray color is approximate, and image sharpness varies by spacecraft coverage. Brightness is not elevation; the globe does not depict measured terrain heights.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS · Galileo and Voyager global mosaic',href:'https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km'}),
+   Object.freeze({label:'NASA · Voyager image of the Valhalla basin',href:'https://science.nasa.gov/resource/callisto-mosaic/'}),
+   Object.freeze({label:'NASA · Galileo color reference',href:'https://science.nasa.gov/photojournal/global-color-variations-on-callisto/'}),
+   Object.freeze({label:'NASA · Callisto’s orbit and rotation',href:'https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/'}),
+  ]),
+
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -635,7 +663,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, titan, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
