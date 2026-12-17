@@ -12,8 +12,8 @@ export default function ComparisonMarkup({example, backHref}) {
 
   return <article className="study-frame hives-case" data-example={example.id}>
     <a className="hives-back" href={backHref}>← Back to Clinical Signs</a>
-    <header>
-      <p className="hives-kicker">Skin · Clinical sign{process.env.NODE_ENV === 'development' && ' · Revision 3 · Light 01'}</p>
+    <header className="hives-intro">
+      <p className="hives-kicker">Skin · Clinical sign</p>
       <h1>{example.title}</h1>
       <p className="lede">{example.definition}</p>
     </header>
@@ -35,22 +35,27 @@ export default function ComparisonMarkup({example, backHref}) {
         </div>
         <figcaption>
           <span className="sr" role="status">{views[selected].alt}</span>
-          {!failed && <span className="hives-help">Drag or use arrow keys to rotate. Press Home to reset.</span>}
+          {!failed && <span className="hives-help">Drag to turn<span className="hives-keyboard-help"> · Arrow keys to turn · Home to reset</span></span>}
         </figcaption>
       </figure>
-      <div className="hives-notes">
-        <h2>What to look for</h2>
+      <section className="hives-notes" aria-labelledby="hives-look">
+        <h2 id="hives-look">What to look for</h2>
         <p>{example.whatToNotice}</p>
         <p>{example.color}</p>
-        <h2>Medication context</h2>
+        <h3>Medication context</h3>
         <p>{example.context}</p>
         <p className="hives-disclaimer">Educational illustration only. This comparison cannot establish a diagnosis.</p>
-        <h2>Clinical sources</h2>
-        {example.sources.map(source => <a className="hives-source" key={source.href}
-          href={source.href} rel="noreferrer">{source.label}</a>)}
-      </div>
+      </section>
     </div>
     <CaseAssociations associatedConditions={example.associatedConditions}
       medicationTriggers={example.medicationTriggers} />
+    <section className="hives-references" aria-labelledby="hives-sources">
+      <h2 id="hives-sources">Clinical sources</h2>
+      <ul>
+        {example.sources.map(source => <li key={source.href}>
+          <a className="hives-source" href={source.href} rel="noreferrer">{source.label}</a>
+        </li>)}
+      </ul>
+    </section>
   </article>;
 }

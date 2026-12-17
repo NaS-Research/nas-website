@@ -15,7 +15,7 @@ export default function HivesOrbit({model, affected, onUnavailable}) {
     async function start(){
       const [T,{GLTFLoader},{OrbitControls}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/controls/OrbitControls.js')]);if(!ok())return;
       render=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});render.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=2.45;const canvas=render.domElement;canvas.style.cssText='width:100%;height:100%;display:block;touch-action:none';canvas.tabIndex=0;canvas.setAttribute('aria-label','3D forearm. Drag or use arrow keys to rotate. Press Home to reset.');host.append(canvas);canvas.addEventListener('webglcontextlost',()=>{if(ok()) errorRef.current?.();});
-      sc=new T.Scene();sc.background=new T.Color('#171a1d');const camera=new T.OrthographicCamera(-.55,.55,.31,-.31,.01,20);
+      sc=new T.Scene();sc.background=new T.Color('#111314');const camera=new T.OrthographicCamera(-.55,.55,.31,-.31,.01,20);
       const lamp=(x,y,z,l,c)=>{const v=new T.DirectionalLight(c,l);v.position.set(x,y,z);sc.add(v);};
       lamp(-4,5,-6,2.2,0xfff5ed);lamp(5,1,-2,.75,0xe4eefb);lamp(-2,4,4,1.35,0xfff4ea);sc.add(new T.HemisphereLight(0xe5eaf2,0x806859,.95));
       control=new OrbitControls(camera,canvas);control.enableDamping=false;control.enablePan=false;control.minZoom=.8;control.maxZoom=1.75;control.rotateSpeed=.55;control.zoomSpeed=.65;
@@ -27,8 +27,34 @@ export default function HivesOrbit({model, affected, onUnavailable}) {
       control.maxAzimuthAngle = center.theta + yaw;
       control.minPolarAngle = center.phi - pitch;
       control.maxPolarAngle = center.phi + pitch;
-      function reset(){camera.zoom=1;control.target.set(.006,.324,0);camera.position.copy(control.target).add(opening);control.update();camera.updateProjectionMatrix();}
-      function draw(){if(!ok()||!render)return;const w=host.clientWidth,h=host.clientHeight;if(w===0||h===0)return;const ar=w/h;const half=.287*Math.max(1,.46/ar);camera.top=half;camera.bottom=-half;camera.left=-ar*half;camera.right=ar*half;camera.updateProjectionMatrix();if(canvas.clientWidth!==w||canvas.clientHeight!==h||canvas.width!==Math.floor(w*render.getPixelRatio())||canvas.height!==Math.floor(h*render.getPixelRatio()))render.setSize(w,h,false);render.render(sc,camera);host.dataset.angle=control.getAzimuthalAngle().toFixed(3);host.dataset.polar=control.getPolarAngle().toFixed(3);}
+      function reset() {
+        camera.zoom = 1;
+        control.target.set(.006, .51, 0);
+        camera.position.copy(control.target).add(opening);
+        control.update();
+        camera.updateProjectionMatrix();
+      }
+      function draw() {
+        if (!ok() || !render) return;
+        const width = host.clientWidth, height = host.clientHeight;
+        if (width === 0 || height === 0) return;
+        const aspect = width / height;
+        const halfHeight = Math.max(.55, .32 / aspect);
+        camera.top = halfHeight;
+        camera.bottom = -halfHeight;
+        camera.left = -aspect * halfHeight;
+        camera.right = aspect * halfHeight;
+        camera.updateProjectionMatrix();
+        const pixelRatio = render.getPixelRatio();
+        if (canvas.clientWidth !== width || canvas.clientHeight !== height ||
+            canvas.width !== Math.floor(width * pixelRatio) ||
+            canvas.height !== Math.floor(height * pixelRatio)) {
+          render.setSize(width, height, false);
+        }
+        render.render(sc, camera);
+        host.dataset.angle = control.getAzimuthalAngle().toFixed(3);
+        host.dataset.polar = control.getPolarAngle().toFixed(3);
+      }
       const t=new T.Vector3(),sp=new T.Spherical();
       canvas.onkeydown=(ev)=>{if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','+','=','-'].includes(ev.key))return;ev.preventDefault();if(ev.key==='Home')reset();else if(['+','=','-'].includes(ev.key)){camera.zoom=T.MathUtils.clamp(camera.zoom*(ev.key==='-'?.9:1.10),control.minZoom,control.maxZoom);camera.updateProjectionMatrix();}else{sp.setFromVector3(t.copy(camera.position).sub(control.target));if(ev.key==='ArrowLeft')sp.theta-=.14;if(ev.key==='ArrowRight')sp.theta+=.14;if(ev.key==='ArrowUp')sp.phi-=.06;if(ev.key==='ArrowDown')sp.phi+=.06;sp.theta=T.MathUtils.clamp(sp.theta,control.minAzimuthAngle,control.maxAzimuthAngle);sp.phi=T.MathUtils.clamp(sp.phi,control.minPolarAngle,control.maxPolarAngle);camera.position.copy(control.target).add(t.setFromSpherical(sp));control.update();}draw();};
       reset();control.addEventListener('change',draw);obs=new ResizeObserver(draw);obs.observe(host);draw();
@@ -55,7 +81,7 @@ export default function HivesOrbit({model, affected, onUnavailable}) {
     start().catch(()=>{if(!ok())return;errorRef.current?.();});
     return ()=>{dead=true;api.current=null;obs?.disconnect();control?.dispose();disposer();if(render){render.dispose();render.forceContextLoss();render.domElement.remove();}};
   },[model]);
-  return <div style={{position:'absolute',inset:0,background:status==='ready'?'#171a1d':'transparent',borderRadius:'inherit',overflow:'hidden'}}>
+  return <div style={{position:'absolute',inset:0,background:'transparent',borderRadius:'inherit',overflow:'hidden'}}>
     <div ref={slot} data-hives-orbit="" style={{visibility:status==="ready"?"visible":"hidden",position:'absolute',inset:0}}/>
     {status!=='ready'&&<div role="status" style={{position:'absolute',bottom:20,left:20,color:'#e2e2e2',fontSize:14,pointerEvents:'none'}}>Loading 3D forearm…</div>}
   </div>;
