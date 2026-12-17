@@ -85,3 +85,10 @@ html:has(.publication-page), body:has(.publication-page) { overflow-x: clip; }
   border-bottom: 0;
   padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
+
+.publication-page .publication-sources-note p { scroll-margin-top: 6rem; }
+.publication-page .publication-sources-note p a {
+  color: var(--nas-gold-light);
+  text-decoration: underline;
+  text-underline-offset: .21em;
+}

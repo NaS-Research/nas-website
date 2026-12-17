@@ -120,6 +120,7 @@ export default async function ResearchPublicationPage({ params }) {
     return <AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/>;
   }
 
+  const hasInlineSourceNote = item.sourcesPresentation === "note" && item.sources?.length === 1;
   const isResearchPublication = ["Publications", "Research Notes"].includes(item.type) || Boolean(item.citable);
   const pdfUrl = getResearchPdfUrl(item);
   const openingLabel = getResearchOpeningLabel(item);
@@ -297,9 +298,9 @@ export default async function ResearchPublicationPage({ params }) {
           )}
 
           {item.sources?.length > 0 && (
-            <section id="sources" className="publication-section publication-sources">
+            <section id="sources" className={`publication-section ${hasInlineSourceNote ? "publication-sources-note" : "publication-sources"}`}>
               <h2>{item.sourcesHeading ?? "Sources and further reading"}</h2>
-              {item.sourcesPresentation === "note" && item.sources.length === 1 ? (
+              {hasInlineSourceNote ? (
                 <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
               ) : <>
               <p>
