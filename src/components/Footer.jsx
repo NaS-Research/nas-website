@@ -20,6 +20,7 @@ const groups = [
     title: "Institute",
     links: [
       ["3D Studio", "/learn/anatomy"],
+      ["Conditions Library", "/institute/conditions-library"],
       ["Drug Library", "/learn/pharmacy/drugs"],
       ["Learning Library", "/learn/library"],
       ["YouTube", "/learn/watch"],

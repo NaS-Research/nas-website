@@ -1,0 +1,26 @@
+.nas-conditions{width:min(1040px, calc(100% - 40px));margin-inline:auto;padding-block:clamp(48px,9vw,118px);color:#f3f0ea;min-height:62vh}
+.nas-conditions__intro{margin-bottom:38px;max-width:760px}
+.nas-conditions__intro h1{font-size:clamp(2.65rem,7vw,5.5rem);font-weight:600;line-height:1;letter-spacing:-.065em;margin:10px 0 18px}
+.nas-conditions p{color:#c4bfb6;line-height:1.6}
+.nas-conditions__intro > p:last-child{font-size:clamp(1.04rem,2vw,1.24rem)}
+.nas-conditions .nas-conditions__eyebrow{font-size:.84rem;color:#e7c894;font-weight:650;letter-spacing:.06em}
+.nas-conditions a{color:#edcf9f;text-underline-offset:4px}
+.nas-conditions a:focus-visible,.nas-conditions button:focus-visible,.nas-conditions input:focus-visible,.nas-conditions summary:focus-visible{outline:2px solid #e8c794;outline-offset:4px}
+.nas-conditions__search{display:grid;gap:8px;max-width:590px;margin-bottom:28px}
+.nas-conditions__search label{font-weight:650;font-size:.93rem}
+.nas-conditions__search > div{display:flex;gap:8px}
+.nas-conditions__search input{min-width:0;flex:1;border:1px solid #5c5549;border-radius:10px;background:#19191b;color:#fff;min-height:46px;padding:0 12px}
+.nas-conditions__search button{min-height:46px;padding:0 16px;border:1px solid #5c5549;border-radius:10px;background:#292520;color:#f3d6a7;cursor:pointer}
+.nas-conditions__count{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px;font-size:.92rem}
+.nas-conditions__list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.nas-conditions__list a{display:block;height:100%;text-decoration:none;background:#181819;border:1px solid #35312a;border-radius:16px;padding:24px}
+.nas-conditions__list a:hover{border-color:#b79a70}
+.nas-conditions__list span{font-size:.85rem;color:#dec39b}
+.nas-conditions h2{font-size:1.34rem;font-weight:650;line-height:1.25;color:#f3f0ea;margin:8px 0}
+.nas-conditions__detail{max-width:750px}
+.nas-conditions__detail header{margin-top:32px}
+.nas-conditions__detail section,.nas-conditions__detail details{border-top:1px solid #37332d;padding-block:22px}
+.nas-conditions__detail ul{padding:0;list-style:none}
+.nas-conditions__detail li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:9px}
+.nas-conditions__detail li span{color:#c4bfb6;font-size:.9rem}
+.nas-conditions__detail summary{cursor:pointer;color:#e8c794;font-weight:650}

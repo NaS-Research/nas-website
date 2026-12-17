@@ -8,7 +8,7 @@ const reviewedLabels = [
   ["acetaminophen", "Acetaminophen", "65bf1556-f25a-9439-e053-2a91aa0a3194"],
   ["acyclovir", "Acyclovir", "01ae85df-d1a0-44f7-b4c0-0ac74d2216d4"],
   ["adalimumab", "Adalimumab", "1ac7d061-3380-468c-b077-c05f8dfbc829"],
-  ["albuterol", "Albuterol", "40f3cdbc-c9ee-4a3c-8061-a44b9a1d035c"],
+  ["albuterol", "Albuterol", "d92c5d6b-ff10-4087-36a2-1cfc464cb967"],
   ["allopurinol", "Allopurinol", "005048dd-844f-468c-bf56-1a09727e3477"],
   ["alprazolam", "Alprazolam", "34631dbf-f817-484d-8bcf-f8efa07178d7"],
   ["anastrozole", "Anastrozole", "03586c40-eb32-45c5-beb7-6762a6b78790"],
