@@ -15,7 +15,7 @@ export default function InstituteModulesPreview({modules, guestPreview = false})
       <LearningModuleCards modules={modules} guestPreview={guestPreview}/>
       <div className="workspace-studio-entry saved-learning__library-link">
         <Link className="workspace-studio-entry__link" href={guestPreview ? instituteSignInHref(libraryHref) : libraryHref} prefetch={false}>
-          View all modules <span aria-hidden="true">→</span>
+          Explore Learn <span aria-hidden="true">→</span>
         </Link>
       </div>
     </>
