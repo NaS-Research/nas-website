@@ -2,6 +2,7 @@
 import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
+import {guardCroppedSurfaceOrbit} from '@/lib/anatomy-studio/cropped-surface-orbit.mjs';
 import {AgXToneMapping, BackSide, Box3, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import SagittariusViewport, {SAGITTARIUS_OPENING_POSITION} from './SagittariusViewport';
@@ -280,7 +281,12 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   const damp=orbit.enableDamping;orbit.enableDamping=false;orbit.update();
   orbit.target.set(0,0,0);
   camera.position.set(...orbitOptions.openingDirection).normalize().multiplyScalar(distance);
-  orbit.update();orbit.enableDamping=damp;
+  if(orbitOptions.cropCameraMinimumY!==undefined) {
+   // Reset the controls’ pan state as well as the camera at this known safe pose.
+   orbit.maxPolarAngle=Math.PI;
+   orbit.saveState();orbit.reset();
+  } else orbit.update();
+  orbit.enableDamping=damp;
   invalidate();
  },[astronomyFitSize,bounds,camera,invalidate,orbitOptions,size.width,size.height]);
  useLayoutEffect(()=>{resetOpening();},[model,resetOpening]);
@@ -340,7 +346,23 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  }, -.5);
 
  const viewScale=useMemo(()=>new Vector3(),[]),viewFrame=useRef(0);
- useFrame(()=>{if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;const pivot=spinTarget??subject.current;const axis=spinTarget&&targetAxis?targetAxis:spinAxis;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray(),...(axis&&pivot?{spinPole:worldSpin.copy(axis).transformDirection(pivot.matrixWorld).multiplyScalar(orbitOptions.spinDirection??1).toArray(),bodyRotation:pivot.quaternion.toArray()}:{} )});}});
+ useFrame(()=>{
+  // After OrbitControls and before rendering: also covers damped gestures,
+  // keyboard input, pinch/dolly, panning and held/automatic rotation.
+  const guardedOrbit=controls.current;
+  if(guardedOrbit&&orbitOptions.cropCameraMinimumY!==undefined) {
+   const correction=guardCroppedSurfaceOrbit(camera.position,guardedOrbit.target,orbitOptions.cropCameraMinimumY,guardedOrbit.getAzimuthalAngle());
+   if(correction) {
+    guardedOrbit.maxPolarAngle=correction.maxPolarAngle;
+    if(correction.y!==undefined) {
+     guardedOrbit.target.y=correction.targetY;
+     camera.position.set(correction.x,correction.y,correction.z);
+     camera.lookAt(guardedOrbit.target);
+     camera.updateMatrixWorld();
+    }
+   }
+  }
+  if(frontWindow&&controls.current){const orbit=controls.current,offset=camera.position.clone().sub(orbit.target),actual=new Spherical().setFromVector3(offset),limited=clampFrontOrbit(actual,frontWindow);if(Math.abs(actual.theta-limited.theta)>1e-8||Math.abs(actual.phi-limited.phi)>1e-8){actual.theta=limited.theta;actual.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(actual).add(orbit.target));orbit.update();invalidate();}}if(onViewState&&controls.current){const object=model.children[0]||model;const pivot=spinTarget??subject.current;const axis=spinTarget&&targetAxis?targetAxis:spinAxis;onViewState({frame:++viewFrame.current,theta:controls.current.getAzimuthalAngle(),phi:controls.current.getPolarAngle(),orbitWindow:frontWindow,position:camera.position.toArray(),distance:camera.position.distanceTo(controls.current.target),fov:camera.fov,scale:object.getWorldScale(viewScale).toArray(),target:controls.current.target.toArray(),...(axis&&pivot?{spinPole:worldSpin.copy(axis).transformDirection(pivot.matrixWorld).multiplyScalar(orbitOptions.spinDirection??1).toArray(),bodyRotation:pivot.quaternion.toArray()}:{} )});}});
  useEffect(() => {
   const canvas=gl.domElement;
   const lost=event => {event.preventDefault();onContextLost();};

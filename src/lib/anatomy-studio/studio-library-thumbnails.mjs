@@ -2,7 +2,7 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
-  'hand-and-forearm': "https://d2jscton1nmbq9.cloudfront.net/models/hand-and-forearm/fd97dc925fa47e0f6d14a61f17970e0dbdfde2f214dd2d2077d777f4015afe6e/poster.jpg",
+  'hand-and-forearm': '/studio/anatomy/library-thumbnails/hand-and-forearm-9d968a772d93cf80.webp',
   'active-comet': ACTIVE_COMET_POSTER.url,
   'sagittarius-a': 'https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/800d1ba15a8e9aecc575909e3212809d40e8d9a017baa895e8d04c513cfd81ff/poster.jpg',
   'milky-way': '/studio/anatomy/library-thumbnails/milky-way-v07d.webp',
@@ -62,6 +62,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
 
 // Content-addressed WebP renditions for the larger discovery cards.
 const discoveryVersions = {
+  'hand-and-forearm': '27486e11408f5271',
   'alveolar-acinus': '004828db181a367b',
   'beta2-adrenergic-receptor': '9a20ed5b52954783',
   'blue-dasher': '08b214d7645ea333',

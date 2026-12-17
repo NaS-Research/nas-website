@@ -240,6 +240,9 @@ const handAndForearm = Object.freeze({
  deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
  rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'balanced',
  viewProfile:Object.freeze({stillFallback:true,highDetail:true,
+  // GLB v08r3 crop rim reaches normalized y=-1.896. The small camera margin
+  // above its edge keeps the underside out of view without limiting azimuth.
+  cropCameraMinimumY:-1.78,
   openingDirection:Object.freeze([0.12,0.095,-1]),minDistance:4.7,maxDistance:36,
   openingFrame:Object.freeze({width:2.44,height:4.55,fov:27,up:Object.freeze([0,1,0])}),
  }),
