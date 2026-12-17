@@ -532,7 +532,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
   <div className={styles.workspace}>
    {!publicAccess&&library}
-   <div className={styles.stage} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined}
+   <div className={styles.stage+(handView?' '+styles.handViewStage:'')} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined}
     onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setRotationOverride(false);}}
     onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];

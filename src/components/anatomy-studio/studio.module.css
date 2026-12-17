@@ -460,3 +460,6 @@
 .modelViewModes button[aria-pressed=true]{color:#f9f7f4;background:#ffffff19;border-color:#ffffff18;}
 .modelViewModes button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
 @media(max-width:355px){.modelViewModes button{min-width:3.44rem;padding-inline:.38rem;}.studio .stageTop{gap:.3rem;}}
+
+/* Keep the hand clear of the selector on touch-size viewports. */
+@media(max-width:760px){.handViewStage .viewport{margin-top:4.25rem;height:calc(100% - 4.25rem)}}
