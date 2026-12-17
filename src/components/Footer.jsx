@@ -11,14 +11,19 @@ const groups = [
   {
     title: "Research",
     links: [
-      ["Research library", "/research"],
       ["Research areas", "/research/areas"],
+      ["Research library", "/research"],
       ...Object.keys(researchTypeGroups).map(title => [title, `/research?type=${encodeURIComponent(title)}`]),
     ],
   },
   {
     title: "Institute",
-    links: [["3D Studio", "/learn/anatomy"], ["Learning Library", "/learn/library"], ["Watch", "/learn/watch"], ["Drug Library", "/learn/pharmacy/drugs"]],
+    links: [
+      ["3D Studio", "/learn/anatomy"],
+      ["Drug Library", "/learn/pharmacy/drugs"],
+      ["Learning Library", "/learn/library"],
+      ["YouTube", "/learn/watch"],
+    ],
   },
   {
     title: "About NaS",
@@ -29,7 +34,7 @@ const groups = [
 export default function Footer() {
   const pathname = usePathname();
   const member = useMember();
-  const previewLinks = member?.authenticated && member.footerPath === pathname ? member.footerPreviewLinks : [];
+  const previewLinks = member?.authenticated && member.footerPath === pathname ? member.footerPreviewLinks ?? [] : [];
   return (
     <footer className="site-closing" aria-label="Site footer">
       <div className="site-closing__inner">
@@ -46,17 +51,22 @@ export default function Footer() {
             <span className="site-closing__location">Chicago, Illinois</span>
           </div>
           <nav className="site-closing__navigation" aria-label="Footer navigation">
-            {groups.map((group) => <div className="site-closing__group" key={group.title}>
-              <h2>{group.title}</h2>
-              <ul>
-                {group.links.map(([label, href]) => (
-                  <li key={href}><Link href={href} prefetch={href.includes("?") ? false : undefined}>{label}</Link></li>
-                ))}
-                {group.title === "Institute" && previewLinks?.map(({ label, href }) => (
-                  <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>
-                ))}
-              </ul>
-            </div>)}
+            {groups.map(({ title, links }) => {
+              const visibleLinks = title === "Institute" && previewLinks.length
+                ? [...links, ...previewLinks.map(({ label, href }) => [label, href, true])]
+                    .sort(([a], [b]) => a.localeCompare(b, "en"))
+                : links;
+              return (
+                <div className="site-closing__group" key={title}>
+                  <h2>{title}</h2>
+                  <ul>
+                    {visibleLinks.map(([label, href, skipPrefetch]) => (
+                      <li key={href}><Link href={href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </nav>
         </div>
         <div className="site-closing__base">
