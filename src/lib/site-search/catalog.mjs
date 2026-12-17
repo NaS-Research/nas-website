@@ -2,17 +2,18 @@ import {researchItems} from "../../data/researchLibrary.js";
 import {coreDrugs} from "../../data/drugLibrary.js";
 import {pharmacyLessons} from "../../data/pharmacyLearning.js";
 import {publicLearningModules} from "../publicLearningModules.mjs";
+import {publicStudioSearchRecords} from "../anatomy-studio/public-model-discovery.mjs";
 import {createSearchIndex, publicRecord} from "./engine.mjs";
 
 // These landing pages are already linked in public navigation or the public sitemap.
-// Never discover routes by crawling the filesystem: previews and Studio stay unlisted.
+// Never discover routes by crawling the filesystem. Studio uses its explicit public guest roster.
 const pages = [
   {href:"/research",title:"Research library",category:"Research",description:"Explore NaS publications, research notes, releases, and essays.",keywords:["genomics","drug discovery","scientific infrastructure"]},
   {href:"/research/areas",title:"Research areas",category:"Research",description:"Explore the scientific areas studied at NaS."},
   {href:"/products",title:"Products",category:"Products",description:"Tools for research and healthcare, including NaS Denials."},
   {href:"/products#denials",title:"NaS Denials",category:"Products",description:"An evidence-linked workbench in development for specialty denial cases and human-reviewed appeals.",keywords:["hospital billing","insurance","healthcare operations"]},
   {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},
-  {href:"/learn/anatomy",title:"3D Studio",category:"Models",description:"Explore anatomy, medicines, and devices in 3D.",keywords:["anatomy studio","anatomy","human atlas","medicines","devices","biobank","organs","biological models","heart","brain"]},
+  {href:"/learn/anatomy",title:"3D Studio",category:"Models",description:"Explore anatomy, medicines, devices, and space in 3D.",keywords:["anatomy studio","anatomy","human atlas","medicines","devices","biobank","organs","biological models","astronomy","heart","brain"]},
   {href:"/learn/resources#interactive-library",title:"Interactive Library",category:"Learning",description:"Preview visual learning experiences in cardiac conduction, receptor action, and DNA.",keywords:["interactive modules","agonist antagonist","activate block","electrical system","models"]},
   {href:"/learn/pharmacy/drugs",title:"Drug Library",category:"Learning",description:"Explore medicines, mechanisms, uses, and safety.",keywords:["pharmacology","receptors"]},
   {href:"/learn/pharmacy/review",title:"Pharmacy Knowledge Review",category:"Learning",description:"Practice mechanisms, clinical reasoning, calculations, and counseling."},
@@ -21,10 +22,11 @@ const pages = [
   {href:"/support",title:"Work with NaS",category:"NaS",description:"Bring a question, an idea, or expertise to share."},
 ];
 const slug = value => typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-// Only the public arrays used by /research and /learn/library enter the index.
+// Only explicit public catalogues enter the index.
 // Explicit status guards additionally exclude any later draft/private entries.
 export const publicSearchIndex = createSearchIndex([
   ...pages,
+  ...publicStudioSearchRecords,
   ...publicLearningModules.map(({href, title, description, topics}) => ({
     href, title, category:"Learning", description, keywords:topics,
   })),

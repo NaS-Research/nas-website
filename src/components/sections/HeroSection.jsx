@@ -7,7 +7,7 @@ import CvaHeroVisual from "@/components/research/CvaHeroVisual";
 import { publicationArtwork } from "@/data/publicationArtwork";
 
 const bbbArtwork = publicationArtwork["blood-brain-barrier-prediction-audit"];
-const anatomyArtwork = publicationArtwork["introducing-anatomy-studio"];
+const studioArtwork = publicationArtwork["introducing-nas-3d-studio"];
 
 
 
@@ -34,11 +34,11 @@ const slides = [
   },
   {
     id: "anatomy-studio",
-    eyebrow: "NaS Learn · Release",
-    title: "Introducing Anatomy Studio",
-    summary: "The first part of BioBank, NaS Research’s developing biological library.",
-    primary: { href: "/research/introducing-anatomy-studio", label: "Read the release" },
-    secondary: { href: "/learn/anatomy", label: "Explore the Studio" },
+    eyebrow: "NaS Institute · Release",
+    title: "Introducing NaS 3D Studio",
+    summary: "Explore anatomy, medicines, living organisms, and worlds beyond Earth in interactive 3D.",
+    primary: { href: "/research/introducing-nas-3d-studio", label: "Read the release" },
+    secondary: { href: "/institute/3d-studio", label: "Explore the Studio" },
     visual: "anatomy",
   },
 
@@ -103,7 +103,7 @@ export default function HeroSection() {
         </div>
 
         <div className={`home-carousel__visual home-carousel__visual--${activeSlide.visual}`} aria-hidden={!(["workflow", "cva", "bbb"].includes(activeSlide.visual))}>
-          {activeSlide.visual === "anatomy" && <figure className="home-anatomy-visual"><Image src={anatomyArtwork.src} alt="" fill sizes="(max-width: 767px) 92vw, 52vw" priority={index === activeIndex} /></figure>}
+          {activeSlide.visual === "anatomy" && <figure className="home-anatomy-visual"><Image src={studioArtwork.src} alt="" fill sizes="(max-width: 767px) 92vw, 52vw" priority={index === activeIndex} /></figure>}
           {activeSlide.visual === "mark" && (
             <div className="home-mark">
               <div className="home-mark__halo" />

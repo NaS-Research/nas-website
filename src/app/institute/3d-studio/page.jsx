@@ -1,10 +1,9 @@
 import StudioPage from '@/components/anatomy-studio/StudioPage';
+import {publicStudioMetadata} from '@/lib/anatomy-studio/public-model-discovery.mjs';
 
-export const metadata = {
- title: 'NaS 3D Studio',
- description: 'Explore three models from NaS 3D Studio before signing in.',
- alternates: {canonical:'/institute/3d-studio'},
-};
+export async function generateMetadata({searchParams}) {
+ return publicStudioMetadata((await searchParams)?.model);
+}
 
 export default function GuestStudioPage() {
  return <StudioPage guestPreview/>;

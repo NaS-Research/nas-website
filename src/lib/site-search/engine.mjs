@@ -10,6 +10,7 @@ export function publicRecord(record) {
     !/draft|private|unlisted|preview/i.test([record.publicationStatus, record.visibility, record.status].join(" "));
 }
 export function safeSearchHref(href) {
+  if (typeof href === "string" && /^\/institute\/3d-studio\?model=[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/.test(href)) return true;
   return typeof href === "string" && /^\/(?:research(?:\/|$|\?)|learn(?:\/|$|#)|products(?:$|#)|about$|support$)/.test(href) &&
     !/[\\%]|\/\/|\.\.|(?:^|[/?#])(?:preview|studio|admin|account|api|auth|login|drafts?)(?:[/?#]|$)/i.test(href);
 }

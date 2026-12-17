@@ -1,0 +1,52 @@
+import {PUBLIC_STUDIO_MODELS} from "./public-registry.mjs";
+import {STUDIO_LIBRARY_THUMBNAILS,STUDIO_DISCOVERY_PREVIEWS} from "./studio-library-thumbnails.mjs";
+import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,studioModelTaxonomy} from "./library-taxonomy.mjs";
+import {completePageMetadata} from "../pageMetadata.mjs";
+
+export const PUBLIC_STUDIO_PATH="/institute/3d-studio";
+const validId=/^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+const modelHref=id=>PUBLIC_STUDIO_PATH+"?model="+id;
+const studioName="NaS 3D Studio";
+const studioDescription="Explore anatomy, medicines, devices, and worlds beyond Earth in interactive 3D.";
+const studioCover={url:"/research/3d-studio/octopus-cover-poster-v2.jpg",alt:"An octopus arm cutaway in NaS 3D Studio"};
+
+// Match the guest viewer's release gate. Explicit public fields only; never export
+// the mesh registry, delivery URLs, private entries, or validation/source records.
+const publicModels=PUBLIC_STUDIO_MODELS.filter(model=>validId.test(model.id) &&
+ model.deliveryScope==="nas-public-website" && model.deliveryApproved===true &&
+ model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true);
+const modelsById=new Map(publicModels.map(model=>[model.id,model]));
+
+export const publicStudioSearchRecords=Object.freeze(publicModels.map(model=>{
+ const tax=studioModelTaxonomy(model);
+ return Object.freeze({
+  href:modelHref(model.id), title:model.label, category:"3D Studio",
+  description:model.studioInfo?.description ?? model.studioInfo?.subtitle ?? "Explore this model in NaS 3D Studio.",
+  keywords:Object.freeze([
+   model.id, model.studioInfo?.subtitle, model.studioInfo?.system, MODEL_COLLECTIONS[tax.collection],
+   MODEL_SCALES[tax.scale], tax.subcollection, tax.taxon,
+   ...tax.biologicalGroups.map(group=>BIOLOGICAL_GROUPS[group]), ...tax.systems,
+  ].filter(Boolean)),
+ });
+}));
+
+function approvedImage(model) {
+ const discovery=STUDIO_DISCOVERY_PREVIEWS[model.id];
+ const image=(discovery ? discovery+"-640.webp" : "") ||
+  STUDIO_LIBRARY_THUMBNAILS[model.id] || model.thumbnailURL || "";
+ // Only accept actual release assets: no untrusted requests or private image URLs.
+ return /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
+  ? {url:image,alt:model.label+" in NaS 3D Studio"}
+  : studioCover;
+}
+
+export function publicStudioMetadata(modelId) {
+ const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
+ const title=model ? model.label+" | "+studioName : studioName;
+ const description=model?.studioInfo?.description ?? studioDescription;
+ return completePageMetadata({
+  title,description,
+  alternates:{canonical:model ? modelHref(model.id) : PUBLIC_STUDIO_PATH},
+  openGraph:{images:[model ? approvedImage(model) : studioCover]},
+ });
+}

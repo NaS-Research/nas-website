@@ -21,6 +21,7 @@
   animation:nas-panel-enter .2s ease both;
 }
 .nas-menu-links { list-style:none; margin:0; padding:0; }
+.nas-menu-links--mobile-sections { display:none; }
 .nas-menu-links a {
   display:flex;
   align-items:center;
@@ -39,6 +40,14 @@
 @keyframes nas-panel-enter { from {opacity:0;transform:translateY(-4px)} to {opacity:1;transform:none} }
 @media(max-width:767px) {
   .nas-navbar .nas-navbar__links { display:none; }
+  .nas-menu-links--mobile-sections {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.25rem;
+    padding-bottom:.25rem;
+    margin-bottom:.25rem;
+    border-bottom:1px solid #ffffff16;
+  }
   .nas-nav-panel {
     left:max(.75rem,env(safe-area-inset-left));
     right:max(.75rem,env(safe-area-inset-right));

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {createSearchIndex,searchPublicIndex,normalizeSearch,safeSearchHref,publicRecord,SEARCH_PROMPTS,PROMPT_INTERVAL_MS} from "../src/lib/site-search/engine.mjs";
 import {publicSearchIndex} from "../src/lib/site-search/catalog.mjs";
+import {publicStudioSearchRecords} from "../src/lib/anatomy-studio/public-model-discovery.mjs";
 import {GET} from "../src/app/api/search/route.js";
 const index=createSearchIndex([
  {href:"/research/brain",title:"Blood–brain barrier prediction",category:"Publications",description:"Testing molecular prediction limits."},
@@ -29,10 +30,18 @@ test("real catalog contains research, products, guides, models and drug pages",(
  assert.ok(publicSearchIndex.every(row=>!row.href.startsWith("/learn/pharmacy/modules/")));
  assert.ok(searchPublicIndex(publicSearchIndex,"clinvar").some(row=>row.href.startsWith("/research/")));
 });
-test("real catalog never exposes Anatomy preview, Studio, auth, drafts, model bytes or records",()=>{
+test("real catalog never exposes private Studio routes, auth, drafts, model bytes or records",()=>{
  assert.ok(publicSearchIndex.every(row=>safeSearchHref(row.href)));
  assert.ok(publicSearchIndex.every(row=>!/(?:\.glb|\.pdf|preview|account|admin)/i.test(row.href)));
  assert.deepEqual(searchPublicIndex(publicSearchIndex,"0.2.5-preview"),[]);
+});
+test("public Studio model name opens its canonical guest viewer",()=>{
+ assert.equal(searchPublicIndex(publicSearchIndex,"Ganymede")[0]?.href,"/institute/3d-studio?model=ganymede");
+ assert.equal(searchPublicIndex(publicSearchIndex,"Sagittarius A*")[0]?.href,"/institute/3d-studio?model=sagittarius-a");
+ assert.equal(publicSearchIndex.filter(row=>row.href.startsWith("/institute/3d-studio?model=")).length,publicStudioSearchRecords.length);
+ for(const href of ["/institute/3d-studio?model=ganymede&view=library","/institute/3d-studio?model=ganymede#test","/institute/3d-studio?view=library", "/institute/3d-studio?model=%2fpreview", "/institute/3d-studio?model=ganymede\n", "/institute/medical-terminology", "/institute/3d-studio/private?model=ganymede"]) {
+  assert.equal(safeSearchHref(href),false,href);
+ }
 });
 test("legacy Human Atlas searches lead to Anatomy Studio",()=>{
  assert.equal(searchPublicIndex(publicSearchIndex,"human atlas")[0]?.href,"/learn/anatomy");

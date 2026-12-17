@@ -219,6 +219,15 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
         <div className="nas-nav-backdrop" onClick={() => { setMenuOpen(false); triggerRef.current?.focus(); }} />
         <div id="nas-navigation-panel" className="nas-nav-panel">
           <nav aria-label="Explore NaS" onClick={event => { if(event.target.closest('a')) setMenuOpen(false); }}>
+            <ul className="nas-menu-links nas-menu-links--mobile-sections">
+              {[navigation[0], navigation.find(item => item.institute)].map(item => (
+                <li key={item.label}>
+                  <Link href={item.href} prefetch={false} aria-current={currentPage(item)}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <ul className="nas-menu-links">
               {quickLinks.map(({ label, href, secondary }) => (
                 <li key={href} className={secondary ? "nas-menu-links__secondary" : undefined}>
