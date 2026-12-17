@@ -299,7 +299,25 @@
   background: #e9eae7;
 }
 
-.workspace-terminology__sample[aria-hidden="true"] { visibility: hidden; }
+.workspace-terminology__sample[aria-hidden="true"]:not([data-loading="true"]) { visibility: hidden; }
+
+.workspace-terminology__skeleton {
+  display: block;
+  align-self: center;
+  height: .75rem;
+  border-radius: .3rem;
+  background: #d6d8d3;
+}
+
+.workspace-terminology__skeleton--kicker { width: 5.5rem; }
+.workspace-terminology__skeleton--word { width: 64%; height: clamp(1.5rem, 3vw, 2.5rem); }
+.workspace-terminology__skeleton--roots { width: 46%; }
+.workspace-terminology__skeleton--definition {
+  align-self: start;
+  width: 79%;
+  margin-top: .45rem;
+  box-shadow: 0 1.25rem 0 #d6d8d3;
+}
 
 .workspace-terminology__sample-top {
   display: flex;

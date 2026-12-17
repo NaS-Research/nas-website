@@ -33,10 +33,10 @@ function usePreviewConditions(ref) {
  return {visible,inView,reduced};
 }
 
-function useFeaturedDictionary(entitled, visible) {
+function useFeaturedDictionary(canRequest, visible) {
  const [snapshot,setSnapshot] = useState(emptyState);
  useEffect(() => {
-  if (!entitled) {setSnapshot(emptyState); return;}
+  if (!canRequest) {setSnapshot(emptyState); return;}
   if (!visible) return;
   let active=true, inflight;
   async function refresh() {
@@ -68,7 +68,7 @@ function useFeaturedDictionary(entitled, visible) {
   void refresh();
   const renewal=window.setInterval(refresh,FEATURED_TERM_RECHECK);
   return () => {active=false;window.clearInterval(renewal);inflight?.abort();};
- },[entitled,visible]);
+ },[canRequest,visible]);
  return [snapshot,setSnapshot];
 }
 
@@ -96,7 +96,11 @@ export default function WorkspaceMedicalTerminology({member}) {
  const {visible,inView,reduced}=usePreviewConditions(section);
  const entitled = member.authenticated===true && member.footerPath==='/account' &&
   member.footerPreviewLinks?.some(link=>link.href===dictionaryPath);
- const [snapshot,setSnapshot]=useFeaturedDictionary(Boolean(entitled),visible);
+ // The account page has already gated this component. The endpoint checks the
+ // owner again, so the request can run alongside the member bootstrap.
+ const canRequest=member.status==='loading' || Boolean(entitled);
+ const [snapshot,setSnapshot]=useFeaturedDictionary(canRequest,visible);
+ const loading=canRequest && (!entitled || snapshot.status==='loading');
  const ready=Boolean(entitled) && snapshot.status==='ready';
  const term=ready ? snapshot.terms[snapshot.rotation.current] : undefined;
  const previousTerm=ready && !reduced ? snapshot.terms[snapshot.previousIndex] : undefined;
@@ -121,9 +125,10 @@ export default function WorkspaceMedicalTerminology({member}) {
    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
    <p>Learn to read, say, and understand medical terms.</p>
   </div>
-  <figure className="workspace-terminology__sample" aria-hidden={term ? undefined : true}>
+  <figure className="workspace-terminology__sample" aria-hidden={term ? undefined : true} data-loading={loading || undefined}>
    <div className="workspace-terminology__sample-top">
     {term && <p className="workspace-terminology__kicker">A word, decoded</p>}
+    {loading && <span className="workspace-terminology__skeleton workspace-terminology__skeleton--kicker"/>}
     {canAdvance && reduced && <button type="button" className="workspace-terminology__rotation"
       onClick={advance}>Next term</button>}
    </div>
@@ -132,7 +137,13 @@ export default function WorkspaceMedicalTerminology({member}) {
       className="workspace-terminology__sample-body--outgoing" hidden/>}
     {term ? <PreviewTerm key={'in-'+snapshot.rotation.current} term={term}
       className={previousTerm?'workspace-terminology__sample-body--incoming':''}/> :
-      <div className="workspace-terminology__sample-body"/>}
+      <div className="workspace-terminology__sample-body">
+       {loading && <>
+        <span className="workspace-terminology__skeleton workspace-terminology__skeleton--word"/>
+        <span className="workspace-terminology__skeleton workspace-terminology__skeleton--roots"/>
+        <span className="workspace-terminology__skeleton workspace-terminology__skeleton--definition"/>
+       </>}
+      </div>}
    </div>
   </figure>
   <Link className="workspace-terminology__action" href={dictionaryPath} prefetch={false}>Open dictionary</Link>

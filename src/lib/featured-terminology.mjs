@@ -32,11 +32,8 @@ function shuffledIndices(length, random) {
 }
 
 export function startFeaturedRotation(terms, random = Math.random) {
-  if (!terms.length) return {current:null,remaining:[]};
-  const match = terms.findIndex(term=>term.title.toLowerCase()==='cholestasis');
-  const sequence = shuffledIndices(terms.length,random);
-  const current = match<0 ? 0 : match;
-  return {current,remaining:sequence.filter(index=>index!==current)};
+  const [current = null,...remaining] = shuffledIndices(terms.length,random);
+  return {current,remaining};
 }
 
 export function advanceFeaturedRotation(previous, count, random = Math.random) {

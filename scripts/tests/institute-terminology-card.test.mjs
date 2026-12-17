@@ -60,7 +60,8 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
   assert.match(html,/Open dictionary/);
-  assert.match(html,/<figure class="workspace-terminology__sample" aria-hidden="true">/);
+  assert.match(html,/<figure class="workspace-terminology__sample" aria-hidden="true" data-loading="true">/);
+  assert.match(html,/workspace-terminology__skeleton--word/);
   assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
 });
 test('guests and ordinary members get no new card or private link',()=>{
@@ -93,10 +94,20 @@ test('featured previews send only safe, bounded fields, with every real selectab
  assert.ok(!/private|secret|quiz|system|audio|provider|diagnosticData/.test(JSON.stringify(features)));
  assert.deepEqual(preview.selectFeaturedTerminology(null),[]);
 });
+test('the first card can be any term in the dictionary',()=>{
+ const terms=['Fatigue','Edema','cholestasis','Dysphagia','Glossitis'].map(title=>({title}));
+ const possibleFirstTerms=new Set();
+ for(let draw=0;draw<terms.length;draw++){
+  let position=terms.length-1;
+  const {current}=preview.startFeaturedRotation(terms,()=>position--===draw ? 0 : .999);
+  possibleFirstTerms.add(current);
+ }
+ assert.equal(possibleFirstTerms.size,terms.length);
+ assert.deepEqual(preview.startFeaturedRotation([]),{current:null,remaining:[]});
+});
 test('rotation uses every selected term once and avoids a repeat at cycle boundaries',()=>{
  const terms=['Fatigue','Edema','cholestasis','Dysphagia','Glossitis'].map(title=>({title}));
  let rotation=preview.startFeaturedRotation(terms,()=>.25);
- assert.equal(rotation.current,2);
  for(let cycle=0;cycle<8;cycle++){
   const seen=new Set();
   for(let i=0;i<terms.length;i++){
