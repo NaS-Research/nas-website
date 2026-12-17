@@ -253,8 +253,8 @@
 }
 
 .workspace-terminology {
-  --term-ink: #25241f;
-  --term-muted: #545248;
+  --term-ink: #20211f;
+  --term-muted: #52534f;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   grid-template-areas: "intro sample" "action sample";
@@ -264,7 +264,7 @@
   margin-top: clamp(2.6rem, 5.5vw, 4.75rem);
   padding: clamp(1.15rem, 4vw, 3.6rem);
   border-radius: clamp(1.25rem, 2.2vw, 2rem);
-  background: #e8e5dc;
+  background: #f7f7f5;
   color: var(--term-ink);
 }
 
@@ -296,7 +296,7 @@
   margin: 0;
   padding: clamp(.88rem, 3vw, 2.1rem);
   border-radius: clamp(.85rem, 1.6vw, 1.3rem);
-  background: #d9d5c9;
+  background: #e9eae7;
 }
 
 .workspace-terminology__kicker {
@@ -330,7 +330,7 @@
 }
 
 .workspace-terminology__roots > div + div {
-  border-inline-start: 1px solid #a09b8a;
+  border-inline-start: 1px solid #a5a7a0;
   padding-inline-start: .75rem;
 }
 
@@ -347,16 +347,16 @@
   min-height: 44px;
   padding-inline: 1rem;
   border-radius: .7rem;
-  background: #27251f;
-  color: #faf8f1;
+  background: #262724;
+  color: #fafaf8;
   font-size: .875rem;
   font-weight: 560;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.workspace-terminology__action:hover { background: #49443a; }
-.workspace-terminology__action:focus-visible { outline: 2px solid #25241f; outline-offset: 4px; }
+.workspace-terminology__action:hover { background: #414340; }
+.workspace-terminology__action:focus-visible { outline: 2px solid #20211f; outline-offset: 4px; }
 .workspace-terminology + .institute-watch { margin-block-start: clamp(.5rem, 2vw, 1.9rem); }
 
 @media (max-width: 690px) {
