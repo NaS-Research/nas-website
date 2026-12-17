@@ -9,16 +9,50 @@ import SiteSearch from "./search/SiteSearch";
 import { AccountDisclosure, WorkspaceAccountSlot } from "./member/WorkspaceAccount";
 import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
+import { researchTypeGroups } from "@/data/researchTaxonomy.mjs";
 
 const primaryLinks = [
   { label: "Research", href: "/research" },
   { label: "Products", href: "/products" },
 ];
-const sections = [
- { title:"Discover", links:[["Research library","/research"],["Research areas","/research/areas"],["Product overview","/products"]] },
- { title:"The institution", links:[["Our purpose","/about"],["Work with NaS","/support"]] },
- { title:"Learning resources", links:[["3D Studio", "/learn/anatomy"],["Drug Library","/learn/pharmacy/drugs"],["Knowledge Review","/learn/pharmacy/review"]] },
+const researchDestinations = [
+  { label: "Research areas", href: "/research/areas" },
+  { label: "Research library", href: "/research" },
+  ...Object.keys(researchTypeGroups).map(label => ({
+    label,
+    href: `/research?type=${encodeURIComponent(label)}`,
+  })),
 ];
+
+const instituteDestinations = [
+  { label: "3D Studio", href: "/learn/anatomy" },
+  { label: "Cumulative Review", href: "/learn/pharmacy/review", memberOnly: true },
+  { label: "Drug Library", href: "/learn/pharmacy/drugs" },
+  { label: "Learning Library", href: "/learn/library", memberOnly: true },
+  { label: "Video Lessons", href: "/learn/watch" },
+];
+
+const aboutDestinations = [
+  { label: "Our purpose", href: "/about" },
+  { label: "Work with NaS", href: "/support" },
+  { label: "Page directory", href: "/sitemap" },
+];
+
+function menuDestinations({ signedIn, instituteHref, previewLinks }) {
+  const tools = instituteDestinations
+    .filter(item => !item.memberOnly || signedIn)
+    .concat(previewLinks)
+    .sort((a, b) => a.label.localeCompare(b.label, "en"));
+
+  return [
+    { title: "Research", links: researchDestinations },
+    {
+      title: "Institute",
+      links: [{ label: signedIn ? "Institute workspace" : "Institute home", href: instituteHref }, ...tools],
+    },
+    { title: "About NaS", links: aboutDestinations },
+  ];
+}
 
 function isActivePath(pathname, href) {
   if (href === "/products") {
@@ -44,6 +78,8 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const showLogin = !authEnabled || member?.status === "guest";
   const instituteHref = signedIn ? "/account" : "/institute";
   const navigation = [...primaryLinks, { label: "Institute", href: instituteHref, institute: true }];
+  const previewLinks = signedIn && member.footerPath === pathname ? member.footerPreviewLinks ?? [] : [];
+  const menuSections = menuDestinations({ signedIn, instituteHref, previewLinks });
   const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
     root => pathname === root || pathname.startsWith(root + "/")
   );
@@ -218,21 +254,21 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
           <nav aria-label="Explore NaS" onClick={event => { if(event.target.closest('a')) setMenuOpen(false); }}>
             <p className="nas-nav-eyebrow">Explore NaS</p>
             <div className="nas-nav-grid">
-              <div className="nas-nav-primary">
-                {[...navigation, {label:"About NaS", href:"/about"}].map(item => (
-                  <Link key={item.label} href={item.href} prefetch={item.institute ? false : undefined}
-                    className={item.institute ? "nas-nav-institute-mobile" : undefined}
-                    aria-current={currentPage(item)}>{item.label}</Link>
-                ))}
-              </div>
-              <div>{sections.slice(0,2).map(section => <div className="nas-nav-group" key={section.title}><h2>{section.title}</h2>{section.links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}</div>)}</div>
-              <div className="nas-nav-group">
-                <h2>{sections[2].title}</h2>
-                {signedIn && <Link href="/learn/library">Learning Library</Link>}
-                {sections[2].links.map(([label,href]) => <Link key={href} href={href}>{label}</Link>)}
-              </div>
+              {menuSections.map(({ title, links }) => (
+                <section className="nas-nav-group" key={title}>
+                  <h2>{title}</h2>
+                  <ul>
+                    {links.map(({ label, href }) => (
+                      <li key={href}>
+                        <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
-            <p className="nas-nav-bottom">Research and tools for the life sciences.</p>
           </nav>
         </div>
       </>}
