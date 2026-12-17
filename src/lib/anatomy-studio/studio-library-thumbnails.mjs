@@ -4,6 +4,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'milky-way': '/studio/anatomy/library-thumbnails/milky-way-v07d.webp',
   pluto: 'https://d2jscton1nmbq9.cloudfront.net/models/pluto/5949ac600374365b947e8a1e7fe816a0a788df827685a7de273458139ebfa366/poster.jpg',
   io: 'https://d2jscton1nmbq9.cloudfront.net/models/io/f7285a12b6d3d4087843d342f7ee77bbe22cfb7d7928b2f622f3b59c50d76cb5/poster.jpg',
+  titan: 'https://d2jscton1nmbq9.cloudfront.net/models/titan/65990a841cf6c2ce1b08d0f03c02ddaa9c03781b6dc9e3f3a262a8d5fa500885/poster.jpg',
   ganymede: 'https://d2jscton1nmbq9.cloudfront.net/models/ganymede/4f66432a66cc25596b7e0318c0e257b345ec71baa9b7aa57a0a0ed42860b3820/poster.jpg',
   europa: 'https://d2jscton1nmbq9.cloudfront.net/models/europa/c76f73a60c40ecc686b6c45e12b00f4e3c5cfb9e63e0e8d3e04895cffda811ec/poster.jpg',
   'venus': '/studio/anatomy/library-thumbnails/venus-83c6417d8e2ea5c8.webp',

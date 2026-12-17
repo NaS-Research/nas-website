@@ -7,13 +7,13 @@ const shelves = [
  ['black-holes', 'Black Holes', ['Black hole'], ['sagittarius-a']],
  ['stars', 'Stars', ['Star'], ['sun']],
  ['planets', 'Planets', ['Planet'], ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']],
- ['moons', 'Moons', ['Natural satellite'], ['moon','io','europa','ganymede','callisto']],
+ ['moons', 'Moons', ['Natural satellite'], ['moon','io','europa','ganymede','callisto','titan']],
  ['dwarf-planets', 'Dwarf Planets', ['Dwarf planet'], ['ceres','pluto']],
  ['small-bodies', 'Asteroids & Comets', ['Asteroid','Comet'], ['bennu','vesta']],
 ];
 
 const moonParents = {
- moon:'Earth', io:'Jupiter', europa:'Jupiter', ganymede:'Jupiter', callisto:'Jupiter',
+ moon:'Earth', io:'Jupiter', europa:'Jupiter', ganymede:'Jupiter', callisto:'Jupiter', titan:'Saturn',
 };
 
 export function astronomyMoonParent(model) {

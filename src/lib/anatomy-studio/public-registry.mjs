@@ -530,6 +530,32 @@ const ganymede = Object.freeze({
  }),
 });
 
+const titan = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/titan/65990a841cf6c2ce1b08d0f03c02ddaa9c03781b6dc9e3f3a262a8d5fa500885/poster.jpg',
+ id:'titan', label:'Titan', sourceSHA256:'2ac01d9c688bfc462c15ba3c372f4a1153751c99b46fe414f6df8ffe4e15fa49', bytes:4132592, byteBudget:4132592,
+ deliveryURL:'/studio/anatomy/nas/titan-2ac01d9c688bfc46.glb', structures:Object.freeze([{id:'titan',label:'Titan'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([-0.976704478263855,5.196152210235596,2.8365557193756104]),
+  naturalSunPosition:Object.freeze([-0.42727217078208923,0.8895783424377441,-0.1615205705165863]),
+  openingFrame:Object.freeze({width:7.258000,height:4.082625,fov:16,up:Object.freeze([0.28195029497146606,0.5,-0.8188430666923523])}),
+  minDistance:3.9, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Saturn'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Beneath the Haze · Cassini infrared and radar',
+  description:'Cassini’s infrared and radar observations reveal the surface beneath Titan’s orange haze. The opening view looks over the north polar seas, including Kraken Mare and Ligeia Mare, which contain liquid methane and ethane.',
+  view:'False-color surface view, not what the eye sees through Titan’s atmosphere. Infrared and radar coverage vary. Color distinguishes mapped features; it does not show elevation or water depth. Titan turns once per orbit around Saturn, about every 15.95 Earth days.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS/NASA · Cassini ISS 938 nm infrared mosaic',href:'https://doi.org/10.5066/P14FAEKS'}),
+   Object.freeze({label:'NASA/JPL-Caltech/ASI/USGS · Cassini north polar radar map',href:'https://science.nasa.gov/resource/titans-north-annotated-with-text/'}),
+   Object.freeze({label:'NASA · Titan’s atmosphere, rotation and seas',href:'https://science.nasa.gov/saturn/moons/titan/facts/'}),
+  ]),
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -609,7 +635,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, titan, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
