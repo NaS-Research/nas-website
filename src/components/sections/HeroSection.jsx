@@ -1,170 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import CvaHeroVisual from "@/components/research/CvaHeroVisual";
-import { publicationArtwork } from "@/data/publicationArtwork";
+import {useEffect, useState} from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import ArtworkFilm from '@/components/research/ArtworkFilm';
 
-const bbbArtwork = publicationArtwork["blood-brain-barrier-prediction-audit"];
-const studioArtwork = publicationArtwork["introducing-nas-3d-studio"];
-
-
-
-const slides = [
-  {
-    id: "bbb",
-    eyebrow: "NAS-BBB-001 · Drug discovery",
-    title: "Testing the limits of blood-brain barrier prediction",
-    titleLines: ["Testing the limits of", "blood-brain barrier", "prediction"],
-    summary: "How well do predictions hold up when the chemistry changes?",
-    primary: { href: "/research/blood-brain-barrier-prediction-audit", label: "Read the research" },
-    secondary: { href: "/research/papers/nas-bbb-prediction-audit-v1.1.pdf", label: "View the paper" },
-    visual: "bbb",
-  },
-  {
-    id: "cva",
-    eyebrow: "NAS-CVA-001 · Genomics",
-    title: "The ClinVar Conflict Atlas",
-    titleLines: ["The ClinVar", "Conflict Atlas"],
-    summary: "Classification disagreement across three preserved ClinVar snapshots.",
-    primary: { href: "/research/clinvar-conflict-atlas", label: "Read the research" },
-    secondary: { href: "/research/papers/nas-cva-001-clinvar-conflict-atlas-v1.0.1-review.pdf", label: "View the paper" },
-    visual: "cva",
-  },
-  {
-    id: "anatomy-studio",
-    eyebrow: "NaS Institute · Release",
-    title: "Introducing NaS 3D Studio",
-    summary: "Explore anatomy, medicines, living organisms, and worlds beyond Earth in interactive 3D.",
-    primary: { href: "/research/introducing-nas-3d-studio", label: "Read the release" },
-    secondary: { href: "/institute/3d-studio", label: "Explore the Studio" },
-    visual: "anatomy",
-  },
-
-];
-
-export default function HeroSection() {
+export default function HeroSection({slides}) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const active = activeIndex % Math.max(slides.length, 1);
 
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let timer;
-    const schedule = () => {
-      window.clearTimeout(timer);
-      if (!document.hidden && !preference.matches) {
-        timer = window.setTimeout(() => {
-          setActiveIndex((current) => (current + 1) % slides.length);
-        }, 5000);
-      }
-    };
-    schedule();
-    document.addEventListener("visibilitychange", schedule);
-    preference.addEventListener("change", schedule);
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setMotionAllowed(!preference.matches && !document.hidden);
+    update();
+    preference.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
     return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", schedule);
-      preference.removeEventListener("change", schedule);
+      preference.removeEventListener('change', update);
+      document.removeEventListener('visibilitychange', update);
     };
-  }, [activeIndex]);
+  }, []);
 
+  useEffect(() => {
+    if (slides.length < 2 || !motionAllowed || paused || hovered || focused) return;
+    const timer = window.setTimeout(() => setActiveIndex((active + 1) % slides.length), 5000);
+    return () => window.clearTimeout(timer);
+  }, [active, slides.length, motionAllowed, paused, hovered, focused]);
 
+  if (!slides.length) return null;
 
-  return (
-    <section
-      className="home-mark-hero home-carousel"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured NaS Research"
-
-    >
-
-      <div className="home-carousel__stage" aria-live="off">
-      {slides.map((activeSlide, index) => (
-        <div
-          key={activeSlide.id}
-          className={`home-carousel__layer home-carousel--${activeSlide.id} ${index === activeIndex ? "home-carousel__layer--active" : ""}`}
-          aria-hidden={index !== activeIndex}
-          inert={index !== activeIndex}
-        >
-      <div className="home-carousel__slide">
-        <div className="home-carousel__copy">
-          <p className="home-mark-hero__eyebrow">{activeSlide.eyebrow}</p>
-          <h1 id={`home-mark-title-${activeSlide.id}`}>{activeSlide.titleLines ? activeSlide.titleLines.map((line, index) => <span key={line}>{index > 0 ? " " : ""}{line}</span>) : activeSlide.title}</h1>
-          <p className="home-carousel__summary">{activeSlide.summary}</p>
-          <div className="home-mark-hero__actions" aria-label={`Explore ${activeSlide.title}`}>
-            <Link className="home-mark-hero__action--primary" href={activeSlide.primary.href}>
-              {activeSlide.primary.label} <span aria-hidden="true">↗</span>
-            </Link>
-            <Link href={activeSlide.secondary.href}>
-              {activeSlide.secondary.label} <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className={`home-carousel__visual home-carousel__visual--${activeSlide.visual}`} aria-hidden={!(["workflow", "cva", "bbb"].includes(activeSlide.visual))}>
-          {activeSlide.visual === "anatomy" && <figure className="home-anatomy-visual"><Image src={studioArtwork.src} alt="" fill sizes="(max-width: 767px) 92vw, 52vw" priority={index === activeIndex} /></figure>}
-          {activeSlide.visual === "mark" && (
-            <div className="home-mark">
-              <div className="home-mark__halo" />
-              <Image
-                src="/assets/images/NaSLogo-transparent-hd.png"
-                alt=""
-                width={2048}
-                height={2048}
-                sizes="(max-width: 767px) 76vw, 42vmin"
-                priority
-                className="home-mark__image home-mark__image--base"
-              />
-              <Image
-                src="/assets/images/NaSLogo-transparent-hd.png"
-                alt=""
-                width={2048}
-                height={2048}
-                sizes="(max-width: 767px) 76vw, 42vmin"
-                priority
-                className="home-mark__image home-mark__image--light"
-              />
-            </div>
-          )}
-          {activeSlide.visual === "cva" && <CvaHeroVisual active={index === activeIndex} />}
-          {activeSlide.visual === "bbb" && (
-            <figure className="home-brca-visual">
-              <div className="home-brca-visual__frame">
-                <Image
-                  src={bbbArtwork.src}
-                  alt={bbbArtwork.alt}
-                  width={1600}
-                  height={1067}
-                  sizes="(max-width: 767px) 92vw, 48vw"
-                  priority
-                />
+  return <section className="home-mark-hero home-carousel" role="region"
+    aria-roledescription={slides.length > 1 ? 'carousel' : undefined} aria-label="Featured NaS Research"
+    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    }}>
+    <div className="home-carousel__stage" aria-live="off">
+      {slides.map((slide, index) => {
+        const shown = index === active;
+        return <div key={slide.id} className={`home-carousel__layer${shown ? ' home-carousel__layer--active' : ''}`}
+          aria-hidden={!shown} inert={!shown}>
+          <div className="home-carousel__slide">
+            <div className="home-carousel__copy">
+              <p className="home-mark-hero__eyebrow">{slide.eyebrow}</p>
+              <h1>{slide.title}</h1>
+              {slide.summary && <p className="home-carousel__summary">{slide.summary}</p>}
+              <div className="home-mark-hero__actions" aria-label={`Explore ${slide.title}`}>
+                <Link className="home-mark-hero__action--primary" href={slide.primary.href} prefetch={false}>
+                  {slide.primary.label} <span aria-hidden="true">↗</span>
+                </Link>
+                {slide.secondary && <Link href={slide.secondary.href} prefetch={false}>
+                  {slide.secondary.label} <span aria-hidden="true">↗</span>
+                </Link>}
               </div>
-            </figure>
-          )}
-        </div>
-      </div>
-
-        </div>
-      ))}
-      </div>
-
-      <div className="home-carousel__controls" aria-label="Choose featured slide">
-        {slides.map((slide, index) => (
-          <button
-            type="button"
-            className={`home-carousel__dot ${index === activeIndex ? "home-carousel__dot--active" : ""}`}
-            onClick={() => setActiveIndex(index)}
-            aria-label={`Show slide ${index + 1}: ${slide.title}`}
-            aria-current={index === activeIndex ? "true" : undefined}
-            key={slide.id}
-          />
-        ))}
-      </div>
-
-      <a className="home-mark-hero__scroll" href="#next-section">
-        Discover NaS <span aria-hidden="true">↓</span>
-      </a>
-    </section>
-  );
+            </div>
+            {slide.cover && <div className="home-carousel__visual">
+              <figure className={`home-carousel__cover${slide.cover.contain ? ' home-carousel__cover--contain' : ''}`}>
+                <Image src={slide.cover.poster} alt={slide.cover.alt} fill
+                  sizes="(max-width: 767px) 92vw, 52vw" unoptimized={slide.cover.optimized} preload />
+                {shown && motionAllowed && !paused && slide.cover.film &&
+                  <ArtworkFilm src={slide.cover.film} poster={slide.cover.poster} alt="" />}
+              </figure>
+            </div>}
+          </div>
+        </div>;
+      })}
+    </div>
+    {(slides.length > 1 || (motionAllowed && slides[active]?.cover?.film)) &&
+      <div className="home-carousel__controls" aria-label="Featured article controls">
+        {motionAllowed && <button type="button" className="home-carousel__pause"
+          aria-label={paused ? 'Play featured articles' : 'Pause featured articles'}
+          onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>}
+        {slides.length > 1 && slides.map((slide, index) => <button key={slide.id} type="button"
+          className={`home-carousel__dot${index === active ? ' home-carousel__dot--active' : ''}`}
+          onClick={() => setActiveIndex(index)} aria-label={`Show slide ${index + 1}: ${slide.title}`}
+          aria-current={index === active ? 'true' : undefined} />)}
+      </div>}
+    <a className="home-mark-hero__scroll" href="#next-section">
+      Discover NaS <span aria-hidden="true">↓</span>
+    </a>
+  </section>;
 }

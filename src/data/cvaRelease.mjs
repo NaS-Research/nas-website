@@ -26,6 +26,11 @@ export const cvaRelease = {
   slug: "clinvar-conflict-atlas",
   narrationSrc: "/research/nas-cva-001/clinvar-conflict-atlas-ellen-v4.mp3",
   title: "The ClinVar Conflict Atlas",
+  homeHero: {
+    eyebrow: "NAS-CVA-001 · Genomics",
+    summary: "Classification disagreement across three preserved ClinVar snapshots.",
+    film: root + "/artwork/cva-refined-cover-loop.mp4",
+  },
   shortTitle: "The ClinVar Conflict Atlas",
   type: "Publications", area: "Genomics",
   date: "October 10, 2026", dateISO: "2026-10-10",

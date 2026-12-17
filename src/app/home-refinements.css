@@ -237,3 +237,31 @@
 
   .home-feature-reveal__pinned:has(:focus-visible) { z-index: 2; }
 }
+
+.home-carousel .home-carousel__copy h1 {
+  max-width: 15ch;
+  font-size: clamp(2.8rem, 4.5vw, 5rem);
+}
+.home-carousel__cover {
+  width: min(100%, 48rem);
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+  border-radius: .9rem;
+  background: #000;
+}
+.home-carousel__cover img, .home-carousel__cover video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-carousel__cover--contain img, .home-carousel__cover--contain video { object-fit: contain; }
+.home-carousel__cover video { pointer-events: none; }
+@media (max-width: 767px) {
+  .home-carousel .home-carousel__copy h1 { font-size: clamp(2.4rem, 9.5vw, 4rem); }
+  .home-carousel .home-carousel__slide { align-content: start; }
+  .home-carousel .home-carousel__visual { min-height: 0; margin-top: 1rem; }
+}

@@ -1,4 +1,7 @@
 import "./home-refinements.css";
+import {researchItems} from "@/data/researchLibrary";
+import {publicationArtwork} from "@/data/publicationArtwork";
+import {homeResearchSlides} from "@/lib/latestPublicResearch.mjs";
 import HeroSection from "@/components/sections/HeroSection";
 import HomeComputingFeature from "@/components/sections/HomeComputingFeature";
 import HomeFeatureReveal from "@/components/sections/HomeFeatureReveal";
@@ -10,6 +13,10 @@ import { getModelOfTheDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
 import CurrentResearch from "@/components/sections/CurrentResearch";
 import WorkWithNas from "@/components/sections/WorkWithNas";
 import Footer from "@/components/Footer";
+
+// Resolve publication times on the server for each request. An earlier cached
+// copy of the homepage must not outlive an article’s public release time.
+export const dynamic = 'force-dynamic';
 
 // Keep social-card branding concise without replacing the inherited SEO title.
 export const metadata = {
@@ -33,7 +40,7 @@ export default function Home() {
         The original Nicole prompt hero is preserved in
         components/sections/LegacyChatHero.jsx for a future public release.
       */}
-      <HeroSection />
+      <HeroSection slides={homeResearchSlides(researchItems, publicationArtwork)} />
 
       <section className="nas-shell home-research-identity" aria-labelledby="home-research-identity-title">
         <div><p className="nas-kicker">NaS Research · Chicago</p><h2 id="home-research-identity-title">Science, built for what’s next.</h2></div>

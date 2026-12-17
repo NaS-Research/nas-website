@@ -1,6 +1,12 @@
 export const studioAnnouncement = {
   "slug": "introducing-nas-3d-studio",
   "title": "Anatomy Studio is now 3D Studio",
+  "homeHero": {
+    "title": "Introducing NaS 3D Studio",
+    "eyebrow": "NaS Institute · Release",
+    "summary": "Explore anatomy, medicines, living organisms, and worlds beyond Earth in interactive 3D.",
+    "secondary": {"href": "/institute/3d-studio", "label": "Explore the Studio"}
+  },
   "abstract": "Explore life from every angle.",
   "authors": [
     "NaS Research"
