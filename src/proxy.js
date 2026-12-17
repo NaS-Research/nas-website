@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
 import { isTerminologyOwner } from './lib/ownerTerminology.mjs';
+import { medicalTerminologyPrivateNotice } from './lib/medicalTerminologyPrivateNotice.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
 import { studioGuestHref, studioGuestPath } from './lib/anatomy-studio/guest-preview.mjs';
 import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibraryHref, guestDrugLibraryPath, guestDrugSlug } from './lib/auth/guest-drug-library.mjs';
@@ -40,7 +41,10 @@ export async function proxy(request) {
  }
  if (ownerPreview) {
   if (!ownerAuthenticated) {
-   const denied = new NextResponse('Not found.', {status:404, headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   const denied = new NextResponse(medicalTerminologyPrivateNotice, {status:404, headers:{
+    'Content-Type':'text/html; charset=utf-8',
+    'X-Content-Type-Options':'nosniff',
+   }});
    response.cookies.getAll().forEach(cookie => denied.cookies.set(cookie));
    response = denied;
   }
