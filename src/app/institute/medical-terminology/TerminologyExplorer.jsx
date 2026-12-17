@@ -248,7 +248,7 @@ function TermDetail({term,related,wordPartsSource,onReview,onBack,saved,toggleSa
     {!!related.length && <section className={styles.breakdown} aria-labelledby="related-terms">
       <h3 id="related-terms">Related terms</h3>
       <div className={styles.related}>{related.map(item=>
-        <button type="button" key={item.id} onClick={()=>onReview(item.id)}>{item.term} <span aria-hidden="true">↗</span></button>)}</div>
+        <button type="button" key={item.id} onClick={()=>onReview(item.id)}>{item.term}</button>)}</div>
     </section>}
     <details className={styles.disclosure}>
       <summary>Quick check</summary>
