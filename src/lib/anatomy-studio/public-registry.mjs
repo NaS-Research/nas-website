@@ -638,6 +638,33 @@ const enceladus = Object.freeze({
  }),
 });
 
+const triton = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/triton/ef032460e736caa939444227776d1815e12a8f68046e041481e53af2368820d6/poster.jpg',
+ id:'triton', label:'Triton', sourceSHA256:'12c68e5e25d49982a7b2f0edddabfafef94e2275aa110102b1db45886f2cae51', bytes:10721192, byteBudget:10721192,
+ deliveryURL:'/studio/anatomy/nas/triton-12c68e5e25d49982.glb', structures:Object.freeze([{id:'triton',label:'Triton'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([-0.9154622554779053,-0.3907311260700226,-0.09621895849704742]),
+  naturalSunPosition:Object.freeze([-0.6000939011573792,-0.3583678901195526,-0.7151641249656677]),
+  openingFrame:Object.freeze({width:7.790000,height:4.381875,fov:16,up:Object.freeze([-0.38859057426452637,0.9205049276351929,-0.04084235429763794])}),
+  minDistance:4.700000, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Neptune'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Neptune’s largest moon, mapped by Voyager 2',
+  description:'Voyager 2 photographed Triton’s bright southern frost and an unusual pitted landscape called cantaloupe terrain. Triton keeps the same face toward Neptune while orbiting opposite Neptune’s spin, once every 5.88 Earth days.',
+  view:'Voyager images cover about 67% of Triton’s surface in this edition and are mapped on a 600 m grid. Dark unobserved areas are placeholders, not mapped terrain. The color is an approximate natural-color interpretation, and the sphere does not represent measured relief.',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA · Triton and its retrograde orbit',href:'https://science.nasa.gov/neptune/moons/triton/'}),
+   Object.freeze({label:'USGS · Voyager 2 color mosaic',href:'https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m'}),
+   Object.freeze({label:'NASA · Voyager imagery',href:'https://science.nasa.gov/resource/map-of-triton/'}),
+  ]),
+
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -717,7 +744,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

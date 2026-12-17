@@ -40,6 +40,10 @@ export const ASTRONOMY_SPIN=Object.freeze({
  charon:tilt(0,localOrbit('Pluto'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html',{approximate:true}),
  // Cassini constrains Enceladus to within 0.05 degrees of its local orbit normal.
  enceladus:tilt(0,localOrbit('Saturn'),'https://elib.dlr.de/89471/',{approximate:true}),
+ // Use the north-facing local orbit normal as the viewer reference, not angular
+ // momentum or Neptune’s equator. Triton’s synchronous spin is about −Y:
+ // the approved GLB’s geographic +Y pole is already aligned.
+ triton:tilt(180,'north-facing normal of the local orbit around Neptune','https://ntrs.nasa.gov/api/citations/20030022784/downloads/20030022784.pdf#page=4',{approximate:true,baked:'z',direction:-1}),
  ceres:tilt(4.02,orbit,'https://doi.org/10.1002/2016GL072250',{approximate:true}),
  // Pluto and Bennu's body-fixed +Y is the positive/right-hand rotation pole,
  // which points down in these scenes. Do not reverse the spin a second time.

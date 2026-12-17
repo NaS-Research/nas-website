@@ -8,6 +8,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   callisto: 'https://d2jscton1nmbq9.cloudfront.net/models/callisto/f2d15ed27f53539a14a77e6cbd548b3c84ffbff8d068d918449a479368073f08/poster.jpg',
   charon: 'https://d2jscton1nmbq9.cloudfront.net/models/charon/951dfd992052de3bd408dea4488e4fbbb7684b51f1e711cd9879eba90d422e49/poster.jpg',
   enceladus: 'https://d2jscton1nmbq9.cloudfront.net/models/enceladus/e971fda75c607fe72f65ed1897408c0b13a97850b2eb0fcf068e18c5fe0702c0/poster.jpg',
+  triton: 'https://d2jscton1nmbq9.cloudfront.net/models/triton/ef032460e736caa939444227776d1815e12a8f68046e041481e53af2368820d6/poster.jpg',
   ganymede: 'https://d2jscton1nmbq9.cloudfront.net/models/ganymede/4f66432a66cc25596b7e0318c0e257b345ec71baa9b7aa57a0a0ed42860b3820/poster.jpg',
   europa: 'https://d2jscton1nmbq9.cloudfront.net/models/europa/c76f73a60c40ecc686b6c45e12b00f4e3c5cfb9e63e0e8d3e04895cffda811ec/poster.jpg',
   'venus': '/studio/anatomy/library-thumbnails/venus-83c6417d8e2ea5c8.webp',

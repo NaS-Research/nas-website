@@ -1,4 +1,5 @@
 const entries = [
+  {"id": "triton", "path": "/studio/anatomy/nas/triton-12c68e5e25d49982.glb", "sha": "12c68e5e25d49982a7b2f0edddabfafef94e2275aa110102b1db45886f2cae51", "bytes": 10721192, "key": "models/triton/12c68e5e25d49982a7b2f0edddabfafef94e2275aa110102b1db45886f2cae51/web.glb"},
   {"id": "enceladus", "path": "/studio/anatomy/nas/enceladus-ad3283c7df8212da.glb", "sha": "ad3283c7df8212da8d8cd4bb2ed45b4a81525c14d252f92fa5b217822c172b0c", "bytes": 21127044, "key": "models/enceladus/ad3283c7df8212da8d8cd4bb2ed45b4a81525c14d252f92fa5b217822c172b0c/web.glb"},
   {"id": "charon", "path": "/studio/anatomy/nas/charon-b6e0c47fd8149eaf.glb", "sha": "b6e0c47fd8149eaf5a4edb27250ec7080190e2336062d2c97cd35ccc87337f67", "bytes": 23682564, "key": "models/charon/b6e0c47fd8149eaf5a4edb27250ec7080190e2336062d2c97cd35ccc87337f67/web.glb"},
   {"id": "callisto", "path": "/studio/anatomy/nas/callisto-09c980be3a6ece03.glb", "sha": "09c980be3a6ece036964decd37127023ffced04daa208894cdf003cdac608442", "bytes": 12678316, "key": "models/callisto/09c980be3a6ece036964decd37127023ffced04daa208894cdf003cdac608442/web.glb"},

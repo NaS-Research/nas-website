@@ -9,7 +9,7 @@ import {earthSunPosition} from '../../src/lib/anatomy-studio/earth-light.mjs';
 const bodyNorth=new Vector3(0,1,0);
 const table={
  sun:7.25,mercury:.034,venus:177.36,earth:23.44,mars:25.19,jupiter:3.13,saturn:26.73,uranus:97.77,neptune:28.32,
- moon:6.68,io:.0022,europa:.1,ganymede:.031,titan:.3,callisto:.13,charon:0,enceladus:0,ceres:4.02,pluto:119.51,bennu:177.6,vesta:27.46,
+ moon:6.68,io:.0022,europa:.1,ganymede:.031,titan:.3,callisto:.13,charon:0,enceladus:0,triton:180,ceres:4.02,pluto:119.51,bennu:177.6,vesta:27.46,
 };
 // Quaternion tuples independently read from each exact, SHA-matched delivered
 // GLB's root/planet node, not taken from the presentation setting under test.
@@ -57,12 +57,14 @@ test('every shipped solid/stellar astronomy model declares a plane and a physica
  assert.equal(ASTRONOMY_SPIN.charon.approximate,true);
  assert.equal(ASTRONOMY_SPIN.enceladus.reference,'orbit around Saturn');
  assert.equal(ASTRONOMY_SPIN.enceladus.approximate,true);
+ assert.equal(ASTRONOMY_SPIN.triton.reference,'north-facing normal of the local orbit around Neptune');
+ assert.equal(ASTRONOMY_SPIN.triton.approximate,true);
  assert.match(ASTRONOMY_SPIN.sun.reference,/ecliptic/);
  assert.equal(ASTRONOMY_SPIN.sun.staticSurface,true);
 });
 
 test('measured GLB poles agree with runtime axes; full-axis obliquity and retrograde direction are both correct',()=>{
- const retrograde=['venus','uranus','pluto','bennu'];
+ const retrograde=['venus','uranus','pluto','bennu','triton'];
  for(const [id,degrees] of Object.entries(table)){
   if(baked[id]) assert.equal(asset(id).sourceSHA256.slice(0,16),bakedAssetPrefix[id],
    `Check the delivered GLB pole transform whenever the published ${id} file changes`);

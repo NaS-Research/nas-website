@@ -27,7 +27,7 @@ test('one global 15-minute display clock preserves true signed-body rate ratios 
  assert.equal(solarPeriodLabel(SOLAR_ROTATION.venus.hours),'243.02 Earth days');
 });
 test('rotation respects existing inverted axes without a second sign flip; Neptune retains its cloud-only node',()=>{
- for(const [id,multiplier] of [['venus',-1],['uranus',-1],['pluto',1],['bennu',1]]){
+ for(const [id,multiplier] of [['venus',-1],['uranus',-1],['triton',-1],['pluto',1],['bennu',1]]){
   const p=model(id).viewProfile;
   const angle=solarMotionDelta(p.solarMotion.hours,p.spinDirection,.05).bodyRadians;
   assert.equal(p.spinDirection,multiplier,id);
