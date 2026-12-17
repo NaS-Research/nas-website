@@ -1,4 +1,8 @@
 const production = process.env.NODE_ENV === "production";
+const {terminologyAudioOrigin} = require("./src/lib/terminologyAudioS3Config.cjs");
+const audioOrigin = terminologyAudioOrigin(
+  process.env.NAS_TERMINOLOGY_AUDIO_S3_BUCKET, process.env.NAS_TERMINOLOGY_AUDIO_S3_REGION
+);
 // Inline scripts support static Next.js hydration and the atlas import map.
 // This baseline restricts destinations; nonce-based script enforcement remains separate work.
 const csp = [
@@ -6,7 +10,7 @@ const csp = [
   "frame-ancestors 'self'", "form-action 'self' https://mwjbecfyflaltxvxerje.supabase.co https://accounts.google.com",
   `script-src 'self' 'unsafe-inline' ${production ? "'wasm-unsafe-eval'" : "'unsafe-eval'"} https://static.sketchfab.com`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://lh3.googleusercontent.com https://lh4.googleusercontent.com https://lh5.googleusercontent.com https://lh6.googleusercontent.com https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/ https://d2jscton1nmbq9.cloudfront.net/models/milky-way/72481f418bf49a0c077d0f21409ed9e78c15c72ef394bc4fbf51c4297b5e56e3/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/europa/c76f73a60c40ecc686b6c45e12b00f4e3c5cfb9e63e0e8d3e04895cffda811ec/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/pluto/5949ac600374365b947e8a1e7fe816a0a788df827685a7de273458139ebfa366/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/io/f7285a12b6d3d4087843d342f7ee77bbe22cfb7d7928b2f622f3b59c50d76cb5/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/metformin-tablet/4023981786e68cda29be29e79f144f107a68952854117991b4c098136f96b7fd/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/800d1ba15a8e9aecc575909e3212809d40e8d9a017baa895e8d04c513cfd81ff/poster.jpg https://d2jscton1nmbq9.cloudfront.net/models/uranus/927792290b203baee688a2356e73216072f35a61f9af962896b8e93840a95eb0/poster.jpg",
-  "font-src 'self' data:", "media-src 'self' blob:",
+  "font-src 'self' data:", `media-src 'self' blob:${audioOrigin ? ' ' + audioOrigin : ''}`,
   `connect-src 'self' blob: https://d2jscton1nmbq9.cloudfront.net/models/${production ? "" : " ws: wss:"}`,
   "frame-src 'self' https://sketchfab.com https://www.youtube-nocookie.com", "worker-src 'self' blob:",
   ...(production ? ["upgrade-insecure-requests"] : []),
