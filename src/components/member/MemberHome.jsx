@@ -121,9 +121,10 @@ function WorkspaceMedicalTerminology() {
  return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading">
   <div className="workspace-terminology__intro">
    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
-   <p>Break down the words you see in medicine.</p>
+   <p>Learn to read, say, and understand medical terms.</p>
   </div>
   <figure className="workspace-terminology__sample">
+   <p className="workspace-terminology__kicker">A word, decoded</p>
    <div className="workspace-terminology__word">cholestasis</div>
    <dl className="workspace-terminology__roots">
     <div><dt>chole</dt><dd>bile</dd></div>
