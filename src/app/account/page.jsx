@@ -11,6 +11,7 @@ import {memberFirstName} from '@/lib/member/presentation.mjs';
 import {redirect} from 'next/navigation';
 import {adminSession} from '@/lib/auth/admin';
 import {authReady} from '@/lib/auth/config.mjs';
+import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';
 import '@/app/login/auth.css';
 export const metadata={title:'NaS Institute | Your workspace',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -22,7 +23,7 @@ export default async function AccountPage({searchParams}){
  if(tab === 'saved') redirect(kind === 'module' ? '/account#workspace-modules' : '/account#workspace-reading-list');
  return (
   <>
-   <MemberHome displayName={memberFirstName(user)}
+   <MemberHome displayName={memberFirstName(user)} showMedicalTerminology={isTerminologyOwner(user)}
     watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningModules={shuffledLearningModules()} readingIndex={researchReadingIndex(researchItems, researchProjects)} researchHighlights={researchHighlightCards(researchItems)}/>
    <Footer />
   </>

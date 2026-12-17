@@ -252,6 +252,47 @@
   margin-top: var(--workspace-section-gap);
 }
 
+.workspace-terminology {
+  margin-top: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.workspace-terminology__card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.75rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #433a2c;
+  border-radius: 1rem;
+  background: #191714;
+  color: inherit;
+  text-decoration: none;
+}
+
+.workspace-terminology__card:hover { border-color: #8a7353; }
+.workspace-terminology__card:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
+
+.workspace-terminology__card h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 520;
+  letter-spacing: -.033em;
+  line-height: 1.15;
+}
+
+.workspace-terminology__card p { margin: .4rem 0 0; color: #bdb5a8; line-height: 1.5; }
+
+.workspace-terminology__action {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: #d7c29f;
+  font-size: .875rem;
+}
+
+.workspace-terminology__action svg { width: 1.125rem; height: 1.125rem; flex: none; }
+
 .workspace-drug-library__header {
   display: flex;
   flex-wrap: wrap;
