@@ -5,8 +5,12 @@ import {OrbitControls} from '@react-three/drei';
 import {useFrame,useThree} from '@react-three/fiber';
 import {Spherical,Vector3} from 'three';
 
-const HERO=new Vector3(0,Math.sin(31*Math.PI/180),Math.cos(31*Math.PI/180));
+// A near-edge-on opening keeps the near-side flow narrow and both lensed arcs visible.
+const OPENING_ELEVATION=5*Math.PI/180;
 const ROLL=-13*Math.PI/180, HERO_RADIUS=40, MIN_RADIUS=25, MAX_RADIUS=75;
+export const SAGITTARIUS_OPENING_POSITION=[
+ 0, HERO_RADIUS*Math.sin(OPENING_ELEVATION), HERO_RADIUS*Math.cos(OPENING_ELEVATION),
+];
 const ROLL_COS=Math.cos(ROLL), ROLL_SIN=Math.sin(ROLL);
 function toBlender(vector){
  const y=vector.y;
@@ -26,7 +30,7 @@ export default function SagittariusViewport({model,command,autoRotate,heldRotati
   orbit.enableDamping=false;
   orbit.update(); // Clear any residual orbit motion before recentering.
   orbit.target.set(0,0,0);
-  camera.position.copy(HERO).multiplyScalar(HERO_RADIUS);
+  camera.position.fromArray(SAGITTARIUS_OPENING_POSITION);
   orbit.update();
   orbit.enableDamping=damping;
   invalidate();

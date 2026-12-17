@@ -4,7 +4,7 @@ import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
 import {AgXToneMapping, BackSide, Box3, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
-import SagittariusViewport from './SagittariusViewport';
+import SagittariusViewport, {SAGITTARIUS_OPENING_POSITION} from './SagittariusViewport';
 import MilkyWayViewport from './MilkyWayViewport';
 import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-light.mjs';
 import {applyEarthLighting,earthSunPosition,loadEarthLayers} from '@/lib/anatomy-studio/earth-light.mjs';
@@ -391,7 +391,7 @@ function StudioBounds(props) {
 export default function StudioViewport(props) {
  if(props.orbitOptions?.blackHoleLensing) return <ViewportBoundary onError={props.onError}><Canvas
   aria-label="Interactive Sagittarius A* light-bending simulation" frameloop={(props.autoRotate||props.heldRotation)&&!props.reducedMotion?'always':'demand'}
-  dpr={[1,1.25]} gl={{toneMapping:AgXToneMapping}} camera={{position:[0,20,34],fov:38,near:.03,far:120}}
+  dpr={[1,1.25]} gl={{toneMapping:AgXToneMapping}} camera={{position:SAGITTARIUS_OPENING_POSITION,fov:38,near:.03,far:120}}
   fallback={props.fallbackPoster?<figure style={{margin:0,width:'100%',height:'100%',display:'grid',placeContent:'center',textAlign:'center'}}>
    <img src={props.fallbackPoster} alt="Still from the Sagittarius A* simulation" style={{width:'100%',maxHeight:'80%',objectFit:'contain'}}/>
    <figcaption role="status">Still preview. Interactive graphics are unavailable.</figcaption>
