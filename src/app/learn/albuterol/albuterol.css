@@ -8,11 +8,8 @@
 .albuterol-airway > div {
   display: grid;
   justify-items: center;
-  gap: 1rem;
-  padding: clamp(12px, 4vw, 44px);
   border: 1px solid var(--rs-rule);
   border-radius: 18px;
-  background: #111;
   text-align: center;
 }
 
@@ -21,42 +18,41 @@
 }
 
 .albuterol-airway-section {
-  --opening: 69%;
-  --lining: 7px;
-  width: min(100%, 220px);
+  width: min(100%, 332px);
+  display:block;
   aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: radial-gradient(circle, #a55b54 0 60%, #713b35 61% 70%, transparent 71%);
+  filter:drop-shadow(0 10px 14px #0008);
 }
-
-.albuterol-airway-opening {
-  position: relative;
-  display: block;
-  width: var(--opening);
-  aspect-ratio: 1;
-  border-radius: 46% 54% 51% 49%;
-  background: #130d10;
-  border: var(--lining) solid #d19890;
-  overflow: hidden;
+.albuterol-airway > div {
+  background:radial-gradient(ellipse at 50% 42%,#211719,#0a090a 72%);
+  padding:clamp(.5rem,2.4vw,1.8rem);
+  align-content:start;
+  gap:.6rem;
 }
-
-.albuterol-airway-section:is([data-airway-state="muscle"], [data-airway-state="flare"]) {
-  --opening: 43%;
+.albuterol-airway-section g {transition: opacity .22s ease}
+.respiratory figure:not(.rs-hero-figure) figcaption.albuterol-airway-caption {max-width:none; text-align:center}
+.albuterol-airway-caption p {max-width:68ch;margin-inline:auto}
+.airway-key {display:flex;flex-wrap:wrap;gap:0 .8rem;justify-content:center;margin-bottom:.6rem}
+.airway-key button {
+  display:inline-flex;gap:.5em;align-items:center;min-height:44px;
+  padding:.25rem .45rem;color:#ccc3bb;font-size:.9rem;
+  background:none;border:0;border-bottom:2px solid transparent;
 }
-
-.albuterol-airway-section:is([data-airway-state="swelling"], [data-airway-state="flare"], [data-airway-state="relief"]) {
-  --lining: clamp(8px, 1.8vw, 20px);
+.airway-key button::before {
+  content:"";width:.82em;height:.82em;border-radius:50%;
+  border:1px solid #ffffff70;background:#080508
 }
-
-.albuterol-airway-section:is([data-airway-state="mucus"], [data-airway-state="flare"], [data-airway-state="relief"]) .albuterol-airway-opening::after {
-  content: "";
-  position: absolute;
-  inset: 65% -10% -8%;
-  border-radius: 60% 45% 0 0;
-  background: #b89052;
+.airway-key [data-layer=muscle]::before {background:#b75445}
+.airway-key [data-layer=lining]::before {background:#ffa798}
+.airway-key [data-layer=mucus]::before {background:#eca943}
+.airway-key button:is(:hover,[aria-pressed=true]) {color:var(--rs-gold);border-color:currentColor}
+@media (max-width:540px) {
+  .albuterol-airway {gap:.5rem}
+  .albuterol-airway > div {padding:.32rem .15rem .9rem;border-radius:12px}
+  .airway-key {gap:0 .35rem}
+  .airway-key button {font-size:.82rem}
 }
+@media (prefers-reduced-motion:reduce) {.albuterol-airway-section g {transition:none}}
 
 .albuterol-airway-controls {
   display: flex;
