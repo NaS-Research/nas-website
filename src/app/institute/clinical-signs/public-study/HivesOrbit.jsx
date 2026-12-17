@@ -19,11 +19,18 @@ export default function HivesOrbit({model, affected, onUnavailable}) {
       const lamp=(x,y,z,l,c)=>{const v=new T.DirectionalLight(c,l);v.position.set(x,y,z);sc.add(v);};
       lamp(-4,5,-6,2.2,0xfff5ed);lamp(5,1,-2,.75,0xe4eefb);lamp(-2,4,4,1.35,0xfff4ea);sc.add(new T.HemisphereLight(0xe5eaf2,0x806859,.95));
       control=new OrbitControls(camera,canvas);control.enableDamping=false;control.enablePan=false;control.minZoom=.8;control.maxZoom=1.75;control.rotateSpeed=.55;control.zoomSpeed=.65;
-      control.minPolarAngle=Math.PI*.39;control.maxPolarAngle=Math.PI*.495;
-      function reset(){camera.zoom=1;control.target.set(.006,.324,0);camera.position.copy(control.target).add(new T.Vector3(.34,.12,-1).normalize().multiplyScalar(2));control.update();camera.updateProjectionMatrix();}
+      // Keep both skin states on the teaching side of the wrist.
+      const opening = new T.Vector3(.34,.12,-1).normalize().multiplyScalar(2);
+      const center = new T.Spherical().setFromVector3(opening);
+      const yaw = T.MathUtils.degToRad(15), pitch = T.MathUtils.degToRad(5);
+      control.minAzimuthAngle = center.theta - yaw;
+      control.maxAzimuthAngle = center.theta + yaw;
+      control.minPolarAngle = center.phi - pitch;
+      control.maxPolarAngle = center.phi + pitch;
+      function reset(){camera.zoom=1;control.target.set(.006,.324,0);camera.position.copy(control.target).add(opening);control.update();camera.updateProjectionMatrix();}
       function draw(){if(!ok()||!render)return;const w=host.clientWidth,h=host.clientHeight;if(w===0||h===0)return;const ar=w/h;const half=.287*Math.max(1,.46/ar);camera.top=half;camera.bottom=-half;camera.left=-ar*half;camera.right=ar*half;camera.updateProjectionMatrix();if(canvas.clientWidth!==w||canvas.clientHeight!==h||canvas.width!==Math.floor(w*render.getPixelRatio())||canvas.height!==Math.floor(h*render.getPixelRatio()))render.setSize(w,h,false);render.render(sc,camera);host.dataset.angle=control.getAzimuthalAngle().toFixed(3);host.dataset.polar=control.getPolarAngle().toFixed(3);}
       const t=new T.Vector3(),sp=new T.Spherical();
-      canvas.onkeydown=(ev)=>{if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','+','=','-'].includes(ev.key))return;ev.preventDefault();if(ev.key==='Home')reset();else if(['+','=','-'].includes(ev.key)){camera.zoom=T.MathUtils.clamp(camera.zoom*(ev.key==='-'?.9:1.10),control.minZoom,control.maxZoom);camera.updateProjectionMatrix();}else{sp.setFromVector3(t.copy(camera.position).sub(control.target));if(ev.key==='ArrowLeft')sp.theta-=.14;if(ev.key==='ArrowRight')sp.theta+=.14;if(ev.key==='ArrowUp')sp.phi-=.06;if(ev.key==='ArrowDown')sp.phi+=.06;sp.phi=T.MathUtils.clamp(sp.phi,control.minPolarAngle,control.maxPolarAngle);camera.position.copy(control.target).add(t.setFromSpherical(sp));control.update();}draw();};
+      canvas.onkeydown=(ev)=>{if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','+','=','-'].includes(ev.key))return;ev.preventDefault();if(ev.key==='Home')reset();else if(['+','=','-'].includes(ev.key)){camera.zoom=T.MathUtils.clamp(camera.zoom*(ev.key==='-'?.9:1.10),control.minZoom,control.maxZoom);camera.updateProjectionMatrix();}else{sp.setFromVector3(t.copy(camera.position).sub(control.target));if(ev.key==='ArrowLeft')sp.theta-=.14;if(ev.key==='ArrowRight')sp.theta+=.14;if(ev.key==='ArrowUp')sp.phi-=.06;if(ev.key==='ArrowDown')sp.phi+=.06;sp.theta=T.MathUtils.clamp(sp.theta,control.minAzimuthAngle,control.maxAzimuthAngle);sp.phi=T.MathUtils.clamp(sp.phi,control.minPolarAngle,control.maxPolarAngle);camera.position.copy(control.target).add(t.setFromSpherical(sp));control.update();}draw();};
       reset();control.addEventListener('change',draw);obs=new ResizeObserver(draw);obs.observe(host);draw();
       gltf=await new GLTFLoader().loadAsync(model);if(!ok()){disposer();return;}
       // Apply the matched views’ gentle sRGB highlight rolloff after tone mapping.
