@@ -159,7 +159,7 @@ function WorkspaceRecommendations({cards}) {
 const featuredDrugs = [
  {slug:'albuterol', name:'Albuterol', cover:'/learn/albuterol-drug-library-902689b418561e9e.webp', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
  {slug:'metformin', name:'Metformin', cover:'https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/metformin/0f10be10058370d34a15ac1f44cbd8e7a378d357d38133003673b04b0ea5c970/cover.jpg', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
- {slug:'atorvastatin', name:'Atorvastatin', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.'},
+ {slug:'atorvastatin', name:'Atorvastatin', cover:'/learn/atorvastatin-10mg-85337cd334e92b99.jpg', coverAlt:'Opposite faces of one generic atorvastatin 10 mg tablet, marked A 53 and 10', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.', artworkNote:'Generic 10 mg shown'},
 ];
 
 function WorkspaceDrugLibrary({guestPreview = false}) {
@@ -174,12 +174,12 @@ function WorkspaceDrugLibrary({guestPreview = false}) {
     <Link className="workspace-text-link" href={library}>Open the Drug Library</Link>
    </header>
    <ul className="workspace-drug-library__lineup" aria-label="Featured drug profiles">
-    {featuredDrugs.map(({slug, name, category, description, cover}) => (
+    {featuredDrugs.map(({slug, name, category, description, cover,coverAlt,artworkNote}) => (
      <li key={slug}>
       <Link className="workspace-drug-library__drug" href={library + '/' + slug} prefetch={!guestPreview}>
-       <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden="true">
+       <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden={coverAlt?undefined:true}>
         {cover ? (
-         <Image src={cover} alt="" fill unoptimized={slug === 'metformin'} sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
+         <Image src={cover} alt={coverAlt||""} fill unoptimized={slug === 'metformin'||slug === 'atorvastatin'} sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
         ) : (
          <Image src="/learn/drug-library-lineup.png" alt="" width={2172} height={724}
           sizes="(max-width: 680px) 225vw, 100vw" />
@@ -189,6 +189,7 @@ function WorkspaceDrugLibrary({guestPreview = false}) {
         <span>{category}</span>
         <h3>{name}</h3>
         <p>{description}</p>
+        {artworkNote&&<small className="workspace-drug-library__artwork-note">{artworkNote}</small>}
        </div>
       </Link>
      </li>
