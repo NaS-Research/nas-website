@@ -1,10 +1,15 @@
 import {clinicalCase} from './case.mjs';
+import {hivesCase} from './hives.mjs';
 
 export const directoryPath = '/institute/clinical-signs';
 export const directorySearchKey = 'nas-clinical-signs-search-v1';
 export const maxQueryLength = 120;
 
-const records = [clinicalCase];
+const records = [hivesCase, clinicalCase];
+
+export function getClinicalExample(id) {
+  return records.find(record => record.id === id);
+}
 export const filterGroups = [
   {key: 'area', label: 'Body area', all: 'All body areas', options: [...new Set(records.map(record => record.region))].sort()},
   {key: 'type', label: 'Type', all: 'All types', options: [...new Set(records.map(record => record.type))].sort()},

@@ -1,12 +1,43 @@
 'use client';
 
 import {useEffect, useId, useRef, useState} from 'react';
+import Image from 'next/image';
+import {displacement} from './motion.mjs';
 import CatalogMenus from '@/components/CatalogMenus';
 import '@/components/member/workspace-discovery.css';
 import '@/components/learn/learning-catalog.css';
 import {
   clinicalFilters, directoryHref, directorySearchKey, filterGroups, findClinicalExamples, maxQueryLength,
 } from './directory.mjs';
+
+// Match the study's schematic cycle without starting WebGL or autoplay.
+const trace = Array.from({length: 241}, (_, x) =>
+  x + ',' + (18 - 14 * displacement((x % 80) / 80)).toFixed(2)
+).join(' ');
+
+function ComparisonPreview({media, eager}) {
+  const motion = media.rig === 'frontal-two-eye-pivots';
+  const views = motion ? [
+    {label: 'Steady gaze', asset: '/clinical-signs/normal.png'},
+    {label: 'Right-beating jerk', asset: '/clinical-signs/jerk.png'},
+  ] : media.views;
+  if (!motion && media.type !== 'comparison') return null;
+  return (
+    <div className="case-preview" aria-hidden="true">
+      {views.map(({label, asset}, index) => (
+        <div className="case-view" key={asset}>
+          <span>{label}</span>
+          <div className="case-image">
+            <Image src={asset} alt="" fill loading={eager ? "eager" : "lazy"} sizes="(max-width: 720px) 46vw, (max-width: 1152px) 23vw, 270px"/>
+          </div>
+          {motion && <svg viewBox="0 0 240 36" preserveAspectRatio="none">
+            <polyline points={index ? trace : '0,18 240,18'} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+          </svg>}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function DirectoryMarkup({area, type}) {
   const [query, setQuery] = useState('');
@@ -50,7 +81,7 @@ export default function DirectoryMarkup({area, type}) {
       <header>
         <div className="brand"><a href="/institute">NaS Institute</a></div>
         <h1>Clinical Signs</h1>
-        <p className="lede">Compare typical findings with clinical signs, symptoms and medication-related effects. Each entry uses the clearest way to show what changes.</p>
+        <p className="lede">See what changes in appearance or movement, side by side.</p>
       </header>
       <section className="module-catalog" aria-label="Find a clinical example">
         <div className="module-catalog__toolbar">
@@ -100,15 +131,20 @@ export default function DirectoryMarkup({area, type}) {
           </form>
         </div>
         <div id={id + '-results'} ref={results}>
-          <p className="directory-count" role="status">{examples.length} {examples.length === 1 ? 'example' : 'examples'}</p>
-          {examples.map(example => (
-            <a className="result-card" key={example.id} href={directoryHref(filters, example.id)}>
-              <div className="result-meta">{example.region} · {example.type}</div>
-              <h2>{example.title}</h2>
-              <p>{example.summary}</p>
-              <span className="result-action">{example.media.type === 'motion' ? 'Compare movement' : 'View example'}</span>
-            </a>
-          ))}
+          <p className="directory-count sr-only" role="status">{examples.length} {examples.length === 1 ? 'example' : 'examples'}</p>
+          <div className="case-grid">
+            {examples.map((example, index) => (
+              <a className="case-link" key={example.id} href={directoryHref(filters, example.id)}>
+                <ComparisonPreview media={example.media} eager={index < 2} />
+                <div className="case-copy">
+                  <div className="case-region">{example.region} · {example.system}</div>
+                  <h2>{example.title}</h2>
+                  <p>{example.summary}</p>
+                  <span>{example.media.type === 'motion' ? 'Explore movement' : 'Compare skin'}</span>
+                </div>
+              </a>
+            ))}
+          </div>
           {!examples.length && (
             <div className="result-card">
               <h2>No matching examples</h2>
@@ -121,7 +157,7 @@ export default function DirectoryMarkup({area, type}) {
           )}
         </div>
       </section>
-      <footer>Clinical education. Examples are schematic, not patient recordings.</footer>
+      <footer>These teaching models illustrate selected examples. Actual findings vary.</footer>
     </div>
   );
 }
