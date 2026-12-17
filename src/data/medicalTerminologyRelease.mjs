@@ -1,0 +1,56 @@
+export const medicalTerminologyRelease = {
+  "slug": "introducing-medical-terminology",
+  "title": "Introducing Medical Terminology",
+  "titleAccent": "Medical Terminology",
+  "abstract": "Hear the word. Understand where it comes from.",
+  "authors": [
+    "NaS Research",
+    "NaS Institute"
+  ],
+  "area": "Scientific Infrastructure",
+  "type": "Releases",
+  "date": "December 21, 2026",
+  "dateISO": "2026-12-21",
+  "publishedAt": "2026-12-21T17:00:00Z",
+  "readTime": "2 min read",
+  "narrationSrc": "/research/introducing-medical-terminology/narration-mark-v1.mp3",
+  "summary": "In a lecture, a chart, or a paper, an unfamiliar word can stop you mid-sentence. A definition gets you through that sentence. Knowing how the word was built can help with the next one. We built Medical Terminology at NaS Institute for both moments.",
+  "sections": [
+    {
+      "id": "hear-it",
+      "title": "Hear it. Break it down.",
+      "paragraphs": [
+        "Take cholestasis. The Greek cholē means “bile,” and stasis means “a standing still” or “stoppage.” Put them together and the word gives you a clue: bile isn’t flowing normally. In the dictionary, you can hear the term, see how it’s built, and connect those parts to its meaning in medicine.",
+        "Look up a term or browse by body system. Start with a plain-language definition and a written pronunciation, or listen to the word where a recording is available. The word-origin section shows the original language, what the word or its parts meant, and how that meaning relates to the way medicine uses it today."
+      ],
+      "citationsByParagraph": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "id": "next-word",
+      "title": "Make the next word easier to learn",
+      "paragraphs": [
+        "When you recognize a root or suffix in a different term, you have somewhere to start. Use the short practice questions to see whether you can carry that meaning into a new example. Follow the source links when you want to read further.",
+        "Spend less time getting past unfamiliar words and more time understanding what they describe."
+      ]
+    }
+  ],
+  "sourcesIntro": "The National Cancer Institute provides a definition and pronunciation for the example term.",
+  "sources": [
+    {
+      "title": "Cholestasis | National Cancer Institute Dictionary of Cancer Terms",
+      "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/cholestasis"
+    }
+  ],
+  "releaseCta": {
+    "href": "/institute/medical-terminology",
+    "label": "Medical Terminology preview",
+    "note": "Currently available to the NaS owner account."
+  },
+  "publicationStatus": "published",
+  "theme": "dark",
+  "pdfStatus": "none"
+};

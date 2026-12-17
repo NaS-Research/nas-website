@@ -1,5 +1,11 @@
 // Original NaS artwork; conceptual images do not represent measured outcomes.
 export const publicationArtwork = {
+  "introducing-medical-terminology": {
+    src: "/research/introducing-medical-terminology/cholestasis-cover-v4.webp",
+    width: 1600,
+    height: 900,
+    alt: "Cholestasis, pronounced koh-leh-STAY-sis. Chole means bile; stasis means stoppage. Bile flow slows or stops.",
+  },
   "introducing-nas-3d-studio": {
     src: "/research/3d-studio/octopus-arm.webp",
     width: 1600,

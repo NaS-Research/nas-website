@@ -1,3 +1,4 @@
+import { medicalTerminologyRelease } from "./medicalTerminologyRelease.mjs";
 import { studioAnnouncement } from "./studioAnnouncement.mjs";
 import {computingMilestoneRelease} from './computingMilestoneRelease.mjs';
 import {anatomyStudioReleasePublic} from './anatomyStudioReleasePreview.mjs';
@@ -12,6 +13,7 @@ import { bbbRelease } from "@/data/bbbRelease";
 import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 
 export const researchItems = [
+  medicalTerminologyRelease,
   studioAnnouncement,
   computingMilestoneRelease,
   anatomyStudioReleasePublic,

@@ -90,7 +90,7 @@ export async function generateMetadata({ params }) {
       url: `/research/${item.slug}`,
       siteName: "NaS Research",
       type: "article",
-      ...(item.publicationStatus === "draft" ? {} : { publishedTime: item.dateISO }),
+      ...(item.publicationStatus === "draft" ? {} : { publishedTime: item.publishedAt || item.dateISO }),
       authors: item.authors,
       images: [
         {
@@ -128,7 +128,7 @@ export default async function ResearchPublicationPage({ params }) {
   const hasHeroVideo = Boolean(item.heroVideo);
   const hasHeroImage = false;
   const isStudioAnnouncement = item.slug === studioAnnouncement.slug;
-  const studioTitleAccent = "3D Studio";
+  const titleAccent = isStudioAnnouncement ? "3D Studio" : item.titleAccent;
   const hasImmersiveHero = item.slug === "blood-brain-barrier-prediction-audit" || isStudioAnnouncement;
   const hasStandaloneArtwork = !hasImmersiveHero && !hasHeroVideo && item.showArticleArtwork !== false && Boolean(publicationArtwork[item.slug]);
   const hasLeadVisual = hasStandaloneArtwork || hasHeroVideo || hasImmersiveHero || item.coverVisual === "cva-molecular-network";
@@ -139,7 +139,7 @@ export default async function ResearchPublicationPage({ params }) {
     "@type": "Article",
     headline: item.title,
     description: item.abstract,
-    ...(item.publicationStatus === "draft" ? { dateCreated: item.dateISO } : { datePublished: item.dateISO }),
+    ...(item.publicationStatus === "draft" ? { dateCreated: item.dateISO } : { datePublished: item.publishedAt || item.dateISO }),
     ...(item.updatedDateISO ? { dateModified: item.updatedDateISO } : {}),
     version: item.version,
     image: `https://nasresearch.bio${publicationArtwork[item.slug]?.src || "/og.png"}`,
@@ -204,8 +204,8 @@ export default async function ResearchPublicationPage({ params }) {
             <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
           </div>
           <h1>
-            {isStudioAnnouncement && item.title.endsWith(studioTitleAccent)
-              ? <>{item.title.slice(0, -studioTitleAccent.length)}<span className="studio-announcement-title-accent">{studioTitleAccent}</span></>
+            {titleAccent && item.title.endsWith(titleAccent)
+              ? <>{item.title.slice(0, -titleAccent.length)}<span className="studio-announcement-title-accent">{titleAccent}</span></>
               : item.title}
           </h1>
           <p className="publication-abstract">{item.abstract}</p>
@@ -225,7 +225,7 @@ export default async function ResearchPublicationPage({ params }) {
       <div className="nas-shell publication-layout">
         <PublicationContents sections={item.sections.map(({ id, title, level }) => ({ id, title: publicationSectionTitle(title), level }))} hasSources={Boolean(item.sources?.length)} hasCitation={isResearchPublication} summaryLabel={openingLabel} />
 
-        <article className="publication-body">
+        <article className="publication-body" {...(item.releaseCta ? {"data-article-reading-surface": "", tabIndex: -1} : {})}>
           {hasImmersiveHero && <div className="publication-reading-details">{publicationDetails}</div>}
           <section id="summary" className="publication-summary">
             <p className="publication-section-label">{openingLabel}</p>
@@ -284,6 +284,15 @@ export default async function ResearchPublicationPage({ params }) {
               <p id="studio-access-note" className="studio-announcement-cta__note">
                 Create an account or sign in to access the full 3D Studio.
               </p>
+            </div>
+          )}
+
+          {item.releaseCta && (
+            <div className="studio-announcement-cta">
+              <Link href={item.releaseCta.href} className="studio-announcement-cta__link" aria-describedby="release-access-note">
+                {item.releaseCta.label} <span aria-hidden="true">→</span>
+              </Link>
+              <p id="release-access-note" className="studio-announcement-cta__note">{item.releaseCta.note}</p>
             </div>
           )}
 
