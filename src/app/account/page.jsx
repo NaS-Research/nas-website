@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import MemberHome from "@/components/member/MemberHome";
 import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import InstituteAnatomyPreview from '@/components/member/InstituteAnatomyPreview';
+import InstituteTerminologySection from '@/components/member/InstituteTerminologySection';
+import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';
 import {memberFirstName} from '@/lib/member/presentation.mjs';
 import {redirect} from 'next/navigation';
 import {adminSession} from '@/lib/auth/admin';
@@ -23,6 +25,7 @@ export default async function AccountPage({searchParams}){
  return (
   <>
    <MemberHome displayName={memberFirstName(user)}
+    terminologySection={isTerminologyOwner(user) ? <InstituteTerminologySection/> : null}
     watchSection={<InstituteWatchSection/>} anatomyPreview={<InstituteAnatomyPreview/>} learningModules={shuffledLearningModules()} readingIndex={researchReadingIndex(researchItems, researchProjects)} researchHighlights={researchHighlightCards(researchItems)}/>
    <Footer />
   </>

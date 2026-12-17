@@ -26,7 +26,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,readingIndex={},researchHighlights=[],watchSection,anatomyPreview}) {
+export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,readingIndex={},researchHighlights=[],watchSection,anatomyPreview,terminologySection}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  return <div className="member-home member-home--personal">
@@ -36,7 +36,7 @@ export default function MemberHome({displayName='',accountName=displayName,accou
    <NicoleEntry workspace/>
   </div>
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningModules={learningModules}
-   watchSection={watchSection} anatomyPreview={anatomyPreview}/>
+   watchSection={watchSection} anatomyPreview={anatomyPreview} terminologySection={terminologySection}/>
   <WorkspaceRecommendations cards={researchHighlights}/>
  </div>;
 }
@@ -99,7 +99,7 @@ function ReadingRows({id, title, browse, browseLabel, rows, stillOnly = false}) 
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, watchSection, anatomyPreview}) {
+function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, watchSection, anatomyPreview, terminologySection}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -112,6 +112,7 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules}/>
   {ready && anatomyPreview}
   <WorkspaceDrugLibrary/>
+  {terminologySection}
   {ready && watchSection}
  </div>;
 }
