@@ -12,7 +12,7 @@ test('Astronomy shelves use curated order and only include registered models',()
  const byId=Object.fromEntries(shelves.map(shelf=>[shelf.id,shelf]));
  assert.deepEqual(shelves.map(({label})=>label),['Galaxies','Black Holes','Stars','Planets','Moons','Dwarf Planets','Asteroids & Comets']);
  assert.deepEqual(byId.planets.entries.map(({id})=>id),['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']);
- assert.deepEqual(byId.moons.entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter'],['ganymede','Jupiter'],['callisto','Jupiter'],['titan','Saturn'],['charon','Pluto']]);
+ assert.deepEqual(byId.moons.entries.map(model=>[model.id,astronomyMoonParent(model)]),[['moon','Earth'],['io','Jupiter'],['europa','Jupiter'],['ganymede','Jupiter'],['callisto','Jupiter'],['titan','Saturn'],['enceladus','Saturn'],['charon','Pluto']]);
  assert.deepEqual(byId['dwarf-planets'].entries.map(({id})=>id),['ceres','pluto']);
  assert.deepEqual(byId['small-bodies'].entries.map(({id})=>id),['bennu','vesta']);
  assert.deepEqual(byId.galaxies.entries.map(({id})=>id),['milky-way']);

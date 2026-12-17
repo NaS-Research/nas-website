@@ -611,6 +611,33 @@ const charon = Object.freeze({
  }),
 });
 
+const enceladus = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/enceladus/e971fda75c607fe72f65ed1897408c0b13a97850b2eb0fcf068e18c5fe0702c0/poster.jpg',
+ id:'enceladus', label:'Enceladus', sourceSHA256:'ad3283c7df8212da8d8cd4bb2ed45b4a81525c14d252f92fa5b217822c172b0c', bytes:21127044, byteBudget:21127044,
+ deliveryURL:'/studio/anatomy/nas/enceladus-ad3283c7df8212da.glb', structures:Object.freeze([{id:'enceladus',label:'Enceladus'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([0.6465383172035217,-0.6946583986282349,0.31533780694007874]),
+  naturalSunPosition:Object.freeze([0.08766494691371918,-0.5446391105651855,0.8340762853622437]),
+  openingFrame:Object.freeze({width:8.075000,height:4.542187,fov:16,up:Object.freeze([0.6852445602416992,0.7104835510253906,0.16016647219657898])}),
+  minDistance:4.200000, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Saturn'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Saturn’s ice moon, mapped by Cassini',
+  description:'Four long fractures known as tiger stripes cut across the south polar terrain. Cassini observed jets escaping from this region, above a global ocean beneath the ice. Enceladus keeps the same face toward Saturn, rotating once every 1.37 Earth days.',
+  view:'Cassini surface images are mapped on a 100 m grid, and the elevation model uses a 200 m grid. Actual resolving power varies with Cassini coverage. The relief is shown at natural scale without exaggeration; the plumes are not depicted.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS · Cassini elevation model',href:'https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk'}),
+   Object.freeze({label:'USGS · Cassini global mosaic',href:'https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk'}),
+   Object.freeze({label:'NASA · South polar fractures',href:'https://science.nasa.gov/resource/a-tectonic-feast/'}),
+  ]),
+
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -690,7 +717,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

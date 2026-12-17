@@ -24,6 +24,7 @@ export const SOLAR_ROTATION=Object.freeze({
  callisto:moon(16.689017),
  titan:period(15*hoursPerDay+22,'https://science.nasa.gov/saturn/moons/titan/facts/','NASA · Titan’s synchronous rotation'),
  charon:moon(6.3872,'https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html','NASA · Charon’s sidereal period'),
+ enceladus:moon(1.37021808,'https://ssd.jpl.nasa.gov/sats/elem/','NASA/JPL · Enceladus’s sidereal period'),
  ceres:period(9.08,'https://solarsystem.nasa.gov/system/downloadable_items/2740_Dawn_overview.pdf#page=2','NASA/JPL · Dawn mission rotation data'),
  vesta:period(5.342,'https://ntrs.nasa.gov/api/citations/20140000992/downloads/20140000992.pdf#page=2','NASA · Dawn/Vesta rotation data'),
  bennu:period(4.3,'https://science.nasa.gov/solar-system/asteroids/101955-bennu/facts/','NASA · Bennu’s rotation'),
