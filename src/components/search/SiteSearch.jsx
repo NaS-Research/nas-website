@@ -72,9 +72,13 @@ export default function SiteSearch({onClose, returnFocusRef}) {
           {status==="loading" && <p className="nas-search__message">Searching NaS…</p>}
           {status==="error" && <div className="nas-search__message" role="alert"><p>Search is temporarily unavailable.</p><button type="button" onClick={()=>setRetry(value=>value+1)}>Try again</button></div>}
           {status==="ready" && !results.length && <p className="nas-search__message">No matching pages yet. Try a model, topic, product, or article title.</p>}
-          {status==="ready" && results.length>0 && <><p className="nas-search__eyebrow">From NaS</p><ul>{results.map(result=><li key={result.href}><Link href={result.href} onClick={close} className="nas-search__result">
-            <span className="nas-search__category">{result.category}</span><h2>{result.title}</h2><p>{result.description}</p><span className="nas-search__arrow" aria-hidden="true">↗</span>
-          </Link></li>)}</ul></>}
+          {status==="ready" && results.length>0 && <><p className="nas-search__eyebrow">From NaS</p><ul>{results.map(result=>{
+            // Give model permalinks a fresh document so Next cannot reuse the generic Studio title.
+            const ResultLink=result.href.startsWith("/institute/3d-studio?model=") ? "a" : Link;
+            return <li key={result.href}><ResultLink href={result.href} onClick={close} className="nas-search__result">
+              <span className="nas-search__category">{result.category}</span><h2>{result.title}</h2><p>{result.description}</p><span className="nas-search__arrow" aria-hidden="true">↗</span>
+            </ResultLink></li>;
+          })}</ul></>}
         </div>
       </section>}
     </div>
