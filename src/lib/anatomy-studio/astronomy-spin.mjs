@@ -26,6 +26,9 @@ export const ASTRONOMY_SPIN=Object.freeze({
  // inclinations or an assertion about the instantaneous axial orientation.
  io:tilt(.0022,localOrbit('Jupiter'),'https://doi.org/10.1126/sciadv.adl4741',{approximate:true}),
  europa:tilt(.1,localOrbit('Jupiter'),'https://doi.org/10.1016/j.icarus.2012.05.020',{baked:'z',approximate:true}),
+ // Ganymede's approximately .031° is a nominal solid-body amplitude (Baland
+ // et al. Table 4), not an instant pole estimate or the .098° Laplace tilt.
+ ganymede:tilt(.031,localOrbit('Jupiter'),'https://doi.org/10.1016/j.icarus.2012.05.020',{approximate:true}),
  ceres:tilt(4.02,orbit,'https://doi.org/10.1002/2016GL072250',{approximate:true}),
  // Pluto and Bennu's body-fixed +Y is the positive/right-hand rotation pole,
  // which points down in these scenes. Do not reverse the spin a second time.

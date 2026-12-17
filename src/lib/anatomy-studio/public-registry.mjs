@@ -504,6 +504,32 @@ const europa = Object.freeze({
  }),
 });
 
+const ganymede = Object.freeze({
+ thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/ganymede/4f66432a66cc25596b7e0318c0e257b345ec71baa9b7aa57a0a0ed42860b3820/poster.jpg',
+ id:'ganymede', label:'Ganymede', sourceSHA256:'a4b0496fa5785a16b0bf0c80f904f1a3e43713562c1f9c055889848a34ca359b', bytes:13285672, byteBudget:13285672,
+ deliveryURL:'/studio/anatomy/nas/ganymede-a4b0496fa5785a16.glb', structures:Object.freeze([{id:'ganymede',label:'Ganymede'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'planet-sunlight',
+ viewProfile:Object.freeze({
+  highDetail:true, stillFallback:true,
+  openingDirection:Object.freeze([-5.7297697067,1.2474701405,-1.2702593803]),
+  naturalSunPosition:Object.freeze([-0.4852279127,0.4575136602,-0.7451407909]),
+  openingFrame:Object.freeze({width:7.733,height:4.3498125,fov:16,up:Object.freeze([0.2029832602,0.9781473875,0.0450003147])}),
+  minDistance:3.3, maxDistance:38,
+ }),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Natural satellite',parentPlanet:'Jupiter'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Jupiter’s largest moon',
+  description:'Cratered dark terrain and brighter grooved ice cover Ganymede. It rotates once per orbit around Jupiter, about every 7.15 Earth days.',
+  view:'The globe combines Galileo and Voyager mapping with JunoCam detail from the 2021 flyby. Image coverage and sharpness vary. Color is approximate, and this is not an elevation map.',
+  sources:Object.freeze([
+   Object.freeze({label:'USGS · Galileo and Voyager global color mosaic',href:'https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_color_global_mosaic_1_4km'}),
+   Object.freeze({label:'NASA/JPL-Caltech/SwRI/MSSS · JunoCam close-up',href:'https://www.jpl.nasa.gov/images/pia24681-junos-ganymede-close-up/'}),
+   Object.freeze({label:'NASA · Ganymede facts and synchronous rotation',href:'https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/'}),
+  ]),
+ }),
+});
+
 const pluto = Object.freeze({
  id:'pluto', label:'Pluto', sourceSHA256:'83c1f4ff6656eb63827bfa3912c1f10893dde12d33e1c55601f2e3b39ae7dfd8', bytes:4857320, byteBudget:4857320,
  deliveryURL:'/studio/anatomy/nas/pluto-83c1f4ff6656eb63.glb', structures:Object.freeze([{id:'pluto',label:'Pluto'}]),
@@ -583,7 +609,7 @@ const sagittarius = Object.freeze({
 });
 
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
