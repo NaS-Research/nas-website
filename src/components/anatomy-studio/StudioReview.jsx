@@ -10,6 +10,7 @@ import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {reserveGuestModel, STUDIO_GUEST_LIMIT, studioGuestStorageKey} from '@/lib/anatomy-studio/guest-preview.mjs';
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,SORTED_MODEL_COLLECTIONS,filterStudioModels,studioLibraryLabel,studioModelTaxonomy,studioOrganModelRows,studioOrganisms} from '@/lib/anatomy-studio/library-taxonomy.mjs';
 import {astronomyMoonParent,studioAstronomyShelves} from '@/lib/anatomy-studio/astronomy-shelves.mjs';
+import {nextStudioDiscovery, studioDiscoveryStorageKey} from '@/lib/anatomy-studio/studio-discovery.mjs';
 import {watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import {STUDIO_DISCOVERY_PREVIEWS,STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy-studio/studio-library-thumbnails.mjs';
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
@@ -76,16 +77,6 @@ function readGuestModels(fallback) {
  return fallback;
 }
 
-function sampleDiscoveryModels(catalog) {
- const pool=catalog.filter(model=>STUDIO_DISCOVERY_PREVIEWS[model.id]||STUDIO_LIBRARY_THUMBNAILS[model.id]);
- const picks=[];
- while(picks.length<3&&pool.length){
-  const index=Math.floor(Math.random()*pool.length);
-  picks.push(...pool.splice(index,1));
- }
- return picks;
-}
-
 export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const catalog=guestPreview?guestCatalog:publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
  const searchParams=useSearchParams();
@@ -104,7 +95,22 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [query,setQuery]=useState('');
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
- const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(catalog):[]);
+ const [discoveryModels,setDiscoveryModels]=useState([]);
+ const discoveryCatalog=useRef(null);
+ useEffect(() => {
+  if (!publicAccess || discoveryCatalog.current===catalog) return;
+  discoveryCatalog.current=catalog;
+
+  let previous;
+  try {
+   previous=JSON.parse(window.sessionStorage.getItem(studioDiscoveryStorageKey));
+  } catch {}
+  const {models, state}=nextStudioDiscovery(catalog, previous);
+  setDiscoveryModels(models);
+  try {
+   window.sessionStorage.setItem(studioDiscoveryStorageKey, JSON.stringify(state));
+  } catch {}
+ }, [catalog, publicAccess]);
  const [astronomyDay,setAstronomyDay]=useState(()=>new Date());
  useEffect(()=>publicAccess?watchChicagoDay(setAstronomyDay):undefined,[publicAccess]);
  const [warmLibraryThumbnails,setWarmLibraryThumbnails]=useState(false);
@@ -471,7 +477,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        return <li key={item.id}>
         <button className={styles.discoveryCard} type="button" onClick={()=>openShelfModel(item.id)}>
          <span className={styles.discoveryArt}>
-          <img src={preview ? preview+'-640.webp' : STUDIO_LIBRARY_THUMBNAILS[item.id]}
+          <img src={preview ? preview+'-640.webp' : STUDIO_LIBRARY_THUMBNAILS[item.id] || item.thumbnailURL}
            srcSet={preview ? preview+'-640.webp 640w, '+preview+'.webp 1280w' : undefined}
            sizes="(max-width: 600px) 224px, (max-width: 1720px) 32vw, 540px"
            width="1280" height="960" alt="" loading="lazy" decoding="async"/>
