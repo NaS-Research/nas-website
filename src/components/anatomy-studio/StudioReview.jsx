@@ -109,6 +109,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  useEffect(()=>publicAccess?watchChicagoDay(setAstronomyDay):undefined,[publicAccess]);
  const [warmLibraryThumbnails,setWarmLibraryThumbnails]=useState(false);
  const filterGroupId=useId();
+ // Each category level is exclusive independently, so opening a child never closes its parent.
+ const shelfGroupName=(...scope)=>[filterGroupId,'shelves',...scope].join(':');
  const filterDisclosure = useRef(null);
  useEffect(() => {
   if (!publicAccess) return;
@@ -364,7 +366,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   const grouped=new Set(groups.flatMap(group=>group.entries.map(item=>item.id)));
   const other=entries.filter(item=>!grouped.has(item.id));
   return <>
-   {groups.map(({id,label,entries:models,cover})=><details key={id} open={activeFilterCount>0} className={styles.shelfOrganism+(id==='galaxies'?' '+styles.galaxyShelf:'')}>
+   {groups.map(({id,label,entries:models,cover},index)=><details key={id} name={shelfGroupName('astronomy')}
+    open={activeFilterCount>0&&index===0} className={styles.shelfOrganism+(id==='galaxies'?' '+styles.galaxyShelf:'')}>
     <summary className={styles.shelfRow}>
      <span className={styles.shelfRowName}>
       {cover&&shelfThumbnail(cover.id)}
@@ -378,20 +381,29 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    {other.length>0&&shelfItems(other)}
   </>;
  };
- const organismItems=entries=><ul className={styles.shelfModelRows}>
-  {studioOrganModelRows(entries).map(({key,label,thumbnail,models})=><li key={key}>
-   {models.length===1&&label===studioLibraryLabel(models[0])?shelfModelButton(models[0]):
-    <details className={styles.organModelGroup} open={activeFilterCount>0}>
-     <summary className={styles.organModelSummary}>
-      {shelfThumbnail(thumbnail)}
-      {label}
-      <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
-      <Icon name="arrow" size={15}/>
-     </summary>
-     {shelfItems(models,true)}
-    </details>}
-  </li>)}
- </ul>;
+ const organismItems=(entries,taxon)=>{
+  const rows=studioOrganModelRows(entries);
+  const isExpandable=({label,models})=>models.length!==1||label!==studioLibraryLabel(models[0]);
+  const firstExpandable=activeFilterCount>0?rows.findIndex(isExpandable):-1;
+  return <ul className={styles.shelfModelRows}>
+   {rows.map((row,index)=>{
+    const {key,label,thumbnail,models}=row;
+    return <li key={key}>
+     {isExpandable(row)?<details name={shelfGroupName('organism-models',taxon)} className={styles.organModelGroup}
+      open={index===firstExpandable}>
+      <summary className={styles.organModelSummary}>
+       {shelfThumbnail(thumbnail)}
+       {label}
+       <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
+       <Icon name="arrow" size={15}/>
+      </summary>
+      {shelfItems(models,true)}
+     </details>:shelfModelButton(models[0])}
+    </li>;
+   })}
+  </ul>;
+ };
+
  const library=<aside className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2 id="studio-library" ref={shelf} tabIndex={-1}>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div id="studio-model-catalog" tabIndex={-1} className={styles.shelfToolbar}>
@@ -400,7 +412,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       onClick={() => setFilters({})}>Clear filters</button>
     </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups} key={JSON.stringify(filters)}>
-     {shelves.map(({id,label,entries},index)=><details key={id} name={filterGroupId+'-subjects'}
+     {shelves.map(({id,label,entries},index)=><details key={id} name={shelfGroupName('subjects')}
       open={activeFilterCount>0&&index===0} className={styles.shelfSubject}>
       <summary className={styles.shelfRow}>
        <span className={styles.shelfRowName}>{label}</span>
@@ -409,9 +421,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       </summary>
       <div className={styles.shelfContents}>
        {id==='organisms'?<>
-        {studioOrganisms(entries).map(({id:taxon,scientificName,commonName,rank})=>{
+        {studioOrganisms(entries).map(({id:taxon,scientificName,commonName,rank},index)=>{
          const models=entries.filter(item=>studioModelTaxonomy(item).taxon===taxon);
-         return <details key={taxon} open={activeFilterCount>0} className={styles.shelfOrganism}>
+         return <details key={taxon} name={shelfGroupName('organisms')} open={activeFilterCount>0&&index===0} className={styles.shelfOrganism}>
           <summary className={styles.shelfRow}>
            <span className={styles.shelfRowName}>{commonName ?? <em>{scientificName}</em>}
             {commonName&&scientificName&&<span className={styles.shelfScientificName}>
@@ -421,7 +433,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
            <span className={styles.shelfCount}>{models.length} {models.length===1?'model':'models'}</span>
            <Icon name="arrow" size={16}/>
           </summary>
-          <div className={styles.shelfContents}>{organismItems(models)}</div>
+          <div className={styles.shelfContents}>{organismItems(models,taxon)}</div>
          </details>;
         })}
         {entries.some(item=>!studioModelTaxonomy(item).taxon)&&
