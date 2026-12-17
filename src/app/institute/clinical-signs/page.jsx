@@ -14,10 +14,11 @@ export const metadata={
 };
 
 export default async function ClinicalSignsPage({searchParams}){
- const selection=(await searchParams)?.case;
+ const params=await searchParams;
+ const selection=params?.case;
  if(selection!==undefined&&selection!==clinicalCase.id)notFound();
  const motion=selection===clinicalCase.id;
  return <ClinicalSignsClient key={motion?'motion':'directory'} motion={motion}>
-  {motion?<MotionMarkup/>:<DirectoryMarkup/>}
+  {motion?<MotionMarkup/>:<DirectoryMarkup area={params?.area} type={params?.type}/>}
  </ClinicalSignsClient>;
 }

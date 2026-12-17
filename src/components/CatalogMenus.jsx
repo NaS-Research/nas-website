@@ -12,6 +12,7 @@ export const catalogSortOptions = [
 
 export default function CatalogMenus({
   filterLabel, allLabel, filterOptions, filter, onFilter,
+  filterPanel, filterActive = filter !== allLabel,
   sort, onSort, sortOptions = catalogSortOptions,
 }) {
   const id = useId();
@@ -41,18 +42,18 @@ export default function CatalogMenus({
     <div className="catalog-menu-actions" ref={menus}>
       <details className="catalog-menu" name={id}>
         <summary>Filter <span aria-hidden="true">☷</span>
-          {filter !== allLabel && <span className="catalog-filter-dot" aria-hidden="true" />}
+          {filterActive && <span className="catalog-filter-dot" aria-hidden="true" />}
         </summary>
-        <fieldset className="catalog-popover"><legend>{filterLabel}</legend>
+        {filterPanel ?? <fieldset className="catalog-popover"><legend>{filterLabel}</legend>
           {[allLabel, ...filterOptions].map(option => (
             <label key={option}>
               <input type="radio" name={id + '-filter'} checked={filter === option} onChange={() => onFilter(option)} />
               {option}
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
       </details>
-      <details className="catalog-menu" name={id}>
+      {onSort && <details className="catalog-menu" name={id}>
         <summary>Sort <span className="catalog-menu-chevron" aria-hidden="true">⌄</span></summary>
         <fieldset className="catalog-popover"><legend className="sr-only">Sort order</legend>
           {sortOptions.map(([value, label]) => (
@@ -67,7 +68,7 @@ export default function CatalogMenus({
             </label>
           ))}
         </fieldset>
-      </details>
+      </details>}
     </div>
   );
 }

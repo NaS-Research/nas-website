@@ -18,5 +18,5 @@
 }
 
 @media (max-width: 400px) {
-  .catalog-menu:last-child .catalog-popover { left: -4.5rem; }
+  .catalog-menu + .catalog-menu .catalog-popover { left: -4.5rem; }
 }
