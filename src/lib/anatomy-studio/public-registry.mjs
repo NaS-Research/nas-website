@@ -231,6 +231,25 @@ const humanInnerEar = Object.freeze({
   view:'Anatomy model'}),
 });
 
+
+const handAndForearm = Object.freeze({
+ id:"hand-and-forearm",label:'Hand and Forearm',
+ sourceSHA256:"d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492",bytes:18213016,byteBudget:18213016,
+ deliveryURL:"/studio/anatomy/nas/hand-and-forearm-d5b14c7c6de77d60.glb",thumbnailURL:"https://d2jscton1nmbq9.cloudfront.net/models/hand-and-forearm/fd97dc925fa47e0f6d14a61f17970e0dbdfde2f214dd2d2077d777f4015afe6e/poster.jpg",
+ structures:Object.freeze([{id:"intact-hand-and-forearm",label:'Hand and Forearm'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,lighting:'balanced',
+ viewProfile:Object.freeze({stillFallback:true,highDetail:true,
+  openingDirection:Object.freeze([0.12,0.095,-1]),minDistance:4.7,maxDistance:36,
+  openingFrame:Object.freeze({width:2.44,height:4.55,fov:27,up:Object.freeze([0,1,0])}),
+ }),
+ taxonomy:Object.freeze({collection:'anatomy',biologicalGroups:Object.freeze(['human']),scale:'macroscopic',
+  systems:Object.freeze(['Musculoskeletal System']),subcollection:'Upper limb'}),
+ studioInfo:Object.freeze({system:'Musculoskeletal System',subtitle:'Intact hand and distal forearm',
+  description:'An intact right hand and distal forearm, shown from the back and palm sides. This surface model does not expose internal structures.',
+  view:'Surface anatomy'}),
+});
+
 const humanWristCutaway = Object.freeze({
  id:'human-wrist-cutaway', label:'Human wrist cutaway',
  sourceSHA256:'1f0b13773e3ab279912ecf88df9374ae03af436147368588774c27e3247b3317', bytes:19189004, byteBudget:19189004,
@@ -764,7 +783,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

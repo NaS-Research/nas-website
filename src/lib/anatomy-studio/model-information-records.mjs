@@ -1,6 +1,63 @@
 // Individually sourced public 3D Studio educational records.
 export default [
  [
+ "hand-and-forearm",
+ {
+  "subtitle": "The intact hand, wrist and lower forearm",
+  "watchFor": "Follow the knuckle line toward the wrist. Turn it over to see three main palm creases, then look along the little-finger side for the shallow contours where the palm meets the forearm.",
+  "facts": [
+   {
+    "label": "Finger bones",
+    "value": "The thumb has two phalanges. Each of the other four fingers has three.",
+    "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+   },
+   {
+    "label": "Thumb opposition",
+    "value": "The thumb can move across the palm to meet the fingertips, allowing a pinch grip.",
+    "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements"
+   },
+   {
+    "label": "Palm and fingertip skin",
+    "value": "The palm and finger pads have friction ridges, distinct from the skin on the back of the hand.",
+    "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7749313/"
+   },
+   {
+    "label": "Forearm rotation",
+    "value": "Turning the palm down crosses the radius over the ulna. Turning it up brings the two bones back alongside one another.",
+    "sourceHref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements"
+   }
+  ],
+  "observed": "The general anatomy described here is documented in the sources. The back of this model preserves the exterior landmarks of the original reconstruction, not measurements of a person.",
+  "illustrated": "The palm and distal forearm are reconstructed, including the shallow wrist contours. The lower end is capped, not an anatomical cross-section. No bones, tendons, nerves or vessels are shown; this is not a clinical scan.",
+  "sources": [
+   {
+    "label": "OpenStax · Bones of the upper limb",
+    "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+   },
+   {
+    "label": "OpenStax · Thumb and forearm movement",
+    "href": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements"
+   },
+   {
+    "label": "PNAS · Research on friction ridges and grip",
+    "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7749313/"
+   },
+   {
+    "label": "Davis et al. · Landmarks on the palm side of the wrist",
+    "href": "https://pubmed.ncbi.nlm.nih.gov/30017416/"
+   },
+   {
+    "label": "Park et al. · Anatomy and variation of palm creases",
+    "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2998791/"
+   },
+   {
+    "label": "Tripo Studio · Base model provenance",
+    "href": "https://studio.tripo3d.ai/"
+   }
+  ]
+ }
+],
+ [
   "active-comet",
   {
    "subtitle": "Two views of an active comet · Illustration",

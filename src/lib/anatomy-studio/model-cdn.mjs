@@ -1,6 +1,7 @@
 import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_MODEL_PATH} from './active-comet-delivery.mjs';
 
 const entries = [
+  {"id":"hand-and-forearm","path":"/studio/anatomy/nas/hand-and-forearm-d5b14c7c6de77d60.glb","sha":"d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492","bytes":18213016,"key":"models/hand-and-forearm/d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492/web.glb","type":"model/gltf-binary"},
   {id:'active-comet',path:ACTIVE_COMET_MODEL_PATH,...ACTIVE_COMET_NUCLEUS},
   {"id": "triton", "path": "/studio/anatomy/nas/triton-12c68e5e25d49982.glb", "sha": "12c68e5e25d49982a7b2f0edddabfafef94e2275aa110102b1db45886f2cae51", "bytes": 10721192, "key": "models/triton/12c68e5e25d49982a7b2f0edddabfafef94e2275aa110102b1db45886f2cae51/web.glb"},
   {"id": "enceladus", "path": "/studio/anatomy/nas/enceladus-ad3283c7df8212da.glb", "sha": "ad3283c7df8212da8d8cd4bb2ed45b4a81525c14d252f92fa5b217822c172b0c", "bytes": 21127044, "key": "models/enceladus/ad3283c7df8212da8d8cd4bb2ed45b4a81525c14d252f92fa5b217822c172b0c/web.glb"},

@@ -2,6 +2,7 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 
 // Still images of the published models, cropped for the Studio library.
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'hand-and-forearm': "https://d2jscton1nmbq9.cloudfront.net/models/hand-and-forearm/fd97dc925fa47e0f6d14a61f17970e0dbdfde2f214dd2d2077d777f4015afe6e/poster.jpg",
   'active-comet': ACTIVE_COMET_POSTER.url,
   'sagittarius-a': 'https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/800d1ba15a8e9aecc575909e3212809d40e8d9a017baa895e8d04c513cfd81ff/poster.jpg',
   'milky-way': '/studio/anatomy/library-thumbnails/milky-way-v07d.webp',
