@@ -254,6 +254,8 @@
 .mw-release .mw-body > .mw-explore-close{padding:clamp(54px,7.4vw,84px) 0 0;text-align:center;color:var(--mw-ink)}
 .mw-release .mw-explore-close h2{font-size:clamp(37px,5.1vw,56px);font-weight:500;letter-spacing:-.028em;line-height:1.08;margin:0 auto 15px}
 .mw-explore-close > p{max-width:100%;margin:0 auto 26px;color:#bcbcbc;font-size:clamp(16px,1.9vw,20px);line-height:1.42;text-wrap:balance}
+.mw-explore-close > p:has(+ .mw-guest-note){margin-bottom:10px}
+.mw-explore-close > p.mw-guest-note{max-width:40rem;margin:0 auto 24px;color:#a7a7a7;font-size:clamp(13px,1.45vw,15px);line-height:1.5}
 .mw-explore-close > .studio-announcement-cta__link{justify-content:center}
 .mw-catalog-disclosure{margin:18px 0 0}
 .mw-catalog-disclosure summary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border-radius:6px;list-style:none;color:#bcbcbc;text-decoration:underline;text-underline-offset:4px;font-size:14px;cursor:pointer}

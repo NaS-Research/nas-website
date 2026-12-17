@@ -1,13 +1,14 @@
 import {AgXToneMapping,Box3,BufferAttribute,BufferGeometry,Camera,Color,DirectionalLight,Group,HemisphereLight,Matrix3,NoToneMapping,OrthographicCamera,PerspectiveCamera,Quaternion,Points,PointsMaterial,Scene,Spherical,Vector3,WebGLRenderer} from "three";
 import {parseModel,disposeModel} from "@/lib/anatomy-studio/model-scene.mjs";
 import {withAstronomySpin} from "@/lib/anatomy-studio/astronomy-spin.mjs";
+import {MILKY_WAY_EDGE_CAMERA} from "@/lib/anatomy-studio/milky-way-views.mjs";
 import {applySaturnShadow} from "@/lib/anatomy-studio/saturn-light.mjs";
 import {applyEarthLighting,earthDirection,earthSunPosition,loadEarthLayers} from "@/lib/anatomy-studio/earth-light.mjs";
 
 const subjectFocal=49, sensor=36, sourceRatio=1310/860;
 const COORDS={
   oblique:{az:57,elev:33,width:38,offset:.54},
-  edge:{az:22,elev:1,width:35,offset:.49}
+  edge:{...MILKY_WAY_EDGE_CAMERA,width:35,offset:.49}
 };
 const source="/research/the-milky-way-collection/model-assets/galaxy";
 export function createPreviewSurface(){

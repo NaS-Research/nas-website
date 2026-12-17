@@ -12,6 +12,7 @@ import ArticleAudioPlayer from "@/components/research/anatomy-release-preview/Ar
 import ArticleStickyRow from "./article-sticky-row";
 import {HeroGallery} from "./model-studies";
 import {HERO_STUDIES} from "./hero-selection";
+import {MILKY_WAY_EDGE_HREF,MILKY_WAY_EDGE_POSTER} from "@/lib/anatomy-studio/milky-way-views.mjs";
 import {PUBLIC_STUDIO_MODELS} from "@/lib/anatomy-studio/public-registry.mjs";
 import {ArticleGalaxyProvider,ArticleGalaxyView} from "./galaxy-views";
 import SagittariusArticleView from "./sagittarius-article-view";
@@ -50,7 +51,7 @@ function Prose({children}) {
 }
 
 function Figure({id, hero = false, galaxyPose}) {
-  const study = id === "milky-way-edge" ? {src:"/research/the-milky-way-collection/milky-way-edge.webp", width:1310, height:860, alt:"The NaS Milky Way model edge-on, with a narrow blue disk crossing a bright central bulge",caption:"The same survey-informed NaS reconstruction seen edge-on."} : studies.find(s => s.id === id);
+  const study = id === "milky-way-edge" ? {src:MILKY_WAY_EDGE_POSTER, width:1310, height:860, alt:"The NaS Milky Way model edge-on, with a narrow blue disk crossing a bright central bulge",caption:"The same survey-informed NaS reconstruction seen edge-on."} : studies.find(s => s.id === id);
   const sizes="(max-width:650px) 100vw, (max-width:1360px) 94vw, 1280px";
   return <figure className={hero ? "mw-figure mw-figure--hero" : "mw-figure"} data-article-model={id==="milky-way-edge" ? "milky-way" : id}>
     {galaxyPose==="sagittarius" ? <SagittariusArticleView study={study} sizes={sizes} subject={galaxyPose}/>:
@@ -143,7 +144,7 @@ export default async function MilkyWayCollection() {
           <div className="mw-reading">
             <h3>Edge-on</h3>
             <p>Turn the same model sideways. The disk narrows to a thin band, and the dark dust lane cuts across the thicker, brighter bulge.</p>
-            <a className="mw-studio-link" href="https://nasresearch.bio/institute/3d-studio?model=milky-way">Turn the Milky Way edge-on</a>
+            <a className="mw-studio-link" href={MILKY_WAY_EDGE_HREF}>Turn the Milky Way edge-on</a>
           </div>
         </div>
         <aside className="mw-observation mw-reading" aria-labelledby="roman-caption">
@@ -194,6 +195,7 @@ export default async function MilkyWayCollection() {
       <section className="mw-explore-close" id="explore-the-collection" aria-labelledby="mw-explore-title">
         <h2 id="mw-explore-title">{editorial.sections[3].title}</h2>
         <p>{editorial.explore}</p>
+        <p className="mw-guest-note">Guests can open up to three models in 3D Studio. Create an account to explore all 25.</p>
         <a className="studio-announcement-cta__link" href={editorial.studioLink}>Open 3D Studio</a>
         <details className="mw-catalog-disclosure">
           <summary>Browse all 25 models</summary>
