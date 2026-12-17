@@ -29,3 +29,24 @@ test('Local release payload validates and loads the embedded volume',{skip:!proc
  assert.equal(tex.image.data.length,320*108*320*4);
  disposeModel(scene);
 });
+
+test('Milky Way volume composites its emission over the shared starfield',async()=>{
+ const {Group}=await import('three');
+ const {buildMilkyWay}=await import('../../src/lib/anatomy-studio/milky-way-volume.mjs');
+ const volume={dim:[1,1,1],bufferView:0,lower:[-1,-1,-1],upper:[1,1,1],decode:[1,1,1,1]};
+ const scene=await buildMilkyWay({scene:new Group(),parser:{
+  json:{extras:{milkyWayVolume:volume}},
+  getDependency:async()=>new ArrayBuffer(4),
+ }});
+ const [box]=scene.children;
+ try {
+  assert.equal(box.material.transparent,true);
+  assert.equal(box.material.premultipliedAlpha,true);
+  assert.equal(box.material.depthWrite,false);
+  assert.match(box.material.fragmentShader,/color=vec4\(pow\(light,vec3\(1\.\/2\.2\)\),1\.-remaining\)/);
+ } finally {
+  box.material.uniforms.densityMap.value.dispose();
+  box.material.dispose();
+  box.geometry.dispose();
+ }
+});
