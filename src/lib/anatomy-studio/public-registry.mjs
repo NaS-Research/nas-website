@@ -230,6 +230,18 @@ const apob100 = Object.freeze({
   view:'Protein and particle context'}),
 });
 
+const ldlrDocking=Object.freeze({
+ id:'ldlr-docking',label:'LDL Receptor Binding',
+ sourceSHA256:'eabc3f677eaba5d884727bbed3ac9fd8bb444e58acca1d84aa8b4fa138a8e9e5',bytes:6554012,byteBudget:6554012,
+ deliveryURL:'/studio/anatomy/nas/ldlr-docking-eabc3f677eaba5d8.glb',thumbnailURL:'https://d2jscton1nmbq9.cloudfront.net/models/ldlr-docking/643fc2501bf96f8ae97346d4fe8a5e61785d056173587fbd7a2229776926dcac/poster.png',
+ structures:Object.freeze([{id:'ldlr-docking',label:'LDL Receptor Binding'}]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues',biologicalGroups:Object.freeze(['human']),systems:Object.freeze([]),scale:'molecular',subcollection:'Lipid transport'}),
+ viewProfile:Object.freeze({stillFallback:true,openingDirection:Object.freeze([0,0,1])}),
+ studioInfo:Object.freeze({system:'Cell biology',subtitle:'Human LDL receptor bound to ApoB-100',description:'Rotate a static, structure-derived model of the contact between human ApoB-100 and part of the LDL receptor.',view:'Bound protein complex'}),
+});
+
 const sun = Object.freeze({
  id:'sun', label:'Sun',
  sourceSHA256:'0431e9cdaf899bf103a38d3efb29ea399a857ed5ce2af0160f7eab9a93bfb541', bytes:7981188, byteBudget:7981188,
@@ -842,7 +854,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

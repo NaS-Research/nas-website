@@ -42,7 +42,8 @@ function approvedImage(model) {
  const isLipoproteinPoster=model.id==="lipoprotein-cutaway" &&
   image==="https://d2jscton1nmbq9.cloudfront.net/models/lipoprotein-cutaway/8dc437fb7ec9467d3740c12a927201e45894e19832a7af18b9b047ed8de90b3f/poster.png";
  const isApoBPoster=model.id==="apob-100" && image==="https://d2jscton1nmbq9.cloudfront.net/models/apob-100/3da487e110d8f706d67375e8fa49945718dd156bfcce7e940a0dcf99c921dc60/poster.png";
- return isLipoproteinPoster || isApoBPoster || /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
+ const isLDLRPoster=model.id==="ldlr-docking" && image==="https://d2jscton1nmbq9.cloudfront.net/models/ldlr-docking/643fc2501bf96f8ae97346d4fe8a5e61785d056173587fbd7a2229776926dcac/poster.png";
+ return isLipoproteinPoster || isApoBPoster || isLDLRPoster || /^(?:\/studio\/anatomy\/(?:library-thumbnails|discovery-previews)\/[a-z0-9-]+\.(?:webp|jpe?g|png)|https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.jpg)$/.test(image)
   ? {url:image,alt:model.label+" in NaS 3D Studio"}
   : studioCover;
 }
