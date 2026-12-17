@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-/* Load the interactive view only on request. One mesh; switching skin changes material and shape, never camera. */
+/* One mesh; switching skin changes material and shape, never camera. */
 export default function HivesOrbit({model, affected, onUnavailable}) {
   const slot=useRef(null), api=useRef(null), initial=useRef(affected), errorRef=useRef(onUnavailable);
   const [status, setStatus]=useState('loading');
@@ -45,11 +45,11 @@ export default function HivesOrbit({model, affected, onUnavailable}) {
       function set(value){gltf.scene.traverse(o=>{if(!o.isMesh)return;if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=value?1:0;for(const m of [o.material].flat()){const use=value&&!!o.geometry.getAttribute('color');if(!!m.vertexColors!==use){m.vertexColors=use;m.needsUpdate=true;}}});host.dataset.skin=value?'hives':'typical';draw();}
       api.current={set};set(initial.current);setStatus('ready');
     }
-    start().catch(()=>{if(!ok())return;setStatus('error');errorRef.current?.();});
+    start().catch(()=>{if(!ok())return;errorRef.current?.();});
     return ()=>{dead=true;api.current=null;obs?.disconnect();control?.dispose();disposer();if(render){render.dispose();render.forceContextLoss();render.domElement.remove();}};
   },[model]);
   return <div style={{position:'absolute',inset:0,background:status==='ready'?'#171a1d':'transparent',borderRadius:'inherit',overflow:'hidden'}}>
     <div ref={slot} data-hives-orbit="" style={{visibility:status==="ready"?"visible":"hidden",position:'absolute',inset:0}}/>
-    {status!=='ready'&&<div role="status" style={{position:'absolute',bottom:20,left:20,color:'#e2e2e2',fontSize:14,pointerEvents:'none'}}>{status==='error'?'3D is unavailable. The matched views are still available.':'Loading 3D forearm…'}</div>}
+    {status!=='ready'&&<div role="status" style={{position:'absolute',bottom:20,left:20,color:'#e2e2e2',fontSize:14,pointerEvents:'none'}}>Loading 3D forearm…</div>}
   </div>;
 }

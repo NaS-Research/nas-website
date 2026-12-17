@@ -1,30 +1,14 @@
 'use client';
 
-import {useEffect, useId, useRef, useState} from 'react';
+import {useId, useState} from 'react';
 import CaseAssociations from './CaseAssociations';
-import dynamic from 'next/dynamic';
-
-const HivesOrbit = dynamic(() => import('./HivesOrbit'), {ssr: false});
+import HivesOrbit from './HivesOrbit';
 
 export default function ComparisonMarkup({example, backHref}) {
   const {views, model} = example.media;
   const [selected, setSelected] = useState(0);
-  const [images, setImages] = useState('loading');
-  const [mode, setMode] = useState('matched');
+  const [failed, setFailed] = useState(false);
   const group = useId();
-  const stage = useRef(null);
-  const modeButton = useRef(null);
-  const orbit = mode === 'orbit';
-
-  useEffect(() => {
-    let mounted = true;
-    const pair = Array.from(stage.current.querySelectorAll('img'));
-    Promise.all(pair.map(img => img.decode())).then(
-      () => { if (mounted) setImages('ready'); },
-      () => { if (mounted) setImages('failed'); }
-    );
-    return () => { mounted = false; };
-  }, []);
 
   return <article className="study-frame hives-case" data-example={example.id}>
     <a className="hives-back" href={backHref}>← Back to Clinical Signs</a>
@@ -35,7 +19,7 @@ export default function ComparisonMarkup({example, backHref}) {
     </header>
     <div className="hives-grid">
       <figure className="hives-viewer" aria-label="Forearm comparison">
-        <fieldset className="hives-toggle" disabled={images !== 'ready' && !orbit}>
+        <fieldset className="hives-toggle">
           <legend className="sr">Choose a forearm view</legend>
           {views.map((view, i) => <label key={view.id}>
             <input name={group} type="radio" checked={selected === i} value={view.id}
@@ -43,21 +27,15 @@ export default function ComparisonMarkup({example, backHref}) {
             <span>{view.label}</span>
           </label>)}
         </fieldset>
-        <div className="hives-stage" ref={stage}>
-          {views.map((view, i) => <img key={view.id} src={view.asset} alt={view.alt}
-            width="1280" height="1440" hidden={selected !== i} draggable="false"/>)}
-          {orbit && <HivesOrbit model={model} affected={selected === 1}
-            onUnavailable={() => { setMode('failed'); modeButton.current?.focus(); }}/>}
+        <div className="hives-stage">
+          {failed ? <div className="hives-failure">
+            <p role="status">The 3D forearm could not load. Check your connection and WebGL support.</p>
+            <button type="button" onClick={() => setFailed(false)}>Try again</button>
+          </div> : <HivesOrbit model={model} affected={selected === 1} onUnavailable={() => setFailed(true)} />}
         </div>
         <figcaption>
-          <span role="status">{views[selected].label}</span>
-          <button type="button" className="hives-mode" ref={modeButton}
-            aria-pressed={orbit} onClick={() => setMode(orbit ? 'matched' : 'orbit')}>
-            {orbit ? 'Return to matched views' : 'Explore in 3D'}
-          </button>
-          {orbit && <span className="hives-help">Drag or use arrow keys to rotate. Press Home to reset.</span>}
-          {mode === 'failed' && <span role="status">3D is unavailable. The matched views remain open.</span>}
-          {images === 'failed' && !orbit && <span role="status">A view could not load. Reload the page to try again.</span>}
+          <span className="sr" role="status">{views[selected].alt}</span>
+          {!failed && <span className="hives-help">Drag or use arrow keys to rotate. Press Home to reset.</span>}
         </figcaption>
       </figure>
       <div className="hives-notes">

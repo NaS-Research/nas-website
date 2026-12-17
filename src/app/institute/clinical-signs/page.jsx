@@ -1,4 +1,5 @@
 import {notFound} from 'next/navigation';
+import Footer from '@/components/Footer';
 import ClinicalSignsClient from './ClinicalSignsClient';
 import DirectoryMarkup from './public-study/DirectoryMarkup';
 import MotionMarkup from './public-study/MotionMarkup';
@@ -22,9 +23,12 @@ export default async function ClinicalSignsPage({searchParams}) {
   const example = getClinicalExample(params?.case);
   if (params?.case !== undefined && !example) notFound();
   const motion = example?.media.type === 'motion';
-  return <ClinicalSignsClient key={example?.id ?? 'directory'} motion={motion}>
-    {motion ? <MotionMarkup/> : example
-      ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>
-      : <DirectoryMarkup area={params?.area} type={params?.type}/>}
-  </ClinicalSignsClient>;
+  return <>
+    <ClinicalSignsClient key={example?.id ?? 'directory'} motion={motion}>
+      {motion ? <MotionMarkup/> : example
+        ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>
+        : <DirectoryMarkup area={params?.area} type={params?.type}/>}
+    </ClinicalSignsClient>
+    <Footer />
+  </>;
 }
