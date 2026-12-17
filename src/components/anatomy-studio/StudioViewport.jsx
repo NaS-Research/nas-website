@@ -396,11 +396,12 @@ export default function StudioViewport(props) {
    <img src={props.fallbackPoster} alt="Still from the Sagittarius A* simulation" style={{width:'100%',maxHeight:'80%',objectFit:'contain'}}/>
    <figcaption role="status">Still preview. Interactive graphics are unavailable.</figcaption>
   </figure>:<GraphicsFallback/>}><SagittariusViewport {...props}/></Canvas></ViewportBoundary>;
+ const sky=props.astronomy?<AstronomySky/>:null;
  if(props.orbitOptions?.volumetricGalaxy) return <ViewportBoundary onError={props.onError}><Canvas
   aria-label="Interactive Milky Way galaxy" frameloop={(props.autoRotate||props.heldRotation)&&!props.reducedMotion?'always':'demand'}
   dpr={[1,1.25]} camera={{position:[0,26,45],fov:38,near:.03,far:650}}
-  fallback={props.fallbackPoster?<img src={props.fallbackPoster} alt="Milky Way galaxy reconstruction" style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<GraphicsFallback/>}><MilkyWayViewport {...props}/></Canvas></ViewportBoundary>;
+  fallback={props.fallbackPoster?<img src={props.fallbackPoster} alt="Milky Way galaxy reconstruction" style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<GraphicsFallback/>}>{sky}<MilkyWayViewport {...props}/></Canvas></ViewportBoundary>;
  const highDetail = props.orbitOptions?.highDetail;
  const openingFrame=props.orbitOptions?.openingFrame;
- return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, openingFrame ? 1.5 : highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100,...(openingFrame?{fov:openingFrame.fov,up:openingFrame.up}:{})}} fallback={<GraphicsFallback/>}>{props.astronomy&&<AstronomySky/>}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
+ return <ViewportBoundary onError={props.onError}><Canvas aria-label={props.label||"Interactive organ model"} frameloop={(props.autoRotate || props.heldRotation) && !props.reducedMotion ? "always" : "demand"} gl={highDetail ? {toneMapping: AgXToneMapping} : undefined} dpr={[1, openingFrame ? 1.5 : highDetail ? 2.5 : 1.5]} camera={{position:props.orbitOptions?.openingDirection||[0,0,2],near:.001,far:100,...(openingFrame?{fov:openingFrame.fov,up:openingFrame.up}:{})}} fallback={<GraphicsFallback/>}>{sky}<StudioBounds {...props}/></Canvas></ViewportBoundary>;
 }

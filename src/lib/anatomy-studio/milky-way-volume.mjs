@@ -30,7 +30,7 @@ export async function buildMilkyWay(gltf) {
   return vec2(max(0.,max(nearT.x,max(nearT.y,nearT.z))),min(farT.x,min(farT.y,farT.z)));
  }`;
  const mat=new ShaderMaterial({
- glslVersion:GLSL3,side:BackSide,transparent:false,depthTest:false,depthWrite:false,toneMapped:false,uniforms,
+ glslVersion:GLSL3,side:BackSide,transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms,
  vertexShader:`
  out vec3 surface;
  void main(){surface=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(surface,1.);}`,
@@ -63,7 +63,9 @@ export async function buildMilkyWay(gltf) {
   }
   light*=1.64;
   light/=1.+max(light.r,max(light.g,light.b))*.82;
-  color=vec4(pow(light,vec3(1./2.2)),1.);
+  // The accumulated emission is already weighted by transmittance.
+  // Let the background through where the galaxy has low optical depth.
+  color=vec4(pow(light,vec3(1./2.2)),1.-remaining);
  }`
  });
  const box=new Mesh(new BoxGeometry(...dims.toArray()),mat);box.position.copy(lo).addScaledVector(dims,.5);box.renderOrder=-1;root.add(box);
