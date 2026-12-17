@@ -101,6 +101,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const accessHeading=useRef(null);
  const organ=catalog.find(item=>item.id===(organId??'heart')),info=organ.studioInfo;
  const [load,setLoad]=useState({status:'idle',message:'Preparing the explorer…'});
+ // Never mount a previous organ with the next organ’s structure mapping.
+ const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  const [selection,setSelection]=useState(initialSelection);
  const [query,setQuery]=useState('');
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
@@ -127,18 +129,19 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const activeFilterCount=Object.values(filters).filter(Boolean).length;
  const taxonomy=studioModelTaxonomy(organ);
  const [reducedMotion,setReducedMotion]=useState(true);
- const [autoRotate,setAutoRotate]=useState(false);
+ const [rotationOverride,setRotationOverride]=useState(null);
+ const autoRotate=ready&&!reducedMotion&&(rotationOverride??(taxonomy.collection==='astronomy'));
  const autoRotateButton = useRef(null);
  const solarMotion=organ.viewProfile?.solarMotion;
  useEffect(() => {
   if (!autoRotate) return;
 
   function stopForPointer(event) {
-   if (!autoRotateButton.current?.contains(event.target)) setAutoRotate(false);
+   if (!autoRotateButton.current?.contains(event.target)) setRotationOverride(false);
   }
 
   function stopForVisibility() {
-   if (document.hidden) setAutoRotate(false);
+   if (document.hidden) setRotationOverride(false);
   }
   document.addEventListener('pointerdown', stopForPointer, true);
   if(solarMotion) document.addEventListener('visibilitychange', stopForVisibility);
@@ -152,7 +155,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const regions=REGIONS[organId]||[];
  const selectedRegion=regions.find(item=>item.id===regionId);
  const detailHeading=useRef(null);
- const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setAutoRotate(false);};
+ const selectRegion=id=>{if(!regions.some(item=>item.id===id))return;setRegionId(id);setRotationOverride(false);};
  const learnRegion=()=>{detailHeading.current?.focus({preventScroll:true});detailHeading.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'nearest'});};
  const [cameraCommand,setCameraCommand]=useState(null);
  const [fillLevel,setFillLevel]=useState(DEFAULT_FILL_LIGHT);
@@ -180,7 +183,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const loader=useMemo(()=>createOrganLoader({parse:parseModel,dispose:disposeModel,notify:setLoad}),[]);
  const ids=useMemo(()=>new Set(organ.structures.map(part=>part.id)),[organ]);
  const dispatch=useCallback(event=>setSelection(state=>reduceSelection(state,event,ids)),[ids]);
- useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>{setReducedMotion(media.matches);if(media.matches)setAutoRotate(false);};update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
+ useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>{setReducedMotion(media.matches);if(media.matches)setRotationOverride(false);};update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
  useEffect(()=>{
   if(!organId)return;
   if(organ.viewProfile?.blackHoleLensing||organ.viewProfile?.stillFallback){
@@ -199,8 +202,6 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   loader.load(organ);
   return()=>loader.dispose();
  },[loader,organ,organId]);
- // Never mount a previous organ with the next organ’s structure mapping.
- const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  useEffect(()=>{
   if(!ready)return;
   function dismissLightingOnOutsidePress(event) {
@@ -226,7 +227,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(id===selectedModel.current)return true;
   selectedModel.current=id;
   setRegionId(null);
-  setAutoRotate(false);
+  setRotationOverride(null);
   setSelection(initialSelection());
   setCameraCommand(null);
   setFillLevel(DEFAULT_FILL_LIGHT);
@@ -281,10 +282,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  };
  const blockedReturn=blockedModel?'/learn/anatomy?model='+encodeURIComponent(blockedModel.id):null;
  const command=type=>{
-  setAutoRotate(false);
+  setRotationOverride(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});
  };
- const reset=()=>{if(organ.viewProfile?.spinAxis)setAutoRotate(false);else if(specializedAstronomy)setAutoRotate(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
+ const reset=()=>{if(organ.viewProfile?.spinAxis)setRotationOverride(false);else if(specializedAstronomy)setRotationOverride(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=publicAccess
   ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
   : sortStudioModels(catalog);
@@ -523,7 +524,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   <div className={styles.workspace}>
    {!publicAccess&&library}
    <div className={styles.stage} ref={stage} tabIndex={ready?0:-1} aria-label={publicAccess?'Selected 3D model':undefined}
-    onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setAutoRotate(false);}}
+    onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setRotationOverride(false);}}
     onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
@@ -556,7 +557,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       disabled={!ready}
       aria-pressed={autoRotate}
       aria-label={autoRotate?'Stop rotation':'Rotate automatically'}
-      onClick={()=>setAutoRotate(rotating=>!rotating)}
+      onClick={()=>setRotationOverride(!autoRotate)}
      ><Icon name="rotate"/><span>{autoRotate?'Stop':'Rotate'}</span></button>:     <button
       type="button"
       className={styles.rotateButton}
@@ -604,7 +605,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      <span className={styles.railRule}/>
      <button type="button" disabled={!ready} onClick={reset} aria-label="Recenter view"><Icon name="reset"/><span>Recenter</span></button>
     </div>
-    <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setAutoRotate(false);}}>
+    <div className={styles.viewport} onWheelCapture={() => {if (autoRotate) setRotationOverride(false);}}>
      {blockedModel?<div className={styles.guestStage}>
       <p className={styles.guestEyebrow}>Guest preview complete</p>
       <h2 ref={accessHeading} tabIndex={-1}>Keep exploring in 3D.</h2>
