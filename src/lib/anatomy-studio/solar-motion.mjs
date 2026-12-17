@@ -32,7 +32,7 @@ export const SOLAR_ROTATION=Object.freeze({
 });
 
 export const SOLAR_DISPLAY_MINUTES_PER_SECOND=15;
-export const SOLAR_CAMERA_ORBIT_RADIANS_PER_SECOND=Math.PI/300; // 0.6°/s, a viewing motion only.
+export const SOLAR_CAMERA_ORBIT_RADIANS_PER_SECOND=Math.PI/120; // 1.5°/s, independent of body rotation.
 const maxStep=.05;
 export function solarMotionDelta(periodHours,localDirection,deltaSeconds){
  const seconds=Math.min(maxStep,Math.max(0,deltaSeconds));

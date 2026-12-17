@@ -23,6 +23,8 @@ test('one global 15-minute display clock preserves true signed-body rate ratios 
  assert(Math.abs(jupiter.bodyRadians/earth.bodyRadians-SOLAR_ROTATION.earth.hours/SOLAR_ROTATION.jupiter.hours)<1e-12);
  assert(earth.bodyRadians>80*Math.abs(venus.bodyRadians));
  assert.equal(venus.cameraRadians,jupiter.cameraRadians);
+ // At the same rate the stars drift 7.5° over the first five seconds of playback.
+ assert(Math.abs(earth.cameraRadians/.025*5*180/Math.PI-7.5)<1e-12);
  assert.deepEqual(solarMotionDelta(24,1,8),solarMotionDelta(24,1,.05));
  assert.equal(solarPeriodLabel(SOLAR_ROTATION.venus.hours),'243.02 Earth days');
 });
