@@ -8,7 +8,12 @@ import { drugLibraryPath, guestDrugCookie, guestDrugLabelAllowed, guestDrugLibra
 import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
- const ownerPreview = pathname === '/institute/medical-terminology' || pathname === '/institute/clinical-signs';
+ const ownerPreview = pathname === '/institute/medical-terminology';
+ // Only this educational page is public. Other previews/APIs retain their
+ // existing authentication and ownership gates.
+ if (pathname === '/institute/clinical-signs') {
+  return NextResponse.next({request, headers:{'X-Robots-Tag':'noindex, follow'}});
+ }
  const protectedPage = instituteToolPath(pathname);
  const protectedApi = instituteToolApi(pathname);
  let response = NextResponse.next({request});

@@ -1,0 +1,105 @@
+.clinical-study{color-scheme:dark;--page:#101112;--plate:#191b1d;--line:#ffffff17;--text:#f2efe8;--muted:#afaea6;--gold:#d9b584;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:var(--page);color:var(--text)}
+.clinical-study *{box-sizing:border-box}
+.clinical-study{margin:0}
+.clinical-study .study-frame{width:min(100% - 3rem,65rem);margin-inline:auto;padding:4rem 0 2.5rem}
+.clinical-study header{margin-bottom:2.25rem}
+.clinical-study .brand{display:flex;align-items:center;gap:.85rem;color:#d9b584;font-size:.8rem;letter-spacing:.045em}
+.clinical-study .brand span{color:#aeaca5;border:1px solid #383733;padding:.25rem .5rem;border-radius:100px;letter-spacing:0;font-size:.66rem}
+.clinical-study h1{margin:.6rem 0 .35rem;font-size:clamp(3rem,7vw,5.4rem);font-weight:550;letter-spacing:-.078em;line-height:1.04}
+.clinical-study .lede{margin:0;color:var(--muted);font-size:1.06rem;line-height:1.5}
+.clinical-study .comparison{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.clinical-study figure{margin:0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--plate)}
+.clinical-study figcaption{display:flex;align-items:center;gap:.6rem;font-size:.92rem;padding:.92rem 1rem}
+.clinical-study figcaption i{width:.43rem;height:.43rem;background:#a5aaa8;border-radius:100%}
+.clinical-study figcaption i.active{background:var(--gold)}
+.clinical-study .well{aspect-ratio:2.08;position:relative;background:radial-gradient(ellipse at 50% 60%,#2a2421,#171816 70%);display:grid;place-items:center}
+.clinical-study .fallback{padding:1rem;color:var(--muted);text-align:center;font-size:.78rem;max-width:22rem}
+.clinical-study [data-rendering="true"] .fallback{visibility:hidden}
+.clinical-study .comparison canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.clinical-study .sides{display:flex;justify-content:space-between;padding:.66rem 1rem;color:#c6bab0;border-top:1px solid var(--line);font-size:.73rem}
+.clinical-study .inspector{margin-top:1.05rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:1rem;background:var(--plate)}
+.clinical-study .trace-head{display:flex;gap:.7rem;align-items:baseline;justify-content:space-between;margin-bottom:.85rem}
+.clinical-study h2{margin:0;font-weight:600;letter-spacing:-.015em;font-size:1rem}
+.clinical-study #phase{color:var(--gold);font-size:.8rem;text-align:right;min-height:1rem}
+.clinical-study .trace-body{display:grid;grid-template-columns:5.25rem 1fr;gap:.25rem}
+.clinical-study .axis{display:flex;flex-direction:column;justify-content:space-between;padding:.3rem 0;color:var(--muted);font-size:.72rem}
+.clinical-study .trace-body svg{width:100%;height:4.55rem;overflow:visible}
+.clinical-study .guide,.clinical-study .center{stroke:#ffffff20;vector-effect:non-scaling-stroke}
+.clinical-study .center{stroke-dasharray:3 4}
+.clinical-study #curve{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke}
+.clinical-study #cursor{stroke:#ddd8ca;stroke-opacity:.65;vector-effect:non-scaling-stroke}
+.clinical-study #sample{fill:#fff2d9}
+.clinical-study .controls{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.9rem}
+.clinical-study button,.clinical-study input,.clinical-study summary{font:inherit}
+.clinical-study button{border:1px solid #474744;background:#282a29;border-radius:.55rem;min-height:44px;padding:.55rem .85rem;color:var(--text);cursor:pointer;font-size:.83rem}
+.clinical-study button:hover{background:#363734}
+.clinical-study button:focus-visible,.clinical-study input:focus-visible,.clinical-study summary:focus-visible,.clinical-study a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.clinical-study #play{color:#171511;background:#dec09a;border-color:#dec09a;font-weight:650;min-width:5.7rem}
+.clinical-study #play span{display:inline-block;width:1rem}
+.clinical-study #slow span{color:#c7b79d;margin-left:.25rem}
+.clinical-study #slow[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.clinical-study #timeline{min-width:6rem;flex:1;margin:0 .4rem;height:44px}
+.clinical-study input{accent-color:var(--gold)}
+.clinical-study #percent{font-variant-numeric:tabular-nums;font-size:.75rem;min-width:2rem;color:var(--muted)}
+.clinical-study #preference{color:var(--muted);font-size:.78rem;margin:.55rem 0 0}
+.clinical-study .note,.clinical-study .rig,.clinical-study footer{color:var(--muted);font-size:.86rem;line-height:1.5}
+.clinical-study .note h2{color:var(--text);margin-top:1.45rem}
+.clinical-study .note p{margin:.4rem 0 1rem}
+.clinical-study strong{color:var(--text)}
+.clinical-study .rig{border-top:1px solid var(--line);padding:.75rem 0}
+.clinical-study .rig summary{color:#d4c9b8;cursor:pointer;min-height:32px}
+.clinical-study .rig label{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.4rem 1rem .4rem 0}
+.clinical-study footer{font-size:.75rem}
+.clinical-study footer a{color:#d2b58e;margin-left:.35rem}
+.clinical-study .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:620px){.clinical-study .study-frame{width:calc(100% - 1.6rem);padding-top:2rem}.clinical-study header{margin-bottom:1.35rem}.clinical-study h1{font-size:3.2rem}.clinical-study .lede{font-size:.94rem}.clinical-study .comparison{grid-template-columns:1fr;gap:.65rem}.clinical-study .well{aspect-ratio:2.5}.clinical-study .inspector{padding:.8rem}.clinical-study .trace-body{grid-template-columns:4.7rem 1fr}.clinical-study .controls{gap:.35rem}.clinical-study #timeline{min-width:5.5rem}}
+.clinical-study .definition{font-size:1.08rem;line-height:1.5;margin:.47rem 0 .1rem;color:#e2ddd2}
+@media(max-width:620px){.clinical-study .definition{font-size:.98rem}}
+
+.clinical-study [hidden]{display:none!important}
+.clinical-study .brand a{color:inherit;text-underline-offset:.18em}
+.clinical-study .directory{max-width:59rem}
+.clinical-study .directory header{border-bottom:1px solid var(--line);padding-bottom:1.6rem}
+.clinical-study .directory .lede{max-width:40rem}
+.clinical-study .directory-filters{display:grid;grid-template-columns:minmax(0,1fr) 10rem 9rem;gap:.8rem}
+.clinical-study .filter-field{display:grid;gap:.4rem;min-width:0}.clinical-study .directory-filters label{font-size:.73rem;color:#d6cfc1}
+.clinical-study .directory-filters input,.clinical-study .directory-filters select{box-sizing:border-box;min-width:0;min-height:46px;width:100%;border:1px solid #4d483d;border-radius:.58rem;background:#191a19;color:var(--text);padding:.68rem .78rem;font:inherit;font-size:.88rem}
+.clinical-study .directory-filters :focus-visible,.clinical-study .result-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.clinical-study .directory-count{font-size:.77rem;color:var(--muted);margin:1.3rem 0 .5rem}
+.clinical-study .result-card{display:block;color:var(--text);text-decoration:none;padding:1.15rem 1.25rem;margin:.45rem 0 .75rem;border:1px solid #423d34;background:#191a19;border-radius:.9rem}
+.clinical-study a.result-card:hover{border-color:#a9906a;background:#211d18}
+.clinical-study .result-card h2{font-size:1.36rem}.clinical-study .result-card p{color:var(--muted);margin:.32rem 0 .72rem;font-size:.88rem}
+.clinical-study .result-meta,.clinical-study .result-action{font-size:.74rem;color:#d9b584;display:block}.clinical-study .result-meta{margin-bottom:.45rem}
+.clinical-study .directory footer{margin-top:2.2rem}
+.clinical-study .compare-toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
+.clinical-study .segmented{border:1px solid #413e35;border-radius:.82rem;background:#171817;margin:0;min-inline-size:0;padding:.17rem;display:flex;gap:.15rem}
+.clinical-study .segmented label{position:relative;display:flex;cursor:pointer}
+.clinical-study .segmented span{display:grid;place-items:center;padding:.42rem .72rem;min-height:44px;border-radius:.61rem;color:#d5cfc3;font-size:.8rem;font-weight:580;white-space:nowrap}
+.clinical-study .segmented input:checked+span{background:#e4d3b7;color:#211d17}
+.clinical-study .segmented input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.clinical-study .comparison{grid-template-columns:repeat(2,minmax(0,1fr))}
+.clinical-study .comparison[data-layout="single"]{grid-template-columns:1fr;max-inline-size:calc((100% - 1rem)/2);margin-inline:auto}
+.clinical-study figcaption small{display:block;font-size:.67rem;color:#c6bab0;margin-top:.21rem}
+.clinical-study .sides span{white-space:nowrap}
+.clinical-study .subtle-note{margin:.55rem 0 0;color:var(--muted);font-size:.75rem}
+@media(max-width:620px){
+ .clinical-study .directory-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.clinical-study .filter-field:first-child{grid-column:1/-1}
+ .clinical-study .compare-toolbar{justify-content:flex-start}
+ .clinical-study .comparison[data-layout="single"]{max-inline-size:100%}
+ .clinical-study .comparison[data-layout="paired"]{gap:.45rem}
+ .clinical-study .comparison[data-layout="paired"] figcaption{padding:.47rem;gap:.34rem;font-size:.72rem}
+ .clinical-study .comparison[data-layout="paired"] figcaption small{font-size:.59rem}
+ .clinical-study .comparison[data-layout="paired"] .sides{font-size:.55rem;padding:.51rem .25rem;gap:.17rem}
+ .clinical-study .comparison[data-layout="paired"] .well{aspect-ratio:1.85}
+ .clinical-study .comparison[data-layout="paired"] .fallback{font-size:.58rem;padding:.35rem}
+}
+
+
+
+.clinical-study {min-block-size:100svh;}
+.clinical-study .study-frame {padding-block-start:6.5rem;}
+.clinical-study .brand a {color:inherit;}
+.clinical-study[data-interactive-state="unavailable"] .compare-toolbar,
+.clinical-study[data-interactive-state="unavailable"] .directory-filters {display:none;}
+.clinical-study footer>span {display:inline-block;}
+@media(max-width:620px){.clinical-study .study-frame{padding-block-start:5.3rem}}
