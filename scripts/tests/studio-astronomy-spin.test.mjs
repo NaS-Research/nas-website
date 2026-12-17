@@ -32,11 +32,11 @@ const profile=id=>asset(id)?.viewProfile;
 const v=xyz=>new Vector3(...xyz);
 const poseFor=p=>new Quaternion().setFromEuler(new Euler(...p.modelTilt??[0,0,0]));
 
-test('every shipped solid/stellar astronomy model declares a plane and a physical spin axis; no planetary axis for a galaxy or black-hole simulation',()=>{
+test('every shipped solid/stellar astronomy model declares a plane and a physical spin axis; no fabricated planetary axis for illustrative views',()=>{
  assert.deepEqual(Object.keys(ASTRONOMY_SPIN).sort(),Object.keys(table).sort());
  for(const model of PUBLIC_STUDIO_MODELS){
   const p=model.viewProfile;
-  if(model.taxonomy?.collection!=='astronomy'||['milky-way','sagittarius-a'].includes(model.id)){
+  if(model.taxonomy?.collection!=='astronomy'||['milky-way','sagittarius-a','active-comet'].includes(model.id)){
    assert.equal(p?.spinAxis,undefined,model.id);
    continue;
   }

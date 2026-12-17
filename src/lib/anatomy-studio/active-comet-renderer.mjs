@@ -1,22 +1,31 @@
 // Exact v04 renderer transferred from the approved interactive preview.
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {ACTIVE_COMET_VOLUME} from './active-comet-delivery.mjs';
+import {ACTIVE_COMET_VOLUME,ACTIVE_COMET_VOLUME_HD} from './active-comet-delivery.mjs';
 
-async function readCometVolume(signal) {
- const response=await fetch(ACTIVE_COMET_VOLUME.url,{signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+export function chooseActiveCometPixelRatio(width,height,devicePixelRatio,maxTextureSize) {
+ const viewportWidth=Math.max(1,width),viewportHeight=Math.max(1,height);
+ const nativeDpr=Math.max(1,Math.min(Number(devicePixelRatio)||1,2));
+ const maxPixels=viewportWidth<620?1_800_000:5_000_000;
+ const areaLimit=Math.sqrt(maxPixels/(viewportWidth*viewportHeight));
+ const textureLimit=(Number(maxTextureSize)||4096)/Math.max(viewportWidth,viewportHeight);
+ return Math.min(nativeDpr,areaLimit,textureLimit);
+}
+
+async function readCometVolume(record,signal) {
+ const response=await fetch(record.url,{signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error('The volume is unavailable.');
- if(Number(response.headers.get('content-length'))!==ACTIVE_COMET_VOLUME.bytes)throw Error('Unexpected volume byte length.');
+ if(Number(response.headers.get('content-length'))!==record.bytes)throw Error('Unexpected volume byte length.');
  const bytes=await response.arrayBuffer();
- if(bytes.byteLength!==ACTIVE_COMET_VOLUME.bytes)throw Error('Incomplete volume bytes.');
+ if(bytes.byteLength!==record.bytes)throw Error('Incomplete volume bytes.');
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
  signal.throwIfAborted();
- if(digest!==ACTIVE_COMET_VOLUME.sha)throw Error('Volume bytes do not match the reviewed illustration.');
+ if(digest!==record.sha)throw Error('Volume bytes do not match the reviewed illustration.');
  return new Uint8Array(bytes);
 }
 
 export function mountActiveComet(host,rock,{onView,onStatus,onContextLost}) {
- let mode='telescope',tex=null,needs=true,frame=0,closed=false,rotating=false,held=false,prev=0;
+ let mode='telescope',tex=null,edition=null,needs=true,frame=0,closed=false,rotating=false,held=false,prev=0;
  const abort=new AbortController();
 const scene=new T.Scene(), sky=new T.Color('#080a13');scene.background=sky;
 const camera=new T.OrthographicCamera(-17,17,9,-9,.05,190);
@@ -28,7 +37,6 @@ const toTail=new T.Matrix3().set(a.x,a.y,a.z,f.x,f.y,f.z,d.x,d.y,d.z);
  renderer.outputColorSpace=T.SRGBColorSpace;
  renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.25;
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Math.max(window.innerWidth,window.innerHeight)<900?1.25:1.35));
  const canvas=renderer.domElement;
  canvas.tabIndex=0;
  canvas.setAttribute('aria-label','Interactive 3D comet. Arrow keys orbit; plus or minus zooms.');
@@ -55,10 +63,10 @@ const stars=new T.Points(gStar,new T.ShaderMaterial({transparent:true,depthWrite
  fragmentShader:'varying vec3 c;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(c,(1.-smoothstep(.13,.51,r))*.82);}'})); stars.renderOrder=1;scene.add(stars);
 const overlay=new T.Scene(), ndc=new T.Camera(), q=new T.PlaneGeometry(2,2);
 const u={tex:{value:null},eye:{value:V(0,0,0)},dir:{value:V(0,0,0)},right:{value:V(0,0,0)},up:{value:V(0,0,0)},aspect:{value:1},
- mn:{value:V(-3,-19,-11)},mx:{value:V(39,9,11)},bm:{value:toTail},stepMax:{value:52}};
+ mn:{value:V(-3,-19,-11)},mx:{value:V(39,9,11)},bm:{value:toTail},stepMax:{value:52},hd:{value:false}};
 const vm=new T.ShaderMaterial({glslVersion:T.GLSL3, uniforms:u,transparent:true,depthWrite:false,depthTest:false, blending:T.AdditiveBlending,
  vertexShader:'out vec2 vuv;void main(){vuv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
- fragmentShader:`precision highp sampler3D;in vec2 vuv;out vec4 color;uniform sampler3D tex;uniform vec3 eye,dir,right,up,mn,mx;uniform mat3 bm;uniform int stepMax;
+ fragmentShader:`precision highp sampler3D;in vec2 vuv;out vec4 color;uniform sampler3D tex;uniform vec3 eye,dir,right,up,mn,mx;uniform mat3 bm;uniform int stepMax;uniform bool hd;
  void main(){
  vec3 ro=bm*(eye+(vuv.x-.5)*right+(vuv.y-.5)*up);
  vec3 rd=bm*dir;
@@ -69,11 +77,13 @@ const vm=new T.ShaderMaterial({glslVersion:T.GLSL3, uniforms:u,transparent:true,
  if(s>=e){discard;}
  vec3 acc=vec3(0.);vec3 adr=1./(mx-mn);vec3 sp=(ro+s*rd-mn)*adr; float delta=(e-s)/float(stepMax);
  // Extra fixed samples around the compact condensation keep the head smooth even when the fan turns in depth.
- for(int i=0;i<72;i++){if(i>=stepMax)break;vec3 v=texture(tex,sp+rd*adr*(float(i)+.5)*delta).rgb;acc+=v*v*delta;}
+ for(int i=0;i<120;i++){if(i>=stepMax)break;vec3 v=texture(tex,sp+rd*adr*(float(i)+.5)*delta).rgb;acc+=v*v*delta;}
  float nearT=clamp(-dot(ro,rd),s,e);vec3 clos=ro+rd*nearT;float r2=dot(clos,clos);
- float intense=2.55*exp(-r2*20.)+.74*exp(-r2*4.5);
- vec3 lin=max(acc.r*.42,intense)*vec3(1.,.986,.93)+acc.g*1.95*vec3(1.,.78,.48)+acc.b*1.35*vec3(.045,.20,1.);
- vec3 film=pow(1.-exp(-lin*1.67),vec3(.53));
+ float intense=hd?3.0*exp(-r2*16.)+.75*exp(-r2*4.0)+.098*exp(-r2*.89):2.55*exp(-r2*20.)+.74*exp(-r2*4.5);
+ vec3 lin=max(acc.r*.42,intense)*vec3(1.,.986,.93)
+  + acc.g*(hd?2.60*vec3(1.,.81,.54):1.95*vec3(1.,.78,.48))
+  + acc.b*(hd?1.63*vec3(.039,.21,1.):1.35*vec3(.045,.20,1.));
+ vec3 film=pow(1.-exp(-lin*1.67),vec3(hd?.63:.53));
  color=vec4(min(film*.92,vec3(.965)),1.);
  }`});
 const layer=new T.Mesh(q,vm);layer.frustumCulled=false;overlay.add(layer);
@@ -81,7 +91,7 @@ function frameDimensions(){const a=Math.max(1,host.clientWidth)/Math.max(1,host.
  const width=(mode==='telescope'?40:Math.max(8.9,8.4*a)),height=width/a;
  camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;
  camera.updateProjectionMatrix();
- u.stepMax.value=host.clientWidth<700?44:56;
+ u.stepMax.value=edition==='hd-v05'?(host.clientWidth<700?60:100):(host.clientWidth<700?44:56);
 }
 function aim(which,angled=false){
  mode=which;controls.target.copy(which==='telescope'?V(10,2.75,0):V(0,0,0));
@@ -131,7 +141,7 @@ function aim(which,angled=false){
     u.up.value.setFromMatrixColumn(camera.matrixWorld,1).multiplyScalar((camera.top-camera.bottom)/camera.zoom);
     renderer.autoClear=false;renderer.render(overlay,ndc);renderer.autoClear=true;
    }
-   onView({mode,zoom:camera.zoom,camera:camera.position.toArray(),target:controls.target.toArray(),volume:telescope&&Boolean(tex)});
+   onView({mode,zoom:camera.zoom,camera:camera.position.toArray(),target:controls.target.toArray(),volume:telescope&&Boolean(tex),volumeEdition:telescope?edition:null});
   }
   if(rotating||held)requestFrame();
  };
@@ -157,16 +167,32 @@ function aim(which,angled=false){
  canvas.addEventListener('keydown',key);
  const observer=new ResizeObserver(()=>{
   if(!host.clientWidth||!host.clientHeight)return;
-  renderer.setSize(host.clientWidth,host.clientHeight,false);frameDimensions();needs=true;requestFrame();
+  const width=host.clientWidth,height=host.clientHeight;
+  // Pay for the display's actual density, bounded by GPU texture size and
+  // raster area. Full-screen multi-megapixel volume rendering stays bounded.
+  const dpr=chooseActiveCometPixelRatio(width,height,window.devicePixelRatio,renderer.capabilities.maxTextureSize);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(width,height,false);
+  host.dataset.renderPixels=renderer.domElement.width+'×'+renderer.domElement.height;
+  frameDimensions();needs=true;requestFrame();
  });
  observer.observe(host);
  aim(mode);
- readCometVolume(abort.signal).then(rgb=>{
+ const gl=renderer.getContext();
+ const runtimeAllowsHD=gl.getParameter(gl.MAX_3D_TEXTURE_SIZE)>=336;
+ const connection=navigator.connection;
+ const preferHD=runtimeAllowsHD&&!connection?.saveData&&!/^(?:slow-)?2g$/.test(connection?.effectiveType??'');
+ const low=()=>readCometVolume(ACTIVE_COMET_VOLUME,abort.signal).then(rgb=>({rgb,edition:'v04',size:[240,128,96]}));
+ const load=preferHD?readCometVolume(ACTIVE_COMET_VOLUME_HD,AbortSignal.any([abort.signal,AbortSignal.timeout(20000)]))
+  .then(rgb=>({rgb,edition:'hd-v05',size:[336,204,128]}))
+  .catch(()=>{abort.signal.throwIfAborted();return low();}):low();
+ load.then(({rgb,edition:loadedEdition,size})=>{
   if(closed)return;
-  const rgba=new Uint8Array(240*128*96*4);
+  const rgba=new Uint8Array(size[0]*size[1]*size[2]*4);
   for(let p=0,k=0;p<rgb.length;p+=3,k+=4){rgba[k]=rgb[p];rgba[k+1]=rgb[p+1];rgba[k+2]=rgb[p+2];rgba[k+3]=255;}
-  tex=new T.Data3DTexture(rgba,240,128,96);
+  tex=new T.Data3DTexture(rgba,...size);
   tex.format=T.RGBAFormat;tex.minFilter=tex.magFilter=T.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;u.tex.value=tex;
+  edition=loadedEdition;u.hd.value=edition==='hd-v05';frameDimensions();
   needs=true;onStatus('ready');requestFrame();
  }).catch(()=>{
   if(closed)return;

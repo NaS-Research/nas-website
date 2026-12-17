@@ -5,10 +5,14 @@ import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry
 import {SOLAR_ROTATION,SOLAR_DISPLAY_MINUTES_PER_SECOND,solarMotionDelta,solarPeriodLabel} from '../../src/lib/anatomy-studio/solar-motion.mjs';
 
 const model=id=>PUBLIC_STUDIO_MODELS.find(model=>model.id===id);
-test('published bodies get cited sidereal periods; no feature or spin on non-Solar-System assets',()=>{
+test('published bodies get cited sidereal periods; no fabricated period for the comet illustration',()=>{
  for(const entry of PUBLIC_STUDIO_MODELS){
   const motion=entry.viewProfile?.solarMotion;
-  if(entry.taxonomy?.systems?.includes('Solar system')){
+  if(entry.id==='active-comet'){
+   assert.equal(entry.viewProfile?.activeComet,true);
+   assert.equal(motion,undefined,entry.id);
+   assert.equal(SOLAR_ROTATION[entry.id],undefined,entry.id);
+  } else if(entry.taxonomy?.systems?.includes('Solar system')){
    assert.equal(motion,SOLAR_ROTATION[entry.id]);
    assert(motion.hours>0&&motion.source.startsWith('https:'));
   } else assert.equal(motion,undefined,entry.id);
