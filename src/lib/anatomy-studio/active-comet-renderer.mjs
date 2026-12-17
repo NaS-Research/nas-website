@@ -123,7 +123,6 @@ function aim(which,angled=false){
   if(needs && host.clientWidth && host.clientHeight) {
    needs=false;
    const telescope=mode==='telescope';
-   stars.visible=telescope;
    rock.scale.setScalar(telescope?.061:1);
    renderer.autoClear=true;renderer.render(scene,camera);
    if(telescope&&tex) {

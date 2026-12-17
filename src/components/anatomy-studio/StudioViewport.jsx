@@ -148,7 +148,7 @@ function AstronomySky() {
   for(let i=0;i<luminosity.length;i++){
    const y=random()*2-1, angle=random()*2*Math.PI, r=Math.sqrt(1-y*y);
    positions.set([r*Math.cos(angle),y,r*Math.sin(angle)],i*3);
-   luminosity[i]=.061+.35*Math.pow(random(),3.7);
+   luminosity[i]=.092+.35*Math.pow(random(),3.7);
   }
   return {positions,luminosity};
  },[]);
@@ -160,7 +160,7 @@ function AstronomySky() {
    vec3 direction=mat3(viewMatrix)*position;
    gl_Position=projectionMatrix*vec4(direction,1.0);
    gl_Position.z=.9999*gl_Position.w;
-   gl_PointSize=1.0+strength*2.9;
+   gl_PointSize=1.25+strength*3.0;
   }`;
  const fragmentShader=`
   varying float strength;
@@ -195,7 +195,9 @@ function AstronomySky() {
    vec3 d=normalize(skyDirection);
    if(hasDustMap){
     vec2 uv=vec2(fract(.824 + atan(d.z,d.x)/6.28318530718),.5 + asin(clamp(d.y,-1.,1.))/3.14159265359);
-    gl_FragColor=vec4(texture2D(dustMap,uv).rgb*.78,1.);
+    // Keep a subtle sky tone on the unlit side of the artist's texture.
+    vec3 faintSky=vec3(.012,.016,.024)*(.62+.38*smoothstep(-.45,.7,d.y));
+    gl_FragColor=vec4(max(texture2D(dustMap,uv).rgb*.96,faintSky),1.);
     return;
    }
    float coarse=noise(d*3.45+vec3(9.2,.7,4.));
