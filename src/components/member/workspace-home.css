@@ -253,45 +253,88 @@
 }
 
 .workspace-terminology {
-  margin-top: clamp(1.5rem, 4vw, 2.75rem);
+  --term-accent: #d3b88d;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem clamp(.85rem, 2.2vw, 1.6rem);
+  margin-top: clamp(2rem, 4.2vw, 3.35rem);
+  padding-block: clamp(1.25rem, 2.65vw, 2.25rem) clamp(.65rem, 1.25vw, 1rem);
+  border-top: 1px solid #30302e;
 }
 
-.workspace-terminology__card {
+.workspace-terminology__intro h2 {
+  margin: 0;
+  color: #f3f0e9;
+  font-size: clamp(1.12rem, 1.7vw, 1.42rem);
+  font-weight: 545;
+  letter-spacing: -.027em;
+  line-height: 1.22;
+}
+
+.workspace-terminology :is(.workspace-terminology__intro p, figcaption) {
+  margin: .45rem 0 0;
+  color: #bcb9b2;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.workspace-terminology__sample { min-width: 0; margin: 0; }
+
+.workspace-terminology__word {
+  color: #f3f0e9;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 540;
+  letter-spacing: -.052em;
+  line-height: 1;
+}
+
+.workspace-terminology__roots {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .75rem 1.75rem;
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border: 1px solid #433a2c;
-  border-radius: 1rem;
-  background: #191714;
-  color: inherit;
-  text-decoration: none;
+  gap: .38rem .75rem;
+  margin: .7rem 0 0;
 }
 
-.workspace-terminology__card:hover { border-color: #8a7353; }
-.workspace-terminology__card:focus-visible { outline: 2px solid #c7a069; outline-offset: 4px; }
-
-.workspace-terminology__card h2 {
-  margin: 0;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 520;
-  letter-spacing: -.033em;
-  line-height: 1.15;
+.workspace-terminology__roots > div {
+  display: flex;
+  align-items: baseline;
+  gap: .36rem;
 }
 
-.workspace-terminology__card p { margin: .4rem 0 0; color: #bdb5a8; line-height: 1.5; }
+.workspace-terminology__roots > div + div {
+  border-inline-start: 1px solid #393936;
+  padding-inline-start: .75rem;
+}
+
+.workspace-terminology__roots dt { color: var(--term-accent); font-weight: 600; }
+.workspace-terminology__roots dd { margin: 0; color: #bcb9b2; }
+.workspace-terminology__roots :is(dt, dd) { font-size: .875rem; line-height: 1.35; }
 
 .workspace-terminology__action {
   display: inline-flex;
   align-items: center;
+  justify-self: end;
   gap: .55rem;
-  color: #d7c29f;
+  min-height: 44px;
+  margin-top: -.55rem;
+  padding-inline: .85rem;
+  border: 1px solid #40403e;
+  border-radius: .65rem;
+  color: #f3f0e9;
   font-size: .875rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.workspace-terminology__action svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.workspace-terminology__action:hover { background: #1d1d1b; border-color: #6a6862; }
+.workspace-terminology__action:focus-visible { outline: 2px solid var(--term-accent); outline-offset: 4px; }
+.workspace-terminology + .institute-watch { margin-block-start: clamp(.25rem, 1.8vw, 1.75rem); }
+
+@media (max-width: 760px) {
+  .workspace-terminology { grid-template-columns: 1fr; gap: 1rem; }
+  .workspace-terminology__action { margin-top: 0; justify-self: start; }
+}
 
 .workspace-drug-library__header {
   display: flex;

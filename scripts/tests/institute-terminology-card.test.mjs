@@ -54,6 +54,9 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
   assert.match(html,/Open dictionary/);
+  assert.match(html,/cholestasis/);
+  assert.match(html,/<dt>chole<\/dt><dd>bile<\/dd>/);
+  assert.match(html,/<dt>stasis<\/dt><dd>stoppage<\/dd>/);
 });
 test('guests and ordinary members get no new card or private link',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:false})]) {

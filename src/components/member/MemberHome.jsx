@@ -119,12 +119,20 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
 
 function WorkspaceMedicalTerminology() {
  return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading">
-  <Link className="workspace-terminology__card" href="/institute/medical-terminology" prefetch={false}>
-   <div>
-    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
-    <p>Hear how medical terms are pronounced, break them into parts, and see how they’re used.</p>
-   </div>
-   <span className="workspace-terminology__action">Open dictionary <Arrow/></span>
+  <div className="workspace-terminology__intro">
+   <h2 id="workspace-terminology-heading">Medical Terminology</h2>
+   <p>Break down the words you see in medicine.</p>
+  </div>
+  <figure className="workspace-terminology__sample">
+   <div className="workspace-terminology__word">cholestasis</div>
+   <dl className="workspace-terminology__roots">
+    <div><dt>chole</dt><dd>bile</dd></div>
+    <div><dt>stasis</dt><dd>stoppage</dd></div>
+   </dl>
+   <figcaption>Reduced or blocked bile flow.</figcaption>
+  </figure>
+  <Link className="workspace-terminology__action" href="/institute/medical-terminology" prefetch={false}>
+   Open dictionary
   </Link>
  </section>;
 }
