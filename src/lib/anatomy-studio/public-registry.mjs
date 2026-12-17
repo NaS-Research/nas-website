@@ -1,3 +1,4 @@
+import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_POSTER,ACTIVE_COMET_MODEL_PATH} from './active-comet-delivery.mjs';
 import {ASTRONOMY_SPIN,withAstronomySpin} from './astronomy-spin.mjs';
 import {ALBUTEROL_MODELS} from '../albuterol-models.mjs';
 import {ATELIER_ORGANS} from './registry.mjs';
@@ -743,8 +744,27 @@ const sagittarius = Object.freeze({
  }),
 });
 
+// Approved illustrative volume and kernel; this entry is not measured Tempel 1.
+const activeComet=Object.freeze({
+ id:'active-comet',label:'Active Comet',thumbnailURL:ACTIVE_COMET_POSTER.url,
+ sourceSHA256:ACTIVE_COMET_NUCLEUS.sha,bytes:ACTIVE_COMET_NUCLEUS.bytes,byteBudget:ACTIVE_COMET_NUCLEUS.bytes,
+ deliveryURL:ACTIVE_COMET_MODEL_PATH,structures:Object.freeze([]),
+ deliveryScope:'nas-public-website',deliveryApproved:true,publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}),preserveMaterials:true,
+ viewProfile:Object.freeze({activeComet:true,stillFallback:true}),
+ taxonomy:Object.freeze({collection:'astronomy',biologicalGroups:Object.freeze([]),systems:Object.freeze(['Solar system']),scale:'planetary',subcollection:'Comet'}),
+ studioInfo:Object.freeze({
+  system:'Solar system',subtitle:'Illustration of an active comet',
+  description:'In Telescope View, orbit to see the bright coma and two tails: a broad, curved dust tail and a narrower ion tail. Switch to Nucleus to examine the solid core without the surrounding gas and dust.',
+  view:'The two views depict an illustrative comet, not Tempel 1 or any measured nucleus. The scale, shape, texture, colors and activity are not observations of a specific object.',
+  sources:Object.freeze([
+   Object.freeze({label:'NASA · Comet facts and activity',href:'https://science.nasa.gov/solar-system/comets/facts/'}),
+   Object.freeze({label:'ESA · Structure of a comet',href:'https://www.esa.int/media/structure-of-a-comet-en-270391'}),
+  ]),
+ }),
+});
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, lipidBilayer, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, humanWristCutaway, blueDasher,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

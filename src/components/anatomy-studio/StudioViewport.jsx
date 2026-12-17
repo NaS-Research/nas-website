@@ -6,6 +6,7 @@ import {AgXToneMapping, BackSide, Box3, RepeatWrapping, Spherical, TextureLoader
 import StudioHotspots from './StudioHotspots';
 import SagittariusViewport, {SAGITTARIUS_OPENING_POSITION} from './SagittariusViewport';
 import MilkyWayViewport from './MilkyWayViewport';
+import ActiveCometViewport from './ActiveCometViewport';
 import {applySaturnShadow,saturnSunPosition} from '@/lib/anatomy-studio/saturn-light.mjs';
 import {applyEarthLighting,earthSunPosition,loadEarthLayers} from '@/lib/anatomy-studio/earth-light.mjs';
 import {appearance, indexScene} from '@/lib/anatomy-studio/selection.mjs';
@@ -389,6 +390,7 @@ function StudioBounds(props) {
  return <Bounds fit={!customOpening&&!front&&!props.guidedView} clip={!customOpening&&!props.guidedView} observe={!customOpening&&!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
 }
 export default function StudioViewport(props) {
+ if(props.orbitOptions?.activeComet)return <ActiveCometViewport {...props}/>;
  if(props.orbitOptions?.blackHoleLensing) return <ViewportBoundary onError={props.onError}><Canvas
   aria-label="Interactive Sagittarius A* light-bending simulation" frameloop={(props.autoRotate||props.heldRotation)&&!props.reducedMotion?'always':'demand'}
   dpr={[1,1.25]} gl={{toneMapping:AgXToneMapping}} camera={{position:SAGITTARIUS_OPENING_POSITION,fov:38,near:.03,far:120}}

@@ -160,7 +160,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [cameraCommand,setCameraCommand]=useState(null);
  const [fillLevel,setFillLevel]=useState(DEFAULT_FILL_LIGHT);
  const [lightingPreference,setLightingPreference]=useState(null);
- const specializedAstronomy=organ.viewProfile?.volumetricGalaxy||organ.viewProfile?.blackHoleLensing;
+ const specializedAstronomy=organ.viewProfile?.volumetricGalaxy||organ.viewProfile?.blackHoleLensing||organ.viewProfile?.activeComet;
  const stillFallback=specializedAstronomy||organ.viewProfile?.stillFallback;
  const isPlanet=organ.taxonomy?.collection==='astronomy'&&organ.taxonomy?.scale==='planetary';
  const activeLighting=lightingPreference??(isPlanet?'sunlight':'studio');

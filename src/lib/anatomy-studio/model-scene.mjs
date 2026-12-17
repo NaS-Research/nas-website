@@ -17,6 +17,8 @@ export function disposeModel(root) {
 }
 export async function parseModel(bytes, asset) {
  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
+ // The reviewed volume uses the nucleus in native GLB coordinates (NASA/ESA concept, not a measured nucleus).
+ if(asset.viewProfile?.activeComet)return gltf.scene;
  if(asset.viewProfile?.blackHoleLensing) {
   const {buildSagittarius}=await import('./sagittarius-lensing.mjs');
   return buildSagittarius(gltf);

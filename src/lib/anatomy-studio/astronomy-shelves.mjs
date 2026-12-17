@@ -9,7 +9,8 @@ const shelves = [
  ['planets', 'Planets', ['Planet'], ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']],
  ['moons', 'Moons', ['Natural satellite'], ['moon','io','europa','ganymede','callisto','titan','enceladus','triton','charon']],
  ['dwarf-planets', 'Dwarf Planets', ['Dwarf planet'], ['ceres','pluto']],
- ['small-bodies', 'Asteroids & Comets', ['Asteroid','Comet'], ['bennu','vesta']],
+ ['small-bodies', 'Asteroids', ['Asteroid'], ['bennu','vesta']],
+ ['comets', 'Comets', ['Comet'], ['active-comet']],
 ];
 
 const moonParents = {
