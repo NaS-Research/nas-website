@@ -6,12 +6,13 @@ import {PUBLIC_STUDIO_MODELS} from "../../src/lib/anatomy-studio/public-registry
 import {publicStudioMetadata,publicStudioSearchRecords} from "../../src/lib/anatomy-studio/public-model-discovery.mjs";
 
 test("Studio discovery matches the public guest allowlist and returns no mesh data",()=>{
- const expected=PUBLIC_STUDIO_MODELS.filter(model=>model.deliveryScope==="nas-public-website" && model.deliveryApproved===true && model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true).map(model=>model.id).sort();
+ const approved=PUBLIC_STUDIO_MODELS.filter(model=>model.deliveryScope==="nas-public-website" && model.deliveryApproved===true && model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true).map(model=>model.id).sort();
+ const expected=approved.filter(id=>id!=="human-wrist-cutaway");
  const discoverable=publicStudioSearchRecords.map(row=>new URL(row.href,"https://nasresearch.bio").searchParams.get("model")).sort();
  assert.deepEqual(discoverable,expected);
  assert.ok(discoverable.length>45);
  assert.ok(publicStudioSearchRecords.every(row=>Object.keys(row).sort().join(",")==="category,description,href,keywords,title"));
- for(const {id} of PRIVATE_STUDIO_MODELS.filter(model=>!expected.includes(model.id))) {
+ for(const {id} of PRIVATE_STUDIO_MODELS.filter(model=>!approved.includes(model.id))) {
   assert.equal(publicStudioMetadata(id).alternates.canonical,"https://nasresearch.bio/institute/3d-studio");
  }
 });

@@ -1,3 +1,4 @@
+import {HAND_FOREARM_ID,HAND_FOREARM_SEARCH,WRIST_CUTAWAY_ID,studioLibraryId,studioPublicLibraryModels} from './hand-forearm-views.mjs';
 import {PUBLIC_STUDIO_MODELS} from "./public-registry.mjs";
 import {STUDIO_LIBRARY_THUMBNAILS,STUDIO_DISCOVERY_PREVIEWS} from "./studio-library-thumbnails.mjs";
 import {BIOLOGICAL_GROUPS,MODEL_COLLECTIONS,MODEL_SCALES,studioModelTaxonomy} from "./library-taxonomy.mjs";
@@ -17,13 +18,13 @@ const publicModels=PUBLIC_STUDIO_MODELS.filter(model=>validId.test(model.id) &&
  model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true);
 const modelsById=new Map(publicModels.map(model=>[model.id,model]));
 
-export const publicStudioSearchRecords=Object.freeze(publicModels.map(model=>{
+export const publicStudioSearchRecords=Object.freeze(studioPublicLibraryModels(publicModels).map(model=>{
  const tax=studioModelTaxonomy(model);
  return Object.freeze({
   href:modelHref(model.id), title:model.label, category:"3D Studio",
   description:model.studioInfo?.description ?? model.studioInfo?.subtitle ?? "Explore this model in NaS 3D Studio.",
   keywords:Object.freeze([
-   model.id, model.studioInfo?.subtitle, model.studioInfo?.system, MODEL_COLLECTIONS[tax.collection],
+   model.id, ...(model.id===HAND_FOREARM_ID?HAND_FOREARM_SEARCH:[]), model.studioInfo?.subtitle, model.studioInfo?.system, MODEL_COLLECTIONS[tax.collection],
    MODEL_SCALES[tax.scale], tax.subcollection, tax.taxon,
    ...tax.biologicalGroups.map(group=>BIOLOGICAL_GROUPS[group]), ...tax.systems,
   ].filter(Boolean)),
@@ -42,11 +43,12 @@ function approvedImage(model) {
 
 export function publicStudioMetadata(modelId) {
  const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
- const title=model ? model.label+" | "+studioName : studioName;
+ const variant=model?.id===WRIST_CUTAWAY_ID&&modelsById.has(HAND_FOREARM_ID);
+ const title=model ? (variant?"Hand and Forearm: Cutaway":model.label)+" | "+studioName : studioName;
  const description=model?.studioInfo?.description ?? studioDescription;
  return completePageMetadata({
   title,description,
-  alternates:{canonical:model ? modelHref(model.id) : PUBLIC_STUDIO_PATH},
+  alternates:{canonical:model ? modelHref(variant?studioLibraryId(model.id):model.id) : PUBLIC_STUDIO_PATH},
   openGraph:{images:[model ? approvedImage(model) : studioCover]},
  });
 }

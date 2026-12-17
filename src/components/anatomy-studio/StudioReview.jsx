@@ -6,6 +6,7 @@ import {useCallback, useEffect, useId, useMemo, useState, useRef} from 'react';
 import {REGIONS} from '@/lib/anatomy-studio/regions.mjs';
 import {PRIVATE_STUDIO_MODELS,sortStudioModels} from '@/lib/anatomy-studio/studio-model-catalog.mjs';
 import {PUBLIC_STUDIO_MODELS} from '@/lib/anatomy-studio/public-registry.mjs';
+import {HAND_FOREARM_VIEWS,handForearmView,studioLibraryId,studioPublicLibraryModels} from '@/lib/anatomy-studio/hand-forearm-views.mjs';
 import {STUDIO_MODEL_INFORMATION} from '@/lib/anatomy-studio/model-information.mjs';
 import ModelInformationPanel from './ModelInformationPanel';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
@@ -70,6 +71,7 @@ function useRotatePress(reducedMotion, modelKey) {
 const guestCatalog=PUBLIC_STUDIO_MODELS.filter(model=>model.deliveryScope==='nas-public-website' &&
  model.deliveryApproved===true && model.publicationApproved===true && model.rights?.publicWebsiteUseAuthorized===true);
 const guestModels=new Map(guestCatalog.map(model=>[model.id,model]));
+const guestLibraryModels=new Map(studioPublicLibraryModels(guestCatalog).map(model=>[model.id,model]));
 
 function readGuestModels(fallback) {
  try {
@@ -91,6 +93,7 @@ function sampleDiscoveryModels(catalog) {
 
 export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const catalog=guestPreview?guestCatalog:publicAccess?PUBLIC_STUDIO_MODELS:PRIVATE_STUDIO_MODELS;
+ const libraryCatalog=publicAccess?studioPublicLibraryModels(catalog):catalog;
  const searchParams=useSearchParams();
  const modelParam=searchParams?.get('model');
  const openLibrary=publicAccess&&!modelParam&&searchParams?.get('view')==='library';
@@ -102,6 +105,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [blockedModel,setBlockedModel]=useState(null);
  const accessHeading=useRef(null);
  const organ=catalog.find(item=>item.id===(organId??'heart')),info=organ.studioInfo;
+ const handView=publicAccess?handForearmView(organ.id):null;
+ const modelTitle=handView?'Hand and Forearm':organ.label;
  const [load,setLoad]=useState({status:'idle',message:'Preparing the explorer…'});
  // Never mount a previous organ with the next organ’s structure mapping.
  const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
@@ -109,7 +114,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [query,setQuery]=useState('');
  const [quickSearchOpen,setQuickSearchOpen]=useState(false);
  const [filters,setFilters]=useState({});
- const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(catalog):[]);
+ const [discoveryModels]=useState(()=>publicAccess?sampleDiscoveryModels(libraryCatalog):[]);
  const [astronomyDay,setAstronomyDay]=useState(()=>new Date());
  useEffect(()=>publicAccess?watchChicagoDay(setAstronomyDay):undefined,[publicAccess]);
  const [warmLibraryThumbnails,setWarmLibraryThumbnails]=useState(false);
@@ -217,7 +222,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const rotatePress = useRotatePress(reducedMotion, ready ? organ.id : null);
  const choose=useCallback(id=>{
   if(guestPreview){
-   const result=reserveGuestModel(readGuestModels(guestHistory.current),id,guestModels);
+   const result=reserveGuestModel(readGuestModels(guestHistory.current).map(studioLibraryId),
+    guestModels.has(id)?studioLibraryId(id):null,guestLibraryModels);
    guestHistory.current=result.models;
    setGuestCount(result.models.length);
    if(result.status!=='allowed'){
@@ -243,7 +249,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(!publicAccess)return;
   if(!guestPreview){choose(requestedModel??'heart');return;}
   if(requestedModel){choose(requestedModel);return;}
-  const {models}=reserveGuestModel(readGuestModels(guestHistory.current),null,guestModels);
+  const {models}=reserveGuestModel(readGuestModels(guestHistory.current).map(studioLibraryId),null,guestLibraryModels);
   guestHistory.current=models;
   setGuestCount(models.length);
   if(models.length)choose(models.at(-1));
@@ -265,7 +271,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   // Move the page after React commits the model selection and the updated viewer.
   scrollPageTo(stage.current);
  }, [viewerScrollRequest]);
- const openShelfModel=id=>{
+ const openShelfModel=(id,{focusViewer=true}={})=>{
   const allowed=choose(id);
   if(allowed){
    const url=new URL(window.location.href);
@@ -277,7 +283,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    }
   }
   setQuickSearchOpen(false);setQuery('');
-  setViewerScrollRequest(request => (request ?? 0) + 1);
+  if(focusViewer)setViewerScrollRequest(request => (request ?? 0) + 1);
  };
  const resumeModel=()=>{
   setBlockedModel(null);
@@ -290,13 +296,13 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  };
  const reset=()=>{if(organ.viewProfile?.spinAxis)setRotationOverride(false);else if(specializedAstronomy)setRotationOverride(false);setRegionId(null);dispatch({type:'reset'});command('reset');};
  const sortedModels=publicAccess
-  ? [...catalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
+  ? [...libraryCatalog].sort((a,b)=>studioLibraryLabel(a).localeCompare(studioLibraryLabel(b),'en'))
   : sortStudioModels(catalog);
  const visibleModels=filterStudioModels(sortedModels,{...filters,query:publicAccess?'':query});
  const quickResults=publicAccess&&query.trim()?filterStudioModels(sortedModels,{query}):[];
  const shelves=SORTED_MODEL_COLLECTIONS.map(([id,label])=>({id,label,entries:visibleModels.filter(item=>studioModelTaxonomy(item).collection===id)})).filter(({entries})=>entries.length);
- const availableTags=catalog.map(studioModelTaxonomy);
- const organisms=studioOrganisms(catalog);
+ const availableTags=libraryCatalog.map(studioModelTaxonomy);
+ const organisms=studioOrganisms(libraryCatalog);
  const availableCollections = new Set(availableTags.map(tags => tags.collection));
  const availableScales = new Set(availableTags.map(tags => tags.scale));
  const shelfCategories = SORTED_MODEL_COLLECTIONS.filter(([id]) => availableCollections.has(id));
@@ -366,7 +372,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    loading={thumbnail&&warmLibraryThumbnails?'eager':'lazy'} fetchPriority="low" decoding="async"/>;
  };
  const shelfModelButton=(item,detail)=><button type="button" className={styles.shelfModelButton}
-  aria-pressed={item.id===organId&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
+  aria-pressed={item.id===studioLibraryId(organId)&&!blockedModel} onClick={()=>openShelfModel(item.id)}>
   {shelfThumbnail(item.id)}
   {detail?<span className={styles.shelfModelTitle}>{studioLibraryLabel(item)}<small>{detail}</small></span>:studioLibraryLabel(item)}
   <span aria-hidden="true">›</span>
@@ -418,7 +424,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  };
 
  const library=<aside className={styles.library} aria-label="3D library">
-    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2 id="studio-library" ref={shelf} tabIndex={-1}>Model library</h2><p>{catalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
+    {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2 id="studio-library" ref={shelf} tabIndex={-1}>Model library</h2><p>{libraryCatalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div id="studio-model-catalog" tabIndex={-1} className={styles.shelfToolbar}>
      {modelFilters}
      <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
@@ -532,6 +538,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-studio-model={organ.id} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
+     {handView&&!blockedModel&&<div className={styles.modelViewModes} role="group" aria-label="Hand and forearm view">
+      {HAND_FOREARM_VIEWS.map(({id,label})=><button key={id} type="button" aria-pressed={handView.id===id}
+       onClick={()=>openShelfModel(id,{focusViewer:false})}>{label}</button>)}
+     </div>}
      {ready&&!specializedAstronomy&&<details className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
       event.preventDefault();
@@ -639,7 +649,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </div>
    </div>
    <aside className={styles.details+(overviewInfo?' '+styles.publicOverview:'')} aria-label="About this model">
-    {overviewInfo?<ModelInformationPanel key={organ.id} record={overviewInfo} modelId={organ.id} title={organ.label}
+    {overviewInfo?<ModelInformationPanel key={organ.id} record={overviewInfo} modelId={organ.id} title={modelTitle}
      category={MODEL_COLLECTIONS[taxonomy.collection]} headingRef={detailHeading} referenceHref={info.href}
      viewNote={organ.viewMode==='front-cutaway-orbit'?info.view:undefined}
      rotationNote={solarMotion?`In Rotate mode, one second shows ${SOLAR_DISPLAY_MINUTES_PER_SECOND} minutes of body rotation. The camera slowly circles against a fixed star field.${solarMotion.note?' '+solarMotion.note:''}`:undefined}/>:<>

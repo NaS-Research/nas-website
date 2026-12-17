@@ -1,3 +1,5 @@
+import {HAND_FOREARM_ID,HAND_FOREARM_SEARCH} from './hand-forearm-views.mjs';
+
 export const MODEL_COLLECTIONS = Object.freeze({
  organisms:'Organisms',
  'cells-tissues':'Cells & Tissues',
@@ -122,7 +124,7 @@ export function filterStudioModels(models, {collection, biologicalGroup, organis
  return models.filter(model => {
   const tags = studioModelTaxonomy(model);
   const searchText = [
-   model.label, model.studioInfo?.system, model.studioInfo?.subtitle, tags.subcollection, tags.taxon, knownOrganisms[tags.taxon]?.commonName,
+   model.label, ...(model.id===HAND_FOREARM_ID?HAND_FOREARM_SEARCH:[]), model.studioInfo?.system, model.studioInfo?.subtitle, tags.subcollection, tags.taxon, knownOrganisms[tags.taxon]?.commonName,
    organGroups[model.taxonomy?.organGroup ?? organGroupByModel.get(model.id)]?.label,
    MODEL_COLLECTIONS[tags.collection], MODEL_SCALES[tags.scale],
    ...tags.biologicalGroups.map(group => BIOLOGICAL_GROUPS[group]), ...tags.systems,

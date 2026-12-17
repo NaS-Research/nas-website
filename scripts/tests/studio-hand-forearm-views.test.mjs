@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
+import {publicStudioSearchRecords,publicStudioMetadata} from '../../src/lib/anatomy-studio/public-model-discovery.mjs';
+import {studioLibraryId,studioPublicLibraryModels,HAND_FOREARM_VIEWS} from '../../src/lib/anatomy-studio/hand-forearm-views.mjs';
+import {reserveGuestModel} from '../../src/lib/anatomy-studio/guest-preview.mjs';
+import {filterStudioModels} from '../../src/lib/anatomy-studio/library-taxonomy.mjs';
+import {STUDIO_MODEL_INFORMATION} from '../../src/lib/anatomy-studio/model-information.mjs';
+test('one hand search result, both release IDs retained and separately cited',()=>{
+ const [intact,cutaway]=HAND_FOREARM_VIEWS.map(v=>v.id);
+ const tile=studioPublicLibraryModels(PUBLIC_STUDIO_MODELS);
+ assert.equal(tile.length,PUBLIC_STUDIO_MODELS.length-1);
+ assert.equal(tile.find(m=>m.id===cutaway),undefined);
+ assert.deepEqual(filterStudioModels(tile,{query:'wrist cutaway'}).map(m=>m.id),[intact]);
+ assert.equal(publicStudioSearchRecords.filter(t=>t.keywords.includes('wrist cutaway')).length,1);
+ assert(publicStudioSearchRecords.find(t=>t.href.endsWith('model='+intact)));
+ assert(!publicStudioSearchRecords.find(t=>t.href.endsWith('model='+cutaway)));
+ assert.equal(publicStudioMetadata(cutaway).title,'Hand and Forearm: Cutaway | NaS 3D Studio');
+ assert.equal(publicStudioMetadata(cutaway).alternates.canonical,publicStudioMetadata(intact).alternates.canonical);
+ assert.notDeepEqual(STUDIO_MODEL_INFORMATION[cutaway].sources,STUDIO_MODEL_INFORMATION[intact].sources);
+ assert.equal(PUBLIC_STUDIO_MODELS.find(m=>m.id===cutaway).sourceSHA256,'1f0b13773e3ab279912ecf88df9374ae03af436147368588774c27e3247b3317');
+ assert.equal(PUBLIC_STUDIO_MODELS.find(m=>m.id===intact).sourceSHA256,'d5b14c7c6de77d60f98d95fe175d504e2c133e4ee5ab75486db07ae0f9651492');
+});
+test('changing hand modes costs one guest slot without expanding the overall guest limit',()=>{
+ const [intact,cutaway]=HAND_FOREARM_VIEWS.map(v=>v.id);
+ const models=new Map(studioPublicLibraryModels(PUBLIC_STUDIO_MODELS).map(m=>[m.id,m]));
+ const r=reserveGuestModel([cutaway,'heart','mars'].map(studioLibraryId),studioLibraryId(intact),models);
+ assert.equal(r.status,'allowed');assert.deepEqual(r.models,[intact,'heart','mars']);
+ assert.equal(reserveGuestModel(r.models,'io',models).status,'limit');
+});

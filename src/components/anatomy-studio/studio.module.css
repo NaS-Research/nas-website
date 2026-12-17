@@ -451,3 +451,12 @@
 }
 .publicOverview .regionIndex,.publicOverview .detailFoot {padding-inline:clamp(12px,2vw,24px);}
 .publicOverview .detailFoot {margin-block-start:10px;}
+
+/* The two hand views share the catalog entry, not their camera or materials. */
+.modelViewModes{display:inline-flex;align-items:center;gap:.14rem;margin-inline-end:auto;flex:none;
+ background:#10100fef;border:1px solid #ffffff29;border-radius:.6rem;padding:.17rem;}
+.modelViewModes button{border:1px solid transparent;background:transparent;border-radius:.42rem;
+ min-width:3.85rem;min-height:44px;padding:0 .59rem;font-size:.875rem;color:#d6d1c9;}
+.modelViewModes button[aria-pressed=true]{color:#f9f7f4;background:#ffffff19;border-color:#ffffff18;}
+.modelViewModes button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
+@media(max-width:355px){.modelViewModes button{min-width:3.44rem;padding-inline:.38rem;}.studio .stageTop{gap:.3rem;}}
