@@ -2,7 +2,9 @@
 .clinical-study .adult-study h1{font-size:clamp(2.4rem,4vw,3.7rem);letter-spacing:-.055em}
 .clinical-study .adult-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(22rem,1fr);align-items:start;gap:clamp(1rem,3vw,2.5rem)}
 .clinical-study .adult-layout figure{width:min(100%,52svh);justify-self:center}
-.clinical-study .adult-portrait{position:relative;aspect-ratio:5/6;isolation:isolate}
+/* Let the portrait's intrinsic size set the eye canvas reference box.
+   WebKit otherwise scales the wrapper's aspect ratio twice under zoom. */
+.clinical-study .adult-portrait{position:relative;isolation:isolate}
 .clinical-study .adult-portrait img{display:block;width:100%;height:auto}
 /* Crop at (935,1027) in the same 2750-square render as the portrait at (475,100). */
 .clinical-study .adult-portrait canvas{
