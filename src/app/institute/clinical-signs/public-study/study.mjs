@@ -1,10 +1,7 @@
-import assets from './adult-media.json';
+import {drawGaze, gazeSheets, FRAME_WIDTH as W} from './gaze-frames.mjs';
 import {clinicalCase} from './case.mjs';
 import {STEPS as COUNT, SLOW_END, CYCLE_MS, START_PHASE, YAW_DEGREES, phaseLabel, displacement} from './motion.mjs';
 
-// The first sample is straight ahead, partway through the slow phase.
-// Six 2-column sheets hold 17 renders each. No repeated endpoint.
-const PER_SHEET=17, W=704, H=160;
 const wrap=t=>t-Math.floor(t);
 const phaseAt=i=>wrap(START_PHASE+i/COUNT);
 const degrees=Array.from({length:COUNT},(_,i)=>YAW_DEGREES*displacement(phaseAt(i)));
@@ -31,11 +28,7 @@ export function initMotionStudy(root){
   const speeds=[...player.querySelectorAll('[data-speed]')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const abort=new AbortController(), on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
-  const sheets=Array.from({length:COUNT/PER_SHEET},(_,i)=>{
-    const sheet=new Image();
-    sheet.src=assets['gaze-'+i+'.webp'];
-    return sheet;
-  });
+  const sheets=gazeSheets();
   root.dataset.sign=clinicalCase.id;
   const back=new URL(location.href);
   back.searchParams.delete('case');
@@ -43,10 +36,6 @@ export function initMotionStudy(root){
   let phase=START_PHASE, playing=false, speed=1, last=null, raf=0, painted='', previousMode;
   const steady=()=>condition.querySelector(':checked').value==='normal';
   const clear=()=>{left.value=right.value='0';};
-  function draw(index,x){
-    const tile=index%PER_SHEET;
-    ctx.drawImage(sheets[Math.floor(index/PER_SHEET)],tile%2*W+x,Math.floor(tile/2)*H,W/2,H,x,0,W/2,H);
-  }
   function paint(){
     const step=Math.round(phase*COUNT);
     const time=step/COUNT;
@@ -57,7 +46,7 @@ export function initMotionStudy(root){
     painted=key;
     const r=withOffset(slot,Number(right.value)), l=withOffset(slot,Number(left.value));
     // Patient right appears on the left in an unmirrored frontal image.
-    draw(r,0);draw(l,W/2);
+    drawGaze(ctx,sheets,r,0,W/2);drawGaze(ctx,sheets,l,W/2,W/2);
     portrait.dataset.sample=String(slot);
     const manual=Boolean(+right.value||+left.value);
     const mode=manual?'manual':fixed?'steady':'jerk';

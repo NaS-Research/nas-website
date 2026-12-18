@@ -2,7 +2,7 @@
 
 import {useEffect, useId, useRef, useState} from 'react';
 import Image from 'next/image';
-import assets from './adult-media.json';
+import GazePreview from './GazePreview';
 import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
 import CatalogLayoutSwitcher, {catalogPageSizes} from '@/components/CatalogLayoutSwitcher';
 import '@/components/member/workspace-discovery.css';
@@ -18,10 +18,7 @@ const orderKey = 'nas-clinical-signs-order-v1';
 function CaseArtwork({media, eager, view}) {
   const loading = eager ? 'eager' : 'lazy';
   if (media.rig === 'frontal-two-eye-pivots') {
-    return <div className="case-preview case-eyes" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={assets['front.webp']} width="1800" height="2160" alt="" loading={loading}/>
-    </div>;
+    return <GazePreview loading={loading}/>;
   }
   if (media.type !== 'comparison') return null;
   const subject = media.views.at(-1);
@@ -168,7 +165,6 @@ export default function DirectoryMarkup({area, type}) {
           )}
         </div>
       </section>
-      <footer>Illustrations are for learning. Actual signs can vary.</footer>
     </div>
   );
 }

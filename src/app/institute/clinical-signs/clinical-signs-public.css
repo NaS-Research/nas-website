@@ -113,8 +113,10 @@
 /* Clinical Signs directory only. */
 .clinical-study .study-frame.directory {
   width:min(92%,68rem);
-  padding-bottom:5rem;
+  padding-bottom:0;
 }
+.clinical-study:has(.study-frame.directory) {min-block-size:0}
+.clinical-study:has(.study-frame.directory) + .site-closing {--footer-top-space:clamp(1rem,2.5vw,2rem)}
 .clinical-study:has(.study-frame.directory), .clinical-study:has(.study-frame.directory) + .site-closing {
   --page:#050505;
 }
@@ -155,10 +157,10 @@
   grid-column:1/-1;position:relative;overflow:hidden;isolation:isolate;
   border-radius:1rem;aspect-ratio:2.05;background:#1d1e23;
 }
-.directory .case-preview img {
+.directory .case-preview > img, .directory .case-preview > .adult-portrait {
   display:block;position:absolute;left:50%;top:50%;max-width:none;height:auto;
 }
-.directory .case-eyes img {width:151%;transform:translate(-50%,-47.5%)}
+.directory .case-eyes .adult-portrait {width:151%;transform:translate(-50%,-47.5%)}
 .directory .case-wrist img {width:133%;left:57%;top:57%;transform:translate(-50%,-50%) rotate(58deg)}
 .directory .case-preview::after {
   content:"";position:absolute;inset:0;border-radius:inherit;
@@ -172,8 +174,8 @@
 .directory .case-arrow {color:#d3cec4;align-self:start;margin:3.05rem .25rem 0 0}
 .directory .case-link:is(:hover,:focus-visible) .case-arrow {color:var(--gold);transform:translateX(3px)}
 @media(prefers-reduced-motion:no-preference){
-  .directory .case-arrow,.directory .case-preview img {transition:transform .25s ease,scale .35s ease}
-  .directory .case-link:is(:hover,:focus-visible) .case-preview img {scale:1.018}
+  .directory .case-arrow,.directory .case-preview > :is(img,.adult-portrait) {transition:transform .25s ease,scale .35s ease}
+  .directory .case-link:is(:hover,:focus-visible) .case-preview > :is(img,.adult-portrait) {scale:1.018}
 }
 .directory .case-grid:not([data-layout=grid]) {grid-template-columns:minmax(0,1fr);gap:0}
 .directory .case-grid:not([data-layout=grid]) .case-link {
@@ -190,7 +192,6 @@
 .directory .case-grid[data-layout=preview] .case-link {grid-template-columns:52% minmax(0,1fr) auto;padding-block:2rem;gap:clamp(1.4rem,3vw,3rem)}
 .directory [data-layout=preview] .case-preview {aspect-ratio:1.66}
 .directory [data-layout=preview] .case-copy h2 {font-size:clamp(1.8rem,3vw,2.7rem)}
-.clinical-study .directory footer {margin-top:2.25rem;max-inline-size:100%;font-size:.82rem;color:#979590}
 @media(max-width:720px){
   .clinical-study .directory .module-catalog__toolbar {flex-direction:row;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.65rem 0 .9rem}
   .clinical-study .directory .learner-search {order:3;flex:1 1 100%;width:100%}
@@ -211,7 +212,7 @@
   .directory [data-layout=compact] .case-copy h2 {font-size:1.12rem}
   .directory .case-grid[data-layout=preview] .case-link {grid-template-columns:minmax(0,1fr) auto;gap:1rem}
   .directory .case-grid[data-layout=preview] .case-preview {grid-column:1/-1;aspect-ratio:1.18}
-  .directory [data-layout=preview] .case-eyes img {width:108%}
+  .directory [data-layout=preview] .case-eyes .adult-portrait {width:108%}
   .directory [data-layout=preview] .case-wrist img {width:148%;left:55%;top:53%}
 }
 @media(max-width:365px){
