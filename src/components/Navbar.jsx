@@ -24,14 +24,6 @@ const quickLinks = [
 ];
 
 function isActivePath(pathname, href) {
-  if (href === "/products") {
-    return pathname === href;
-  }
-
-  if (href === "/research") {
-    return pathname === href || (pathname.startsWith("/research/") && pathname !== "/products");
-  }
-
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -60,13 +52,17 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const isHome = pathname === "/";
   const isResearch = isActivePath(pathname, "/research");
+  const isProducts = isActivePath(pathname, "/products");
+  const sectionHeroSelector = isResearch
+    ? ".research-index-header, .publication-hero"
+    : isProducts ? ".products-opening" : null;
   const isAccountPreview = pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [researchAtTop, setResearchAtTop] = useState(isResearch);
-  const showWordmark = (isHome && homeHeroVisible) || (isResearch && researchAtTop);
+  const [sectionAtTop, setSectionAtTop] = useState(Boolean(sectionHeroSelector));
+  const showWordmark = (isHome && homeHeroVisible) || (sectionHeroSelector && sectionAtTop);
 
   useEffect(() => {
     if (!isHome) {
@@ -96,13 +92,13 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
     // Immersive articles keep their hero pinned behind the reading surface.
     // Use distance to match the homepage's 35% remaining visibility.
-    const researchHero = isResearch && document.querySelector(".research-index-header, .publication-hero");
+    const sectionHero = sectionHeroSelector && document.querySelector(sectionHeroSelector);
     function onScroll() {
       const currentY = window.scrollY;
       setScrolled(currentY > 24);
-      if (isResearch) {
-        const height = Math.min(researchHero?.offsetHeight || 0, window.innerHeight);
-        setResearchAtTop(currentY < (height ? height * 0.65 : 24));
+      if (sectionHeroSelector) {
+        const height = Math.min(sectionHero?.offsetHeight || 0, window.innerHeight);
+        setSectionAtTop(currentY < (height ? height * 0.65 : 24));
       }
 
       if (pathname.startsWith("/research/")) {
@@ -120,12 +116,12 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (isResearch) window.addEventListener("resize", onScroll);
+    if (sectionHeroSelector) window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      if (isResearch) window.removeEventListener("resize", onScroll);
+      if (sectionHeroSelector) window.removeEventListener("resize", onScroll);
     };
-  }, [menuOpen, searchOpen, pathname, isResearch]);
+  }, [menuOpen, searchOpen, pathname, sectionHeroSelector]);
 
   useEffect(() => {
     setMenuOpen(false);
