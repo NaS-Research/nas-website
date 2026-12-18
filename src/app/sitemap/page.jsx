@@ -6,7 +6,7 @@ import { pharmacyLessons } from "@/data/pharmacyLearning";
 import { coreDrugs } from "@/data/drugLibrary";
 import { listedResearch } from "@/lib/latestPublicResearch.mjs";
 import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
-import { publicStudioSearchRecords } from "@/lib/anatomy-studio/public-model-discovery.mjs";
+import { PUBLIC_STUDIO_PATH, publicStudioSearchRecords } from "@/lib/anatomy-studio/public-model-discovery.mjs";
 import { publicRecord } from "@/lib/site-search/engine.mjs";
 import { conditions, conditionHref, libraryPath } from "../institute/conditions-library/catalog.mjs";
 import { findClinicalExamples, directoryHref, directoryPath } from "../institute/clinical-signs/public-study/directory.mjs";
@@ -43,7 +43,7 @@ export default function SitemapPage() {
       title: "Institute",
       links: [
         link("NaS Institute", "/institute"), link("Learning Library", "/learn/library"),
-        link("3D Studio", "/learn/anatomy"), link("Drug Library", "/learn/pharmacy/drugs"),
+        link("3D Studio", PUBLIC_STUDIO_PATH), link("Drug Library", "/learn/pharmacy/drugs"),
         link("Clinical Signs", directoryPath), link("Conditions Library", libraryPath),
         link("Learning resources", "/learn/resources"), link("Knowledge Review", "/learn/pharmacy/review"),
         link("Watch", "/learn/watch", "YouTube films videos"),
@@ -60,7 +60,7 @@ export default function SitemapPage() {
         { title: "Medications", links: medications, alphabetical: true },
       ],
     },
-    { title: "Products", links: [link("All products", "/products"), link("NaS Denials", "/products#denials")] },
+    { title: "Products", links: [link("All products", "/products"), link("The Milky Way Collection", "/products/milky-way"), link("NaS Denials", "/products#denials")] },
     { title: "About NaS", links: [link("Home", "/"), link("Our purpose", "/about", "about"), link("Work with NaS", "/support", "support")] },
     { title: "Legal", links: [link("Privacy Policy", "/legal/privacy"), link("Terms of Use", "/legal/terms")] },
   ];

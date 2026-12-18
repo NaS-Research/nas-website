@@ -1,3 +1,4 @@
+import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import { redirect } from 'next/navigation';
 import { authReady } from '@/lib/auth/config.mjs';
 import { authClient } from '@/lib/auth/server';
@@ -10,7 +11,11 @@ import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import InstituteAnatomyPreview from '@/components/member/InstituteAnatomyPreview';
 import Footer from '@/components/Footer';
 
-export const metadata = { title: 'NaS Institute', alternates: { canonical: '/institute' } };
+export const metadata = completePageMetadata({
+  title: "NaS Institute | Life Science Lessons and Interactive 3D Models",
+  description: "Study anatomy, medicines and the solar system with interactive models, guided lessons and science videos from NaS Institute.",
+  alternates: { canonical: "/institute" },
+});
 export const dynamic = 'force-dynamic';
 
 export default async function InstitutePage() {

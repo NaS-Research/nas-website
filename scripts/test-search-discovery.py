@@ -225,12 +225,14 @@ def audit(args):
         valid_urls = []
         for url in urls:
             parts = urlsplit(url)
-            if parts.scheme != "https" or parts.netloc != "nasresearch.bio" or parts.query or parts.fragment:
+            if parts.scheme != "https" or parts.netloc != "nasresearch.bio" or parts.fragment or (
+                parts.query and not re.fullmatch(r"/institute/3d-studio[?]model=[a-z0-9]+(?:-[a-z0-9]+)*", parts.path + "?" + parts.query)
+            ):
                 report["errors"].append(f"Invalid sitemap URL: {url!r}")
             else:
                 valid_urls.append(url)
         normalized = {normalized_url(url) for url in urls}
-        for required in ("/", "/workspace", "/learn/library", "/sitemap"):
+        for required in ("/", "/research", "/institute", "/institute/3d-studio", "/products/milky-way", "/sitemap"):
             if normalized_url(BASE + required) not in normalized:
                 report["errors"].append(f"Missing required sitemap route {required}")
         for element in root.findall(".//{*}lastmod"):
@@ -238,7 +240,11 @@ def audit(args):
                 datetime.fromisoformat((element.text or "").replace("Z", "+00:00"))
             except ValueError:
                 report["errors"].append(f"Invalid sitemap lastmod: {element.text!r}")
-        routes = [urlsplit(url).path or "/" for url in valid_urls]
+        routes = [normalized_url(url)[len(BASE):] for url in valid_urls]
+        if any(route.startswith(("/learn/", "/account", "/preview/", "/workspace")) for route in routes):
+            report["errors"].append("Member, preview or redirect URL in sitemap")
+        if not any(route.startswith("/institute/3d-studio?model=") for route in routes):
+            report["errors"].append("Missing public Studio models")
         report["sitemap_urls"] = len(urls)
         report["drug_routes"] = sum(route.startswith("/learn/pharmacy/drugs/") for route in routes)
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -262,8 +268,8 @@ def audit(args):
                 report["errors"].append(f"XML URLs missing from HTML directory: {missing}")
         # The design preview intentionally calls notFound() outside development.
         private_routes = (("/login", 200), ("/account/preview", 404),
-                          ("/learn/body-atlas/index.html", 200),
-                          ("/learn/body-atlas/journey.html", 200))
+                          ("/learn/body-atlas/index.html", 307 if args.base_url else 200),
+                          ("/learn/body-atlas/journey.html", 307 if args.base_url else 200))
         for route, expected_status in private_routes:
             if normalized_url(BASE + route) in normalized:
                 report["errors"].append(f"Nonpublic/embedded route included in sitemap: {route}")

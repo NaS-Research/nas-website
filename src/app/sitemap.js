@@ -1,71 +1,36 @@
 import { researchItems } from "@/data/researchLibrary";
 import { researchProjects } from "@/data/researchProjects";
-import { pharmacyLessons } from "@/data/pharmacyLearning";
-import { coreDrugs } from "@/data/drugLibrary";
+import { listedResearch } from "@/lib/latestPublicResearch.mjs";
+import { publicRecord } from "@/lib/site-search/engine.mjs";
+import { PUBLIC_STUDIO_PATH, publicStudioSearchRecords } from "@/lib/anatomy-studio/public-model-discovery.mjs";
 
-import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
+// Evaluate the same publication clock as the homepage, even between builds.
+export const dynamic = "force-dynamic";
 
-const baseUrl = "https://nasresearch.bio";
+const origin = "https://nasresearch.bio";
+const page = (path, date) => {
+  const timestamp = Date.parse(date);
+  return {
+    url: new URL(path, origin).href,
+    ...(Number.isFinite(timestamp) && timestamp <= Date.now() ? { lastModified: new Date(timestamp) } : {}),
+  };
+};
 
 export default function sitemap() {
-  const pages = [
-    { path: "/research/areas", changeFrequency: "monthly", priority: 0.8 },
-    { path: "", changeFrequency: "weekly", priority: 1 },
-    { path: "/research", changeFrequency: "weekly", priority: 0.9 },
-    { path: "/products", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/learn/watch", changeFrequency: "weekly", priority: 0.8 },
-    { path: "/learn/library", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/learn/resources", changeFrequency: "weekly", priority: 0.8 },
-    { path: "/learn/anatomy", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/learn/pharmacy/drugs", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/learn/pharmacy/review", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/about", changeFrequency: "monthly", priority: 0.7 },
-    { path: "/support", changeFrequency: "monthly", priority: 0.6 },
-    { path: "/sitemap", changeFrequency: "monthly", priority: 0.4 },
-    { path: "/legal/privacy", changeFrequency: "yearly", priority: 0.3 },
-    { path: "/legal/terms", changeFrequency: "yearly", priority: 0.3 },
+  // The human directory also links to member tools and noindex guest previews.
+  // Only canonical pages accessible to anonymous crawlers belong here.
+  const paths = [
+    "/", "/research", "/research/areas", "/institute", PUBLIC_STUDIO_PATH,
+    "/products", "/products/milky-way", "/about", "/support", "/sitemap",
+    "/legal/privacy", "/legal/terms",
   ];
-
-  const publicationPages = researchItems.filter((item) => !item.noindex && item.publicationStatus !== "draft").map((item) => ({
-    url: `${baseUrl}/research/${item.slug}`,
-    lastModified: new Date(item.updatedDateISO || item.dateISO),
-    changeFrequency: "monthly",
-    priority: item.type === "Publications" ? 0.9 : 0.7,
-  }));
-
-  const projectPages = researchProjects.map((project) => ({
-    url: `${baseUrl}/research/projects/${project.slug}`,
-    lastModified: new Date(project.updatedDateISO),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  const learningPages = pharmacyLessons.map((lesson) => ({
-    url: `${baseUrl}/learn/pharmacy/${lesson.slug}`,
-    lastModified: new Date(lesson.reviewedDateISO),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
-
-  const drugPages = coreDrugs.map((drug) => ({
-    url: `${baseUrl}/learn/pharmacy/drugs/${drug.slug}`,
-    changeFrequency: "monthly",
-    priority: 0.75,
-  }));
-
-  return [
-    ...pages.map((page) => ({
-      url: `${baseUrl}${page.path}`,
-      changeFrequency: page.changeFrequency,
-      priority: page.priority,
-    })),
-    ...projectPages,
-    ...publicationPages,
-    ...learningPages,
-    ...publicLearningModules.map(module => ({
-      url: baseUrl + module.href, lastModified: new Date(module.updatedAt),
-      changeFrequency: "monthly", priority: 0.8,
-    })),
-    ...drugPages,
+  const entries = [
+    ...paths.map(path => page(path)),
+    ...researchProjects.filter(publicRecord).map(project =>
+      page("/research/projects/" + project.slug, project.updatedDateISO)),
+    ...listedResearch(researchItems).map(item =>
+      page("/research/" + item.slug, item.updatedDateISO || item.publishedAt || item.dateISO)),
+    ...publicStudioSearchRecords.map(model => page(model.href)),
   ];
+  return [...new Map(entries.map(entry => [entry.url, entry])).values()];
 }

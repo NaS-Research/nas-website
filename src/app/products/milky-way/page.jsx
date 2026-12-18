@@ -1,3 +1,5 @@
+import { completePageMetadata } from "@/lib/pageMetadata.mjs";
+import SearchBreadcrumbs from "@/components/SearchBreadcrumbs";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { PUBLIC_STUDIO_MODELS } from "@/lib/anatomy-studio/public-registry.mjs";
@@ -8,15 +10,18 @@ import "../products.css";
 import "../collection.css";
 import "./gallery.css";
 
-export const metadata = {
+export const metadata = completePageMetadata({
+  alternates: { canonical: "/products/milky-way" },
+  openGraph: { images: [{ url: collectionModels.find(model => model.id === "milky-way")?.image || "/nas-logo-share-v1.png", alt: "The Milky Way in NaS 3D Studio" }] },
   title: "The Milky Way Collection | NaS Products",
   description: "Explore the Sun, planets, moons and small bodies of our solar system, the Milky Way and Sagittarius A* in NaS 3D Studio.",
-};
+});
 
 export default function MilkyWayCollection() {
   const galaxy = collectionModels.find(item => item.id === "milky-way");
   const poster = galaxy && PUBLIC_STUDIO_MODELS.find(item => item.id === galaxy.id)?.thumbnailURL;
   return <div className="nas-page products-page mw-page">
+    <SearchBreadcrumbs trail={[["Products", "/products"], ["The Milky Way Collection", "/products/milky-way"]]} />
     <div className="nas-shell">
       <header className="mw-hero">
         <div>

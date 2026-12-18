@@ -1,3 +1,5 @@
+import SearchBreadcrumbs from "@/components/SearchBreadcrumbs";
+import { listedResearch } from "@/lib/latestPublicResearch.mjs";
 import StudioAnnouncementHero from "@/components/research/studio-announcement/StudioAnnouncementHero";
 import StudioAnnouncementGallery from "@/components/research/studio-announcement/StudioAnnouncementGallery";
 import { studioAnnouncement, studioAnnouncementOpening } from "@/data/studioAnnouncement.mjs";
@@ -70,6 +72,8 @@ function PublicationFigure({ figure }) {
   </figure>;
 }
 
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return [...researchItems, ...researchDrafts].map((item) => ({ slug: item.slug }));
 }
@@ -81,7 +85,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${item.title} | NaS Research`,
     description: item.abstract,
-    ...(item.noindex || item.publicationStatus === "draft" ? { robots: { index: false, follow: false } } : {}),
+    ...(!listedResearch([item]).length ? { robots: { index: false, follow: false } } : {}),
     authors: item.authors.map((name) => ({ name })),
     alternates: { canonical: `/research/${item.slug}` },
     openGraph: {
@@ -113,11 +117,12 @@ export default async function ResearchPublicationPage({ params }) {
   const { slug } = await params;
   const item = getResearchItem(slug);
   if (!item) notFound();
-  if (item.slug === "building-the-next-stage-of-nas-computing") return <ComputingMilestoneArticle preview={false}/>;
+  const breadcrumbs = listedResearch([item]).length > 0 && <SearchBreadcrumbs trail={[["Research", "/research"], [item.title, "/research/" + item.slug]]} />;
+  if (item.slug === "building-the-next-stage-of-nas-computing") return <>{breadcrumbs}<ComputingMilestoneArticle preview={false}/></>;
 
   const articleToolbar = <ArticleToolbar item={item}/>;
   if (slug === "introducing-anatomy-studio") {
-    return <AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/>;
+    return <>{breadcrumbs}<AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/></>;
   }
 
   const hasCollapsibleSourceNote = item.sourcesPresentation === "disclosure" && item.sources?.length === 1;
@@ -143,7 +148,7 @@ export default async function ResearchPublicationPage({ params }) {
     ...(item.publicationStatus === "draft" ? { dateCreated: item.dateISO } : { datePublished: item.publishedAt || item.dateISO }),
     ...(item.updatedDateISO ? { dateModified: item.updatedDateISO } : {}),
     version: item.version,
-    image: `https://nasresearch.bio${publicationArtwork[item.slug]?.src || "/og.png"}`,
+    image: new URL(publicationArtwork[item.slug]?.src || "/og.png", "https://nasresearch.bio").href,
     mainEntityOfPage: `https://nasresearch.bio/research/${item.slug}`,
     url: `https://nasresearch.bio/research/${item.slug}`,
     author: item.authors.map((name) => ({
@@ -163,6 +168,7 @@ export default async function ResearchPublicationPage({ params }) {
 
   return (
     <div data-article-slug={item.slug} data-presentation-version={researchPresentationHistory[0].version} className={`nas-page publication-page${hasImmersiveHero ? " publication-page--immersive" : ""}${isPaperArticle ? " publication-page--paper" : ""}${item.theme === "dark" ? " publication-page--dark" : ""}`}>
+      {breadcrumbs}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className={`publication-hero ${isOriginStory ? "publication-hero--origin" : ""} ${hasHeroVideo ? "publication-hero--place" : ""} ${hasHeroImage ? "publication-hero--visual" : ""}`}>
         {isStudioAnnouncement && <StudioAnnouncementHero poster={publicationArtwork[item.slug].src} />}

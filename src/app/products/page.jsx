@@ -5,8 +5,8 @@ import Footer from "@/components/Footer";
 import "./products.css";
 import AssetCollection from "./AssetCollection";
 
-const description = "Tools for research and healthcare. Explore NaS Denials, our approach to connecting specialty denial cases, supporting evidence, and human review.";
-export const metadata = completePageMetadata({ title: "Products | NaS Research", description, alternates: { canonical: "/products" }, openGraph: { title: "Products | NaS Research", description, url: "/products", type: "website" } });
+const description = "Explore the Milky Way Collection of interactive 3D models and learn how NaS Denials connects insurance claims, supporting evidence and human review.";
+export const metadata = completePageMetadata({ title: "3D Models and Healthcare Software | NaS Products", description, alternates: { canonical: "/products" }, openGraph: { title: "Products | NaS Research", description, url: "/products", type: "website" } });
 
 function Arrow() { return <span aria-hidden="true">↗</span>; }
 
