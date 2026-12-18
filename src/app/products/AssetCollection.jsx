@@ -4,10 +4,7 @@ import { deliveryBlock } from "@/lib/anatomy-studio/registry.mjs";
 import GalaxyPreview from "./GalaxyPreview";
 import "./collection.css";
 
-const packs = [
-  { id: "visual", title: "Visual Pack", description: "Finished stills and looping 4K video for slides, lectures and film. Cut between the spiral arms and the thin profile of the disk." },
-  { id: "3d", title: "3D Pack", description: "A lightweight 3D version of the same galaxy. Set your own camera angle and frame the central bulge or the dust lanes for your scene." },
-];
+import { collectionModels, highlights } from "./collectionModels";
 
 export default function AssetCollection() {
   const model = PUBLIC_STUDIO_MODELS.find(item => item.id === "milky-way");
@@ -21,21 +18,25 @@ export default function AssetCollection() {
     <div className="nas-shell">
       <header>
         <div>
-          <p className="products-label">3D models and assets</p>
+          <p className="products-label">3D models and assets · {collectionModels.length} interactive models</p>
           <h2 id="collection-title">The Milky Way<br />Collection</h2>
         </div>
-        <p>Show how a spiral galaxy becomes a ribbon of light when viewed from the side. Use the same model across a lesson, a film or an interactive scene.</p>
+        <p>Explore all eight planets, nine moons and the worlds beyond them. Start with the Milky Way, then turn the galaxy on its side.</p>
       </header>
       <GalaxyPreview asset={asset} poster={model.thumbnailURL}/>
       <div className="collection-note">
         <p>We observe the Milky Way from inside its disk. These outside views are illustrations informed by surveys. The stars and dust are placed schematically.</p>
         <Link prefetch={false} className="products-text-link" href="/institute/3d-studio?model=milky-way">Explore in 3D Studio</Link>
       </div>
-      <div className="collection-packs">
-        {packs.map(pack => <article key={pack.id}>
-          <div><h3>{pack.title}</h3><span>In preparation</span></div>
-          <p>{pack.description}</p>
-        </article>)}
+      <ul className="mw-strip" aria-label="Featured models">
+        {highlights.map(({ id, title, href, image }) => <li key={id}>
+          <Link prefetch={false} href={href}>
+            <img alt="" loading="lazy" src={image} width="240" height="180" />{title}
+          </Link>
+        </li>)}
+      </ul>
+      <div className="mw-action">
+        <Link href="/products/milky-way" className="products-button">Explore the collection</Link>
       </div>
     </div>
   </section>;

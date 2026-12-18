@@ -70,3 +70,15 @@
 @media(forced-colors:active){
  .galaxy-tools input:checked+span {outline:2px solid Highlight;outline-offset:-4px}
 }
+
+.mw-strip {list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem;padding:1.5rem 0;margin:0;border-top:1px solid var(--nas-line)}
+.mw-strip a {display:block;text-align:center;color:#eeeae2;font-size:.94rem;text-decoration:none}
+.mw-strip img {display:block;width:100%;height:auto;aspect-ratio:1.35;object-fit:contain;margin-bottom:.65rem}
+.mw-strip a:hover {color:var(--nas-gold-light)}
+.mw-action {text-align:center;margin-top:1rem}
+.mw-action .products-button {padding-inline:1.65rem;font-size:.95rem;font-weight:550;border-radius:.8rem}
+@media(max-width:760px){
+ .mw-strip {grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem .5rem}
+ .mw-strip a {font-size:.8rem}
+ .mw-strip img {aspect-ratio:1.1}
+}
