@@ -59,12 +59,14 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const searchTriggerRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const isHome = pathname === "/";
+  const isResearch = isActivePath(pathname, "/research");
   const isAccountPreview = pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const showHomeWordmark = isHome && homeHeroVisible;
+  const [researchAtTop, setResearchAtTop] = useState(isResearch);
+  const showWordmark = (isHome && homeHeroVisible) || (isResearch && researchAtTop);
 
   useEffect(() => {
     if (!isHome) {
@@ -92,9 +94,16 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   useEffect(() => {
     let lastY = window.scrollY;
 
+    // Immersive articles keep their hero pinned behind the reading surface.
+    // Use distance to match the homepage's 35% remaining visibility.
+    const researchHero = isResearch && document.querySelector(".research-index-header, .publication-hero");
     function onScroll() {
       const currentY = window.scrollY;
       setScrolled(currentY > 24);
+      if (isResearch) {
+        const height = Math.min(researchHero?.offsetHeight || 0, window.innerHeight);
+        setResearchAtTop(currentY < (height ? height * 0.65 : 24));
+      }
 
       if (pathname.startsWith("/research/")) {
         setShow(true);
@@ -111,8 +120,12 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [menuOpen, searchOpen, pathname]);
+    if (isResearch) window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (isResearch) window.removeEventListener("resize", onScroll);
+    };
+  }, [menuOpen, searchOpen, pathname, isResearch]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -151,19 +164,23 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
       } ${menuOpen ? "nas-navbar--open" : ""}`}
     >
       <nav className="nas-navbar__inner" aria-label="Primary navigation">
-        <Link href="/" aria-label="NaS home" className="nas-navbar__brand">
+        <Link
+          href="/"
+          aria-label={isResearch ? "NaS Research home" : "NaS home"}
+          className={isResearch ? "nas-navbar__brand nas-navbar__brand--research" : "nas-navbar__brand"}
+        >
           <span
             aria-hidden="true"
-            className={`nas-navbar__wordmark ${showHomeWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
+            className={`nas-navbar__wordmark ${showWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
           >
-            NaS
+            NaS{isResearch && <span>Research</span>}
           </span>
           <Image
             src="/assets/images/NaSLogonbg.png"
             alt=""
             width={56}
             height={56}
-            className={`nas-navbar__mark ${!showHomeWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
+            className={`nas-navbar__mark ${!showWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
             priority
           />
         </Link>
