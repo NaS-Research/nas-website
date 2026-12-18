@@ -53,9 +53,13 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const isHome = pathname === "/";
   const isResearch = isActivePath(pathname, "/research");
   const isProducts = isActivePath(pathname, "/products");
+  // Signed-in Institute home is /account. Its learning tools live under /learn.
+  const isInstitute = isActivePath(pathname, "/institute") || isActivePath(pathname, "/learn") || pathname === "/account";
   const sectionHeroSelector = isResearch
     ? ".research-index-header, .publication-hero"
-    : isProducts ? ".products-opening" : null;
+    : isProducts ? ".products-opening"
+    : isInstitute ? ".institute-access, .workspace-nicole-hero"
+    : null;
   const isAccountPreview = pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
@@ -173,14 +177,19 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
       <nav className="nas-navbar__inner" aria-label="Primary navigation">
         <Link
           href="/"
-          aria-label={isResearch ? "NaS Research home" : "NaS home"}
-          className={isResearch ? "nas-navbar__brand nas-navbar__brand--research" : "nas-navbar__brand"}
+          aria-label={isResearch ? "NaS Research home" : isInstitute ? "NaS Institute home" : "NaS home"}
+          className={isResearch ? "nas-navbar__brand nas-navbar__brand--research"
+            : isInstitute ? "nas-navbar__brand nas-navbar__brand--institute" : "nas-navbar__brand"}
         >
           <span
             aria-hidden="true"
             className={`nas-navbar__wordmark ${showWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
           >
-            NaS{isResearch && <span>Research</span>}
+            {isInstitute ? (
+              <Image src="/assets/images/nas-institute-wordmark.svg" alt="" width={112} height={30} priority />
+            ) : (
+              <>NaS{isResearch && <span>Research</span>}</>
+            )}
           </span>
           <Image
             src="/assets/images/NaSLogonbg.png"

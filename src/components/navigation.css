@@ -79,3 +79,10 @@
   font-weight: 450;
   letter-spacing: -.015em;
 }
+
+.nas-navbar .nas-navbar__brand.nas-navbar__brand--institute { width: 7rem; }
+.nas-navbar__brand--institute .nas-navbar__wordmark { width: 100%; }
+.nas-navbar__brand--institute .nas-navbar__wordmark img { display: block; width: 100%; height: auto; }
+@media (max-width: 359px) {
+  .nas-navbar .nas-navbar__brand.nas-navbar__brand--institute { width: 6rem; }
+}
