@@ -1,138 +1,145 @@
-import * as T from 'three';
+import assets from './adult-media.json';
 import {clinicalCase} from './case.mjs';
-import {setupMotionComparison} from './motion-compare.mjs';
-import {createPlaceholderRig,bindEyeNodes} from './rig.mjs';
-import {CYCLE_MS,STEPS,SLOW_END,START_PHASE,eyeYaw,phaseLabel,displacement} from './motion.mjs';
+import {STEPS as COUNT, SLOW_END, CYCLE_MS, START_PHASE, YAW_DEGREES, phaseLabel, displacement} from './motion.mjs';
+
+// The first sample is straight ahead, partway through the slow phase.
+// Six 2-column sheets hold 17 renders each. No repeated endpoint.
+const PER_SHEET=17, W=704, H=160;
+const wrap=t=>t-Math.floor(t);
+const phaseAt=i=>wrap(START_PHASE+i/COUNT);
+const degrees=Array.from({length:COUNT},(_,i)=>YAW_DEGREES*displacement(phaseAt(i)));
+function withOffset(frame, offset){
+  if(!offset)return frame;
+  const target=degrees[frame]+offset;
+  return degrees.reduce((best,v,i)=>Math.abs(v-target)<Math.abs(degrees[best]-target)?i:best,frame);
+}
+const xs=t=>408*t, ys=v=>58-48*v;
+const driftEnd=xs(SLOW_END);
+const quickPath=Array.from({length:49},(_,i)=>{
+  const t=SLOW_END+(1-SLOW_END)*i/48;
+  return (i?'L':'M')+xs(t).toFixed(2)+' '+ys(displacement(t)).toFixed(2);
+}).join(' ');
+const driftPath='M0 10L'+driftEnd+' 106';
+const centerPath='M0 58H408';
 
 export function initMotionStudy(root){
-const $=sel=>root.querySelector(sel);
-root.dataset.sign=clinicalCase.id;
-$('.definition').textContent=clinicalCase.definition;
-const comparison=$('#comparison'), play=$('#play'),slow=$('#slow'),reset=$('#reset'),timeline=$('#timeline');
-const preference=$('#preference'), right=$('#right-eye'),left=$('#left-eye');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const back=new URL(location.href);back.searchParams.delete('case');$('#back-directory').href=back.pathname+back.search;
-const compare=setupMotionComparison(comparison,$('#layout'),$('#condition'),()=>paint());
-let phase=START_PHASE,playing=false,slower=false,delta=0,frame=0,renderer=null;
-const panels=[...comparison.querySelectorAll('.well')];
-const scene=new T.Scene();
-const camera=new T.OrthographicCamera(-1.5,1.5,.65,-.65,.1,20);
-camera.position.set(0,.025,5);camera.lookAt(0,.025,0);
-scene.add(new T.HemisphereLight('#e1e5ee','#776358',2.25));
-const key=new T.DirectionalLight('#ffead7',3.15);key.position.set(-3,4,6);scene.add(key);
-const fill=new T.DirectionalLight('#aabacc',1.05);fill.position.set(3,1,4);scene.add(fill);
-const reference=createPlaceholderRig(), example=reference.clone(true);
-scene.add(reference,example);
-const fixed=bindEyeNodes(reference), bewegung=bindEyeNodes(example);
-let observed=false,viewportWidth=0,viewportHeight=0,watcher=null;
-try{
-  renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
-  renderer.setClearColor(0,0);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;
-  renderer.domElement.setAttribute('aria-hidden','true');
-  comparison.append(renderer.domElement);comparison.dataset.rendering='true';
-  watcher=new ResizeObserver(()=>draw());watcher.observe(comparison);
-  panels.forEach(panel=>watcher.observe(panel));observed=true;
-  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();stop();comparison.dataset.rendering='false';renderer.domElement.style.visibility='hidden'});
-  renderer.domElement.addEventListener('webglcontextrestored',()=>{comparison.dataset.rendering='true';renderer.domElement.style.visibility='';draw()});
-}catch{
-  comparison.dataset.rendering='false';
-}
-const xs=t=>8+584*t,ys=v=>42-31*v;
-const jerkTrace=Array.from({length:181},(_,i)=>{
-  const t=i/180;return (i?'L':'M')+xs(t).toFixed(2)+' '+ys(displacement(t)).toFixed(2);
-}).join(' ');
-let lastTraceMode=null;
-
-function draw(){
-  const ysR=eyeYaw(phase,Number(right.value)),ysL=eyeYaw(phase,Number(left.value));
-  fixed.setYaw();bewegung.setYaw({right:ysR,left:ysL});
-  comparison.dataset.phase=String(phase);
-  comparison.dataset.yawRight=String(ysR);
-  comparison.dataset.yawLeft=String(ysL);
-  if(!renderer||comparison.dataset.rendering!=='true')return;
-  const area=comparison.getBoundingClientRect();
-  if(!area.width||!area.height)return;
-  if(area.width!==viewportWidth||area.height!==viewportHeight){
-    renderer.setSize(area.width,area.height,false);viewportWidth=area.width;viewportHeight=area.height;
-  }
-  renderer.setScissorTest(false);renderer.clear();
-  renderer.setScissorTest(true);
-  for(const panel of panels){
-    if(panel.closest('figure').hidden)continue;
-    const rect=panel.getBoundingClientRect(),base=panel.dataset.scene==='normal';
-    if(!rect.width||!rect.height)continue;
-    const x=rect.left-area.left,y=area.bottom-rect.bottom;
-    // Both panels share the same optics, stage, materials, framing, and lights.
-    const ratio=rect.width/rect.height;
-    const hh=Math.max(.64,1.46/ratio);
-    camera.left=-hh*ratio;camera.right=hh*ratio;camera.top=hh;camera.bottom=-hh;
-    camera.updateProjectionMatrix();
-    reference.visible=base;example.visible=!base;
-    renderer.setViewport(x,y,rect.width,rect.height);renderer.setScissor(x,y,rect.width,rect.height);
-    renderer.render(scene,camera);
-  }
-}
-
-function paint(){
-  const steady=compare.layout==='single'&&compare.condition==='normal';
-  const label=steady?'Typical · Steady fixation':phaseLabel(phase),pct=Math.round(phase*100),x=xs(phase).toFixed(2);
-  if(steady!==lastTraceMode){
-    $('#curve').setAttribute('d',steady?'M8 42H592':jerkTrace);
-    $('#comparison-trace').setAttribute('aria-label',steady?'Typical eye position stays steady in the shared cycle.':'The schematic trace slopes slowly toward the patient’s left, then quickly toward their right.');
-    lastTraceMode=steady;
-  }
-  if($('#phase').textContent!==label)$('#phase').textContent=label;
-  timeline.value=Math.round(phase*STEPS);timeline.setAttribute('aria-valuetext',pct+'%, '+label);
-  $('#percent').textContent=pct+'%';
-  $('#cursor').setAttribute('x1',x);$('#cursor').setAttribute('x2',x);
-  $('#sample').setAttribute('cx',x);$('#sample').setAttribute('cy',ys(steady?0:displacement(phase)).toFixed(2));
-  draw();
-}
-function stop(){
-  playing=false;cancelAnimationFrame(frame);delta=0;
-  play.innerHTML='<span aria-hidden="true">▶</span> Play';
-}
-function animate(now){
-  if(!playing)return;
-  if(delta)phase=(phase+Math.min(now-delta,85)/(CYCLE_MS*(slower?2:1)))%1;
-  delta=now;paint();frame=requestAnimationFrame(animate);
-}
-play.addEventListener('click',()=>{
-  if(playing){stop();return}
-  right.value=0;left.value=0;playing=true;delta=0;
-  play.innerHTML='<span aria-hidden="true">Ⅱ</span> Pause';
-  frame=requestAnimationFrame(animate);
-});
-slow.addEventListener('click',()=>{slower=!slower;slow.setAttribute('aria-pressed',String(slower));});
-reset.addEventListener('click',()=>{stop();phase=START_PHASE;right.value=0;left.value=0;slower=false;slow.setAttribute('aria-pressed','false');paint();});
-timeline.addEventListener('input',()=>{stop();right.value=0;left.value=0;phase=Number(timeline.value)/STEPS;paint();});
-for(const input of [right,left])input.addEventListener('input',()=>{stop();draw();});
-function updatePreference(){preference.hidden=!reduced.matches;if(reduced.matches)stop()}
-reduced.addEventListener('change',updatePreference);updatePreference();
-const visibilityChanged=()=>{if(document.hidden)stop();};
-document.addEventListener('visibilitychange',visibilityChanged);
-if(!observed)window.addEventListener('resize',draw);
-paint();
-
-return ()=>{
- stop();
- compare.destroy();
- watcher?.disconnect();
- reduced.removeEventListener('change',updatePreference);
- document.removeEventListener('visibilitychange',visibilityChanged);
- window.removeEventListener('resize',draw);
- if(renderer){
-  const geometries=new Set(),materials=new Set();
-  scene.traverse(object=>{
-   if(object.geometry)geometries.add(object.geometry);
-   for(const material of Array.isArray(object.material)?object.material:[object.material])if(material)materials.add(material);
+  const $=sel=>root.querySelector(sel);
+  const portrait=$('#comparison'), canvas=$('#comparison canvas'), ctx=canvas.getContext('2d');
+  const play=$('#play'), player=$('.eye-player'), timeline=$('#timeline'), condition=$('#condition');
+  const right=$('#right-eye'), left=$('#left-eye'), loading=$('#motion-load');
+  const head=$('.eye-playhead'), elapsed=$('#elapsed'), phaseText=$('#phase');
+  const speeds=[...player.querySelectorAll('[data-speed]')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const abort=new AbortController(), on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
+  const sheets=Array.from({length:COUNT/PER_SHEET},(_,i)=>{
+    const sheet=new Image();
+    sheet.src=assets['gaze-'+i+'.webp'];
+    return sheet;
   });
-  for(const geometry of geometries)geometry.dispose();
-  for(const material of materials)material.dispose();
-  renderer.dispose();
-  renderer.domElement.remove();
-  delete comparison.dataset.rendering;
- }
-};
+  root.dataset.sign=clinicalCase.id;
+  const back=new URL(location.href);
+  back.searchParams.delete('case');
+  $('#back-directory').href=back.pathname+back.search;
+  let phase=START_PHASE, playing=false, speed=1, last=null, raf=0, painted='', previousMode;
+  const steady=()=>condition.querySelector(':checked').value==='normal';
+  const clear=()=>{left.value=right.value='0';};
+  function draw(index,x){
+    const tile=index%PER_SHEET;
+    ctx.drawImage(sheets[Math.floor(index/PER_SHEET)],tile%2*W+x,Math.floor(tile/2)*H,W/2,H,x,0,W/2,H);
+  }
+  function paint(){
+    const step=Math.round(phase*COUNT);
+    const time=step/COUNT;
+    const fixed=steady();
+    const slot=fixed?0:Math.round(wrap(phase-START_PHASE)*COUNT)%COUNT;
+    const key=[fixed,slot,right.value,left.value,step].join('/');
+    if(key===painted)return;
+    painted=key;
+    const r=withOffset(slot,Number(right.value)), l=withOffset(slot,Number(left.value));
+    // Patient right appears on the left in an unmirrored frontal image.
+    draw(r,0);draw(l,W/2);
+    portrait.dataset.sample=String(slot);
+    const manual=Boolean(+right.value||+left.value);
+    const mode=manual?'manual':fixed?'steady':'jerk';
+    if(previousMode!==mode){
+      previousMode=mode;
+      portrait.setAttribute('aria-label','Adult A facing you, '+(manual?'manual eye positioning':fixed?'steady gaze':'right-beating horizontal jerk nystagmus'));
+      player.dataset.mode=mode;
+      $('#drift-line').setAttribute('d',fixed?centerPath:driftPath);
+      $('#return-line').setAttribute('d',fixed?'':quickPath);
+      $('#trace-fill').setAttribute('d',(fixed?centerPath:driftPath+quickPath.replace(/^M/,'L'))+'V116H0Z');
+      $('#comparison-trace').setAttribute('aria-label',fixed?'Steady eye position':'Slow drift toward the patient’s left and quick return toward their right');
+    }
+    const label=manual?'Manual position':fixed?'Steady gaze':phaseLabel(phaseAt(slot));
+    if(phaseText.textContent!==label)phaseText.textContent=label;
+    const segment=time>=SLOW_END&&step<COUNT?'return':'drift';
+    if(player.dataset.phase!==segment)player.dataset.phase=segment;
+    const seconds=(time*CYCLE_MS/1000).toFixed(2);
+    elapsed.textContent=seconds;
+    timeline.value=String(step);
+    timeline.setAttribute('aria-valuetext',seconds+' seconds, '+label);
+    head.style.left=time*100+'%';
+    player.style.setProperty('--progress',head.style.left);
+    head.style.setProperty('--point',ys(degrees[slot]/YAW_DEGREES)/116*100+'%');
+  }
+  function showPlayback(){
+    const action=playing?'Pause':'Play';
+    player.dataset.playing=String(playing);
+    play.setAttribute('aria-label',action);play.title=action;
+  }
+  function stop(){
+    playing=false;cancelAnimationFrame(raf);last=null;showPlayback();
+  }
+  function animate(now){
+    if(!playing)return;
+    if(last!==null)phase=wrap(phase+(now-last)*speed/CYCLE_MS);
+    last=now;paint();raf=requestAnimationFrame(animate);
+  }
+  function start(){
+    clear();playing=true;last=null;showPlayback();paint();raf=requestAnimationFrame(animate);
+  }
+  function seek(step){
+    stop();clear();phase=step/COUNT;paint();
+  }
+  function setSpeed(rate){
+    speed=rate;
+    for(const button of speeds)button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===speed));
+  }
+  on(play,'click',()=>playing?stop():start());
+  on(condition,'change',()=>{clear();paint();});
+  for(const button of speeds)on(button,'click',()=>setSpeed(Number(button.dataset.speed)));
+  for(const button of player.querySelectorAll('[data-seek]'))on(button,'click',()=>seek(Number(button.dataset.seek)));
+  on($('#reset'),'click',()=>{setSpeed(1);seek(START_PHASE*COUNT);});
+  on($('#previous'),'click',()=>seek((Math.round(phase*COUNT)+COUNT-1)%COUNT));
+  on($('#next'),'click',()=>seek((Math.round(phase*COUNT)+1)%COUNT));
+  on(timeline,'input',()=>seek(Number(timeline.value)));
+  // The native range covers the graph. Safari and Chromium use different thumb widths.
+  function scrub(event){
+    const rect=timeline.getBoundingClientRect();
+    const distance=Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));
+    seek(Math.round(distance*COUNT));
+  }
+  on(timeline,'pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0||timeline.disabled)return;
+    event.preventDefault();timeline.focus({preventScroll:true});
+    timeline.setPointerCapture(event.pointerId);scrub(event);
+  });
+  on(timeline,'pointermove',event=>{if(timeline.hasPointerCapture(event.pointerId))scrub(event);});
+  on(timeline,'pointerup',event=>{if(timeline.hasPointerCapture(event.pointerId))scrub(event);});
+  for(const input of [right,left])on(input,'input',()=>{stop();paint();});
+  function preference(){$('#preference').hidden=!reduced.matches;if(reduced.matches)stop();}
+  on(reduced,'change',preference);preference();
+  on(document,'visibilitychange',()=>{if(document.hidden)stop();});
+  Promise.all([$('.adult-portrait img'),...sheets].map(img=>img.decode())).then(()=>{
+    if(abort.signal.aborted)return;
+    paint();
+    for(const control of [condition,timeline,right,left,...player.querySelectorAll('button')])control.disabled=false;
+    loading.hidden=true;root.dataset.interactiveState='ready';
+    if(!reduced.matches&&!document.hidden)start();
+  }).catch(()=>{
+    if(abort.signal.aborted)return;
+    root.dataset.interactiveState='unavailable';
+    loading.textContent='Eye movements could not load. Reload to try again.';
+  });
+  return ()=>{abort.abort();stop();};
 }

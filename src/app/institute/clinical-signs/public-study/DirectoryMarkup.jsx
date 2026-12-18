@@ -2,6 +2,7 @@
 
 import {useEffect, useId, useRef, useState} from 'react';
 import Image from 'next/image';
+import assets from './adult-media.json';
 import {displacement} from './motion.mjs';
 import CatalogMenus from '@/components/CatalogMenus';
 import '@/components/member/workspace-discovery.css';
@@ -16,23 +17,27 @@ const trace = Array.from({length: 241}, (_, x) =>
 ).join(' ');
 
 function ComparisonPreview({media, eager}) {
-  const motion = media.rig === 'frontal-two-eye-pivots';
-  const views = motion ? [
-    {label: 'Steady gaze', asset: '/clinical-signs/normal.png'},
-    {label: 'Right-beating jerk', asset: '/clinical-signs/jerk.png'},
-  ] : media.views;
-  if (!motion && media.type !== 'comparison') return null;
+  if (media.rig === 'frontal-two-eye-pivots') {
+    return <div className="case-preview gaze-preview" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={assets['front.webp']} width="1800" height="2160" alt="" loading={eager ? 'eager' : 'lazy'}/>
+      <div>
+        <span>Right-beating jerk</span>
+        <svg viewBox="0 0 240 36" preserveAspectRatio="none">
+          <polyline points={trace} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>
+        </svg>
+      </div>
+    </div>;
+  }
+  if (media.type !== 'comparison') return null;
   return (
     <div className="case-preview" aria-hidden="true">
-      {views.map(({label, asset}, index) => (
+      {media.views.map(({label, asset}) => (
         <div className="case-view" key={asset}>
           <span>{label}</span>
           <div className="case-image">
             <Image src={asset} alt="" fill loading={eager ? "eager" : "lazy"} sizes="(max-width: 720px) 46vw, (max-width: 1152px) 23vw, 270px"/>
           </div>
-          {motion && <svg viewBox="0 0 240 36" preserveAspectRatio="none">
-            <polyline points={index ? trace : '0,18 240,18'} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-          </svg>}
         </div>
       ))}
     </div>
@@ -81,7 +86,7 @@ export default function DirectoryMarkup({area, type}) {
       <header>
         <div className="brand"><a href="/institute">NaS Institute</a></div>
         <h1>Clinical Signs</h1>
-        <p className="lede">See what changes in appearance or movement, side by side.</p>
+        <p className="lede">Explore changes in appearance and movement.</p>
       </header>
       <section className="module-catalog" aria-label="Find a clinical example">
         <div className="module-catalog__toolbar">

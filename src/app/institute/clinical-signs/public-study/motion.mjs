@@ -1,12 +1,12 @@
-// Positive yaw means patient-right. The frontal camera sees that on its left.
-// Cycle and amplitude are intentionally schematic, not measured clinical values.
-export const STEPS=120, CYCLE_MS=1700, SLOW_END=.78, START_PHASE=SLOW_END/2, YAW_DEGREES=21;
-const smooth=t=>t*t*(3-2*t);
-const clamp=t=>Math.min(1,Math.max(0,t));
+// The frontal camera sees the patient's right on the viewer's left.
+// These values describe the illustrative animation, not clinical measurements.
+export const STEPS=102, CYCLE_MS=1700, SLOW_END=96/STEPS, START_PHASE=48/STEPS, YAW_DEGREES=17.5;
 export function displacement(phase){
-  const t=clamp(phase);
-  if(t<SLOW_END)return 1-2*smooth(t/SLOW_END);
-  return -1+2*smooth((t-SLOW_END)/(1-SLOW_END));
+  const t=Math.min(1,Math.max(0,phase));
+  if(t<SLOW_END)return 1-2*t/SLOW_END;
+  // Match the two asymmetric Bézier handles in the original eye actions.
+  const u=(t-SLOW_END)/(1-SLOW_END), p=1-u;
+  return -p*p*p-3*.84*p*p*u+3*.98*p*u*u+u*u*u;
 }
 export const phaseLabel=phase=>phase<SLOW_END?'Slow drift · patient left':'Quick phase · patient right';
 export function eyeYaw(phase, offset=0){
