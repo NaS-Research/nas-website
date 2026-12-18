@@ -4,7 +4,7 @@ const chicagoDay = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Chicago',
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 const excludedStatus = /\b(?:hidden|retired|archived|withdrawn|scheduled|embargoed)\b/i;
 
-export function latestPublicResearch(items, now = new Date()) {
+export function listedResearch(items, now = new Date()) {
   const today = chicagoDay.format(now);
   const seen = new Set();
   return items.flatMap(item => {
@@ -21,8 +21,11 @@ export function latestPublicResearch(items, now = new Date()) {
     return [{item, day, timestamp:dated ? -Infinity : timestamp}];
   }).sort((a,b) => b.day.localeCompare(a.day) || b.timestamp - a.timestamp || a.item.slug.localeCompare(b.item.slug, 'en'))
     .filter(({item}) => !seen.has(item.slug) && seen.add(item.slug))
-    .slice(0, 3)
     .map(({item}) => item);
+}
+
+export function latestPublicResearch(items, now) {
+  return listedResearch(items, now).slice(0, 3);
 }
 
 export function homeResearchSlides(items, artwork, now) {

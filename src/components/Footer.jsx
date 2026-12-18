@@ -32,7 +32,7 @@ const groups = [
   },
   {
     title: "About NaS",
-    links: [["Our purpose", "/about"], ["Work with NaS", "/support"], ["Page directory", "/sitemap"]],
+    links: [["Our purpose", "/about"], ["Work with NaS", "/support"], ["Sitemap", "/sitemap"]],
   },
 ];
 

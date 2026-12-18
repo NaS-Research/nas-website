@@ -16,7 +16,7 @@ const quickLinks = [
   { label: "Drug Library", href: "/learn/pharmacy/drugs" },
   { label: "Publications", href: "/research?type=Publications" },
   { label: "Work with NaS", href: "/support" },
-  { label: "Page directory", href: "/sitemap", secondary: true },
+  { label: "Sitemap", href: "/sitemap", secondary: true },
 ];
 
 function isActivePath(pathname, href) {
