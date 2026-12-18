@@ -1,3 +1,4 @@
+import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
@@ -23,7 +24,7 @@ export const metadata = completePageMetadata({
 });
 export default function ReflexPage() {
   return <div className="nas-page">
-    <ReflexJourney />
+    <LearningSession module="withdrawal-reflex"><ReflexJourney /></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;

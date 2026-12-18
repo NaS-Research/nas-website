@@ -1,3 +1,4 @@
+import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
 import {PUBLIC_STUDIO_MODELS} from "@/lib/anatomy-studio/public-registry.mjs";
@@ -20,7 +21,7 @@ const model = PUBLIC_STUDIO_MODELS.find(({id}) => id === "parotid-acinus-and-duc
 
 export default function SalivaPage() {
   return <div className="nas-page">
-    <SalivaJourney model={model}/>
+    <LearningSession module="saliva"><SalivaJourney model={model}/></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)}/>
     <Footer/>
   </div>;

@@ -1,14 +1,15 @@
+import {resumeAtQuiz} from "@/components/learn/LearningSession";
 import lessons from "./lessons.json";
 import bank from "./questions.json";
 import terms from "./entries.json";
-import { PATH, STORAGE_KEY as key, readProgress, destination } from "./catalog.mjs";
+import { PATH, readProgress, destination } from "./catalog.mjs";
 import { shell } from "./shell.mjs";
 const videoId = "";
 const media = {
   hdr: Object.fromEntries(["hook", "heat", "nerve", "cleft", "parallel", "recap"].map(id => [id, PATH + "/hdr/" + id + ".mp4"]))
 };
 const src = id => PATH + "/media/" + id + (Object.hasOwn(media.hdr, id) ? ".mp4" : ".jpg");
-export function mountLesson(root, onSave) {
+export function mountLesson(root, onSave, session) {
   const ac = new AbortController();
   const {
     signal
@@ -17,24 +18,12 @@ export function mountLesson(root, onSave) {
   const $ = id => root.getElementById(id),
     pad = n => String(n).padStart(2, '0'),
     label = i => lessons[i].tab;
-  let state,
-    page = -1,
-    step = 0,
-    local = true;
-  try {
-    state = readProgress(localStorage.getItem(key));
-  } catch {
-    local = false;
-    state = readProgress(null);
-  }
+  const state=readProgress(session.read());
+  let page=-1, step=0;
   function persist() {
     onSave(!!state.saved);
-    try {
-      localStorage.setItem(key, JSON.stringify(state));
-    } catch {
-      local = false;
-    }
-    $('saved').textContent = local ? 'Saved on this browser' : 'Progress for this session';
+    session.write(state);
+    $('saved').textContent = '';
     $('save').setAttribute('aria-pressed', !!state.saved);
     $('save').innerHTML = '<svg viewBox="0 0 20 24" fill="' + (state.saved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5"><path d="M3 2h14v19l-7-4-7 4z"/></svg>' + (state.saved ? 'Bookmarked' : 'Bookmark');
   }
@@ -480,6 +469,15 @@ ${done ? '<div class="feedback" role="status"><strong>' + (given === 0 ? 'Correc
     signal
   });
   render();
+  if(page!==-1 && new URLSearchParams(location.search).get('resume')==='quiz'){
+    const attempt=state.attempts[page];
+    if(attempt && attempt.pos<attempt.answers.length) {
+      attempt.pos=attempt.answers.length;
+      persist();
+      showQuiz();
+    }
+    requestAnimationFrame(()=>{if(!signal.aborted)resumeAtQuiz(root);});
+  }
   const actions = {
     go,
     saveToggle,

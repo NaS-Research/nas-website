@@ -1,3 +1,4 @@
+import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
 import {completePageMetadata} from "@/lib/pageMetadata.mjs";
@@ -18,7 +19,7 @@ export const metadata = completePageMetadata({
 
 export default function LipidPage() {
   return <div className="nas-page">
-    <LipidJourney/>
+    <LearningSession module="lipoproteins"><LipidJourney/></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)}/>
     <Footer/>
   </div>;

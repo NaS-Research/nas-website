@@ -1,5 +1,6 @@
 "use client";
 
+import {useLearningSession} from "@/components/learn/LearningSession";
 import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -161,30 +162,22 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
 }
 
 export default function GuidedLearningModule({module, progressApi, renderActivity, className = ""}) {
-  const {entry, sections, lessons, course, storageKey, reviewTitle, footer} = module;
+  const session=useLearningSession();
+  const {entry, sections, lessons, course, reviewTitle, footer} = module;
   const {emptyProgress, ensureQuizzes, masteryResult, quizQuestions, readProgress, readSection, recordAnswer, restartQuiz} = progressApi;
   const lessonTitles = lessons.map(lesson => lesson.tab);
   const [progress, setProgress] = useState(emptyProgress);
   const [section, setSection] = useState(null);
   const [message, setMessage] = useState("");
-  const [persistent, setPersistent] = useState(true);
+
   const state = useRef(progress), root = useRef(null);
-  const storageAvailable = useRef(true);
+
   const dock = useArticleDockVisibility();
 
   function commit(next) {
     state.current = next;
     setProgress(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      storageAvailable.current = true;
-      setPersistent(true);
-      return true;
-    } catch {
-      storageAvailable.current = false;
-      setPersistent(false);
-      return false;
-    }
+    session.write(next);
   }
 
   function open(id, {historyEntry = true, focus = true, focusCheck = false} = {}) {
@@ -208,34 +201,22 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
   }
 
   useEffect(() => {
-    function restore() {
-      if (!storageAvailable.current) return;
-      try {
-        state.current = readProgress(localStorage.getItem(storageKey));
-        setProgress(state.current);
-      } catch {
-        storageAvailable.current = false;
-        setPersistent(false);
-      }
-    }
-    restore();
+    state.current=readProgress(session.read());
+    setProgress(state.current);
     open(readSection(location.hash), {historyEntry: false, focus: false});
     const navigate = () => open(readSection(location.hash), {historyEntry: false});
-    const sync = event => { if (event.key === storageKey || event.key === null) restore(); };
     window.addEventListener("popstate", navigate);
     window.addEventListener("hashchange", navigate);
-    window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener("popstate", navigate);
       window.removeEventListener("hashchange", navigate);
-      window.removeEventListener("storage", sync);
     };
   }, []);
 
   function bookmark() {
     const saved = !state.current.saved;
-    const stored = commit({...state.current, saved});
-    setMessage(saved ? (stored ? "Saved to this browser." : "Kept for this visit.") : "Bookmark removed.");
+    commit({...state.current, saved});
+    setMessage(saved ? "Bookmarked." : "Bookmark removed.");
   }
 
   function answer(question, choice, submitted = false) {
@@ -265,7 +246,7 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
         <Link href="/learn/library" className="rs-library"><Icon name="back" size={18}/>Learning library</Link>
         {section && <button className="rs-overview" onClick={() => open(null)}>Overview</button>}
         <button type="button" className="rs-save" onClick={bookmark} aria-label={label} aria-pressed={progress.saved}>
-          <Icon name="bookmark" size={18}/>{progress.saved ? (persistent ? "Saved" : "Kept for now") : "Save"}
+          <Icon name="bookmark" size={18}/>{progress.saved ? "Saved" : "Save"}
         </button>
       </div>
       <aside className="personal-tools personal-tools--module-bookmark" aria-label="Module bookmark"
@@ -275,7 +256,6 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
         </button>
       </aside>
       <div className="rs-sr" role="status">{message}</div>
-      {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your progress is kept for this visit.</p>}
       {!section && <Overview progress={progress} go={open} module={module}/>}
       {results && <Review track={progress} questions={sets} course={course} go={open}
         lessonSections={sections} lessonTitles={lessonTitles} title={reviewTitle} showLungsRecap={false}
@@ -293,7 +273,7 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
         set={sets[section]} retake={retake}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · {footer}</span>
-        <span>{persistent ? "On this browser only" : "This visit only"} · {progress.visited.length} of {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} visited</span>
+        <span>{progress.visited.length} of {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} visited</span>
       </aside>
     </div>
   </div>;

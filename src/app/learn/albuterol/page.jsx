@@ -1,3 +1,4 @@
+import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import {completePageMetadata} from "@/lib/pageMetadata.mjs";
 import {relatedLearningModules} from "@/lib/publicLearningModules.mjs";
@@ -38,7 +39,7 @@ const models = Object.fromEntries(Object.entries(modelIds).map(([key, id]) =>
 
 export default function AlbuterolPage() {
   return <div className="nas-page">
-    <Journey images={images} models={models}/>
+    <LearningSession module="albuterol"><Journey images={images} models={models}/></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer/>
   </div>;

@@ -1,12 +1,7 @@
+import LearningShelf from "@/components/learn/LearningShelf";
 import Footer from "@/components/Footer";
 import LearningCatalog from "@/components/learn/LearningCatalog";
 import { publicLearningModules } from "@/lib/publicLearningModules.mjs";
-import RespiratoryReturn from "../respiratory/RespiratoryReturn";
-import AlbuterolReturn from "../albuterol/AlbuterolReturn";
-import SalivaReturn from "../saliva/SalivaReturn";
-import SaturnReturn from "../saturn-rings/SaturnReturn";
-import ReflexReturn from "../withdrawal-reflex/ReflexReturn";
-import LipidReturn from "../lipoproteins/LipidReturn";
 import "./library.css";
 
 export const metadata = {
@@ -25,14 +20,8 @@ export default function LearningLibraryPage() {
       </div>
     </header>
     <div className="nas-shell">
-      <h2 className="sr-only">Browse modules</h2>
+      <LearningShelf entries={publicLearningModules}/>
       <LearningCatalog entries={publicLearningModules} syncUrl />
-      <RespiratoryReturn/>
-      <AlbuterolReturn/>
-      <SalivaReturn/>
-      <SaturnReturn/>
-      <LipidReturn/>
-      <ReflexReturn/>
     </div>
     <Footer />
   </div>;

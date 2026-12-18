@@ -1,5 +1,6 @@
 "use client";
 
+import {useLearningSession} from "@/components/learn/LearningSession";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { BookmarkIcon as Filled } from "@heroicons/react/24/solid";
@@ -7,6 +8,7 @@ import { useArticleDockVisibility } from "@/components/research/ArticleDockVisib
 import { mountLesson } from "./lesson";
 import { entry } from "./catalog.mjs";
 export default function Journey() {
+  const session=useLearningSession();
   const host = useRef(null);
   const [saved, setSaved] = useState(false);
   const dock = useArticleDockVisibility();
@@ -17,8 +19,8 @@ export default function Journey() {
     const el = host.current;
     return mountLesson(el.shadowRoot || el.attachShadow({
       mode: "open"
-    }), setSaved);
-  }, []);
+    }), setSaved, session);
+  }, [session]);
   return <div data-module-page style={{
     position: "relative"
   }}>

@@ -1,12 +1,13 @@
 "use client";
 
+import {useLearningSession} from "@/components/learn/LearningSession";
 import {useEffect, useRef, useState} from "react";
 import {BookmarkIcon} from "@heroicons/react/24/outline";
 import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
 import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibility";
 import {TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
 import {classes, references, readings, films, watch} from "./course.mjs";
-import {initial, MODULE_TRACK, STORAGE_KEY, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
+import {initial, MODULE_TRACK, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
 import {Icon, LessonNumber} from "./UI";
 import {Film, Anatomy, AirwayResources} from "./Airways";
 import {RespiratoryVideos} from "./RespiratoryVideos";
@@ -75,7 +76,7 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
         })}
       </div>
       {started && <button className="rs-link" onClick={()=>go("review")}>Review my practice <Icon/></button>}
-      <p className="rs-small rs-disclaimer">Your place and answers stay on this browser.</p>
+      <p className="rs-small rs-disclaimer">Your place and answers sync with your NaS account.</p>
     </section>
   </>;
 }
@@ -119,22 +120,14 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
 export default function Journey({art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
   const dock = useArticleDockVisibility();
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
-  const [persistent,setPersistent] = useState(true), [play,setPlay] = useState(false);
+  const session=useLearningSession();
+  const [play,setPlay] = useState(false);
   const [message,setMessage] = useState("");
-  const root = useRef(null), model = useRef(data), durable = useRef(true);
+  const root = useRef(null), model = useRef(data);
   function commit(next) {
     model.current = next;
     setData(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      durable.current = true;
-      setPersistent(true);
-      return true;
-    } catch {
-      durable.current = false;
-      setPersistent(false);
-      return false;
-    }
+    session.write(next);
   }
   function show(next, id, options = {}) {
     if (sections.includes(id)) next = mutate(next, "progress", {section:id});
@@ -158,37 +151,26 @@ export default function Journey({art, acinus, practice, base = "", library = "/l
     });
   }
   useEffect(() => {
-    function load(focus, storageEvent = false) {
-      let prior = model.current;
-      // Keep the current tab's answers on Back even if a quota error prevented a write.
-      if (!focus && durable.current) {
-        try { prior = readModuleProgress(localStorage.getItem(STORAGE_KEY), practice); }
-        catch { durable.current = false; setPersistent(false); }
-      }
-      const lesson = parseModuleAnchor(location.hash);
-      // Simply reopening the overview must leave existing browser records untouched.
-      if (storageEvent || (!focus && !lesson)) {
-        model.current = prior; setData(prior); return;
+    function load(focus) {
+      const prior=focus ? model.current : readModuleProgress(session.read(),practice);
+      const lesson=parseModuleAnchor(location.hash);
+      if (!focus && !lesson) {
+        model.current=prior; setData(prior); return;
       }
       show(prior, lesson, {push:false, focus});
     }
     load(false);
-    const back = () => load(true);
-    const remote = event => {if (event.key === STORAGE_KEY || event.key === null) load(false, true);};
-    window.addEventListener("popstate", back);
-    window.addEventListener("storage", remote);
-    return () => {
-      window.removeEventListener("popstate", back);
-      window.removeEventListener("storage", remote);
-    };
-  }, [practice]);
+    const back=()=>load(true);
+    window.addEventListener("popstate",back);
+    return ()=>window.removeEventListener("popstate",back);
+  }, [practice,session]);
   const course = classes[MODULE_TRACK], questions = practice[MODULE_TRACK], track = data.tracks[MODULE_TRACK];
   const current = moduleProgressSummary(data);
   function go(id, options) {show(model.current, id, options);}
   function bookmark() {
     const saved = !model.current.saved;
-    const wrote = commit(mutate(model.current, "save", {saved}));
-    setMessage(saved ? (wrote ? "Saved to this browser." : "Kept for this visit only.") : "Bookmark removed.");
+    commit(mutate(model.current, "save", {saved}));
+    setMessage(saved ? "Bookmarked." : "Bookmark removed.");
   }
   function repeat() {
     const next = {...data, tracks:{...data.tracks,[MODULE_TRACK]:{...track,practices:{}}}};
@@ -203,8 +185,8 @@ export default function Journey({art, acinus, practice, base = "", library = "/l
       <div className="rs-tools">
         <a href={library} className="rs-library"><Icon name="back" size={18}/>Learning library</a>
         {!!section && <button className="rs-overview" onClick={()=>go(null)}>Overview</button>}
-        <button className="rs-save" type="button" onClick={bookmark} aria-pressed={data.saved} aria-label={data.saved ? (persistent ? "Remove saved module" : "Kept for now · remove bookmark") : "Save module for later"}>
-          <Icon name="bookmark" size={18}/>{data.saved ? (persistent ? "Saved" : "Kept for now") : "Save"}
+        <button className="rs-save" type="button" onClick={bookmark} aria-pressed={data.saved} aria-label={data.saved ? "Remove saved module" : "Save module for later"}>
+          <Icon name="bookmark" size={18}/>{data.saved ? "Saved" : "Save"}
         </button>
       </div>
       {!linkOnly && <aside className="personal-tools personal-tools--module-bookmark"
@@ -215,13 +197,12 @@ export default function Journey({art, acinus, practice, base = "", library = "/l
         </button>
       </aside>}
       <div role="status" className="rs-sr">{message}</div>
-      {!persistent && <p className="rs-warning" role="alert">Browser storage is unavailable. Your place and answers will last only for this visit.</p>}
       {!section ? <Overview {...{course,track,questions,art,go,linkOnly}} anchorState={current}/> :
         section === "review" ? <Review {...{track,questions,course,go,repeat}}/> :
           <Lesson key={section} {...{course,section,track,questions,art,acinus,base,go,play,update,answer,linkOnly}}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Respiratory module</span>
-        <span>{persistent ? "On this browser only" : "This visit only"} · {lessonProgress(current.visited)}</span>
+        <span>{lessonProgress(current.visited)}</span>
       </aside>
     </div>
   </div>;

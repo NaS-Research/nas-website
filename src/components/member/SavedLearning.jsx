@@ -1,21 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import {PATH as respiratoryPath, cardDescription, entry as respiratoryEntry} from '@/app/learn/respiratory/catalog.mjs';
-import {entry as albuterolEntry} from '@/app/learn/albuterol/catalog.mjs';
-import {resumeHref as albuterolResumeHref} from '@/app/learn/albuterol/progress.mjs';
-import useAlbuterolProgress from '@/app/learn/albuterol/useAlbuterolProgress';
-import {entry as salivaEntry} from '@/app/learn/saliva/catalog.mjs';
-import {entry as saturnEntry} from '@/app/learn/saturn-rings/catalog.mjs';
-import {entry as lipidEntry} from '@/app/learn/lipoproteins/catalog.mjs';
-import {resumeHref as salivaResumeHref} from '@/app/learn/saliva/progress.mjs';
-import {resumeHref as saturnResumeHref} from '@/app/learn/saturn-rings/progress.mjs';
-import {resumeHref as lipidResumeHref} from '@/app/learn/lipoproteins/progress.mjs';
-import useSalivaProgress from '@/app/learn/saliva/useSalivaProgress';
-import useSaturnProgress from '@/app/learn/saturn-rings/useSaturnProgress';
-import {entry as reflexEntry,resumeHref as reflexResumeHref} from '@/app/learn/withdrawal-reflex/catalog.mjs';
-import useReflexProgress from '@/app/learn/withdrawal-reflex/useReflexProgress';
-import useLipidProgress from '@/app/learn/lipoproteins/useLipidProgress';
-import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
+import {useLearningRows} from '@/components/learn/LearningSession';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
 import InstituteModulesPreview from './InstituteModulesPreview';
 import useWorkspaceRail from './useWorkspaceRail';
@@ -30,32 +15,13 @@ function Chevron({direction}) {
 }
 
 export default function SavedLearning({rows, learningModules}) {
-  const respiratory = useRespiratoryProgress();
-  const albuterol = useAlbuterolProgress();
-  const saturn = useSaturnProgress();
-  const reflex = useReflexProgress();
-  const lipid = useLipidProgress();
-  const saliva = useSalivaProgress();
-  const accountCards = savedLearningCards(rows);
-  const localCard = respiratory?.saved && !accountCards.some(card => card.href.split('#')[0] === respiratoryPath)
-    ? {...respiratoryEntry, href:respiratory.href, description:cardDescription, local:true}
-    : null;
-  const albuterolCard = albuterol?.saved && !accountCards.some(card => card.href.split('#')[0] === albuterolEntry.href)
-    ? {...albuterolEntry, href: albuterolResumeHref(albuterol), local:true}
-    : null;
-  const salivaCard = saliva?.saved && !accountCards.some(card => card.href.split('#')[0] === salivaEntry.href)
-    ? {...salivaEntry, href: salivaResumeHref(saliva), local:true}
-    : null;
-  const saturnCard = saturn?.saved && !accountCards.some(card => card.href.split('#')[0] === saturnEntry.href)
-    ? {...saturnEntry, href: saturnResumeHref(saturn), local:true}
-    : null;
-  const lipidCard = lipid?.saved && !accountCards.some(card => card.href.split('#')[0] === lipidEntry.href)
-    ? {...lipidEntry, href: lipidResumeHref(lipid), local:true}
-    : null;
-  const reflexCard = reflex?.saved && !accountCards.some(card => card.href.split('#')[0] === reflexEntry.href)
-    ? {...reflexEntry, href: reflexResumeHref(reflex), local:true}
-    : null;
-  const saved = [localCard, reflexCard, albuterolCard, salivaCard, saturnCard, lipidCard, ...accountCards].filter(Boolean);
+  const [data]=useLearningRows();
+  const accountCards=savedLearningCards(rows);
+  const synced=(data?.rows || []).filter(row=>row.saved).flatMap(row=>{
+    const item=learningModules.find(item=>item.href==='/learn/'+row.module);
+    return item ? [{...item,href:row.href}] : [];
+  });
+  const saved=[...synced,...accountCards.filter(card=>!synced.some(row=>row.href.split(/[?#]/)[0]===card.href.split(/[?#]/)[0]))];
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 
@@ -66,7 +32,7 @@ export default function SavedLearning({rows, learningModules}) {
         <ul className={hasOverflow ? 'saved-learning__cards saved-learning__cards--rail' : 'saved-learning__cards'}
           id={trackId} ref={hasOverflow ? track : undefined} aria-labelledby={cardsHeadingId}
           tabIndex={hasOverflow ? 0 : undefined} onKeyDown={hasOverflow ? onKeyDown : undefined}>
-          {saved.map(({href, title, cover, local}) => (
+          {saved.map(({href, title, cover}) => (
             <li key={href}>
               <Link href={href} className="saved-learning__card" onFocus={hasOverflow ? revealFocusedCard : undefined}>
                 {cover && <div className="saved-learning__cover" aria-hidden="true">
@@ -74,7 +40,6 @@ export default function SavedLearning({rows, learningModules}) {
                 </div>}
                 <span>
                   <strong>{title}</strong>
-                  {local && <span className="saved-learning__local">Saved on this browser</span>}
                 </span>
               </Link>
             </li>

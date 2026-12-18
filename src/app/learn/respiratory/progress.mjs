@@ -3,7 +3,7 @@ import { validateMutation } from "../../../lib/member/validation.mjs";
 import { canResumeLesson, resumePath, workspaceLists } from "../../../lib/member/presentation.mjs";
 import { item, sections, levelNames, PATH } from "./catalog.mjs";
 
-// This local adapter deliberately has no member client, user identifier, completed flag or grade.
+// The account adapter stores only the validated snapshot. Completion is derived from submitted answers.
 export const STORAGE_KEY = "nas.learn.preview.respiratory.v1";
 export const levels = Object.keys(levelNames);
 export const MODULE_TRACK = "school";

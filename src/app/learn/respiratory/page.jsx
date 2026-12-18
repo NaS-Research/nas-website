@@ -1,3 +1,4 @@
+import LearningSession from "@/components/learn/LearningSession";
 import { relatedLearningModules } from "@/lib/publicLearningModules.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import Footer from "@/components/Footer";
@@ -36,7 +37,7 @@ export default function RespiratoryPage() {
     lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
   };
   return <div className="nas-page">
-    <Journey art={art} acinus={acinus} practice={buildModulePractice()} />
+    <LearningSession module="respiratory"><Journey art={art} acinus={acinus} practice={buildModulePractice()} /></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;
