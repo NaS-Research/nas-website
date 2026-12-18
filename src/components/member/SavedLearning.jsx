@@ -12,6 +12,8 @@ import {resumeHref as saturnResumeHref} from '@/app/learn/saturn-rings/progress.
 import {resumeHref as lipidResumeHref} from '@/app/learn/lipoproteins/progress.mjs';
 import useSalivaProgress from '@/app/learn/saliva/useSalivaProgress';
 import useSaturnProgress from '@/app/learn/saturn-rings/useSaturnProgress';
+import {entry as reflexEntry,resumeHref as reflexResumeHref} from '@/app/learn/withdrawal-reflex/catalog.mjs';
+import useReflexProgress from '@/app/learn/withdrawal-reflex/useReflexProgress';
 import useLipidProgress from '@/app/learn/lipoproteins/useLipidProgress';
 import useRespiratoryProgress from '@/app/learn/respiratory/useRespiratoryProgress';
 import {savedLearningCards} from '@/lib/member/learning-cards.mjs';
@@ -31,6 +33,7 @@ export default function SavedLearning({rows, learningModules}) {
   const respiratory = useRespiratoryProgress();
   const albuterol = useAlbuterolProgress();
   const saturn = useSaturnProgress();
+  const reflex = useReflexProgress();
   const lipid = useLipidProgress();
   const saliva = useSalivaProgress();
   const accountCards = savedLearningCards(rows);
@@ -49,7 +52,10 @@ export default function SavedLearning({rows, learningModules}) {
   const lipidCard = lipid?.saved && !accountCards.some(card => card.href.split('#')[0] === lipidEntry.href)
     ? {...lipidEntry, href: lipidResumeHref(lipid), local:true}
     : null;
-  const saved = [localCard, albuterolCard, salivaCard, saturnCard, lipidCard, ...accountCards].filter(Boolean);
+  const reflexCard = reflex?.saved && !accountCards.some(card => card.href.split('#')[0] === reflexEntry.href)
+    ? {...reflexEntry, href: reflexResumeHref(reflex), local:true}
+    : null;
+  const saved = [localCard, reflexCard, albuterolCard, salivaCard, saturnCard, lipidCard, ...accountCards].filter(Boolean);
   const hasOverflow = saved.length > 3;
   const {track, position, move, onKeyDown, revealFocusedCard} = useWorkspaceRail(hasOverflow, saved.length);
 

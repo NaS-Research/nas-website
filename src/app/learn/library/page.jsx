@@ -5,6 +5,7 @@ import RespiratoryReturn from "../respiratory/RespiratoryReturn";
 import AlbuterolReturn from "../albuterol/AlbuterolReturn";
 import SalivaReturn from "../saliva/SalivaReturn";
 import SaturnReturn from "../saturn-rings/SaturnReturn";
+import ReflexReturn from "../withdrawal-reflex/ReflexReturn";
 import LipidReturn from "../lipoproteins/LipidReturn";
 import "./library.css";
 
@@ -31,6 +32,7 @@ export default function LearningLibraryPage() {
       <SalivaReturn/>
       <SaturnReturn/>
       <LipidReturn/>
+      <ReflexReturn/>
     </div>
     <Footer />
   </div>;

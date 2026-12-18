@@ -27,7 +27,7 @@ export default async function ClinicalSignsPage({searchParams}) {
     <ClinicalSignsClient key={example?.id ?? 'directory'} motion={motion}>
       {motion ? <MotionMarkup/> : example
         ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>
-        : <DirectoryMarkup area={params?.area} type={params?.type}/>}
+        : <DirectoryMarkup key={typeof params?.q==='string'?params.q.slice(0,120):''} initialQuery={typeof params?.q==='string'?params.q.slice(0,120):''} area={params?.area} type={params?.type}/>}
     </ClinicalSignsClient>
     <Footer />
   </>;

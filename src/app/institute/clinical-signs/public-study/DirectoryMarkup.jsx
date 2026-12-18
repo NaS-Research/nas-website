@@ -32,10 +32,10 @@ function savePreference(key, value) {
   try { sessionStorage.setItem(key, value); } catch {}
 }
 
-export default function DirectoryMarkup({area, type}) {
+export default function DirectoryMarkup({area, type, initialQuery=''}) {
   const [view, setView] = useState('grid');
   const [sort, setSort] = useState('newest');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [filters, setFilters] = useState(() => clinicalFilters({area, type}));
   const id = useId();
   const input = useRef(null);
@@ -50,17 +50,22 @@ export default function DirectoryMarkup({area, type}) {
       const order = sessionStorage.getItem(orderKey);
       if (Object.hasOwn(catalogPageSizes, layout)) setView(layout);
       if (catalogSortOptions.some(([key]) => key === order)) setSort(order);
-      setQuery((sessionStorage.getItem(directorySearchKey) ?? '').slice(0, maxQueryLength));
+      if(!initialQuery) setQuery((sessionStorage.getItem(directorySearchKey) ?? '').slice(0, maxQueryLength));
     } catch {}
     function restoreFilters() {
       setFilters(clinicalFilters(Object.fromEntries(new URLSearchParams(location.search))));
     }
     window.addEventListener('popstate', restoreFilters);
     return () => window.removeEventListener('popstate', restoreFilters);
-  }, []);
+  }, [initialQuery]);
 
   function updateQuery(value) {
     setQuery(value);
+    const url=new URL(window.location.href);
+    if (url.searchParams.has('q')) {
+      url.searchParams.delete('q');
+      window.history.replaceState(window.history.state,'',url);
+    }
     savePreference(directorySearchKey, value);
   }
 
@@ -155,8 +160,12 @@ export default function DirectoryMarkup({area, type}) {
           </div>
           {!examples.length && (
             <div className="result-card">
-              <h2>No matching examples</h2>
-              <p>Try a different search or clear the filters.</p>
+              {!activeFilters.length && query.trim().toLowerCase()==='withdrawal reflex' ? <>
+                <h2>Withdrawal reflex</h2>
+                <p>A protective movement away from a potentially harmful stimulus. The movement alone cannot tell you how much pain someone feels.</p>
+                <a className="nas-text-link" href="/learn/withdrawal-reflex#withdrawal">Explore the spinal circuit in The Withdrawal Reflex →</a>
+              </> : <><h2>No matching examples</h2>
+              <p>Try a different search or clear the filters.</p></>}
               <button type="button" onClick={() => {
                 updateFilters(clinicalFilters());
                 clearSearch();
