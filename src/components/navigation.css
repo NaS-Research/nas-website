@@ -62,27 +62,25 @@
 .nas-navbar .nas-nav-admin { display:flex; align-items:center; min-height:44px; color:#c6ab7c; font-size:.75rem; transition:opacity .25s; }
 .nas-nav-admin:hover { opacity:.7; }
 
-/* Reserve both layers' space throughout the Research brand transition. */
-.nas-navbar .nas-navbar__brand.nas-navbar__brand--research { width: 7rem; }
-.nas-navbar__brand--research .nas-navbar__wordmark {
+/* Keep the Research letterforms and baseline identical across all lockups. */
+.nas-navbar .nas-navbar__brand { min-width: 2.9rem; }
+.nas-navbar .nas-navbar__brand.nas-navbar__brand--labeled { width: 7rem; }
+.nas-navbar__brand .nas-navbar__wordmark {
   display: inline-flex;
   align-items: baseline;
   gap: .4rem;
+  white-space: nowrap;
   font-size: 1.55rem;
   font-weight: 550;
   letter-spacing: -.075em;
   line-height: 1;
 }
-.nas-navbar__brand--research .nas-navbar__wordmark span {
+.nas-navbar__wordmark span {
   color: var(--nas-gold);
   font-size: .72rem;
   font-weight: 450;
   letter-spacing: -.015em;
 }
-
-.nas-navbar .nas-navbar__brand.nas-navbar__brand--institute { width: 7rem; }
-.nas-navbar__brand--institute .nas-navbar__wordmark { width: 100%; }
-.nas-navbar__brand--institute .nas-navbar__wordmark img { display: block; width: 100%; height: auto; }
 @media (max-width: 359px) {
-  .nas-navbar .nas-navbar__brand.nas-navbar__brand--institute { width: 6rem; }
+  .nas-navbar .nas-navbar__brand.nas-navbar__brand--labeled { width: 6.375rem; }
 }

@@ -55,6 +55,8 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const isProducts = isActivePath(pathname, "/products");
   // Signed-in Institute home is /account. Its learning tools live under /learn.
   const isInstitute = isActivePath(pathname, "/institute") || isActivePath(pathname, "/learn") || pathname === "/account";
+  const isStudio = isActivePath(pathname, "/institute/3d-studio") || isActivePath(pathname, "/learn/anatomy");
+  const brandLabel = isStudio ? "3D Studio" : isInstitute ? "Institute" : isResearch ? "Research" : "";
   const sectionHeroSelector = isResearch
     ? ".research-index-header, .publication-hero"
     : isProducts ? ".products-opening"
@@ -177,19 +179,14 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
       <nav className="nas-navbar__inner" aria-label="Primary navigation">
         <Link
           href="/"
-          aria-label={isResearch ? "NaS Research home" : isInstitute ? "NaS Institute home" : "NaS home"}
-          className={isResearch ? "nas-navbar__brand nas-navbar__brand--research"
-            : isInstitute ? "nas-navbar__brand nas-navbar__brand--institute" : "nas-navbar__brand"}
+          aria-label={brandLabel ? `NaS ${brandLabel} home` : "NaS home"}
+          className={brandLabel ? "nas-navbar__brand nas-navbar__brand--labeled" : "nas-navbar__brand"}
         >
           <span
             aria-hidden="true"
             className={`nas-navbar__wordmark ${showWordmark ? "nas-navbar__brand-layer--visible" : ""}`}
           >
-            {isInstitute ? (
-              <Image src="/assets/images/nas-institute-wordmark.svg" alt="" width={112} height={30} priority />
-            ) : (
-              <>NaS{isResearch && <span>Research</span>}</>
-            )}
+            NaS{brandLabel && <span>{brandLabel}</span>}
           </span>
           <Image
             src="/assets/images/NaSLogonbg.png"
