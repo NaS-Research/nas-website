@@ -27,6 +27,10 @@ const groups = [
     ],
   },
   {
+    title: "Products",
+    links: [["All products", "/products"], ["NaS Denials", "/products#denials"]],
+  },
+  {
     title: "About NaS",
     links: [["Our purpose", "/about"], ["Work with NaS", "/support"], ["Page directory", "/sitemap"]],
   },

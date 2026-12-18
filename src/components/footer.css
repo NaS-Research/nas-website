@@ -7,12 +7,12 @@
   padding: var(--footer-top-space) 0 2.5rem;
 }
 .site-closing__inner { width: calc(100% - (2 * var(--nas-gutter))); max-width: var(--nas-wide); margin-inline: auto; }
-.site-closing__main { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(3rem,6vw,5rem); }
+.site-closing__main { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(3rem,6vw,5rem); }
 .site-closing__brand { display: inline-flex; align-items: baseline; gap: .75rem; font-size: 2.8rem; font-weight: 550; letter-spacing: -.075em; line-height: 1; }
 .site-closing__brand span { color: var(--nas-gold); font-size: .85rem; font-weight: 450; letter-spacing: -.015em; }
 .site-closing__identity p { margin: 1.5rem 0 1rem; font-size: .95rem; line-height: 1.7; color: #e0e0e0; }
 .site-closing__location { color: #96979b; font-size: .75rem; }
-.site-closing__navigation { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1rem, 3vw, 2rem); }
+.site-closing__navigation { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem, 3vw, 2rem); }
 .site-closing__group h2 { font-size: .75rem; font-weight: 600; margin: 0 0 1.35rem; }
 .site-closing__group ul { list-style: none; margin: 0; padding: 0; }
 .site-closing__group li a { display: block; width: fit-content; color: #bdb5a8; font-size: .82rem; line-height: 1.5; padding: .4rem 0; }
@@ -23,7 +23,7 @@
 .site-closing__base button { margin-left: auto; color: #bdb5a8; padding: .5rem 0 .5rem 1rem; cursor: pointer; }
 .site-closing__base button span { margin-left: .8rem; }
 .site-closing a:focus-visible, .site-closing button:focus-visible { outline: 2px solid var(--nas-gold); outline-offset: 5px; }
-@media(max-width: 767px) { .site-closing__main { grid-template-columns: 1fr; gap: 3rem; } .site-closing__navigation { gap: 1rem; } .site-closing__base { gap: 1rem; } .site-closing__base p { flex-basis: 100%; } }
+@media(max-width: 960px) { .site-closing__main { grid-template-columns: 1fr; gap: 3rem; } .site-closing__navigation { gap: 1rem; } .site-closing__base { gap: 1rem; } .site-closing__base p { flex-basis: 100%; } }
 
 .site-closing__social { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem 2rem; padding: 2rem 0; margin-bottom: 4rem; border-bottom: 1px solid var(--footer-rule); font-size: .85rem; }
 .site-closing__social > span { color: var(--nas-gold); margin-right: 1rem; }

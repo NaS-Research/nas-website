@@ -10,10 +10,6 @@ import { AccountDisclosure, WorkspaceAccountSlot } from "./member/WorkspaceAccou
 import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
 
-const primaryLinks = [
-  { label: "Research", href: "/research" },
-  { label: "Products", href: "/products" },
-];
 const quickLinks = [
   { label: "3D Studio", href: "/learn/anatomy" },
   { label: "Learning Library", href: "/learn/library" },
@@ -38,7 +34,11 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const signedIn = authEnabled && member?.authenticated === true;
   const showLogin = !authEnabled || member?.status === "guest";
   const instituteHref = signedIn ? "/account" : "/institute";
-  const navigation = [...primaryLinks, { label: "Institute", href: instituteHref, institute: true }];
+  const navigation = [
+    { label: "Research", href: "/research" },
+    { label: "Institute", href: instituteHref, institute: true },
+    { label: "Products", href: "/products" },
+  ];
   const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
     root => pathname === root || pathname.startsWith(root + "/")
   );
@@ -250,7 +250,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
         <div id="nas-navigation-panel" className="nas-nav-panel">
           <nav aria-label="Explore NaS" onClick={event => { if(event.target.closest('a')) setMenuOpen(false); }}>
             <ul className="nas-menu-links nas-menu-links--mobile-sections">
-              {[navigation[0], navigation.find(item => item.institute)].map(item => (
+              {navigation.map(item => (
                 <li key={item.label}>
                   <Link href={item.href} prefetch={false} aria-current={currentPage(item)}>
                     {item.label}

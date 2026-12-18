@@ -42,12 +42,13 @@
   .nas-navbar .nas-navbar__links { display:none; }
   .nas-menu-links--mobile-sections {
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(3,minmax(0,1fr));
     gap:.25rem;
     padding-bottom:.25rem;
     margin-bottom:.25rem;
     border-bottom:1px solid #ffffff16;
   }
+  .nas-menu-links--mobile-sections a { justify-content:center; padding-inline:.125rem; overflow-wrap:anywhere; }
   .nas-nav-panel {
     left:max(.75rem,env(safe-area-inset-left));
     right:max(.75rem,env(safe-area-inset-right));
