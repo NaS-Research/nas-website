@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import "./products.css";
+import AssetCollection from "./AssetCollection";
 
 const description = "Tools for research and healthcare. Explore NaS Denials, our approach to connecting specialty denial cases, supporting evidence, and human review.";
 export const metadata = completePageMetadata({ title: "Products | NaS Research", description, alternates: { canonical: "/products" }, openGraph: { title: "Products | NaS Research", description, url: "/products", type: "website" } });
@@ -22,7 +23,10 @@ export default function ProductsPage() {
       <h1>Tools for research<br />and healthcare.</h1>
       <div className="products-opening-bottom">
         <p>Connecting evidence to the work it informs.</p>
-        <a className="products-text-link" href="#denials">Explore NaS Denials <span aria-hidden="true">↓</span></a>
+        <nav className="product-sections" aria-label="On this page">
+          <a className="products-text-link" href="#denials">NaS Denials</a>
+          <a className="products-text-link" href="#assets">3D models and assets</a>
+        </nav>
       </div>
     </header>
 
@@ -58,6 +62,8 @@ export default function ProductsPage() {
         <Link className="products-text-link" href="/research/introducing-nas-denials">Read the white paper <Arrow /></Link>
       </div>
     </section>
+
+    <AssetCollection />
 
     <section className="nas-shell products-partnership" aria-labelledby="partnership-title">
       <div><p className="products-label">Work with NaS</p><h2 id="partnership-title">Start with<br />your workflow.</h2></div>
