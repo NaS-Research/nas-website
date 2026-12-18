@@ -4,11 +4,10 @@ import PublicationArtwork from "./PublicationArtwork";
 import "./publication-artwork.css";
 import Link from "next/link";
 import CatalogMenus from "@/components/CatalogMenus";
+import CatalogLayoutSwitcher, { catalogPageSizes } from "@/components/CatalogLayoutSwitcher";
 import { useEffect, useMemo, useState } from "react";
 
 import { matchesResearchType, researchTypeGroup, researchAreaGroup } from "@/data/researchTaxonomy.mjs";
-
-const viewPageSizes = { grid: 6, compact: 7, preview: 3 };
 
 export default function ResearchLibrary({ items, types, initialArea = "All areas", initialType = "All" }) {
   const validType = value => types.includes(researchTypeGroup(value)) ? researchTypeGroup(value) : "All";
@@ -19,12 +18,12 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
   const [query, setQuery] = useState("");
   const [view, setView] = useState("grid");
 
-  const [limit, setLimit] = useState(6);
+  const [limit, setLimit] = useState(catalogPageSizes.grid);
   useEffect(() => {
-    setActiveType(validType(initialType)); setArea(validArea(initialArea)); setLimit(viewPageSizes[view]);
+    setActiveType(validType(initialType)); setArea(validArea(initialArea)); setLimit(catalogPageSizes[view]);
   }, [initialType, initialArea]);
   useEffect(() => {
-    const restore = () => { const p = new URLSearchParams(window.location.search); setActiveType(validType(p.get('type'))); setArea(validArea(p.get('area'))); setLimit(viewPageSizes[view]); };
+    const restore = () => { const p = new URLSearchParams(window.location.search); setActiveType(validType(p.get('type'))); setArea(validArea(p.get('area'))); setLimit(catalogPageSizes[view]); };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [items, types, view]);
@@ -35,7 +34,7 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
   };
 
-  const change = (setter, value) => { setter(value); setLimit(viewPageSizes[view]); if (setter === setActiveType) updateURL(value, area); if (setter === setArea) updateURL(activeType, value); };
+  const change = (setter, value) => { setter(value); setLimit(catalogPageSizes[view]); if (setter === setActiveType) updateURL(value, area); if (setter === setArea) updateURL(activeType, value); };
   const areas = [...new Set(items.map((item) => item.area))].sort();
 
   const filteredItems = useMemo(() => {
@@ -62,7 +61,7 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
     setActiveType("All");
     setArea("All areas");
     setQuery("");
-    setLimit(viewPageSizes[view]);
+    setLimit(catalogPageSizes[view]);
   };
 
   return (
@@ -87,9 +86,10 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
           filter={area} onFilter={value => change(setArea, value)}
           sort={sort} onSort={value => change(setSort, value)} />
         <label className="research-search"><span className="sr-only">Search research</span><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={event => change(setQuery, event.target.value)} placeholder="Search" /></label>
-        <div className="research-layout-icons" role="group" aria-label="Publication layout">
-          {[{id: "grid", label: "Cards", path: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"}, {id: "compact", label: "Compact", path: "M3 5h18 M3 12h18 M3 19h18"}, {id: "preview", label: "Preview", path: "M3 3h18v18H3z M3 14h18 M7 18h10"}].map(option => <button key={option.id} type="button" title={option.label} aria-label={option.label} aria-pressed={view === option.id} onClick={() => { setView(option.id); setLimit(viewPageSizes[option.id]); }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d={option.path} /></svg></button>)}
-        </div>
+        <CatalogLayoutSwitcher label="Publication layout" view={view} onChange={nextView => {
+          setView(nextView);
+          setLimit(catalogPageSizes[nextView]);
+        }} />
       </div>
 
       {(activeType !== "All" || area !== "All areas" || query) && (
@@ -123,7 +123,7 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
           <button type="button" onClick={clearFilters}>Reset the directory</button>
         </div>
       )}
-      {limit < filteredItems.length && <div className="research-load-more"><button type="button" onClick={() => setLimit(current => current + viewPageSizes[view])}>Load more</button></div>}
+      {limit < filteredItems.length && <div className="research-load-more"><button type="button" onClick={() => setLimit(current => current + catalogPageSizes[view])}>Load more</button></div>}
     </div>
   );
 }

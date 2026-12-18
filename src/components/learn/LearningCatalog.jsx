@@ -3,20 +3,29 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
+import CatalogLayoutSwitcher, {catalogPageSizes} from '@/components/CatalogLayoutSwitcher';
 import {useEffect, useId, useRef, useState} from 'react';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import {orderLearningEntries} from '@/lib/learningCatalogOrder.mjs';
 import {MAX_QUERY_LENGTH} from '@/lib/site-search/engine.mjs';
 import '@/components/member/workspace-discovery.css';
+import '@/components/research/publication-artwork.css';
 import './learning-catalog.css';
 
 const allCategories = 'All categories';
 const searchSortOptions = [['relevance', 'Relevance'], ...catalogSortOptions];
+const coverSizes = {
+  grid: '(min-width: 70rem) 33vw, (min-width: 48rem) 50vw, 100vw',
+  compact: '(max-width: 767px) 60px, 76px',
+  preview: '(max-width: 767px) 35vw, 40vw',
+};
 
 export default function LearningCatalog({entries, syncUrl = false}) {
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState('');
   const [sort, setSort] = useState('');
+  const [view, setView] = useState('grid');
+  const [limit, setLimit] = useState(catalogPageSizes.grid);
   const id = useId();
   const input = useRef(null);
   const results = useRef(null);
@@ -46,6 +55,7 @@ export default function LearningCatalog({entries, syncUrl = false}) {
     setQuery(nextQuery);
     setSubject(nextSubject);
     setSort(nextSort);
+    setLimit(catalogPageSizes[view]);
     if (!syncUrl) return;
     const url = new URL(window.location.href);
     if (nextQuery.trim()) url.searchParams.set('q', nextQuery.trim());
@@ -104,6 +114,10 @@ export default function LearningCatalog({entries, syncUrl = false}) {
             {query && <button type="button" aria-label="Clear module search" onClick={clearSearch}>Clear</button>}
           </div>
         </form>
+        <CatalogLayoutSwitcher label="Module layout" view={view} onChange={nextView => {
+          setView(nextView);
+          setLimit(catalogPageSizes[nextView]);
+        }} />
       </div>
       <div id={id + '-results'} ref={results}>
         <p className={modules.length ? 'sr-only' : 'learner-results-status'} role="status">
@@ -111,7 +125,32 @@ export default function LearningCatalog({entries, syncUrl = false}) {
             entries.length ? 'No modules match. Try a different search or select All categories.' : 'No modules are available yet.'}
         </p>
         {modules.length > 0 && (
-          <LearningModuleCards modules={modules}/>
+          <ul className={`module-catalog__results research-results research-results--${view}`} aria-label="Published modules">
+            {modules.slice(0, limit).map(({href, title, subject, description, detail, cover}) => (
+              <li key={href}>
+                <Link href={href} className={cover ? 'research-result' : 'research-result module-catalog__result--text'}>
+                  {cover && (
+                    <div className="publication-artwork" aria-hidden="true">
+                      <div className="publication-artwork__frame">
+                        <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes={coverSizes[view]} />
+                      </div>
+                    </div>
+                  )}
+                  <div className="research-result__meta"><span>{subject}</span></div>
+                  <div className="research-result__content">
+                    <p className="research-result__type">{detail}</p>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {limit < modules.length && (
+          <div className="research-load-more">
+            <button type="button" onClick={() => setLimit(current => current + catalogPageSizes[view])}>Load more</button>
+          </div>
         )}
       </div>
     </section>

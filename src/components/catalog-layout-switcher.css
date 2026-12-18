@@ -1,0 +1,19 @@
+.catalog-layout-switcher {
+  display: flex;
+  flex: none;
+  gap: .25rem;
+}
+
+.catalog-layout-switcher button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  color: #888;
+  cursor: pointer;
+}
+
+.catalog-layout-switcher button[aria-pressed="true"] { color: #fff; background: #ffffff10; }
+.catalog-layout-switcher button:hover { color: #fff; }
+.catalog-layout-switcher button:focus-visible { outline: 2px solid #d0b184; outline-offset: 2px; }

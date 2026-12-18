@@ -13,3 +13,27 @@
 }
 .learning-catalog-page .respiratory-return h2 { color: var(--nas-gold-light); font-size: 1.4rem; }
 .learning-catalog-page .respiratory-return .nas-text-link { color: var(--nas-gold-light); padding-block: .6rem; justify-self: start; }
+
+.learning-catalog-page .module-catalog__results { list-style: none; margin: 0; padding: 0; }
+.learning-catalog-page .module-catalog__results > li { min-width: 0; display: grid; }
+.learning-catalog-page .research-result__content h3 { color: var(--nas-text); font-weight: 500; overflow-wrap: anywhere; }
+.learning-catalog-page .research-result__type { color: var(--nas-muted); }
+.learning-catalog-page .module-catalog__result--text { grid-template-columns: minmax(0, 1fr); }
+.learning-catalog-page .module-catalog__result--text > :is(.research-result__content, .research-result__meta) {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+@media (max-width: 640px) {
+  .learning-catalog-page .module-catalog__toolbar {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+  }
+  .learning-catalog-page .module-catalog .catalog-layout-switcher { margin-left: auto; }
+  .learning-catalog-page .module-catalog .learner-search {
+    flex: 1 0 100%;
+    order: 3;
+    margin-left: 0;
+  }
+}
