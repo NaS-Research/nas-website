@@ -52,7 +52,6 @@ export const medicalTerminologyRelease = {
     "label": "Explore the tool"
   },
   "publicationStatus": "published",
-  "visibility": "unlisted",
   "theme": "dark",
   "pdfStatus": "none"
 };

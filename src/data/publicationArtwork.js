@@ -67,6 +67,7 @@ export const instituteSquareCovers = {
   "chicago-our-chosen-home": "/research/institute-covers/chicago-our-chosen-home.webp",
   "clinvar-conflict-atlas": "/research/institute-covers/clinvar-conflict-atlas.webp",
   "introducing-anatomy-studio": "/research/institute-covers/introducing-anatomy-studio.webp",
+  "introducing-medical-terminology": "/research/institute-covers/introducing-medical-terminology.webp",
   "introducing-nas-cortex": "/research/institute-covers/introducing-nas-cortex.webp",
   "introducing-nas-denials": "/research/institute-covers/introducing-nas-denials.webp",
   "introducing-nas-workspace": "/research/institute-covers/introducing-nas-workspace.webp",
