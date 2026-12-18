@@ -24,11 +24,13 @@ export default function ProductsPage() {
       <div className="products-opening-bottom">
         <p>Connecting evidence to the work it informs.</p>
         <nav className="product-sections" aria-label="On this page">
-          <a className="products-text-link" href="#denials">NaS Denials</a>
           <a className="products-text-link" href="#assets">3D models and assets</a>
+          <a className="products-text-link" href="#denials">NaS Denials</a>
         </nav>
       </div>
     </header>
+
+    <AssetCollection />
 
     <section className="products-feature" id="denials" aria-labelledby="denials-title">
       <div className="nas-shell products-feature-inner">
@@ -62,8 +64,6 @@ export default function ProductsPage() {
         <Link className="products-text-link" href="/research/introducing-nas-denials">Read the white paper <Arrow /></Link>
       </div>
     </section>
-
-    <AssetCollection />
 
     <section className="nas-shell products-partnership" aria-labelledby="partnership-title">
       <div><p className="products-label">Work with NaS</p><h2 id="partnership-title">Start with<br />your workflow.</h2></div>
