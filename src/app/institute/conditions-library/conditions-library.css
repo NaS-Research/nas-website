@@ -24,3 +24,30 @@
 .nas-conditions__detail li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:9px}
 .nas-conditions__detail li span{color:#c4bfb6;font-size:.9rem}
 .nas-conditions__detail summary{cursor:pointer;color:#e8c794;font-weight:650}
+
+.nas-conditions__comparison {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));
+  gap:1.5rem 2rem;
+}
+.nas-conditions__comparison ~ section li {
+  display:grid;
+  grid-template-columns:6.5rem 1fr;
+  line-height:1.55;
+}
+.nas-conditions__association {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 14px;
+  margin-top:1rem;
+  padding-top:.85rem;
+  border-top:1px solid #ffffff16;
+  font-size:.9rem;
+}
+@media(max-width:520px) {
+  .nas-conditions__comparison ~ section li { grid-template-columns:1fr; gap:0; }
+  .nas-conditions__detail:has(.nas-conditions__comparison) h1 { font-size:clamp(2rem,10vw,2.65rem); }
+}
+.nas-conditions__detail:has(.nas-conditions__comparison) {
+  padding-top:max(0px,calc(88px - clamp(48px,9vw,118px)));
+}

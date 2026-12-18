@@ -1,4 +1,4 @@
-/** @typedef {{slug:string, name:string, category:string, summary:string, aliases:string[], sections:{heading:string,body:string}[], signs:{title:string, href:string, context:string}[], sources:{title:string,href:string}[]}} Condition */
+/** @typedef {{slug:string, name:string, category:string, summary:string, aliases:string[], overview?:string, comparison?:{name:string,pattern:string,body:string}[], sections:{heading:string,body:string}[], signs:{title:string, href?:string, context:string}[], association?:{title:string,href:string,context:string}, sources:{title:string,href:string}[]}} Condition */
 export const libraryPath = '/institute/conditions-library';
 const nystagmus = '/institute/clinical-signs?case=horizontal-jerk-nystagmus';
 const hives = '/institute/clinical-signs?case=urticaria';
@@ -18,9 +18,26 @@ export const conditions = [
     slug:'autoimmune-thyroid-disease', name:'Autoimmune thyroid disease', category:'Autoimmune conditions',
     summary:'Conditions in which the immune system targets the thyroid, such as Hashimoto’s disease.',
     aliases:['thyroid autoimmunity','thyroid antibodies','hashimoto','graves','chronic hives'],
-    sections:[{heading:'How it relates to hives',body:'Chronic spontaneous urticaria can occur alongside thyroid autoimmunity. This is an association, not evidence that thyroid disease caused the welts. Hives alone do not establish thyroid disease.'}],
-    signs:[{title:'Hives',href:hives,context:'Association with chronic spontaneous urticaria'}],
-    sources:[{title:'NIDDK: Hashimoto’s disease',href:'https://www.niddk.nih.gov/health-information/endocrine-diseases/hashimotos-disease'},aaaai],
+    overview:'The thyroid is a small gland in the neck. Its hormones help control how the body uses energy. When the immune system targets the thyroid, the gland can make too little hormone or too much.',
+    comparison:[
+      {name:'Hashimoto’s disease',pattern:'Usually underactive',body:'Immune cells gradually damage the thyroid. Over time, it may make too little thyroid hormone (hypothyroidism).'},
+      {name:'Graves’ disease',pattern:'Usually overactive',body:'Antibodies stimulate the thyroid, causing it to make too much thyroid hormone (hyperthyroidism).'},
+    ],
+    sections:[{
+      heading:'What clinicians look for',
+      body:'Clinicians consider symptoms and exam findings alongside blood tests. Thyroid-stimulating hormone (TSH) signals the thyroid to make hormones. A free T4 test measures how much thyroxine is available to tissues. When the cause is unclear, antibody tests can help identify an autoimmune condition.',
+    }],
+    signs:[
+      {title:'Goiter',context:'In either condition, an enlarged thyroid may cause visible swelling at the front of the neck.'},
+      {title:'Eye changes',context:'In Graves’ disease, the eyelids may look puffy or the eyes may bulge.'},
+    ],
+    association:{title:'Chronic hives',href:hives,context:'Reported association only'},
+    sources:[
+      {title:'NIDDK · Hashimoto’s disease',href:'https://www.niddk.nih.gov/health-information/endocrine-diseases/hashimotos-disease'},
+      {title:'NIDDK · Graves’ disease',href:'https://www.niddk.nih.gov/health-information/endocrine-diseases/graves-disease'},
+      {title:'NIDDK · Thyroid tests',href:'https://www.niddk.nih.gov/health-information/diagnostic-tests/thyroid'},
+      {title:'Chronic urticaria and thyroid autoimmunity · Meta-analysis',href:'https://pubmed.ncbi.nlm.nih.gov/35181847/'},
+    ],
   },
   {
     slug:'vestibular-neuritis', name:'Vestibular neuritis', category:'Balance disorders',
