@@ -2,6 +2,7 @@ import {cardDescription, entry as respiratoryEntry} from '../app/learn/respirato
 import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
 import {entry as salivaEntry} from '../app/learn/saliva/catalog.mjs';
 import {entry as saturnEntry} from '../app/learn/saturn-rings/catalog.mjs';
+import {entry as lipidEntry} from '../app/learn/lipoproteins/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
 import {shuffleResearch} from '../components/sections/shuffle-research.mjs';
 
@@ -13,6 +14,7 @@ export const publicLearningModules = [
   albuterolEntry,
   salivaEntry,
   saturnEntry,
+  lipidEntry,
 ].filter(isPublicModule);
 
 export function shuffledLearningModules() {

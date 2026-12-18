@@ -5,6 +5,7 @@ import RespiratoryReturn from "../respiratory/RespiratoryReturn";
 import AlbuterolReturn from "../albuterol/AlbuterolReturn";
 import SalivaReturn from "../saliva/SalivaReturn";
 import SaturnReturn from "../saturn-rings/SaturnReturn";
+import LipidReturn from "../lipoproteins/LipidReturn";
 import "./library.css";
 
 export const metadata = {
@@ -29,6 +30,7 @@ export default function LearningLibraryPage() {
       <AlbuterolReturn/>
       <SalivaReturn/>
       <SaturnReturn/>
+      <LipidReturn/>
     </div>
     <Footer />
   </div>;

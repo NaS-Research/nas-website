@@ -3,13 +3,26 @@ import {practiceVersion} from "../member/practice.mjs";
 const minQuestions = 6;
 export const masteryPercent = 90;
 
-export function createModuleProgress({PATH, sections, questions, maxQuestions = 20}) {
+export function createModuleProgress({PATH, sections, questions, maxQuestions = 20, onePerTopic = false}) {
   const questionsById = Object.fromEntries(Object.values(questions).flat().map(question => [question.id, question]));
   const idsBySection = Object.fromEntries(sections.map(section => [section, new Set(questions[section].map(q => q.id))]));
   const emptyProgress = () => ({version: 1, saved: false, visited: [], last: null, practices: {}, sets: {}, mastered: false});
 
   function drawQuiz(section, previous = [], random = Math.random) {
     const pool = [...idsBySection[section]];
+    if (onePerTopic) {
+      const topics = [...new Set(questions[section].map(q => q.topic))];
+      const picks = topics.map(topic => {
+        const choices = questions[section].filter(q => q.topic === topic && !previous.includes(q.id));
+        const available = choices.length ? choices : questions[section].filter(q => q.topic === topic);
+        return available[Math.floor(random() * available.length)].id;
+      });
+      for (let i = picks.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i+1));
+        [picks[i],picks[j]] = [picks[j],picks[i]];
+      }
+      return picks;
+    }
     const count = minQuestions + Math.floor(random() * (maxQuestions - minQuestions + 1));
     for (let index = 0; index < count; index++) {
       const pick = index + Math.floor(random() * (pool.length - index));

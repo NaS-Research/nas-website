@@ -38,7 +38,7 @@ test('opening Studio without a model preserves any existing guest allowance', ()
 
 test('protects known Institute pages, static tools and Drug Library APIs', () => {
   for (const path of [
-    '/learn/library', '/learn/anatomy', '/learn/resources', '/learn/respiratory', '/learn/albuterol', '/learn/saliva',
+    '/learn/library', '/learn/anatomy', '/learn/resources', '/learn/respiratory', '/learn/albuterol', '/learn/saliva', '/learn/lipoproteins',
     '/learn/watch', '/learn/pharmacy', '/learn/pharmacy/drugs/albuterol',
     '/learn/pharmacy/modules/test', '/learn/body-atlas/index.html',
     '/learn/interactive/test', '/nicole',

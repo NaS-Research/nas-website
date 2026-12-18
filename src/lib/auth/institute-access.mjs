@@ -1,5 +1,5 @@
 const institutePages = new Set([
-  '/learn/albuterol', '/learn/anatomy', '/learn/library', '/learn/resources', '/learn/respiratory', '/learn/saliva', '/learn/saturn-rings', '/learn/watch', '/nicole',
+  '/learn/albuterol', '/learn/anatomy', '/learn/library', '/learn/resources', '/learn/respiratory', '/learn/saliva', '/learn/saturn-rings', '/learn/lipoproteins', '/learn/watch', '/nicole',
 ]);
 
 export const instituteReturnCookie = 'nas-institute-return';

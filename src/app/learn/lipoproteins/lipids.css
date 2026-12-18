@@ -1,0 +1,17 @@
+.lp-layout,.lp-samples{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3rem);align-items:center;margin:2rem 0}
+.lipid-lab svg{display:block;width:100%;background:radial-gradient(ellipse,#10202a,#080a0c 78%);border-radius:18px}
+.lipid-lab text{font-size:15px;fill:#eee;text-anchor:middle}
+.lipid-lab p{margin-block:1rem;color:#dad5cf;line-height:1.6}
+.lipid-lab small{color:#aea8a1}
+.lp-samples{text-align:center;grid-template-columns:1fr 1fr;gap:1rem}
+.lp-samples svg{margin-top:1rem}
+.lipid-lab input{display:block;width:100%;height:44px;accent-color:#edc484}
+@media(max-width:740px){.lp-layout{grid-template-columns:1fr}.lp-samples p{font-size:.85rem}.guided-learning-module .rs-steps{display:flex;overflow-x:auto}.guided-learning-module .rs-steps button{flex:0 0 9rem}}
+
+.lp-model{display:block;width:100%;height:auto;aspect-ratio:1;pointer-events:none;margin:auto}
+.lp-layout .lp-model{background:radial-gradient(#112530,transparent 70%)}
+.lp-layout svg{background:radial-gradient(ellipse at 42% 40%,#142936,#05080d 78%)}
+.lp-layout svg text{font:500 13px system-ui;letter-spacing:.015em}
+.lp-layout svg .lp-minor{font:500 11px system-ui;fill:#dac2a5}
+.lp-samples svg{background:radial-gradient(ellipse at top,#142e39,#070c12)}
+@media(prefers-reduced-motion:no-preference){.lp-layout svg>g{animation:lp-appear .45s ease-out both}@keyframes lp-appear{from{opacity:0}to{opacity:1}}}
