@@ -47,12 +47,19 @@ function useBlink(paused) {
 
 function GazePreview() {
   const stage = useRef(null);
-  const [paused, setPaused] = useState(false);
-  const motion = useRef([]);
-  const blink = useBlink(paused);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const blink = useBlink(reducedMotion);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
     // Use the study's 96-frame drift and 6-frame correction. The two SVG
     // eyes are mirrored, so the local axes have opposite signs.
     const samples = Array.from({length: STEPS + 1}, (_, i) =>
@@ -65,39 +72,11 @@ function GazePreview() {
         {duration: CYCLE_MS, iterations: Infinity, easing: 'linear'}
       );
     });
-    motion.current = animations;
-    function applyPreference() {
-      setPaused(preference.matches);
-      for (const animation of animations) {
-        if (preference.matches) animation.pause();
-        else animation.play();
-      }
-    }
-    applyPreference();
-    preference.addEventListener('change', applyPreference);
-    return () => {
-      preference.removeEventListener('change', applyPreference);
-      animations.forEach(animation => animation.cancel());
-      motion.current = [];
-    };
-  }, []);
+    return () => animations.forEach(animation => animation.cancel());
+  }, [reducedMotion]);
 
-  function toggle() {
-    for (const animation of motion.current) {
-      if (paused) animation.play();
-      else animation.pause();
-    }
-    setPaused(!paused);
-  }
-
-  const label = paused ? 'Play eye movement' : 'Pause eye movement';
   return <div className={styles.preview} ref={stage}>
     <Eyes displacement={0} blink={blink}/>
-    <button type="button" className={styles.toggle} aria-label={label} title={label} onClick={toggle}>
-      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path d={paused ? 'M5 3 17 10 5 17Z' : 'M5 4h3.5v12H5zM11.5 4H15v12h-3.5z'}/>
-      </svg>
-    </button>
   </div>;
 }
 

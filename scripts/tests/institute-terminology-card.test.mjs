@@ -72,13 +72,15 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/workspace-terminology__skeleton--word/);
   assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
 });
-test('Clinical Signs opens the full directory with looping eye controls for guests, members and owners',()=>{
+test('Clinical Signs opens the full directory without a separate playback control for guests, members and owners',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:true})]) {
     const before=html.includes(path)?path:'Featured drug profiles';
     const signs=html.indexOf('href="/institute/clinical-signs"');
     assert.ok(html.indexOf(before)>=0 && html.indexOf(before)<signs && signs<html.indexOf('test-watch-fixture'));
     assert.equal(html.split('Explore Clinical Signs').length,2);
-    assert.match(html,/aria-label="Pause eye movement"/);
+    const teaser=html.slice(html.indexOf('aria-labelledby="workspace-signs-heading"'),html.indexOf('</section>',signs));
+    assert.match(teaser,/Explore Clinical Signs/);
+    assert.doesNotMatch(teaser,/<button|role="button"|tabindex=/i);
     assert.doesNotMatch(html,/href="\/institute\/clinical-signs\?case=/);
   }
 });

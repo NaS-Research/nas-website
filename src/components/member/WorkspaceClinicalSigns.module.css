@@ -46,7 +46,6 @@
   align-self: stretch;
   display: grid;
   align-items: center;
-  position: relative;
 }
 
 .preview > svg {
@@ -54,25 +53,6 @@
   width: 100%;
   height: auto;
 }
-
-.toggle {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: #ffffff0d;
-  border: 1px solid #ffffff24;
-  border-radius: 50%;
-  color: #eee5d8;
-  cursor: pointer;
-}
-.toggle svg { width: 18px; height: 18px; }
-.toggle:hover { background: #ffffff1c; }
-.toggle:focus-visible { outline: 2px solid #d9b584; outline-offset: 3px; }
 
 @media (max-width: 690px) {
   .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "sample" "action"; row-gap: .95rem; }
