@@ -3,58 +3,56 @@
 import {useEffect, useId, useRef, useState} from 'react';
 import Image from 'next/image';
 import assets from './adult-media.json';
-import {displacement} from './motion.mjs';
-import CatalogMenus from '@/components/CatalogMenus';
+import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
+import CatalogLayoutSwitcher, {catalogPageSizes} from '@/components/CatalogLayoutSwitcher';
 import '@/components/member/workspace-discovery.css';
 import '@/components/learn/learning-catalog.css';
 import {
   clinicalFilters, directoryHref, directorySearchKey, filterGroups, findClinicalExamples, maxQueryLength,
 } from './directory.mjs';
 
-// Match the study's schematic cycle without starting WebGL or autoplay.
-const trace = Array.from({length: 241}, (_, x) =>
-  x + ',' + (18 - 14 * displacement((x % 80) / 80)).toFixed(2)
-).join(' ');
+const layoutKey = 'nas-clinical-signs-layout-v1';
+const orderKey = 'nas-clinical-signs-order-v1';
 
-function ComparisonPreview({media, eager}) {
+// Use the same artwork as the cases without loading a second viewer or rig.
+function CaseArtwork({media, eager, view}) {
+  const loading = eager ? 'eager' : 'lazy';
   if (media.rig === 'frontal-two-eye-pivots') {
-    return <div className="case-preview gaze-preview" aria-hidden="true">
+    return <div className="case-preview case-eyes" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={assets['front.webp']} width="1800" height="2160" alt="" loading={eager ? 'eager' : 'lazy'}/>
-      <div>
-        <span>Right-beating jerk</span>
-        <svg viewBox="0 0 240 36" preserveAspectRatio="none">
-          <polyline points={trace} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>
-        </svg>
-      </div>
+      <img src={assets['front.webp']} width="1800" height="2160" alt="" loading={loading}/>
     </div>;
   }
   if (media.type !== 'comparison') return null;
-  return (
-    <div className="case-preview" aria-hidden="true">
-      {media.views.map(({label, asset}) => (
-        <div className="case-view" key={asset}>
-          <span>{label}</span>
-          <div className="case-image">
-            <Image src={asset} alt="" fill loading={eager ? "eager" : "lazy"} sizes="(max-width: 720px) 46vw, (max-width: 1152px) 23vw, 270px"/>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  const subject = media.views.at(-1);
+  return <div className="case-preview case-wrist" aria-hidden="true">
+    <Image src={subject.asset} width={1280} height={1440} alt="" loading={loading}
+      sizes={view === 'compact' ? '230px' : '(max-width: 720px) 138vw, (max-width: 1200px) 68vw, 900px'}/>
+  </div>;
+}
+
+function savePreference(key, value) {
+  try { sessionStorage.setItem(key, value); } catch {}
 }
 
 export default function DirectoryMarkup({area, type}) {
+  const [view, setView] = useState('grid');
+  const [sort, setSort] = useState('newest');
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(() => clinicalFilters({area, type}));
   const id = useId();
   const input = useRef(null);
   const results = useRef(null);
-  const examples = findClinicalExamples(query, filters);
+  const toolbar = useRef(null);
+  const examples = findClinicalExamples(query, filters, sort);
   const activeFilters = Object.values(filters).filter(Boolean);
 
   useEffect(() => {
     try {
+      const layout = sessionStorage.getItem(layoutKey);
+      const order = sessionStorage.getItem(orderKey);
+      if (Object.hasOwn(catalogPageSizes, layout)) setView(layout);
+      if (catalogSortOptions.some(([key]) => key === order)) setSort(order);
       setQuery((sessionStorage.getItem(directorySearchKey) ?? '').slice(0, maxQueryLength));
     } catch {}
     function restoreFilters() {
@@ -66,9 +64,7 @@ export default function DirectoryMarkup({area, type}) {
 
   function updateQuery(value) {
     setQuery(value);
-    try {
-      sessionStorage.setItem(directorySearchKey, value);
-    } catch {}
+    savePreference(directorySearchKey, value);
   }
 
   function updateFilters(next) {
@@ -89,9 +85,12 @@ export default function DirectoryMarkup({area, type}) {
         <p className="lede">Explore changes in appearance and movement.</p>
       </header>
       <section className="module-catalog" aria-label="Find a clinical example">
-        <div className="module-catalog__toolbar">
+        <div className="module-catalog__toolbar" ref={toolbar}>
           <div className="module-catalog__controls">
-            <CatalogMenus filterActive={activeFilters.length > 0} filterPanel={
+            <CatalogMenus sort={sort} onSort={value => {
+              setSort(value);
+              savePreference(orderKey, value);
+            }} filterActive={activeFilters.length > 0} filterPanel={
               <div className="catalog-popover">
                 {filterGroups.map(({key, label, all, options}) => (
                   <fieldset key={key}>
@@ -107,13 +106,6 @@ export default function DirectoryMarkup({area, type}) {
                 ))}
               </div>
             } />
-            {activeFilters.length > 0 && <>
-              <span className="module-catalog__active-category">{activeFilters.join(' · ')}</span>
-              <button className="directory-clear" type="button" onClick={event => {
-                event.currentTarget.parentElement.querySelector('summary')?.focus();
-                updateFilters(clinicalFilters());
-              }}>Clear filters</button>
-            </>}
           </div>
           <form className="learner-search" role="search" aria-label="Search the Clinical Signs directory" onSubmit={event => {
             event.preventDefault();
@@ -123,7 +115,7 @@ export default function DirectoryMarkup({area, type}) {
             <div className="learner-search__field">
               <span className="learner-search__icon" aria-hidden="true" />
               <input id={id} ref={input} type="search" autoComplete="off" value={query}
-                maxLength={maxQueryLength} placeholder="Search clinical signs" aria-controls={id + '-results'}
+                maxLength={maxQueryLength} placeholder="Search" aria-controls={id + '-results'}
                 onChange={event => updateQuery(event.target.value)}
                 onKeyDown={event => {
                   if (event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
@@ -134,19 +126,33 @@ export default function DirectoryMarkup({area, type}) {
               {query && <button className="directory-clear" type="button" aria-label="Clear clinical signs search" onClick={clearSearch}>Clear</button>}
             </div>
           </form>
+          <CatalogLayoutSwitcher label="Clinical Signs layout" view={view} onChange={value => {
+            setView(value);
+            savePreference(layoutKey, value);
+          }}/>
         </div>
+        {activeFilters.length > 0 && <div className="directory-filters">
+          <span>{activeFilters.join(' · ')}</span>
+          <button className="directory-clear" type="button" onClick={() => {
+            toolbar.current?.querySelector('summary')?.focus();
+            updateFilters(clinicalFilters());
+          }}>Clear filters</button>
+        </div>}
         <div id={id + '-results'} ref={results}>
-          <p className="directory-count sr-only" role="status">{examples.length} {examples.length === 1 ? 'example' : 'examples'}</p>
-          <div className="case-grid">
+          <p className={query.trim() || activeFilters.length ? 'directory-count' : 'sr-only'} role="status">{examples.length} {examples.length === 1 ? 'example' : 'examples'}</p>
+          <div className="case-grid" data-layout={view}>
             {examples.map((example, index) => (
               <a className="case-link" key={example.id} href={directoryHref(filters, example.id)}>
-                <ComparisonPreview media={example.media} eager={index < 2} />
+                <CaseArtwork view={view} media={example.media} eager={index < 2} />
                 <div className="case-copy">
                   <div className="case-region">{example.region} · {example.system}</div>
                   <h2>{example.title}</h2>
                   <p>{example.summary}</p>
-                  <span>{example.media.type === 'motion' ? 'Explore movement' : 'Compare skin'}</span>
                 </div>
+                <svg className="case-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                  stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 12h16m-7-7 7 7-7 7"/>
+                </svg>
               </a>
             ))}
           </div>
@@ -162,7 +168,7 @@ export default function DirectoryMarkup({area, type}) {
           )}
         </div>
       </section>
-      <footer>These teaching models illustrate selected examples. Actual findings vary.</footer>
+      <footer>Illustrations are for learning. Actual signs can vary.</footer>
     </div>
   );
 }

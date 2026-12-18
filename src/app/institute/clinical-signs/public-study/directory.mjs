@@ -5,6 +5,7 @@ export const directoryPath = '/institute/clinical-signs';
 export const directorySearchKey = 'nas-clinical-signs-search-v1';
 export const maxQueryLength = 120;
 
+// Keep the newest publication first, independent of revisions to an existing sign.
 const records = [hivesCase, clinicalCase];
 
 export function getClinicalExample(id) {
@@ -25,15 +26,21 @@ function normalize(value) {
   return value.toLocaleLowerCase('en').normalize('NFKD').replace(/\p{Mark}/gu, '');
 }
 
-export function findClinicalExamples(query, {area, type}) {
+export function findClinicalExamples(query, {area, type}, sort = 'newest') {
   const words = normalize(query.trim()).split(/\s+/);
-  return records.filter(record => {
+  const matches = records.filter(record => {
     if ((area && area !== record.region) || (type && type !== record.type)) return false;
     const searchText = normalize([
-      record.title, record.region, record.type, record.system, record.definition, ...record.aliases,
+      record.title, record.region, record.type, record.system, record.definition, record.summary, ...record.aliases,
     ].join(' '));
     return words.every(word => searchText.includes(word));
   });
+  if (sort === 'oldest') return matches.reverse();
+  if (sort === 'title' || sort === 'title-desc') {
+    const direction = sort === 'title' ? 1 : -1;
+    matches.sort((a, b) => direction * a.title.localeCompare(b.title, 'en'));
+  }
+  return matches;
 }
 
 export function directoryHref({area, type}, caseId) {
