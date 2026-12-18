@@ -12,7 +12,7 @@ const sections = [
     id: "scope",
     title: "Scope",
     paragraphs: [
-      "This Privacy Policy applies to nasresearch.bio and the public website features operated by NaS Research, including our research library, educational tools, and contact links. It does not apply to third-party websites, platforms, or services that may be linked from the site.",
+      "This Privacy Policy applies to nasresearch.bio and the features NaS Research operates here, including our research library, Institute tools, signed-in workspace, and contact links. It does not apply to third-party websites, platforms, or services that may be linked from the site.",
       "NaS Research is currently a founder-led research organization based in Chicago, Illinois. In this policy, “NaS,” “we,” “us,” and “our” refer to NaS Research.",
     ],
   },
@@ -22,6 +22,7 @@ const sections = [
     paragraphs: [
       "We collect information you choose to provide when you contact us by email. This may include your name, email address, affiliation, the contents of your message, and any attachments you send.",
       "Nicole processes messages you send and stores your conversations and named folders with your account. Drug searches and label requests are handled by our website and sent to U.S. National Library of Medicine services (RxNorm and DailyMed) and the U.S. Food and Drug Administration (openFDA). Use drug names only; do not enter patient details or other sensitive information.",
+      "When you use the search in the navigation bar, your browser sends your search terms to NaS to find matching pages. Some library searches also put search terms in the page address, where they may appear in browser history or a link you share. The Sitemap filters its list in your browser. Keep patient information and other sensitive details out of searches.",
       "Our hosting and security providers may automatically process basic technical information needed to deliver and protect the site. This can include an IP address, browser and device information, requested pages, timestamps, referring pages, and error or security logs.",
       "If you create a NaS account with email and password, we collect your email address, name, and any affiliation you provide. Supabase handles password verification. Resend delivers account confirmation and password reset emails.",
       "If you create a NaS account with Google, we receive your Google account identifier, email address, and basic profile information such as your name and profile image. Google verifies your sign-in; NaS does not receive your Google password or access to your Gmail messages. We store reading progress, saved resources, and notes that you choose to keep in your private workspace. The website does not accept payments.",
@@ -41,7 +42,10 @@ const sections = [
     title: "Cookies and similar technologies",
     paragraphs: [
       "NaS does not currently use targeted advertising cookies or intentionally deploy nonessential analytics cookies on this website. Essential technologies used by hosting, delivery, and security providers may operate to make the site available and protect it from misuse.",
-      "Pharmacy assessments save progress in your browser’s local storage. This progress is not an account or a server backup; clearing site data removes it. Some anatomy views load an embedded Sketchfab viewer, which makes requests to Sketchfab and may use its own browser technologies. Our website is hosted by Netlify. Signed-in accounts use essential session cookies and Supabase for authentication and private workspace storage. These cookies maintain your sign-in and protect account access.",
+      "Netlify hosts our website. We use Supabase for authentication and private workspace storage. Session cookies keep you signed in and help protect access to your account.",
+      "Your browser can save lesson progress and pharmacy assessment results on this device. Clinical Signs uses tab storage to remember your search, view and sort order. Clearing site data can erase local progress and preferences and sign you out. It does not delete records saved to your account.",
+      "To manage guest previews, 3D Studio keeps the identifiers of models you open in local storage. The Drug Library sets a cookie that identifies the first medication profile you preview. Your browser sends that cookie with requests to our site for up to one year, unless you clear it sooner.",
+      "Some 3D models load through Amazon CloudFront. Some anatomy views use Sketchfab, and embedded videos use YouTube’s privacy-enhanced player. When these resources load, your browser connects to the provider, which can receive your IP address, browser information and the resource requested. Embedded players may also use browser storage.",
       "If our use of cookies or analytics changes materially, we will update this policy and provide any choices required by applicable law.",
     ],
   },
@@ -123,7 +127,7 @@ export default function PrivacyPolicyPage() {
       eyebrow="Legal · NaS Research"
       title="Privacy Policy"
       summary="How information is handled when you visit NaS, use our educational tools, or contact us."
-      effectiveDate="November 14, 2026"
+      effectiveDate="December 18, 2026"
       sections={sections}
     />
   );

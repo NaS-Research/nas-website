@@ -12,7 +12,7 @@ const sections = [
     id: "acceptance",
     title: "Acceptance",
     paragraphs: [
-      "These Terms of Use govern your access to nasresearch.bio and the public website features operated by NaS Research. By accessing or using the site, you agree to these terms and our Privacy Policy. If you do not agree, do not use the site.",
+      "These Terms of Use govern your access to nasresearch.bio and the public and signed-in features operated by NaS Research. By accessing or using the site, you agree to these terms and our Privacy Policy. If you do not agree, do not use the site.",
       "You must be legally able to enter into these terms. If you use the site on behalf of an organization, you represent that you have authority to bind that organization.",
     ],
   },
@@ -31,6 +31,15 @@ const sections = [
     paragraphs: [
       "NaS publishes institutional information, research articles, technical documents, software and system descriptions, and experimental research interfaces. This material is provided for research, education, and general information.",
       "The site does not provide medical care, diagnosis, treatment, legal advice, or financial advice. Nothing on the site creates a clinician-patient, attorney-client, fiduciary, employment, agency, partnership, or research collaboration relationship. Seek a qualified professional for decisions that require professional judgment. Contact emergency services for an emergency.",
+    ],
+  },
+  {
+    id: "institute",
+    title: "Using NaS Institute",
+    paragraphs: [
+      "The Learning Library, 3D Studio, Clinical Signs, Conditions Library and Drug Library are educational resources. Models and comparisons may simplify anatomy, movement or scale to illustrate a concept. An example cannot establish a diagnosis or tell you what caused a symptom.",
+      "Medication examples may cover only selected products, uses or reported reactions. A listing does not establish that a medicine caused a particular reaction. For decisions about your own care, consult a qualified healthcare professional.",
+      "Some resources offer a limited guest preview. Others require a NaS account. Progress saved only in your browser may be unavailable on another device or after you clear site data.",
     ],
   },
   {
@@ -143,7 +152,7 @@ export default function TermsPage() {
       eyebrow="Legal · NaS Research"
       title="Terms of Use"
       summary="The rules for using our public website, reading NaS publications, and interacting with our experimental research tools."
-      effectiveDate="November 14, 2026"
+      effectiveDate="December 18, 2026"
       sections={sections}
     />
   );
