@@ -44,7 +44,7 @@ export default function HeroSection({slides}) {
         const shown = index === active;
         return <div key={slide.id} className={`home-carousel__layer${shown ? ' home-carousel__layer--active' : ''}`}
           aria-hidden={!shown} inert={!shown}>
-          <div className="home-carousel__slide">
+          <div className={index === 1 && slide.cover ? 'home-carousel__slide home-carousel__slide--reversed' : 'home-carousel__slide'}>
             <div className="home-carousel__copy">
               <p className="home-mark-hero__eyebrow">{slide.eyebrow}</p>
               <h1>{slide.title}</h1>
@@ -62,7 +62,7 @@ export default function HeroSection({slides}) {
               <figure className={`home-carousel__cover${slide.cover.contain ? ' home-carousel__cover--contain' : ''}`}>
                 <Image src={slide.cover.poster} alt={slide.cover.alt} fill
                   sizes="(max-width: 767px) 92vw, 52vw" unoptimized={slide.cover.optimized} preload />
-                {shown && motionAllowed && !paused && slide.cover.film &&
+                {shown && slides.length > 1 && motionAllowed && !paused && slide.cover.film &&
                   <ArtworkFilm src={slide.cover.film} poster={slide.cover.poster} alt="" />}
               </figure>
             </div>}
@@ -70,15 +70,21 @@ export default function HeroSection({slides}) {
         </div>;
       })}
     </div>
-    {(slides.length > 1 || (motionAllowed && slides[active]?.cover?.film)) &&
+    {slides.length > 1 &&
       <div className="home-carousel__controls" aria-label="Featured article controls">
-        {motionAllowed && <button type="button" className="home-carousel__pause"
-          aria-label={paused ? 'Play featured articles' : 'Pause featured articles'}
-          onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>}
-        {slides.length > 1 && slides.map((slide, index) => <button key={slide.id} type="button"
-          className={`home-carousel__dot${index === active ? ' home-carousel__dot--active' : ''}`}
-          onClick={() => setActiveIndex(index)} aria-label={`Show slide ${index + 1}: ${slide.title}`}
-          aria-current={index === active ? 'true' : undefined} />)}
+        {slides.map((slide, index) => {
+          const selected = index === active;
+          const action = selected && motionAllowed ? (paused ? 'Resume motion' : 'Stop motion') : '';
+          return <button key={slide.id} type="button"
+            className={`home-carousel__dot${selected ? ' home-carousel__dot--active' : ''}`}
+            onClick={() => {
+              if (selected && motionAllowed) setPaused(value => !value);
+              else setActiveIndex(index);
+            }}
+            title={action || slide.title}
+            aria-label={`Show slide ${index + 1}: ${slide.title}${action ? '. ' + action : ''}`}
+            aria-current={selected ? 'true' : undefined} />;
+        })}
       </div>}
     <a className="home-mark-hero__scroll" href="#next-section">
       Discover NaS <span aria-hidden="true">↓</span>

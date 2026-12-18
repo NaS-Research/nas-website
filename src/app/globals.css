@@ -1307,13 +1307,12 @@ body {
   cursor: pointer;
 }
 
-.home-carousel__pause {
-  width: 1.85rem;
-  height: 1.85rem;
-  margin-right: 0.2rem;
-  border: 1px solid rgba(228, 205, 167, 0.24) !important;
-  border-radius: 50%;
-  font-size: 0.58rem;
+@media (min-width: 48rem) {
+  .home-carousel__slide--reversed {
+    grid-template-columns: minmax(24rem, 1.14fr) minmax(0, .86fr);
+  }
+  .home-carousel__slide--reversed .home-carousel__visual { grid-area: 1 / 1; }
+  .home-carousel__slide--reversed .home-carousel__copy { grid-area: 1 / 2; }
 }
 
 .home-carousel__dot {
@@ -1444,6 +1443,12 @@ body {
   .home-carousel__slide {
     grid-template-columns: minmax(0, 0.95fr) minmax(20rem, 1.05fr);
     gap: 2.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .home-carousel__slide--reversed {
+      grid-template-columns: minmax(20rem, 1.05fr) minmax(0, .95fr);
+    }
   }
 
   .home-carousel__copy h1 {
