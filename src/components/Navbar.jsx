@@ -93,15 +93,26 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
     // Immersive articles keep their hero pinned behind the reading surface.
     // Use distance to match the homepage's 35% remaining visibility.
     const sectionHero = sectionHeroSelector && document.querySelector(sectionHeroSelector);
+    const isArticle = isResearch && Boolean(document.querySelector("[data-article-slug]"));
     function onScroll() {
       const currentY = window.scrollY;
       setScrolled(currentY > 24);
       if (sectionHeroSelector) {
         const height = Math.min(sectionHero?.offsetHeight || 0, window.innerHeight);
-        setSectionAtTop(currentY < (height ? height * 0.65 : 24));
+        const threshold = height ? height * 0.65 : 24;
+        setSectionAtTop(currentY < (isArticle ? Math.min(threshold, 120) : threshold));
       }
 
-      if (pathname.startsWith("/research/")) {
+      if (isArticle) {
+        // Accumulate small trackpad movements without reacting to tiny reversals.
+        if (currentY <= 120 || menuOpen || searchOpen) {
+          setShow(true);
+        } else if (Math.abs(currentY - lastY) > 10) {
+          setShow(currentY < lastY);
+        } else {
+          return;
+        }
+      } else if (pathname.startsWith("/research/")) {
         setShow(true);
       } else if (!menuOpen && !searchOpen) {
         if (currentY > lastY + 10 && currentY > 120) {
@@ -121,7 +132,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
       window.removeEventListener("scroll", onScroll);
       if (sectionHeroSelector) window.removeEventListener("resize", onScroll);
     };
-  }, [menuOpen, searchOpen, pathname, sectionHeroSelector]);
+  }, [menuOpen, searchOpen, pathname, sectionHeroSelector, isResearch]);
 
   useEffect(() => {
     setMenuOpen(false);
