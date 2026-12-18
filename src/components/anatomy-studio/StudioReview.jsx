@@ -280,7 +280,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  useEffect(() => {
   if (viewerScrollRequest === null) return;
   // Move the page after React commits the model selection and the updated viewer.
-  scrollPageTo(stage.current);
+  (accessHeading.current ?? stage.current)?.focus({preventScroll:true});
+  scrollPageTo(0);
  }, [viewerScrollRequest]);
  const openShelfModel=(id,{focusViewer=true}={})=>{
   const allowed=choose(id);
@@ -293,7 +294,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     window.history.pushState(null,'',url);
    }
   }
-  setQuickSearchOpen(false);setQuery('');
+  setQuickSearchOpen(false);
   if(focusViewer)setViewerScrollRequest(request => (request ?? 0) + 1);
  };
  const resumeModel=()=>{
@@ -438,12 +439,38 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   </ul>;
  };
 
+ const modelSearch = (
+   <div
+    className={styles.searchWrap}
+    ref={quickSearchWrap}
+    onBlur={event => {
+     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setQuickSearchOpen(false);
+    }}
+    onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}
+   >
+    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
+    {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
+     {quickResults.length ? <ul>{quickResults.map(item => <li key={item.id}>
+      <button
+       type="button"
+       onMouseDown={event => {
+        // Keep the input focused until Safari delivers the result's click.
+        if (event.button === 0) event.preventDefault();
+       }}
+       onClick={() => openShelfModel(item.id)}
+      >{item.label}</button>
+     </li>)}</ul> : <p role="status">No models match that search.</p>}
+    </div>}
+   </div>
+ );
+
  const library=<aside className={styles.library} aria-label="3D library">
     {publicAccess?<div className={styles.shelfHeader}><p className={styles.eyebrow}>The collection</p><h2 id="studio-library" ref={shelf} tabIndex={-1}>Model library</h2><p>{libraryCatalog.length} models to explore.</p></div>:<div className={styles.panelHeading}><h2>3D Library</h2><Icon name="book" size={16}/></div>}
     {publicAccess?<div id="studio-model-catalog" tabIndex={-1} className={styles.shelfToolbar}>
      {modelFilters}
      <button className={styles.shelfClear} type="button" disabled={!activeFilterCount}
       onClick={() => setFilters({})}>Clear filters</button>
+     {modelSearch}
     </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups} key={JSON.stringify(filters)}>
      {shelves.map(({id,label,entries},index)=><details key={id} name={shelfGroupName('subjects')}
@@ -519,31 +546,12 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </section>}
    </aside>;
  return <section className={publicAccess?styles.studio+' '+styles.editorialStudio:styles.studio} aria-labelledby="studio-title">
-  <header className={styles.appbar}>
-   <div className={styles.brand}><h1 id="studio-title">3D Studio</h1></div>
-   <div
-    className={styles.searchWrap}
-    ref={quickSearchWrap}
-    onBlur={event => {
-     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setQuickSearchOpen(false);
-    }}
-    onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}
-   >
-    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
-    {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
-     {quickResults.length ? <ul>{quickResults.map(item => <li key={item.id}>
-      <button
-       type="button"
-       onMouseDown={event => {
-        // Keep the input focused until Safari delivers the result's click.
-        if (event.button === 0) event.preventDefault();
-       }}
-       onClick={() => openShelfModel(item.id)}
-      >{item.label}</button>
-     </li>)}</ul> : <p role="status">No models match that search.</p>}
-    </div>}
-   </div>
-  </header>
+  {publicAccess ? <h1 className={styles.srOnly} id="studio-title">3D Studio</h1> : (
+   <header className={styles.appbar}>
+    <div className={styles.brand}><h1 id="studio-title">3D Studio</h1></div>
+    {modelSearch}
+   </header>
+  )}
   {guestPreview&&<p className={styles.srOnly} role="status">{guestCount} of {STUDIO_GUEST_LIMIT} guest models explored</p>}
   {proteinContext&&organId&&!blockedModel&&<div className={styles.proteinModes} role="radiogroup" aria-label="ApoB-100 view">
    <label><input type="radio" name="apob100-view" checked={!showProteinContext} onChange={()=>setShowProteinContext(false)}/><span>Protein only</span></label>
