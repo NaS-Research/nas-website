@@ -1,6 +1,14 @@
 export const PATH = "/learn/withdrawal-reflex";
 export const STORAGE_KEY = "nas.learn.withdrawal-reflex.v1";
 export const sections = ["detection", "conduction", "withdrawal", "perception"];
+const handImage = width => PATH + "/cover/hand-nerve-v1-" + width + ".webp";
+export const libraryCover = {
+  src: handImage(1080),
+  width: 1080,
+  height: 810,
+  thumbnail: handImage(256),
+  srcSet: [160, 256, 384, 512, 768, 1080, 1440].map(width => handImage(width) + " " + width + "w").join(", ")
+};
 export const entry = {
   href: PATH,
   title: "The Withdrawal Reflex",
