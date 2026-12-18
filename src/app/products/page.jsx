@@ -23,10 +23,6 @@ export default function ProductsPage() {
       <h1>Tools for research<br />and healthcare.</h1>
       <div className="products-opening-bottom">
         <p>Connecting evidence to the work it informs.</p>
-        <nav className="product-sections" aria-label="On this page">
-          <a className="products-text-link" href="#assets">3D models and assets</a>
-          <a className="products-text-link" href="#denials">NaS Denials</a>
-        </nav>
       </div>
     </header>
 
