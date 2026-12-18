@@ -1,0 +1,39 @@
+.card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  margin-top: var(--workspace-section-gap);
+  padding: clamp(1.25rem, 4vw, 3.6rem);
+  border: 1px solid #ffffff20;
+  border-radius: clamp(1.25rem, 2.2vw, 2rem);
+  background: #10100f;
+  color: #f3f0e9;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+
+.card p {
+  margin: .85rem 0 1.5rem;
+  max-width: 40ch;
+  color: #c8c0b4;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .card { grid-template-columns: 1fr; }
+  .card > :last-child { grid-row: 1; }
+}

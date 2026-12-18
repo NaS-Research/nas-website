@@ -34,10 +34,16 @@ const featureFile = new URL('../../src/components/member/WorkspaceMedicalTermino
 const {default:featuredComponent}=fixture(readFileSync(featureFile,'utf8'),{
   'next/link':link,'@/lib/featured-terminology.mjs':preview,
 });
+const signsFile=new URL('../../src/components/member/WorkspaceClinicalSigns.jsx',import.meta.url);
+const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),{
+  'next/link':link,'@/app/institute/clinical-signs/Eyes':empty,
+  '@/app/institute/clinical-signs/public-study/motion.mjs':{},
+});
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
   './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/account',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
   './WorkspaceMedicalTerminology':featuredComponent,
+  './WorkspaceClinicalSigns':signsComponent,
   '@/components/nicole/NicoleProvider':{NicoleEntry:empty},
   '@/components/research/ArtworkFilm':empty,
   '@/data/publicationArtwork':{publicationArtwork:{}},
@@ -64,7 +70,15 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/workspace-terminology__skeleton--word/);
   assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
 });
-test('guests and ordinary members get no new card or private link',()=>{
+test('Clinical Signs links directly to Nystagmus between the last library and Watch',()=>{
+  for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:true})]) {
+    const before=html.includes(path)?path:'Featured drug profiles';
+    const signs=html.indexOf('href="/institute/clinical-signs?case=horizontal-jerk-nystagmus"');
+    assert.ok(html.indexOf(before)>=0 && html.indexOf(before)<signs && signs<html.indexOf('test-watch-fixture'));
+    assert.equal(html.split('Explore Clinical Signs').length,2);
+  }
+});
+test('guests and ordinary members get no terminology card or private link',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:false})]) {
     assert.ok(html.includes('Featured drug profiles'));
     assert.ok(html.includes('test-watch-fixture'));

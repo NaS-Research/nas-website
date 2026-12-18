@@ -10,6 +10,7 @@ import {publicationArtwork} from '@/data/publicationArtwork';
 import {workspaceLists} from '@/lib/member/presentation.mjs';
 import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
+import WorkspaceClinicalSigns from './WorkspaceClinicalSigns';
 import WorkspaceMedicalTerminology from './WorkspaceMedicalTerminology';
 import InstituteAccessCard from './InstituteAccessCard';
 import {drugLibraryPath, guestDrugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
@@ -61,6 +62,7 @@ export function InstituteGuestHome({learningModules, reading, watchSection, anat
    </section>
    {anatomyPreview}
    <WorkspaceDrugLibrary guestPreview/>
+   <WorkspaceClinicalSigns/>
    {watchSection}
   </div>
  </div>;
@@ -114,6 +116,7 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   {ready && anatomyPreview}
   <WorkspaceDrugLibrary/>
   {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
+  <WorkspaceClinicalSigns/>
   {ready && watchSection}
  </div>;
 }
