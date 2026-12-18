@@ -1,5 +1,6 @@
 
 import Link from 'next/link';
+import {modelAppearances} from '../../lib/anatomy-studio/model-appearances.mjs';
 import styles from './model-information.module.css';
 
 function ExternalLink({href,children,className,label}) {
@@ -8,7 +9,37 @@ function ExternalLink({href,children,className,label}) {
  </a>;
 }
 
+const channel={resource:'NaS Institute',lesson:'Learning Library',video:'YouTube',research:'Research',drug:'Drug Library'};
+function FeaturedIn({items}) {
+ if(!items.length)return null;
+ return <details className={styles.section} data-model-appearances>
+  <summary>Featured in</summary>
+  <ul className={styles.appearances}>
+   {items.map(({kind,title,detail,href})=>{
+    const video=kind==='video';
+    const content=<>
+     <svg className={styles.medium} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+      {video?<><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></>
+       :<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>}
+     </svg>
+     <span className={styles.destination}>
+      <span>{channel[kind]} · {detail}</span>
+      <strong>{title}</strong>
+     </span>
+     <span className={styles.arrow} aria-hidden="true">{video?'↗':'→'}</span>
+    </>;
+    return <li key={href}>{video
+      ? <a href={href} target="_blank" rel="noopener noreferrer" aria-label={title+' on YouTube (opens in a new tab)'}>{content}</a>
+      : <a href={href}>{content}</a>}
+    </li>;
+   })}
+  </ul>
+ </details>;
+}
+
 export default function ModelInformationPanel({record,modelId,title,category,headingRef,referenceHref,viewNote,rotationNote}) {
+ const items=modelAppearances(modelId);
+ const separateReference=referenceHref&&!items.some(item=>item.href===referenceHref);
  return <article className={styles.card} data-model-information={modelId} aria-label={`${title}: model information`}>
   <div className={styles.intro}>
    <div>
@@ -31,6 +62,7 @@ export default function ModelInformationPanel({record,modelId,title,category,hea
     </div>)}
    </dl>
   </details>
+  <FeaturedIn items={items}/>
   <details className={styles.section} data-model-notes>
    <summary>Model notes and sources</summary>
    <div className={styles.notes}>
@@ -44,7 +76,7 @@ export default function ModelInformationPanel({record,modelId,title,category,hea
     </nav>
    </div>
   </details>
-  {referenceHref&&<div className={styles.drugRow}>
+  {separateReference&&<div className={styles.drugRow}>
    <Link className={styles.sourceLink} href={referenceHref}>View in the Drug Library <span className={styles.arrow} aria-hidden="true">↗</span></Link>
   </div>}
  </article>;
