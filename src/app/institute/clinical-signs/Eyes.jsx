@@ -1,10 +1,17 @@
 import { useId } from 'react';
 
-// Original vector study: fixed lids and clipped globes; only the iris and pupil translate.
-export default function Eyes({ displacement }) {
+// Both lids meet along the same curved seam. Blink only changes the opening
+// and the lid margins, leaving the iris and its movement untouched.
+export default function Eyes({ displacement, blink = 0 }) {
   const id = useId();
   const insets = [0, 1];
-  const aperture = 'M17 83 Q60 37 112 50 Q144 55 167 80 Q129 112 84 113 Q44 111 17 83Z';
+  const mix = (open, closed) => open + (closed - open) * blink;
+  const top = `Q${mix(60,52)} ${mix(37,104)} ${mix(112,92)} ${mix(50,104)} Q${mix(144,132)} ${mix(55,104)} 167 80`;
+  const bottom = `Q${mix(129,132)} ${mix(112,104)} ${mix(84,92)} ${mix(113,104)} Q${mix(44,52)} ${mix(111,104)} 17 83`;
+  const aperture = `M17 83 ${top} ${bottom}Z`;
+  const lash = `M${mix(18,17)} ${mix(82,83)} Q${mix(61,52)} ${mix(34,104)} ${mix(112,92)} ${mix(49,104)} Q${mix(143,132)} ${mix(54,104)} ${mix(165,167)} ${mix(78,80)}`;
+  const shadow = `M${mix(16,17)} 83 Q${mix(59,52)} ${mix(37,104)} ${mix(112,92)} ${mix(50,104)} Q${mix(144,132)} ${mix(55,104)} 167 80`;
+  const crease = `M16 74 Q54 ${mix(30,55)} 112 ${mix(42,60)} Q141 ${mix(47,62)} 166 65`;
   const rayCount = 58;
   return (
     <svg viewBox="0 0 383 153" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
@@ -19,12 +26,13 @@ export default function Eyes({ displacement }) {
       {insets.map((side) => (
         <g key={side} transform={side === 0 ? 'translate(10 1)' : 'translate(373 1) scale(-1 1)'}>
           <path d="M10 64 Q56 21 111 30 Q140 34 168 56 Q137 43 111 44 Q58 33 10 64Z" fill="#76554b" opacity=".5"/>
-          <path d="M16 74 Q54 30 112 42 Q141 47 166 65" stroke="#aa7c66" strokeOpacity=".4" strokeWidth="2.5" strokeLinecap="round"/>
+          <path d={`M17 83 ${top} Q144 55 112 50 Q60 37 17 83Z`} fill="#81584a" opacity={blink * .36}/>
+          <path d={crease} stroke="#aa7c66" strokeOpacity={mix(.4,.16)} strokeWidth="2.5" strokeLinecap="round"/>
           <path d="M15 84 Q50 129 106 123 Q146 120 169 83" stroke="#89574f" strokeOpacity=".37" strokeWidth="3"/>
           <path d={aperture} fill={'url(#'+id+'sclera)'} stroke="#0d0d13" strokeWidth="5"/>
           <g clipPath={'url(#'+id+'aperture)'}>
             <path d="M161 72 Q165 78 169 81 Q155 89 149 92 Q148 81 161 72Z" fill="#bd857e" opacity=".64"/>
-            <g transform={`translate(${92 + (side === 0 ? displacement : -displacement)} 80)`}>
+            <g data-iris-axis={side === 0 ? -1 : 1} transform={`translate(${92 + (side === 0 ? displacement : -displacement)} 80)`}>
               <circle r="34" fill="#0f1016"/>
               <circle r="32" fill={'url(#'+id+'iris)'}/>
               {Array.from({ length: rayCount }, (_, i) => {
@@ -35,11 +43,11 @@ export default function Eyes({ displacement }) {
               <ellipse cx={side === 0 ? -10 : 10} cy="-12" rx="6.5" ry="3.5" fill="#fff4dd" opacity=".79"/>
               <circle cx={side === 0 ? 3 : -3} cy="7" r="1.5" fill="#d7baa8" opacity=".49"/>
             </g>
-            <path d="M16 83 Q59 37 112 50 Q144 55 167 80" stroke="#231a1e" strokeOpacity=".4" strokeWidth="16"/>
+            <path d={shadow} stroke="#231a1e" strokeOpacity=".4" strokeWidth="16"/>
           </g>
           <path d={aperture} stroke={'url(#'+id+'lid)'} strokeWidth="2.2"/>
-          <path d="M18 82 Q61 34 112 49 Q143 54 165 78" stroke="#0b0c12" strokeWidth="3.5" strokeLinecap="round"/>
-          <path d="M38 103 Q79 120 116 107" stroke="#e3a68d" strokeWidth="1" strokeOpacity=".45" strokeLinecap="round"/>
+          <path d={lash} stroke="#0b0c12" strokeWidth="3.5" strokeLinecap="round"/>
+          <path d="M38 103 Q79 120 116 107" stroke="#e3a68d" strokeWidth="1" strokeOpacity={mix(.45,0)} strokeLinecap="round"/>
         </g>
       ))}
     </svg>

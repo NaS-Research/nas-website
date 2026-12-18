@@ -7,6 +7,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from 'next/dist/build/swc/index.js';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
+import * as directory from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
 import * as preview from '../../src/lib/featured-terminology.mjs';
 
 const nativeRequire=createRequire(import.meta.url);
@@ -38,6 +39,7 @@ const signsFile=new URL('../../src/components/member/WorkspaceClinicalSigns.jsx'
 const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),{
   'next/link':link,'@/app/institute/clinical-signs/Eyes':empty,
   '@/app/institute/clinical-signs/public-study/motion.mjs':{},
+  '@/app/institute/clinical-signs/public-study/directory.mjs':directory,
 });
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
@@ -70,12 +72,14 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
   assert.match(html,/workspace-terminology__skeleton--word/);
   assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
 });
-test('Clinical Signs links directly to Nystagmus between the last library and Watch',()=>{
+test('Clinical Signs opens the full directory with looping eye controls for guests, members and owners',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:true})]) {
     const before=html.includes(path)?path:'Featured drug profiles';
-    const signs=html.indexOf('href="/institute/clinical-signs?case=horizontal-jerk-nystagmus"');
+    const signs=html.indexOf('href="/institute/clinical-signs"');
     assert.ok(html.indexOf(before)>=0 && html.indexOf(before)<signs && signs<html.indexOf('test-watch-fixture'));
     assert.equal(html.split('Explore Clinical Signs').length,2);
+    assert.match(html,/aria-label="Pause eye movement"/);
+    assert.doesNotMatch(html,/href="\/institute\/clinical-signs\?case=/);
   }
 });
 test('guests and ordinary members get no terminology card or private link',()=>{

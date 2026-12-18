@@ -253,6 +253,17 @@
   margin-top: var(--workspace-section-gap);
 }
 
+/* Stretch the two features to the same height, including when descriptions wrap. */
+.workspace-clinical-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  row-gap: var(--workspace-section-gap);
+  margin-top: var(--workspace-section-gap);
+}
+.workspace-clinical-features:has(.workspace-terminology) { margin-top: clamp(3.1rem, 6.3vw, 5.5rem); }
+.workspace-clinical-features > section { margin-top: 0; }
+
 .workspace-terminology {
   --term-ink: #20211f;
   --term-muted: #52534f;

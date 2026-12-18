@@ -115,8 +115,10 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules}/>
   {ready && anatomyPreview}
   <WorkspaceDrugLibrary/>
-  {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
-  <WorkspaceClinicalSigns/>
+  <div className="workspace-clinical-features">
+   {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
+   <WorkspaceClinicalSigns/>
+  </div>
   {ready && watchSection}
  </div>;
 }
