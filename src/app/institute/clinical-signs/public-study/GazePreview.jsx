@@ -2,6 +2,7 @@ import {useEffect, useRef} from 'react';
 import assets from './adult-media.json';
 import {CYCLE_MS, STEPS} from './motion.mjs';
 import {drawGaze, gazeSheets, FRAME_WIDTH, FRAME_HEIGHT} from './gaze-frames.mjs';
+import {blinkFrame, drawBlink, loadBlink} from './blink.mjs';
 import './adult-motion.css';
 
 export default function GazePreview({loading}) {
@@ -16,13 +17,15 @@ export default function GazePreview({loading}) {
 
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, disposed = false, ready = false;
-    let sheets, frame, start, previous = -1;
+    let sheets, blink, frame, start, previous = -1;
 
     function paint(now) {
       start ??= now;
-      const index = Math.floor((now - start) % CYCLE_MS * STEPS / CYCLE_MS);
+      const index = Math.floor((now - start) * STEPS / CYCLE_MS);
       if (index !== previous) {
-        drawGaze(ctx, sheets, index);
+        const lid = blink ? blinkFrame(index) : -1;
+        if (lid >= 0) drawBlink(ctx, blink, lid);
+        else drawGaze(ctx, sheets, index % STEPS);
         previous = index;
       }
       frame = requestAnimationFrame(paint);
@@ -42,6 +45,8 @@ export default function GazePreview({loading}) {
       } else if (!sheets) {
         sheets = gazeSheets();
         Promise.all([portrait.current, ...sheets].map(image => image.decode())).then(() => {
+          if (disposed) return;
+          loadBlink('jerk').then(image => { blink = image; });
           ready = true;
           sync();
         }).catch(() => {

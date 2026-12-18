@@ -1,3 +1,4 @@
+import {blinkFrame, drawBlink, loadBlink} from './blink.mjs';
 import {drawGaze, gazeSheets, FRAME_WIDTH as W} from './gaze-frames.mjs';
 import {clinicalCase} from './case.mjs';
 import {STEPS as COUNT, SLOW_END, CYCLE_MS, START_PHASE, YAW_DEGREES, phaseLabel, displacement} from './motion.mjs';
@@ -29,6 +30,8 @@ export function initMotionStudy(root){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const abort=new AbortController(), on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
   const sheets=gazeSheets();
+  const blinks={};
+  let playhead=0;
   root.dataset.sign=clinicalCase.id;
   const back=new URL(location.href);
   back.searchParams.delete('case');
@@ -41,12 +44,18 @@ export function initMotionStudy(root){
     const time=step/COUNT;
     const fixed=steady();
     const slot=fixed?0:Math.round(wrap(phase-START_PHASE)*COUNT)%COUNT;
-    const key=[fixed,slot,right.value,left.value,step].join('/');
+    const sheet=blinks[fixed?'steady':'jerk'];
+    const lid=playing&&sheet&&!reduced.matches?blinkFrame(Math.round(playhead)):-1;
+    const key=[fixed,slot,right.value,left.value,step,lid].join('/');
     if(key===painted)return;
     painted=key;
     const r=withOffset(slot,Number(right.value)), l=withOffset(slot,Number(left.value));
     // Patient right appears on the left in an unmirrored frontal image.
-    drawGaze(ctx,sheets,r,0,W/2);drawGaze(ctx,sheets,l,W/2,W/2);
+    if(lid>=0)drawBlink(ctx,sheet,lid);
+    else {
+      drawGaze(ctx,sheets,r,0,W/2);
+      drawGaze(ctx,sheets,l,W/2,W/2);
+    }
     portrait.dataset.sample=String(slot);
     const manual=Boolean(+right.value||+left.value);
     const mode=manual?'manual':fixed?'steady':'jerk';
@@ -77,14 +86,18 @@ export function initMotionStudy(root){
     play.setAttribute('aria-label',action);play.title=action;
   }
   function stop(){
+    const wasPlaying=playing;
     playing=false;cancelAnimationFrame(raf);last=null;showPlayback();
+    if(wasPlaying&&!abort.signal.aborted)paint();
   }
   function animate(now){
     if(!playing)return;
-    if(last!==null)phase=wrap(phase+(now-last)*speed/CYCLE_MS);
+    if(last!==null)playhead+=(now-last)*speed*COUNT/CYCLE_MS;
+    phase=wrap(START_PHASE+playhead/COUNT);
     last=now;paint();raf=requestAnimationFrame(animate);
   }
   function start(){
+    playhead=wrap(phase-START_PHASE)*COUNT;
     clear();playing=true;last=null;showPlayback();paint();raf=requestAnimationFrame(animate);
   }
   function seek(step){
@@ -121,6 +134,7 @@ export function initMotionStudy(root){
   on(document,'visibilitychange',()=>{if(document.hidden)stop();});
   Promise.all([$('.adult-portrait img'),...sheets].map(img=>img.decode())).then(()=>{
     if(abort.signal.aborted)return;
+    for(const mode of ['jerk','steady'])loadBlink(mode).then(image=>{blinks[mode]=image;});
     paint();
     for(const control of [condition,timeline,right,left,...player.querySelectorAll('button')])control.disabled=false;
     loading.hidden=true;root.dataset.interactiveState='ready';
