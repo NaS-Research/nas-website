@@ -149,7 +149,6 @@ export default function InstituteWatch({feature: initialFeature, films: initialF
         {guestPreview ? <Link className="institute-watch__channel" href={guestWatchHref}>Explore Watch</Link> : <a className="institute-watch__channel" href={learningChannelUrl} target="_blank" rel="noopener noreferrer">
           <span className="institute-watch__youtube-mark" aria-hidden="true"><FaYoutube focusable="false"/></span>
           <span>View YouTube channel</span>
-          <span className="institute-watch__external" aria-hidden="true">↗</span>
         </a>}
       </header>
 
