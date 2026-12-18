@@ -1,5 +1,5 @@
 .clinical-study,.clinical-study + .site-closing{--page:#101112}
-.clinical-study + .site-closing{background:var(--page)}
+.clinical-study + .site-closing{background:var(--page);--footer-top-space:0}
 .clinical-study{color-scheme:dark;--plate:#191b1d;--line:#ffffff17;--text:#f2efe8;--muted:#afaea6;--gold:#d9b584;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:var(--page);color:var(--text)}
 .clinical-study *{box-sizing:border-box}
 .clinical-study{margin:0}
@@ -51,7 +51,8 @@
 .clinical-study .rig{border-top:1px solid var(--line);padding:.75rem 0}
 .clinical-study .rig summary{color:#d4c9b8;cursor:pointer;min-height:32px}
 .clinical-study .rig label{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.4rem 1rem .4rem 0}
-.clinical-study footer{font-size:.75rem}
+.clinical-study .hives-references{margin-top:1.65rem}
+.clinical-study footer{font-size:.75rem;margin-top:.6rem}
 .clinical-study footer a{color:#d2b58e;margin-left:.35rem}
 .clinical-study .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:620px){.clinical-study .study-frame{width:calc(100% - 1.6rem);padding-top:2rem}.clinical-study header{margin-bottom:1.35rem}.clinical-study h1{font-size:3.2rem}.clinical-study .lede{font-size:.94rem}.clinical-study .comparison{grid-template-columns:1fr;gap:.65rem}.clinical-study .well{aspect-ratio:2.5}.clinical-study .inspector{padding:.8rem}.clinical-study .trace-body{grid-template-columns:4.7rem 1fr}.clinical-study .controls{gap:.35rem}.clinical-study #timeline{min-width:5.5rem}}
