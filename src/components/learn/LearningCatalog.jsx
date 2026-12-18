@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import ModuleCover from "./ModuleCover";
 import Link from 'next/link';
 import CatalogMenus, {catalogSortOptions} from '@/components/CatalogMenus';
 import CatalogLayoutSwitcher, {catalogPageSizes} from '@/components/CatalogLayoutSwitcher';
@@ -132,7 +132,7 @@ export default function LearningCatalog({entries, syncUrl = false}) {
                   {cover && (
                     <div className="publication-artwork" aria-hidden="true">
                       <div className="publication-artwork__frame">
-                        <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes={coverSizes[view]} />
+                        <ModuleCover cover={cover} alt="" sizes={coverSizes[view]} />
                       </div>
                     </div>
                   )}
@@ -164,7 +164,7 @@ export function LearningModuleCards({modules, guestPreview = false}) {
       <li key={href}>
         <Link href={guestPreview ? instituteSignInHref(href) : href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
           {cover && <span className="learning-module-cover" aria-hidden="true">
-            <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 630px) 88px, 128px" />
+            <ModuleCover cover={cover} alt="" sizes="(max-width: 630px) 88px, 128px" />
           </span>}
           <div className="learning-module-copy">
             <span className="learning-module-subject">{subject}</span>

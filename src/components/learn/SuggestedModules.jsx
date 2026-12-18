@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ModuleCover from "./ModuleCover";
 import Link from "next/link";
 import "../research/related-research.css";
 import styles from "./suggested-modules.module.css";
@@ -16,7 +16,7 @@ export default function SuggestedModules({ modules }) {
           <Link className="related-research__card" href={href} key={href}>
             {cover && (
               <div className={`related-research__art ${styles.cover}`}>
-                <Image src={cover.src} width={cover.width} height={cover.height} alt=""
+                <ModuleCover cover={cover} alt=""
                   sizes="(max-width: 767px) 90vw, (max-width: 1400px) 30vw, 400px"/>
               </div>
             )}

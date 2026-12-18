@@ -12,7 +12,7 @@ export const metadata = completePageMetadata({
   description: entry.description,
   alternates: {canonical: entry.href},
   openGraph: {url: entry.href, images: [{url: entry.cover.src, width: entry.cover.width, height: entry.cover.height,
-    alt: "Saturn and its rings photographed by Cassini"}]},
+    alt: "Saturn and its rings in the NaS 3D model"}]},
 });
 
 

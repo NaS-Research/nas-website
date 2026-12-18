@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ModuleCover from "./ModuleCover";
 import {BookmarkIcon} from "@heroicons/react/24/outline";
 import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
 import ArticleAudioPlayer from "@/components/research/anatomy-release-preview/ArticleAudioPlayer";
@@ -77,8 +78,7 @@ function CompanionFilm({film, cover, id}) {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"/> :
         <button type="button" ref={play} onClick={togglePlayer} aria-label={"Play " + film.title}>
-          <Image className="rs-cinema-lungs" src={cover.src} alt="" loading="lazy"
-            width={cover.width} height={cover.height} sizes="(max-width: 720px) 90vw, 48vw"/>
+          <ModuleCover className="rs-cinema-lungs" cover={cover} alt="" loading="lazy" sizes="(max-width: 720px) 90vw, 48vw"/>
           <span className="rs-film-play"><Icon name="play" size={29}/></span>
           {film.runtime && <span className="rs-runtime">{film.runtime}</span>}
         </button>}
@@ -126,7 +126,7 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
       <p className="rs-objective">{lesson.objective}</p>
       <p className="rs-lecture">{lesson.intro}</p>
       <p className="rs-prompt">{lesson.prompt}</p>
-      {narration?.[id] && <ArticleAudioPlayer src={narration[id]} title={lesson.title} cover={entry.cover.src} contentType="lesson"/>}
+      {narration?.[id] && <ArticleAudioPlayer src={narration[id]} title={lesson.title} cover={entry.cover.thumbnail ?? entry.cover.src} contentType="lesson"/>}
     </header>
     <div data-module-reading aria-hidden="true"/>
     <TeachingSections blocks={teaching[id].before}/>

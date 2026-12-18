@@ -64,7 +64,7 @@ export default function SavedLearning({rows, learningModules}) {
             <li key={href}>
               <Link href={href} className="saved-learning__card" onFocus={hasOverflow ? revealFocusedCard : undefined}>
                 {cover && <div className="saved-learning__cover" aria-hidden="true">
-                  <Image src={cover.src} alt="" fill sizes="52px" />
+                  <Image src={cover.thumbnail ?? cover.src} unoptimized={Boolean(cover.thumbnail)} alt="" fill sizes="52px" />
                 </div>}
                 <span>
                   <strong>{title}</strong>
