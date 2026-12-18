@@ -120,7 +120,7 @@ test('rotation uses every selected term once and avoids a repeat at cycle bounda
  }
  assert.equal(preview.startFeaturedRotation([{title:'another'}]).current,0);
  assert.deepEqual(preview.advanceFeaturedRotation({current:null,remaining:[]},0),{current:null,remaining:[]});
- assert.equal(preview.FEATURED_TERM_INTERVAL,7000);
+ assert.equal(preview.FEATURED_TERM_INTERVAL,6000);
 });
 test('the private API uses the existing owner reader, fails closed, and sends no-store even for denials',async()=>{
  let available=true, calls=0, payload=null;

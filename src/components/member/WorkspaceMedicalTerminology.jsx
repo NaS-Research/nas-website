@@ -1,14 +1,14 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import {advanceFeaturedRotation, FEATURED_TERM_INTERVAL, FEATURED_TERM_RECHECK, startFeaturedRotation} from '@/lib/featured-terminology.mjs';
 
 const dictionaryPath = '/institute/medical-terminology';
 const emptyState = {terms:[],rotation:{current:null,remaining:[]},signature:'',status:'loading',previousIndex:null};
-function usePreviewConditions(ref) {
+function usePreviewConditions() {
  const [visible,setVisible] = useState(false);
- const [inView,setInView] = useState(false);
+
  const [reduced,setReduced] = useState(true);
  useEffect(() => {
   const pageVisibility = () => setVisible(!document.hidden);
@@ -22,15 +22,43 @@ function usePreviewConditions(ref) {
    media.removeEventListener('change',motionPreference);
   };
  },[]);
+ return {visible,reduced};
+}
+
+function useTermTimer(sample, enabled, setSnapshot) {
  useEffect(() => {
-  const section = ref.current;
-  if (!section) return;
-  if (typeof IntersectionObserver !== 'function') {setInView(true);return;}
-  const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting && entry.intersectionRatio>=.08)),{threshold:.08});
-  observer.observe(section);
-  return () => observer.disconnect();
- },[ref]);
- return {visible,inView,reduced};
+  if (!enabled || !sample) return;
+  let timer;
+  function inView() {
+   const rect=sample.getBoundingClientRect();
+   return !document.hidden && rect.width>0 && rect.height>0 && rect.bottom>0 &&
+    rect.top<window.innerHeight && rect.right>0 && rect.left<window.innerWidth;
+  }
+  function sync() {
+   if (!inView()) {
+    window.clearInterval(timer);
+    timer=undefined;
+   } else if (timer===undefined) {
+    timer=window.setInterval(() => {
+     if (inView()) setSnapshot(advancePreview);
+     else sync();
+    },FEATURED_TERM_INTERVAL);
+   }
+  }
+  const observer=typeof IntersectionObserver==='function' ? new IntersectionObserver(sync) : null;
+  observer?.observe(sample);
+  window.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  window.addEventListener('pageshow',sync);
+  sync();
+  return () => {
+   window.clearInterval(timer);
+   observer?.disconnect();
+   window.removeEventListener('scroll',sync);
+   window.removeEventListener('resize',sync);
+   window.removeEventListener('pageshow',sync);
+  };
+ },[sample,enabled,setSnapshot]);
 }
 
 function useFeaturedDictionary(canRequest, visible) {
@@ -38,7 +66,7 @@ function useFeaturedDictionary(canRequest, visible) {
  useEffect(() => {
   if (!canRequest) {setSnapshot(emptyState); return;}
   if (!visible) return;
-  let active=true, inflight;
+  let active=true, inflight, retry, failures=0;
   async function refresh() {
    if (inflight) return;
    const controller=new AbortController();
@@ -55,19 +83,23 @@ function useFeaturedDictionary(canRequest, visible) {
     const result=await response.json();
     if (!active) return;
     const terms=Array.isArray(result.terms)?result.terms:[];
+    if (!terms.length) throw new Error('No terms available');
+    failures=0;
     const signature=JSON.stringify(terms);
     setSnapshot(previous=>previous.signature===signature
      ? {...previous,status:'ready'}
      : {...emptyState,terms,rotation:startFeaturedRotation(terms),signature,status:'ready'});
    } catch {
-    if (active) setSnapshot({...emptyState,status:'unavailable'});
+    if (!active) return;
+    if (++failures<=2) retry=window.setTimeout(refresh,1500*failures);
+    else setSnapshot({...emptyState,status:'unavailable'});
    } finally {window.clearTimeout(deadline);inflight=undefined;}
   }
   // On a resumed tab, stop showing old terms until Auth confirms the session again.
   setSnapshot(previous=>({...previous,status:'loading'}));
   void refresh();
   const renewal=window.setInterval(refresh,FEATURED_TERM_RECHECK);
-  return () => {active=false;window.clearInterval(renewal);inflight?.abort();};
+  return () => {active=false;window.clearTimeout(retry);window.clearInterval(renewal);inflight?.abort();};
  },[canRequest,visible]);
  return [snapshot,setSnapshot];
 }
@@ -92,8 +124,8 @@ function PreviewTerm({term, className, hidden}) {
 }
 
 export default function WorkspaceMedicalTerminology({member}) {
- const section=useRef(null);
- const {visible,inView,reduced}=usePreviewConditions(section);
+ const [sample,setSample]=useState(null);
+ const {visible,reduced}=usePreviewConditions();
  const entitled = member.authenticated===true && member.footerPath==='/account' &&
   member.footerPreviewLinks?.some(link=>link.href===dictionaryPath);
  // The account page has already gated this component. The endpoint checks the
@@ -105,27 +137,16 @@ export default function WorkspaceMedicalTerminology({member}) {
  const term=ready ? snapshot.terms[snapshot.rotation.current] : undefined;
  const previousTerm=ready && !reduced ? snapshot.terms[snapshot.previousIndex] : undefined;
  const canAdvance=ready && snapshot.terms.length>1;
- const automaticallyRotating=canAdvance && visible && inView && !reduced;
  const advance = () => setSnapshot(advancePreview);
- useEffect(() => {
-  if (!automaticallyRotating) return;
-  const timer=window.setTimeout(()=>{
-   // Observer callbacks may lag rapidly scrolling viewports. Check the live rect too.
-   const rect=section.current?.getBoundingClientRect();
-   if (document.hidden || !rect || rect.bottom<=0 || rect.top>=window.innerHeight ||
-       rect.right<=0 || rect.left>=window.innerWidth) return;
-   setSnapshot(advancePreview);
-  },FEATURED_TERM_INTERVAL);
-  return () => window.clearTimeout(timer);
- },[automaticallyRotating,snapshot.rotation,setSnapshot]);
+ useTermTimer(sample,canAdvance && visible && !reduced,setSnapshot);
 
  if (member.status==='guest' || (member.status==='ready' && !entitled) || snapshot.status==='denied') return null;
- return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading" ref={section}>
+ return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading">
   <div className="workspace-terminology__intro">
    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
    <p>Learn to read, say, and understand medical terms.</p>
   </div>
-  <figure className="workspace-terminology__sample" aria-hidden={term ? undefined : true} data-loading={loading || undefined}>
+  <figure ref={setSample} className="workspace-terminology__sample" aria-hidden={term ? undefined : true} data-loading={loading || undefined}>
    <div className="workspace-terminology__sample-top">
     {term && <p className="workspace-terminology__kicker">A word, decoded</p>}
     {loading && <span className="workspace-terminology__skeleton workspace-terminology__skeleton--kicker"/>}
