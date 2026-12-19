@@ -59,3 +59,11 @@ test("API limits long queries and has no-store/noindex headers",async()=>{
 });
 test("empty API query returns no full catalog",async()=>assert.deepEqual(await GET(new Request("https://nasresearch.bio/api/search")).json(),{results:[]}));
 test("prompt interval is two seconds with original descriptive wording",()=>{assert.equal(PROMPT_INTERVAL_MS,2000);assert.equal(SEARCH_PROMPTS.length,5);assert.ok(SEARCH_PROMPTS.every(text=>!text.startsWith("Ask about")));});
+
+test("only published 3D product destinations enter search", () => {
+  for (const [query, path] of [["3D Models & Assets", "/products/3d-models-and-assets"], ["Milky Way Collection", "/products/milky-way"]]) {
+    assert.ok(searchPublicIndex(publicSearchIndex, query).some(row => row.href === path), path);
+    assert.equal(safeSearchHref(path + "/draft"), false);
+  }
+  assert.equal(safeSearchHref("/products/unlisted"), false);
+});

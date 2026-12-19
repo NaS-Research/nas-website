@@ -2,8 +2,7 @@ import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import SearchBreadcrumbs from "@/components/SearchBreadcrumbs";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import { PUBLIC_STUDIO_MODELS } from "@/lib/anatomy-studio/public-registry.mjs";
-import { collectionModels } from "../collectionModels";
+import { collectionModels, galaxyPoster } from "../collectionModels";
 import { Packs } from "../Packs";
 import Gallery from "./Gallery";
 import "../products.css";
@@ -19,18 +18,19 @@ export const metadata = completePageMetadata({
 
 export default function MilkyWayCollection() {
   const galaxy = collectionModels.find(item => item.id === "milky-way");
-  const poster = galaxy && PUBLIC_STUDIO_MODELS.find(item => item.id === galaxy.id)?.thumbnailURL;
   return <div className="nas-page products-page mw-page">
-    <SearchBreadcrumbs trail={[["Products", "/products"], ["The Milky Way Collection", "/products/milky-way"]]} />
+    <SearchBreadcrumbs trail={[["Products", "/products"], ["3D Models & Assets", "/products/3d-models-and-assets"], ["The Milky Way Collection", "/products/milky-way"]]} />
     <div className="nas-shell">
       <header className="mw-hero">
         <div>
-          <Link className="products-label" href="/products#assets">Products / 3D models and assets</Link>
+          <nav className="products-label" aria-label="Breadcrumb">
+            <Link href="/products">Products</Link> / <Link href="/products/3d-models-and-assets">3D Models &amp; Assets</Link>
+          </nav>
           <h1>The Milky Way<br />Collection</h1>
           <p>Explore {collectionModels.length} interactive models, from the planets and moons of our solar system to the black hole at the center of our galaxy.</p>
         </div>
         {galaxy && <Link prefetch={false} href={galaxy.href} aria-label="Open the Milky Way in 3D Studio">
-          <img src={poster || galaxy.image} alt="" fetchPriority="high" />
+          <img src={galaxyPoster} alt="" fetchPriority="high" />
         </Link>}
       </header>
       <Gallery models={collectionModels} />

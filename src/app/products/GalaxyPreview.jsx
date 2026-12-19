@@ -4,12 +4,34 @@ import { useEffect, useId, useRef, useState } from "react";
 
 export default function GalaxyPreview({ asset, poster }) {
   const id = useId();
+  const tools = useRef(null);
   const canvas = useRef(null), scene = useRef(null), pointer = useRef(null);
   const selected = useRef("above");
   const [status, setStatus] = useState("poster");
   const [attempt, setAttempt] = useState(0);
   const [pose, setPose] = useState("above");
   const ready = status === "ready";
+
+  // Keep the fixed Ask Nicole button clear of the model controls while scrolling.
+  useEffect(() => {
+    const bar = tools.current;
+    function checkDock() {
+      const {top, bottom} = bar.getBoundingClientRect();
+      const nearDock = top < window.innerHeight - 80 && bottom > window.innerHeight - 150;
+      const position = bottom < window.innerHeight - 80 ? "below" : "above";
+      if (!nearDock) bar.removeAttribute("data-near-dock");
+      else if (bar.dataset.nearDock !== position) bar.dataset.nearDock = position;
+    }
+    const observer = new ResizeObserver(checkDock);
+    observer.observe(bar);
+    window.addEventListener("scroll", checkDock, {passive:true});
+    window.addEventListener("resize", checkDock);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkDock);
+      window.removeEventListener("resize", checkDock);
+    };
+  }, []);
 
   useEffect(() => {
     if (!attempt) return;
@@ -60,7 +82,7 @@ export default function GalaxyPreview({ asset, poster }) {
         }}
         onLostPointerCapture={() => { pointer.current=null; }} />
     </div>
-    <div className="galaxy-tools">
+    <div ref={tools} className="galaxy-tools">
       <div role="radiogroup" aria-label="Milky Way view">
         {[["above","Above disk"],["edge","Edge-on"]].map(([value,title]) =>
           <label key={value}><input type="radio" name={id} value={value} checked={pose===value}

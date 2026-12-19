@@ -14,6 +14,7 @@
 .site-closing__location { color: #96979b; font-size: .75rem; }
 .site-closing__navigation { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem, 3vw, 2rem); }
 .site-closing__group h2 { font-size: .75rem; font-weight: 600; margin: 0 0 1.35rem; }
+.site-closing__group h2 a { display: inline-block; color: inherit; padding-block: .5rem; margin-block: -.5rem; }
 .site-closing__group ul { list-style: none; margin: 0; padding: 0; }
 .site-closing__group li a { display: block; width: fit-content; color: #bdb5a8; font-size: .82rem; line-height: 1.5; padding: .4rem 0; }
 .site-closing :is(a, button):is(:hover, :focus-visible) { color: var(--nas-gold-light); text-decoration: underline; text-underline-offset: .3em; }

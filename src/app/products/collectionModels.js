@@ -24,3 +24,6 @@ export const collectionModels = groups.flatMap(([group, ids]) => ids.split(" ").
 }));
 export const highlights = ["earth","jupiter","saturn","europa","pluto","sagittarius-a"]
   .map(id => collectionModels.find(item => item.id === id)).filter(Boolean);
+
+const galaxy = collectionModels.find(item => item.id === "milky-way");
+export const galaxyPoster = galaxy && (PUBLIC_STUDIO_MODELS.find(item => item.id === galaxy.id)?.thumbnailURL || galaxy.image);

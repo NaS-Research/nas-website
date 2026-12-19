@@ -18,10 +18,13 @@ export default function AssetCollection() {
     <div className="nas-shell">
       <header>
         <div>
-          <p className="products-label">3D models and assets · {collectionModels.length} interactive models</p>
-          <h2 id="collection-title">The Milky Way<br />Collection</h2>
+          <p className="products-label">Astronomy · {collectionModels.length} interactive models</p>
+          <h2 id="collection-title"><Link href="/products/milky-way">The Milky Way<br />Collection</Link></h2>
         </div>
-        <p>Explore all eight planets, nine moons and the worlds beyond them. Start with the Milky Way, then turn the galaxy on its side.</p>
+        <div className="collection-intro">
+          <p>See the Milky Way from above or turn it on its side. Explore all eight planets, nine moons and the smaller bodies that orbit our Sun.</p>
+          <Link href="/products/milky-way" className="products-text-link">Explore the collection <span aria-hidden="true">→</span></Link>
+        </div>
       </header>
       <GalaxyPreview asset={asset} poster={model.thumbnailURL}/>
       <div className="collection-note">
@@ -36,7 +39,7 @@ export default function AssetCollection() {
         </li>)}
       </ul>
       <div className="mw-action">
-        <Link href="/products/milky-way" className="products-button">Explore the collection</Link>
+        <Link href="/products/milky-way" className="products-button">View all {collectionModels.length} models</Link>
       </div>
     </div>
   </section>;

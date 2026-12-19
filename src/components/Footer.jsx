@@ -10,6 +10,7 @@ import "./footer.css";
 const groups = [
   {
     title: "Research",
+    href: "/research",
     links: [
       ["Research areas", "/research/areas"],
       ["Research library", "/research"],
@@ -18,6 +19,7 @@ const groups = [
   },
   {
     title: "Institute",
+    href: "/institute",
     links: [
       ["3D Studio", "/institute/3d-studio", true],
       ["Conditions Library", "/institute/conditions-library"],
@@ -28,10 +30,12 @@ const groups = [
   },
   {
     title: "Products",
-    links: [["All products", "/products"], ["NaS Denials", "/products#denials"]],
+    href: "/products",
+    links: [["3D Models & Assets", "/products/3d-models-and-assets"], ["NaS Denials", "/products#denials"]],
   },
   {
     title: "About NaS",
+    href: "/about",
     links: [["Our purpose", "/about"], ["Work with NaS", "/support"], ["Sitemap", "/sitemap"]],
   },
 ];
@@ -56,14 +60,14 @@ export default function Footer() {
             <span className="site-closing__location">Chicago, Illinois</span>
           </div>
           <nav className="site-closing__navigation" aria-label="Footer navigation">
-            {groups.map(({ title, links }) => {
+            {groups.map(({ title, href, links }) => {
               const visibleLinks = title === "Institute" && previewLinks.length
                 ? [...links, ...previewLinks.map(({ label, href }) => [label, href, true])]
                     .sort(([a], [b]) => a.localeCompare(b, "en"))
                 : links;
               return (
                 <div className="site-closing__group" key={title}>
-                  <h2>{title}</h2>
+                  <h2><Link href={href}>{title}</Link></h2>
                   <ul>
                     {visibleLinks.map(([label, href, skipPrefetch]) => (
                       <li key={href}><Link href={member?.authenticated && href === "/institute/3d-studio" ? "/learn/anatomy" : href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
