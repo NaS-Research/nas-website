@@ -4,6 +4,7 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'small-spotted-catshark': '/studio/anatomy/library-thumbnails/small-spotted-catshark-d8dfb6aad7c8bd78.webp',
   'ldlr-docking': 'https://d2jscton1nmbq9.cloudfront.net/models/ldlr-docking/643fc2501bf96f8ae97346d4fe8a5e61785d056173587fbd7a2229776926dcac/poster.png',
   'apob-100': 'https://d2jscton1nmbq9.cloudfront.net/models/apob-100/3da487e110d8f706d67375e8fa49945718dd156bfcce7e940a0dcf99c921dc60/poster.png',
   'lipoprotein-cutaway': 'https://d2jscton1nmbq9.cloudfront.net/models/lipoprotein-cutaway/8dc437fb7ec9467d3740c12a927201e45894e19832a7af18b9b047ed8de90b3f/poster.png',

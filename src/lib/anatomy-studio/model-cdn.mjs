@@ -2,6 +2,7 @@ import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_MODEL_PATH} from './active-comet-deliv
 import {ATORVASTATIN_TABLET_SHA,ATORVASTATIN_TABLET_BYTES,ATORVASTATIN_TABLET_PATH,ATORVASTATIN_TABLET_KEY} from './atorvastatin-tablet-delivery.mjs';
 
 const entries = [
+  {"id": "small-spotted-catshark", "path": "/studio/anatomy/nas/small-spotted-catshark-61743924f55ab618.glb", "sha": "61743924f55ab618061c70a462492d27dee82edd4738effd22ecb6394c9af72f", "bytes": 4476476, "key": "models/small-spotted-catshark/61743924f55ab618061c70a462492d27dee82edd4738effd22ecb6394c9af72f/web.glb", "type": "model/gltf-binary"},
   {"id": "ldlr-docking", "path": "/studio/anatomy/nas/ldlr-docking-eabc3f677eaba5d8.glb", "sha": "eabc3f677eaba5d884727bbed3ac9fd8bb444e58acca1d84aa8b4fa138a8e9e5", "bytes": 6554012, "key": "models/ldlr-docking/eabc3f677eaba5d884727bbed3ac9fd8bb444e58acca1d84aa8b4fa138a8e9e5/web.glb", "type": "model/gltf-binary"},
   {"id": "apob-100", "path": "/studio/anatomy/nas/apob-100-a03a4e9c293e34e0.glb", "sha": "a03a4e9c293e34e0b57892e89a0341d2220055ede7c8e8c6b0b3403a09730eee", "bytes": 5710668, "key": "models/apob-100/a03a4e9c293e34e0b57892e89a0341d2220055ede7c8e8c6b0b3403a09730eee/web.glb", "type": "model/gltf-binary"},
   {"id":"lipoprotein-cutaway","path":"/studio/anatomy/nas/lipoprotein-cutaway-13565b9f4a1099d7.glb","sha":"13565b9f4a1099d7cec512ba9a2c3efd296f6f86dd97a13bf978db897807c14e","bytes":2986248,"key":"models/lipoprotein-cutaway/13565b9f4a1099d7cec512ba9a2c3efd296f6f86dd97a13bf978db897807c14e/web.glb","type":"model/gltf-binary"},

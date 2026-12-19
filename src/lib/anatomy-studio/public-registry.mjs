@@ -338,6 +338,22 @@ const humanWristCutaway = Object.freeze({
   view:'Illustrative cutaway'}),
 });
 
+const smallSpottedCatshark = Object.freeze({
+ id:'small-spotted-catshark', label:'Small-spotted catshark',
+ sourceSHA256:'61743924f55ab618061c70a462492d27dee82edd4738effd22ecb6394c9af72f', bytes:4476476, byteBudget:4476476,
+ deliveryURL:'/studio/anatomy/nas/small-spotted-catshark-61743924f55ab618.glb',
+ thumbnailURL:'/studio/anatomy/library-thumbnails/small-spotted-catshark-d8dfb6aad7c8bd78.webp',
+ structures:Object.freeze([{id:'small-spotted-catshark',label:'Small-spotted catshark'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ viewProfile:Object.freeze({openingDirection:Object.freeze([-0.42,0.335,1]),openingFrame:Object.freeze({width:7.25,height:3.65}),stillFallback:true}),
+ taxonomy:Object.freeze({collection:'comparative-anatomy', taxon:'Scyliorhinus canicula', biologicalGroups:Object.freeze(['animal']),
+  scale:'macroscopic', systems:Object.freeze([]), subcollection:'Catsharks'}),
+ studioInfo:Object.freeze({system:'Catsharks',subtitle:'Scyliorhinus canicula',
+  description:'This educational reconstruction shows the blunt snout, finely spotted flanks and two dorsal fins set far back along the body.',
+  view:'Educational reconstruction'}),
+});
+
 const blueDasher = Object.freeze({
  id:'blue-dasher', label:'Blue Dasher Dragonfly',
  sourceSHA256:'2a07bcb23a53f1307380b5cc56a8ca3b58f9dc2def1e529a1a4300a25b526353', bytes:81572728, byteBudget:81572728,
@@ -854,7 +870,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

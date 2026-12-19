@@ -44,6 +44,7 @@ const legacyMicroscopic = new Set([
 const legacyCollections = {anatomy:'organisms', 'comparative-anatomy':'organisms'};
 
 const knownOrganisms = {
+ 'Scyliorhinus canicula': {scientificName:'Scyliorhinus canicula', commonName:'Small-spotted catshark'},
  'Homo sapiens': {scientificName:'Homo sapiens', commonName:'Human'},
  'Pachydiplax longipennis': {scientificName:'Pachydiplax longipennis', commonName:'Blue Dasher Dragonfly'},
  Octopoda: {scientificName:'Octopoda', commonName:'Octopus', rank:'order'},
