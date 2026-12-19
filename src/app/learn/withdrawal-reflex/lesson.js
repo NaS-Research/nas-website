@@ -4,7 +4,7 @@ import bank from "./questions.json";
 import terms from "./entries.json";
 import { PATH, readProgress, destination } from "./catalog.mjs";
 import { shell } from "./shell.mjs";
-const videoId = "";
+const videoId = "91gz3Ylq8Ho";
 const media = {
   hdr: Object.fromEntries(["hook", "heat", "nerve", "cleft", "parallel", "recap"].map(id => [id, PATH + "/hdr/" + id + ".mp4"]))
 };
