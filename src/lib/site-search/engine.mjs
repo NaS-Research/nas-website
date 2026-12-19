@@ -11,7 +11,7 @@ export function publicRecord(record) {
 }
 export function safeSearchHref(href) {
   if (typeof href === "string" && /^\/institute\/3d-studio\?model=[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/.test(href)) return true;
-  if (href === "/products/3d-models-and-assets" || href === "/products/milky-way") return true;
+  if (href === "/products/3d-collections" || href === "/products/milky-way") return true;
   return typeof href === "string" && /^\/(?:research(?:\/|$|\?)|learn(?:\/|$|#)|products(?:$|#)|about$|support$)/.test(href) &&
     !/[\\%]|\/\/|\.\.|(?:^|[/?#])(?:preview|studio|admin|account|api|auth|login|drafts?)(?:[/?#]|$)/i.test(href);
 }

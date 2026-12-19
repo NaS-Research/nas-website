@@ -17,7 +17,8 @@
 .site-closing__group h2 a { display: inline-block; color: inherit; padding-block: .5rem; margin-block: -.5rem; }
 .site-closing__group ul { list-style: none; margin: 0; padding: 0; }
 .site-closing__group li a { display: block; width: fit-content; color: #bdb5a8; font-size: .82rem; line-height: 1.5; padding: .4rem 0; }
-.site-closing :is(a, button):is(:hover, :focus-visible) { color: var(--nas-gold-light); text-decoration: underline; text-underline-offset: .3em; }
+.site-closing :is(a, button):is(:hover, :focus-visible) { color: var(--nas-gold-light); text-decoration: none; }
+.site-closing .site-closing__group li a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
 .site-closing__base { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; border-top: 1px solid var(--footer-rule); padding-top: 1.4rem; color: #929398; font-size: .72rem; }
 .site-closing__base p { margin: 0; }
 .site-closing__base nav { display: flex; gap: 1.5rem; }

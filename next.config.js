@@ -24,6 +24,7 @@ module.exports = {
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: "/products/3d-models-and-assets", destination: "/products/3d-collections", permanent: true },
       { source: "/research/papers/nas-bbb-prediction-audit-v1.pdf", destination: "/research/papers/nas-bbb-prediction-audit-v1.1.pdf", permanent: true },
       { source: "/research/papers/nas-brca-002-pam50-repeatability.pdf", destination: "/research/papers/nas-brca-002-pam50-repeatability-v1.0.1.pdf", permanent: true },
       { source: "/research/papers/alphagenome-atlas-rnu4-2.pdf", destination: "/research/papers/alphagenome-atlas-rnu4-2-v1.3.pdf", permanent: true },

@@ -31,7 +31,7 @@ const groups = [
   {
     title: "Products",
     href: "/products",
-    links: [["3D Models & Assets", "/products/3d-models-and-assets"], ["NaS Denials", "/products#denials"]],
+    links: [["3D Collections", "/products/3d-collections"], ["NaS Denials", "/products#denials"]],
   },
   {
     title: "About NaS",

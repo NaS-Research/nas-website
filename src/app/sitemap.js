@@ -21,7 +21,7 @@ export default function sitemap() {
   // Only canonical pages accessible to anonymous crawlers belong here.
   const paths = [
     "/", "/research", "/research/areas", "/institute", PUBLIC_STUDIO_PATH,
-    "/products", "/products/3d-models-and-assets", "/products/milky-way", "/about", "/support", "/sitemap",
+    "/products", "/products/3d-collections", "/products/milky-way", "/about", "/support", "/sitemap",
     "/legal/privacy", "/legal/terms",
   ];
   const entries = [

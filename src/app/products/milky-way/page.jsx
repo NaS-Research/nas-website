@@ -19,12 +19,12 @@ export const metadata = completePageMetadata({
 export default function MilkyWayCollection() {
   const galaxy = collectionModels.find(item => item.id === "milky-way");
   return <div className="nas-page products-page mw-page">
-    <SearchBreadcrumbs trail={[["Products", "/products"], ["3D Models & Assets", "/products/3d-models-and-assets"], ["The Milky Way Collection", "/products/milky-way"]]} />
+    <SearchBreadcrumbs trail={[["Products", "/products"], ["3D Collections", "/products/3d-collections"], ["The Milky Way Collection", "/products/milky-way"]]} />
     <div className="nas-shell">
       <header className="mw-hero">
         <div>
           <nav className="products-label" aria-label="Breadcrumb">
-            <Link href="/products">Products</Link> / <Link href="/products/3d-models-and-assets">3D Models &amp; Assets</Link>
+            <Link href="/products">Products</Link> / <Link href="/products/3d-collections">3D Collections</Link>
           </nav>
           <h1>The Milky Way<br />Collection</h1>
           <p>Explore {collectionModels.length} interactive models, from the planets and moons of our solar system to the black hole at the center of our galaxy.</p>

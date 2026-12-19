@@ -11,7 +11,7 @@ const pages = [
   {href:"/research",title:"Research library",category:"Research",description:"Explore NaS publications, research notes, releases, and essays.",keywords:["genomics","drug discovery","scientific infrastructure"]},
   {href:"/research/areas",title:"Research areas",category:"Research",description:"Explore the scientific areas studied at NaS."},
   {href:"/products",title:"Products",category:"Products",description:"Tools for research and healthcare, including NaS Denials."},
-  {href:"/products/3d-models-and-assets",title:"3D Models & Assets",category:"Products",description:"Browse interactive collections in NaS 3D Studio, starting with the Milky Way."},
+  {href:"/products/3d-collections",title:"3D Collections",category:"Products",description:"Browse interactive collections in NaS 3D Studio, starting with the Milky Way.",keywords:["3D models","3D assets"]},
   {href:"/products/milky-way",title:"The Milky Way Collection",category:"Products",description:"Explore 3D models of the galaxy, planets, moons and small bodies.",keywords:["astronomy","solar system"]},
   {href:"/products#denials",title:"NaS Denials",category:"Products",description:"An evidence-linked workbench in development for specialty denial cases and human-reviewed appeals.",keywords:["hospital billing","insurance","healthcare operations"]},
   {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},

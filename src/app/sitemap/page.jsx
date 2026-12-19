@@ -60,7 +60,7 @@ export default function SitemapPage() {
         { title: "Medications", links: medications, alphabetical: true },
       ],
     },
-    { title: "Products", links: [link("Products overview", "/products"), link("3D Models & Assets", "/products/3d-models-and-assets"), link("The Milky Way Collection", "/products/milky-way"), link("NaS Denials", "/products#denials")] },
+    { title: "Products", links: [link("Products overview", "/products"), link("3D Collections", "/products/3d-collections"), link("The Milky Way Collection", "/products/milky-way"), link("NaS Denials", "/products#denials")] },
     { title: "About NaS", links: [link("Home", "/"), link("Our purpose", "/about", "about"), link("Work with NaS", "/support", "support")] },
     { title: "Legal", links: [link("Privacy Policy", "/legal/privacy"), link("Terms of Use", "/legal/terms")] },
   ];

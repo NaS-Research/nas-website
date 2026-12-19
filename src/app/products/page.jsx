@@ -6,7 +6,7 @@ import "./products.css";
 import { collectionModels, galaxyPoster } from "./collectionModels";
 
 const description = "Explore the Milky Way Collection of interactive 3D models and learn how NaS Denials connects insurance claims, supporting evidence and human review.";
-export const metadata = completePageMetadata({ title: "3D Models and Healthcare Software | NaS Products", description, alternates: { canonical: "/products" }, openGraph: { title: "Products | NaS Research", description, url: "/products", type: "website" } });
+export const metadata = completePageMetadata({ title: "3D Collections and Healthcare Software | NaS Products", description, alternates: { canonical: "/products" }, openGraph: { title: "Products | NaS Research", description, url: "/products", type: "website" } });
 
 function Arrow() { return <span aria-hidden="true">↗</span>; }
 
@@ -29,10 +29,10 @@ export default function ProductsPage() {
     <section className="products-feature" id="assets" aria-labelledby="assets-title">
       <div className="nas-shell products-feature-inner">
         <div className="products-feature-copy">
-          <p className="products-label">3D Models &amp; Assets</p>
+          <p className="products-label">3D Collections</p>
           <h2 id="assets-title">The Milky Way<br />Collection</h2>
           <p className="products-feature-description">Explore {collectionModels.length} interactive models, from the icy moons of Saturn to the spiral arms of our galaxy.</p>
-          <Link className="products-button" href="/products/3d-models-and-assets">Browse 3D Models &amp; Assets <Arrow /></Link>
+          <Link className="products-button" href="/products/3d-collections">Browse 3D Collections <Arrow /></Link>
         </div>
         {galaxyPoster && <figure className="products-artwork">
           <img src={galaxyPoster} width="1600" height="1050" alt="A view across the spiral arms of the Milky Way" />
