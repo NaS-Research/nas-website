@@ -16,7 +16,11 @@ import {lessons as lessons2} from '../../app/learn/saturn-rings/course.mjs';
 import * as api3 from '../../app/learn/lipoproteins/progress.mjs';
 import {sections as sections3} from '../../app/learn/lipoproteins/catalog.mjs';
 import {lessons as lessons3} from '../../app/learn/lipoproteins/course.mjs';
+import * as insulin from '../../app/learn/insulin/progress.mjs';
+import {sections as insulinSections} from '../../app/learn/insulin/catalog.mjs';
+import {lessons as insulinLessons} from '../../app/learn/insulin/course.mjs';
 const guided = new Map([
+  ['insulin', [insulin, insulinSections, insulinLessons]],
   ['albuterol', [api0, sections0, lessons0]],
   ['saliva', [api1, sections1, lessons1]],
   ['saturn-rings', [api2, sections2, lessons2]],
