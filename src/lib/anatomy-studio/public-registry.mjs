@@ -338,6 +338,26 @@ const humanWristCutaway = Object.freeze({
   view:'Illustrative cutaway'}),
 });
 
+const insulinSHA256 = '596f09c0bcc68557a5299d7f7867faaeac85f9111456819c4b41aab0bd66b142';
+const insulin4f1g = Object.freeze({
+ id:'insulin-4f1g', label:'Human insulin · 4F1G',
+ sourceSHA256:insulinSHA256, bytes:21322944, byteBudget:21322944,
+ deliveryURL:'/studio/anatomy/nas/insulin-4f1g-596f09c0bcc68557.glb',
+ thumbnailURL:'/studio/anatomy/library-thumbnails/insulin-4f1g-f489ee888c1a4eaf.webp',
+ structures:Object.freeze([{id:'insulin-4f1g',label:'Insulin'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze([]), scale:'molecular', subcollection:'Hormones'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  molecularViews:Object.freeze({equivalent:true,sourceSHA256:insulinSHA256,initial:'ball-stick',
+   layers:Object.freeze({ribbon:'Ribbon','ball-stick':'Ball_&_Stick',surface:'Surface','space-filling':'Space-filling'})})}),
+ studioInfo:Object.freeze({system:'Hormones',subtitle:'Human insulin · PDB 4F1G',
+  description:'Compare four views of the same insulin molecule. Teal marks chain A and violet marks chain B. Gold highlights the sulfur atoms in three disulfide bonds.',
+  view:'Follow the two chains in Ribbon, then switch to Ball & Stick to see how the atoms connect.',
+  sources:Object.freeze([{label:'Protein Data Bank · 4F1G',href:'https://www.rcsb.org/structure/4F1G'}])}),
+});
+
 const smallSpottedCatshark = Object.freeze({
  id:'small-spotted-catshark', label:'Small-spotted catshark',
  sourceSHA256:'61743924f55ab618061c70a462492d27dee82edd4738effd22ecb6394c9af72f', bytes:4476476, byteBudget:4476476,
@@ -870,7 +890,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

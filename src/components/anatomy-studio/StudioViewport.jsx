@@ -430,7 +430,7 @@ function StudioBounds(props) {
  const front=frontOrbitWindow(props.orbitOptions);
  const customOpening=props.orbitOptions?.openingFrame||props.astronomy&&props.model.userData.astronomyFitSize;
  const margin=width>=700 ? props.orbitOptions?.desktopFitMargin??1.15 : 1.15;
- return <Bounds fit={!customOpening&&!front&&!props.guidedView} clip={!customOpening&&!props.guidedView} observe={!customOpening&&!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
+ return <Bounds fit={!customOpening&&!front&&!props.guidedView} clip={!customOpening&&!props.guidedView} observe={!props.orbitOptions?.molecularViews&&!customOpening&&!front&&!props.guidedView} margin={margin} maxDuration={props.reducedMotion ? 0 : props.guidedView ? 1.35 : .35} interpolateFunc={props.guidedView ? easeGuidedView : undefined}><Scene {...props}/></Bounds>;
 }
 export default function StudioViewport(props) {
  if(props.orbitOptions?.activeComet)return <ActiveCometViewport {...props}/>;

@@ -474,3 +474,48 @@
 .proteinModes span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:20px;color:#e9e9e9;font-size:14px;white-space:nowrap}
 .proteinModes input:checked+span{color:#121212;background:#fafafa}
 .proteinModes input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}
+
+/* Anchor the four choices to the full toolbar, including in fullscreen. */
+.studio .representationControl { position:static; }
+.studio .representationPanel { inset-inline-end:0; width:min(100%,28rem); padding:.42rem; box-sizing:border-box; }
+.studio .representationPanel > .molecularModes {
+  grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; --column:var(--view-index); --row:0;
+}
+.studio .molecularModes::before {
+  width:calc((100% - 6px) / 4); height:calc(100% - 6px); border-color:#b3915c66;
+  background:linear-gradient(#493b29,#32291d);
+  transform:translate(calc(var(--column) * 100%),calc(var(--row) * 100%));
+}
+.molecularModes label { position:relative; cursor:pointer; }
+.molecularModes input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
+.molecularModes span {
+  display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:999px;
+  font-size:.8125rem; color:#c6c3be; text-align:center;
+}
+.molecularModes input:checked+span { color:#ffebc9; }
+.molecularModes input:focus-visible+span { outline:2px solid var(--gold); outline-offset:-2px; }
+@media (max-width:560px) {
+  .studio .stage[data-molecular-view] .lightingControl { position:static; }
+  .studio .stage[data-molecular-view] .lightingPanel { inset-inline-end:0; max-width:calc(100% - 62px); box-sizing:border-box; }
+  .studio .representationPanel { width:18rem; padding:.25rem; }
+  .studio .representationPanel > .molecularModes {
+    grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1rem;
+    --column:var(--view-col); --row:var(--view-row);
+  }
+  .studio .molecularModes::before { width:calc(50% - 3px); height:calc(50% - 3px); border-radius:.875rem; }
+  .studio .stage[data-molecular-view] .lightingButton { min-height:44px; }
+}
+@media (max-width:370px) {
+  .stage[data-molecular-view] .stageTop { left:8px; right:8px; gap:4px; }
+  .stage[data-molecular-view] .lightingButton { padding-inline:.45rem; }
+  .stage[data-molecular-view] .lightingButton svg { display:none; }
+  .molecularModes span { font-size:.75rem; }
+}
+@media (forced-colors:active) {
+  .molecularModes input:checked+span { outline:2px solid Highlight; }
+  .molecularModes input:checked+span::before { content:"✓ "; }
+}
+/* Keep molecular surfaces clear of the floating left control rail on phones. */
+@media (max-width: 600px) {
+  .stage[data-molecular-view] .viewport { box-sizing:border-box; padding-inline-start:44px; }
+}
