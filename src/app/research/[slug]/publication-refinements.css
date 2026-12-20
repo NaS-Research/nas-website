@@ -154,3 +154,21 @@ html:has(.publication-page), body:has(.publication-page) { overflow-x: clip; }
   border: 0;
   @media (max-width: 767px) { max-width: 400px; }
 }
+
+.heart-summary-transcript {
+  margin-top: 1rem;
+  color: #d6d6d6;
+  font-size: 1rem;
+  line-height: 1.7;
+  summary {
+    width: fit-content;
+    cursor: pointer;
+    min-height: 44px;
+    align-content: center;
+    color: var(--nas-gold-light);
+    font-size: .94rem;
+    scroll-margin-top: 8.5rem;
+  }
+  summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  p { margin-top: .85rem; }
+}

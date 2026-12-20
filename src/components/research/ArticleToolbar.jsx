@@ -25,6 +25,8 @@ export default function ArticleToolbar({item, reviewedPdfUrl}) {
     {hasAudio ? <ArticleAudioPlayer
       key={item.slug}
       src={item.narrationSrc}
+      contentType={item.narrationType}
+      allowDockClose={item.narrationType === "summary"}
       title={item.title}
       cover={item.narrationCover || publicationArtwork[item.slug]?.src || "/og.png"}
       actions={actions}

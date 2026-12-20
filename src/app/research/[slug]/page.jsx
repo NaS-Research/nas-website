@@ -235,11 +235,17 @@ export default async function ResearchPublicationPage({ params }) {
       <div className="nas-shell publication-layout">
         <PublicationContents sections={item.sections.map(({ id, title, level }) => ({ id, title: publicationSectionTitle(title), level }))} hasSources={Boolean(item.sources?.length)} hasCitation={showCitation} summaryLabel={openingLabel} />
 
-        <article className="publication-body" {...(item.releaseCta ? {"data-article-reading-surface": "", tabIndex: -1} : {})}>
+        <article className="publication-body" {...(item.releaseCta || isHeartDataNote ? {"data-article-reading-surface": "", tabIndex: -1} : {})}>
           {hasImmersiveHero && <div className="publication-reading-details">{publicationDetails}</div>}
           <section id="summary" className="publication-summary">
             <p className="publication-section-label">{openingLabel}</p>
             <p>{item.summary}</p>
+            {isHeartDataNote && item.narrationTranscript && (
+              <details className="heart-summary-transcript">
+                <summary>Audio summary transcript</summary>
+                {item.narrationTranscript.map(text => <p key={text}>{text}</p>)}
+              </details>
+            )}
             {isStudioAnnouncement && studioAnnouncementOpening.map(text => <p key={text}>{text}</p>)}
 
           </section>
