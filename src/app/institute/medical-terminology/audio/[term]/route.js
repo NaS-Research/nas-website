@@ -1,7 +1,7 @@
 import { authReady } from '@/lib/auth/config.mjs';
 import { authClient } from '@/lib/auth/server';
 import { isTerminologyOwner } from '@/lib/ownerTerminology.mjs';
-import { getTerminologyAudioSigner } from '@/lib/terminologyAudioS3.mjs';
+import { getTerminologyAudioSigner, isTerminologyAudioId } from '@/lib/terminologyAudioS3.mjs';
 
 export const dynamic='force-dynamic';
 const privacy={
@@ -17,7 +17,7 @@ export async function GET(request,{params}) {
   const deny=()=>new Response(null,{status:404,headers:privacy});
   try {
     const {term}=await params;
-    if (!authReady() || !/^[a-z]{1,40}$/.test(term)) return deny();
+    if (!authReady() || !isTerminologyAudioId(term)) return deny();
     const client=await authClient();
     const {data,error}=await client.auth.getUser();
     if (error || !isTerminologyOwner(data?.user)) return deny();

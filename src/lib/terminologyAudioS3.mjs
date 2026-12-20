@@ -7,8 +7,12 @@ const contentType='audio/mpeg';
 const cacheControl='private, no-store';
 const prefix='terminology-audio';
 
+export function isTerminologyAudioId(term) {
+  return typeof term === 'string' && term.length <= 40 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(term);
+}
+
 export function terminologyAudioKey(term,sha256) {
-  if (!/^[a-z]{1,40}$/.test(term) || !/^[a-f0-9]{64}$/.test(sha256)) {
+  if (!isTerminologyAudioId(term) || !/^[a-f0-9]{64}$/.test(sha256)) {
     throw new Error('Invalid terminology audio reference');
   }
   return `${prefix}/${term}/${sha256}.mp3`;
