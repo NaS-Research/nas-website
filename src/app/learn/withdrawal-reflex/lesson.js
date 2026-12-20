@@ -9,7 +9,7 @@ const media = {
   hdr: Object.fromEntries(["hook", "heat", "nerve", "cleft", "parallel", "recap"].map(id => [id, PATH + "/hdr/" + id + ".mp4"]))
 };
 const src = id => PATH + "/media/" + id + (Object.hasOwn(media.hdr, id) ? ".mp4" : ".jpg");
-export function mountLesson(root, onSave, session) {
+export function mountLesson(root, onSave, session, onLesson) {
   const ac = new AbortController();
   const {
     signal
@@ -159,6 +159,7 @@ export function mountLesson(root, onSave, session) {
   function lesson() {
     let l = lessons[page];
     return nav() + `<section><div class="eyebrow">Lesson ${page + 1} of 4 · ${l.tab}</div><h1>${l.title}</h1><p class="lead">${l.goal}</p>
+<slot name="narration"></slot>
 <div class="split film"><figure>${film(l.clip, l.poster, l.caption)}<figcaption>${linkify(l.caption)} ${yt([58, 76, 137, 220][page])}</figcaption></figure><div><div class="tag">Maya’s story</div><p>${linkify(l.story)}</p></div></div></section>
 <section class="block"><div class="eyebrow">Explore the anatomy</div><h2>${l.lead}</h2><p>Choose a stop to see what changes. Select underlined words for a definition.</p>
 <div class="split wide"><figure><img class="still" id="still" alt=""><figcaption id="stillcap"></figcaption></figure><div class="stops"><div id="points">${l.steps.map((s, i) => '<button data-action="selectStep(' + i + ')"><span class="num">' + (i + 1) + '</span>' + s[1] + '</button>').join('')}</div><p id="explain" aria-live="polite"></p></div></div></section>
@@ -440,6 +441,7 @@ ${done ? '<div class="feedback" role="status"><strong>' + (given === 0 ? 'Correc
       if (!state.visited.includes(page)) state.visited.push(page);
     }
     $('root').innerHTML = page === -1 ? overview() : lesson();
+    onLesson?.(lessons[page] ?? null);
     if (root.querySelector('video[loop]')) setupLoop();else selectClips();
     if (page !== -1) {
       selectStep(0);

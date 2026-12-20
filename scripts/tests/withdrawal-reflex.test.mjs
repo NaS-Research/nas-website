@@ -43,3 +43,17 @@ test("Lesson vocabulary opens a student directory with its term, or a published 
   assert.equal(dest.searchParams.get("q"),t.term);
  }
 });
+test("Only reviewed lesson recordings with transcripts can appear in the player",()=>{
+ const tracks=data("narration");
+ const ids=Object.keys(tracks);
+ if(!ids.length)return;
+ assert.deepEqual(ids.sort(),[...sections].sort());
+ for(const lesson of lessons){
+  const track=tracks[lesson.key];
+  assert.ok(track.transcript.startsWith(lesson.title+"."));
+  assert.ok(track.src.startsWith(PATH+"/"));
+  assert.ok(track.src.endsWith(".mp3"));
+  assert.ok(readFileSync(new URL("../../public"+track.src,import.meta.url)).length>0);
+ }
+ assert.equal(new Set(Object.values(tracks).map(track=>track.src)).size,sections.length);
+});
