@@ -37,17 +37,17 @@ import { Fragment } from "react";
 import { getResearchItem, researchItems, researchDrafts } from "@/data/researchLibrary";
 import { getResearchPdfUrl, getResearchOpeningLabel } from "@/data/researchTaxonomy.mjs";
 
-function SourceReferences({ references = [] }) {
+function SourceReferences({ references = [], inDisclosure }) {
   if (!references.length) return null;
   return <sup className="publication-source-references">
     {references.map((number, index) => <span key={number}>
-      {index > 0 && ", "}<a href={`#source-${number}`} aria-label={`Source ${number}`}>{number}</a>
+      {index > 0 && ", "}<a href={`#source-${number}`} data-native-scroll={inDisclosure || undefined} aria-label={`Source ${number}`}>{number}</a>
     </span>)}
   </sup>;
 }
 
-function PublicationBlock({ block, sourceRefs }) {
-  if (!block.includes("●")) return <p>{block.replaceAll("*", "")}<SourceReferences references={sourceRefs} /></p>;
+function PublicationBlock({ block, sourceRefs, inDisclosure }) {
+  if (!block.includes("●")) return <p>{block.replaceAll("*", "")}<SourceReferences inDisclosure={inDisclosure} references={sourceRefs} /></p>;
 
   const [intro, ...items] = block.split("●").map((part) => part.trim()).filter(Boolean);
   const hasIntro = !block.trimStart().startsWith("●");
@@ -64,8 +64,8 @@ function PublicationBlock({ block, sourceRefs }) {
   );
 }
 
-function PublicationFigure({ figure }) {
-  if (figure.kind === "evidence") return <EvidenceFigure figure={figure}><SourceReferences references={figure.sourceRefs} /></EvidenceFigure>;
+function PublicationFigure({ figure, inDisclosure }) {
+  if (figure.kind === "evidence") return <EvidenceFigure figure={figure}><SourceReferences inDisclosure={inDisclosure} references={figure.sourceRefs} /></EvidenceFigure>;
   return <figure className="publication-study-figure">
     <Image src={figure.src} alt={figure.alt} width={2100} height={figure.height} sizes="(max-width: 800px) 100vw, 900px" />
     <figcaption>{figure.caption} <a className="publication-figure-expand" href={figure.src} target="_blank" rel="noopener noreferrer">Open full-size figure ↗</a></figcaption>
@@ -125,8 +125,10 @@ export default async function ResearchPublicationPage({ params }) {
     return <>{breadcrumbs}<AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/></>;
   }
 
-  const hasCollapsibleSourceNote = item.sourcesPresentation === "disclosure" && item.sources?.length === 1;
+  const isHeartDataNote = item.slug === "heart-disease-deaths-and-age-adjusted-rates";
+  const hasCollapsibleSourceNote = isHeartDataNote || (item.sourcesPresentation === "disclosure" && item.sources?.length === 1);
   const isResearchPublication = ["Publications", "Research Notes"].includes(item.type) || Boolean(item.citable);
+  const showCitation = isResearchPublication && !isHeartDataNote;
   const pdfUrl = getResearchPdfUrl(item);
   const openingLabel = getResearchOpeningLabel(item);
   const isPaperArticle = item.variant === "paper";
@@ -208,6 +210,7 @@ export default async function ResearchPublicationPage({ params }) {
           <div className="publication-meta-line">
 
             <Link href={`/research?area=${encodeURIComponent(item.area)}`}>{item.area}</Link>
+            {isHeartDataNote && <time dateTime={item.dateISO}>{item.date}</time>}
             <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
           </div>
           <h1>
@@ -228,9 +231,9 @@ export default async function ResearchPublicationPage({ params }) {
       {item.coverVisual === "cva-molecular-network" && <CvaCoverVisual />}
       {hasLeadVisual && !hasImmersiveHero && <div className="publication-toolbar-after-artwork" data-toolbar-placement="after-lead-visual">{articleToolbar}</div>}
       <ReadingSurface {...(hasImmersiveHero ? { className: "publication-reading-surface", ...(isStudioAnnouncement ? {"data-article-reading-surface": "", tabIndex: -1} : {}) } : {})}>
-      <MobileContents sections={item.sections.map(({ id, title }) => ({ id, title }))} hasSources={Boolean(item.sources?.length)} hasCitation={isResearchPublication} summaryLabel={openingLabel} />
+      <MobileContents sections={item.sections.map(({ id, title }) => ({ id, title }))} hasSources={Boolean(item.sources?.length)} hasCitation={showCitation} summaryLabel={openingLabel} />
       <div className="nas-shell publication-layout">
-        <PublicationContents sections={item.sections.map(({ id, title, level }) => ({ id, title: publicationSectionTitle(title), level }))} hasSources={Boolean(item.sources?.length)} hasCitation={isResearchPublication} summaryLabel={openingLabel} />
+        <PublicationContents sections={item.sections.map(({ id, title, level }) => ({ id, title: publicationSectionTitle(title), level }))} hasSources={Boolean(item.sources?.length)} hasCitation={showCitation} summaryLabel={openingLabel} />
 
         <article className="publication-body" {...(item.releaseCta ? {"data-article-reading-surface": "", tabIndex: -1} : {})}>
           {hasImmersiveHero && <div className="publication-reading-details">{publicationDetails}</div>}
@@ -260,8 +263,8 @@ export default async function ResearchPublicationPage({ params }) {
               {section.level === 2 ? <h3>{publicationSectionTitle(section.title)}</h3> : <h2>{publicationSectionTitle(section.title)}</h2>}
               {(section.blocks ?? section.paragraphs).map((block, index) => (
                 <Fragment key={`${section.id}-${index}`}>
-                  <PublicationBlock block={block} sourceRefs={section.citationsByParagraph?.[index]} />
-                  {section.figures?.filter((figure) => figure.afterParagraph === index).map((figure) => <PublicationFigure figure={figure} key={figure.src} />)}
+                  <PublicationBlock inDisclosure={isHeartDataNote} block={block} sourceRefs={section.citationsByParagraph?.[index]} />
+                  {section.figures?.filter((figure) => figure.afterParagraph === index).map((figure) => <PublicationFigure inDisclosure={isHeartDataNote} figure={figure} key={figure.src} />)}
                 </Fragment>
               ))}
               {isStudioAnnouncement && section.id === "look-closer" && <StudioAnnouncementGallery kind="studies" />}
@@ -273,7 +276,7 @@ export default async function ResearchPublicationPage({ params }) {
                 <tbody>{section.resultsTable.slice(1).map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th scope="row" key={i}>{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody>
               </table></div>}
               {section.tableSourceRefs && <p className="publication-table-source">Source<SourceReferences references={section.tableSourceRefs} /></p>}
-              {section.figures?.filter((figure) => figure.afterParagraph === undefined).map((figure) => <PublicationFigure figure={figure} key={figure.src} />)}
+              {section.figures?.filter((figure) => figure.afterParagraph === undefined).map((figure) => <PublicationFigure inDisclosure={isHeartDataNote} figure={figure} key={figure.src} />)}
               {section.figureGallery?.length > 0 && <PublicationFigureGallery figures={section.figureGallery} />}
               {item.workflowFigureSection === section.id && <DenialsWorkflowFigure />}
               {item.slug === "blood-brain-barrier-prediction-audit" && <BbbStudyVisual section={section.id} />}
@@ -306,7 +309,19 @@ export default async function ResearchPublicationPage({ params }) {
           {item.sources?.length > 0 && (hasCollapsibleSourceNote ? (
             <details className="publication-sources-note">
               <summary id="sources">{item.sourcesHeading ?? "Sources and further reading"}</summary>
-              <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
+              {isHeartDataNote ? <>
+                <p>{item.sourcesIntro}</p>
+                <ol>
+                  {item.sources.map((source, index) => (
+                    <li key={source.url} id={`source-${index + 1}`}>
+                      <p><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></p>
+                      {source.role && <p>{source.role}</p>}
+                    </li>
+                  ))}
+                </ol>
+              </> : (
+                <p id="source-1"><a href={item.sources[0].url} target="_blank" rel="noreferrer">{item.sources[0].title}</a> {item.sourcesIntro}</p>
+              )}
             </details>
           ) : (
             <section id="sources" className="publication-section publication-sources">
@@ -343,7 +358,7 @@ export default async function ResearchPublicationPage({ params }) {
             </section>
           )}
 
-          {isResearchPublication && <section id="citation" className="publication-section publication-citation">
+          {showCitation && <section id="citation" className="publication-section publication-citation">
             <p className="publication-section-label">Publication details</p>
             <h2>Cite this work</h2>
             <p className="publication-citation__text">Copy the full citation for this work.</p>

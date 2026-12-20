@@ -1,5 +1,10 @@
 // Original NaS artwork; conceptual images do not represent measured outcomes.
 export const publicationArtwork = {
+  "heart-disease-deaths-and-age-adjusted-rates": {
+    src: "/research/heart-disease-deaths-and-age-adjusted-rates/cover.webp",
+    width: 1600, height: 900, contain: true,
+    alt: "U.S. heart disease deaths rose twice while the crude death rate dipped and then rose between 2023 and 2025.",
+  },
   "introducing-medical-terminology": {
     src: "/research/introducing-medical-terminology/cholestasis-cover-v4.webp",
     heroSrc: "/research/introducing-medical-terminology/cholestasis-hero-v5.svg",

@@ -12,7 +12,10 @@ import { brcaRepeatabilityRelease } from "@/data/brcaRepeatabilityRelease";
 import { bbbRelease } from "@/data/bbbRelease";
 import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 
+import { heartDiseaseDataNote } from "./heartDiseaseDataNote.mjs";
+
 const researchCatalog = [
+  heartDiseaseDataNote,
   medicalTerminologyRelease,
   studioAnnouncement,
   computingMilestoneRelease,

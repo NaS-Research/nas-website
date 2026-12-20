@@ -116,3 +116,41 @@ html:has(.publication-page), body:has(.publication-page) { overflow-x: clip; }
   .publication-page .publication-sources-note > summary,
   .publication-page .publication-sources-note p { scroll-margin-top: 5rem; }
 }
+
+/* Keep the three annual observations visible together, including on phones. */
+[data-article-slug="heart-disease-deaths-and-age-adjusted-rates"] .native-research-table {
+  table {
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(.75rem, 3.4vw, .94rem);
+  }
+  th, td {
+    text-align: right;
+    padding: .95rem clamp(.12rem, 1vw, 1rem);
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; padding-left: 0; }
+  :is(th, td):last-child { padding-right: 0; }
+  thead th {
+    color: #c5bcae;
+    font-size: clamp(.7rem, 3.2vw, .84rem);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .native-research-table__notes p { color: #aba6a0; font-size: .84rem; }
+}
+
+[data-article-slug="heart-disease-deaths-and-age-adjusted-rates"] .publication-sources-note {
+  ol { list-style: decimal; padding-inline-start: 1.5rem; margin: 1rem 0 0; }
+  li { scroll-margin-top: 8.5rem; padding-inline-start: .25rem; }
+  li + li { margin-top: .75rem; }
+  li:target { outline: 1px solid var(--nas-gold); outline-offset: 4px; }
+}
+
+[data-article-slug="heart-disease-deaths-and-age-adjusted-rates"] .publication-evidence-figure picture {
+  max-width: 768px;
+  margin-inline: auto;
+  background: transparent;
+  border: 0;
+  @media (max-width: 767px) { max-width: 400px; }
+}

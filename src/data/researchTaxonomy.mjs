@@ -5,7 +5,7 @@ export const researchTypeGroups = {
   Releases: ["Release"],
   Essays: ["Institutional Essay"],
 };
-export const researchAreas = ["Drug Discovery", "Genomics", "Healthcare Operations", "Institutional", "Oncology", "Scientific Infrastructure"];
+export const researchAreas = ["Drug Discovery", "Genomics", "Healthcare Operations", "Institutional", "Oncology", "Public Health", "Scientific Infrastructure"];
 // Preserve links shared before the editorial taxonomy update.
 export const researchTypeGroup = type => Object.keys(researchTypeGroups).find(group => group === type || researchTypeGroups[group].includes(type)) || type;
 export const researchAreaGroup = area => area === "Community" ? "Institutional" : area;
