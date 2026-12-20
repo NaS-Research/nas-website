@@ -6,7 +6,7 @@ import styles from './terminology.module.css';
 
 const savedKey = 'nas-medical-terminology-saved-v1';
 
-export default function TerminologyExplorer({terms,practice,learningPairs,wordPartsSource}) {
+export default function TerminologyExplorer({terms,practice,learningPairs,wordPartsSource,initialSelection,initialQuery = ''}) {
   const {findMedicalTerms,relatedTerms,systems,validSavedTerms,wordPartIndex}=useMemo(()=>
     createTerminologyIndex(terms,learningPairs),[terms,learningPairs]);
   const search = useRef(null);
@@ -15,7 +15,7 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   const [searchFocused,setSearchFocused]=useState(false);
   const [active,setActive]=useState(-1);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [termOpen,setTermOpen]=useState(false);
+  const [termOpen,setTermOpen]=useState(Boolean(initialSelection));
   const [mode,setMode] = useState('explore');
   const [part,setPart] = useState('');
   const [saved,setSaved] = useState([]);
@@ -47,9 +47,9 @@ export default function TerminologyExplorer({terms,practice,learningPairs,wordPa
   function openTerm(id) {
     clearLookup(); selectTerm(id); setMode('explore');
   }
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [system, setSystem] = useState('');
-  const [selected, setSelected] = useState(terms[0]?.id);
+  const [selected, setSelected] = useState(initialSelection);
   const results = findMedicalTerms(query, system, part).filter(item=>!savedOnly || saved.includes(item.id));
   const term = results.find((item) => item.id === selected) ?? results[0];
   const suggestions = results.slice(0, 6);
