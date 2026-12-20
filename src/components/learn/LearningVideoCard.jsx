@@ -14,7 +14,7 @@ export default function LearningVideoCard({ video: input }) {
         {video.subject && <p className={styles.subject}>{video.subject}</p>}
         <h3>{video.title}</h3>
         {video.description && <p className={styles.description}>{video.description}</p>}
-        <span className={styles.watchLink}>Watch on YouTube <span aria-hidden="true">↗</span></span>
+        <span className={styles.watchLink}>Watch on YouTube</span>
       </a>
     </article>
   );

@@ -125,7 +125,7 @@ export function mountLesson(root, onSave, session, onLesson) {
     capture: true,
     signal
   });
-  const yt = t => videoId ? '<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + videoId + '&amp;t=' + t + 's">Watch on YouTube ↗</a>' : '';
+  const yt = t => videoId ? '<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + videoId + '&amp;t=' + t + 's">Watch on YouTube</a>' : '';
   function nav() {
     return '<nav class="tabs" aria-label="Lessons">' + lessons.map((l, i) => '<button aria-current="' + (i === page) + '" data-action="go(' + i + ')"><b>' + pad(i + 1) + '</b>' + l.tab + '</button>').join('') + '</nav>';
   }
