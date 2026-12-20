@@ -61,8 +61,11 @@ test('Studio library sorts subjects and common names, pins Human, and searches b
  assert.deepEqual(SORTED_MODEL_COLLECTIONS.filter(([id])=>visibleCollections.has(id)).map(([,label])=>label),
   ['Cells & Tissues','Earth & Space','Medicines & Devices','Molecules & Complexes','Organisms']);
  const organisms=filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'organisms'});
- assert.deepEqual(studioOrganisms(organisms).map(({id})=>id),['Homo sapiens','Pachydiplax longipennis','Octopoda']);
- assert.deepEqual(studioOrganisms(organisms).at(-1),
+ assert.deepEqual(studioOrganisms(organisms).map(({id})=>id),['Homo sapiens','Pachydiplax longipennis','Octopoda','Scyliorhinus canicula']);
+ for(const query of ['Small-spotted catshark','Scyliorhinus canicula']){
+  assert.deepEqual(filterStudioModels(organisms,{query}).map(({id})=>id),['small-spotted-catshark']);
+ }
+ assert.deepEqual(studioOrganisms(organisms).find(({id})=>id==='Octopoda'),
   {id:'Octopoda',scientificName:'Octopoda',commonName:'Octopus',rank:'order'});
  assert.deepEqual(filterStudioModels(organisms,{query:'octopoda'}).map(({id})=>id),['octopus-arm-cutaway']);
  for(const query of ['homo sapiens heart','human heart']){
