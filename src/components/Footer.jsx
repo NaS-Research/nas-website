@@ -25,6 +25,7 @@ const groups = [
       ["Conditions Library", "/institute/conditions-library"],
       ["Drug Library", "/learn/pharmacy/drugs"],
       ["Learning Library", "/learn/library"],
+      ["Medical Terminology", "/institute/medical-terminology", true],
       ["YouTube", "/learn/watch"],
     ],
   },
@@ -62,7 +63,9 @@ export default function Footer() {
           <nav className="site-closing__navigation" aria-label="Footer navigation">
             {groups.map(({ title, href, links }) => {
               const visibleLinks = title === "Institute" && previewLinks.length
-                ? [...links, ...previewLinks.map(({ label, href }) => [label, href, true])]
+                ? [...links, ...previewLinks
+                    .filter(preview => !links.some(([, url]) => url === preview.href))
+                    .map(({ label, href }) => [label, href, true])]
                     .sort(([a], [b]) => a.localeCompare(b, "en"))
                 : links;
               return (
