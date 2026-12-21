@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFilters,resultsFor,signNames,categories} from '../../src/app/institute/conditions-library/filters.mjs';
 import {heartFailure as hf} from '../../src/app/institute/conditions-library/heart-failure.mjs';
+import {trousseau} from '../../src/app/institute/clinical-signs/public-study/trousseau.mjs';
 import {edemaCase as edema} from '../../src/app/institute/clinical-signs/public-study/peripheral-edema.mjs';
 import {clinicalSegments,definitions,dictionaryLink,studioLinks} from '../../src/components/clinical-library/clinicalTerms.mjs';
 import {publicStudioSearchRecords} from '../../src/lib/anatomy-studio/public-model-discovery.mjs';
@@ -37,6 +38,8 @@ test('reviewed links annotate first mentions with exact text and available publi
   check(calcium.sections[1].heading,calcium.sections[1].body,['symptom']);
   check(calcium.sections[2].heading,calcium.sections[2].body,['millimole','milliequivalent']);
   check('calcitriol',calcium.medications.at(-1).context,['hypoparathyroidism']);
+  check('trousseau-intro',trousseau.definition,['spasm','tetany']);
+  check('trousseau-context',trousseau.context,['ionized','alkalosis']);
   check('overview',hf.overview,['failure','blood','dyspnea']);
   check('HFrEF',hf.comparison[0].name,['reduced']);
   check('HFpEF',hf.comparison[1].name,['preserved']);

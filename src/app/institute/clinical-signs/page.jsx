@@ -6,6 +6,8 @@ import Footer from '@/components/Footer';
 import ClinicalSignsClient from './ClinicalSignsClient';
 import DirectoryMarkup from './public-study/DirectoryMarkup';
 import MotionMarkup from './public-study/MotionMarkup';
+import HandStudy from './public-study/HandStudy';
+import './hand-study.css';
 import ComparisonMarkup from './public-study/ComparisonMarkup';
 import {clinicalFilters, directoryHref, directoryPath, getClinicalExample} from './public-study/directory.mjs';
 import './clinical-signs-public.css';
@@ -28,7 +30,9 @@ export default async function ClinicalSignsPage({searchParams}) {
   const motion = example?.media.type === 'motion';
   return <>
     <ClinicalSignsClient key={example?.id ?? 'directory'} motion={motion}>
-      {motion ? <MotionMarkup/> : example
+      {motion ? <MotionMarkup/> : example?.media.type === 'arm-study'
+        ? <HandStudy example={example} backHref={directoryHref(clinicalFilters(params))}/>
+        : example
         ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>
         : <DirectoryMarkup key={typeof params?.q==='string'?params.q.slice(0,120):''} initialQuery={typeof params?.q==='string'?params.q.slice(0,120):''} area={params?.area} type={params?.type}/>}
     </ClinicalSignsClient>

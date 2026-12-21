@@ -9,6 +9,9 @@ export const calciumTerms = {
   hypoparathyroidism:entry('Hypoparathyroidism','A condition in which the parathyroid glands make too little hormone to maintain normal calcium levels.',sources.position),
   millimole:entry('Millimole','One thousandth of a mole, a unit for the amount of a substance.',sources.units),
   milliequivalent:entry('Milliequivalent','For an ion, multiply the number of millimoles by the magnitude of its electrical charge to get milliequivalents.',sources.units),
+  tetany:entry('Latent tetany','Nerves and muscles are unusually excitable. A stimulus can reveal a tendency to spasm that was not apparent at rest.',sources.position),
+  alkalosis:entry('Alkalosis','A process that makes blood more alkaline. More calcium may bind to proteins, leaving less free calcium.'),
+  spasm:entry('Carpal spasm','An involuntary contraction that pulls the wrist and fingers into a characteristic position.',sources.observation),
 };
 
 export const calciumPassages = {
@@ -18,4 +21,6 @@ export const calciumPassages = {
   'How clinicians interpret a result':[['symptoms','symptom']],
   'Why the units matter':[['millimole','millimole'],['milliequivalent','milliequivalent']],
   calcitriol:[['hypoparathyroidism','hypoparathyroidism']],
+  'trousseau-intro':[['hand spasm','spasm'],['latent tetany','tetany']],
+  'trousseau-context':[['ionized calcium','ionized'],['alkalosis','alkalosis']],
 };

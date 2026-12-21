@@ -20,6 +20,9 @@ function CaseArtwork({media, eager, view}) {
   if (media.rig === 'frontal-two-eye-pivots') {
     return <GazePreview loading={loading}/>;
   }
+  if (media.type === 'arm-study') return <div className="case-preview case-ankle" aria-hidden="true">
+    <Image src={media.cover} width={1024} height={576} alt="" loading={loading} unoptimized/>
+  </div>;
   if (media.type !== 'comparison') return null;
   const subject = media.views.at(-1);
   if (media.angles) return <div className="case-preview case-ankle" aria-hidden="true">

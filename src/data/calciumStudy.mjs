@@ -1,5 +1,12 @@
 import {drugHref} from './clinicalConnections.mjs';
 
+export const signId = 'trousseau-sign-of-latent-tetany';
+export const signTitle = 'Trousseau sign of latent tetany';
+export const signAliases = [
+  'Trousseau’s sign', "Trousseau's sign", 'Trousseaus sign', 'carpopedal spasm',
+  'carpal spasm', 'hand spasm', 'main d’accoucheur', "main d'accoucheur",
+  'obstetrician’s hand', 'obstetrician hand', 'cuff-induced spasm',
+];
 export const calciumAliases = ['hypocalcaemia', 'low blood calcium', 'low serum calcium','low calcium', 'low ionized calcium','low ionised calcium'];
 export const sources = {
   total:{label:'Mayo Clinic Laboratories · Calcium, Total, Serum (CA)',href:'https://www.mayocliniclabs.com/test-catalog/overview/601514'},
@@ -7,6 +14,7 @@ export const sources = {
   manual:{label:'Merck Manual Professional · Hypocalcemia',href:'https://www.merckmanuals.com/professional/nephrology/electrolyte-disorders/hypocalcemia'},
   test:{label:'MedlinePlus · Calcium blood test',href:'https://medlineplus.gov/lab-tests/calcium-blood-test/'},
   position:{label:'Brazilian Society of Endocrinology and Metabolism · Hypoparathyroidism and signs of tetany',href:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10118685/'},
+  posture:{label:'Clinical case · Cuff-induced carpal spasm',href:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7198088/'},
   observation:{label:'CMAJ · Trousseau sign in hypocalcemia',href:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3091937/'},
   units:{label:'Merck Manual Professional · Moles and milliequivalents',href:'https://www.merckmanuals.com/professional/resources/unit-of-measure-conversions/unit-of-measure-conversions'},
   distinction:{label:'StatPearls · Trousseau sign and the distinction from Trousseau syndrome',href:'https://www.ncbi.nlm.nih.gov/books/NBK557832/'},

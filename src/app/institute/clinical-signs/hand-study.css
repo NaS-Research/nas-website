@@ -1,0 +1,88 @@
+.clinical-study .hand-study .hives-intro h1 {margin-top:1.25rem;font-size:clamp(2.25rem,5vw,4rem);text-wrap:balance}
+.hand-study .posture-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.75rem,2vw,1.6rem)}
+.hand-study .posture-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.85rem}
+.hand-study .posture-heading h2 {font-size:clamp(1.15rem,2.4vw,1.65rem);letter-spacing:-.035em;line-height:1.16;margin:0}
+.hand-study .posture-heading button {flex-shrink:0;min-height:44px;padding:.45rem .85rem;font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:2rem;color:var(--ink);cursor:pointer;background:transparent}
+.hand-study .posture-heading button[aria-pressed=true] {color:#f3d6a7;background:#29231b;border-color:#564634}
+.hand-study .posture-heading button:focus-visible,.hand-study video:focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+.hand-study figure {padding:0;margin:0}
+.hand-study .posture-plate {background:#05141d;border-radius:1.1rem;overflow:hidden;border:1px solid #293339}
+.hand-study .posture-plate figcaption {font-size:clamp(1rem,1.6vw,1.25rem);font-weight:550;padding:1.05rem 1.15rem .4rem;letter-spacing:-.02em;color:#f0ede5}
+.hand-study .posture-plate:last-child figcaption {color:#efc482}
+.hand-study svg,.hand-study video {display:block;width:100%;height:auto}
+.hand-study .posture-guide {fill:#f9deb2;font-size:29px;font-weight:500;letter-spacing:-.4px}
+.hand-study .posture-guide path {stroke:currentColor;color:#e5c493;stroke-width:2.3;fill:none}
+.hand-study .posture-guide circle {stroke:#231707;stroke-width:2}
+.hand-study .posture-motion {margin-block:clamp(1.75rem,4vw,3rem)}
+.hand-study video {border-radius:1rem;background:#06151f}
+.hand-study .posture-motion figcaption {margin-top:.7rem;font-size:.85rem;color:var(--muted);line-height:1.4}
+@media(max-width:760px){
+  .hand-study .posture-pair,.hand-study .posture-motion {grid-template-columns:minmax(0,1fr)}
+  .hand-study .posture-guide {font-size:31px}
+  .hand-study .posture-plate figcaption {padding:.8rem .9rem .2rem}
+}
+@media(max-width:760px){
+  body:has(.clinical-study .hand-study) .nicole-launcher {width:44px;height:44px;padding:0;justify-content:center}
+  body:has(.clinical-study .hand-study) .nicole-launcher span {display:none}
+}
+
+/* The guided film is a single 640 x 360 coordinate system with an extra
+   margin for labels. Only the heading and player layout reflow. */
+.hand-study .posture-heading{flex-wrap:wrap;margin-bottom:1.1rem;gap:.9rem}
+.hand-study .hand-controls{display:flex;align-items:center;gap:.95rem;flex-wrap:wrap}
+.hand-study .hand-controls [role=group]{display:flex;border-radius:12px;padding:3px;background:#1b1c1c}
+.hand-study .hand-controls [role=group] button{border-radius:9px;border:none;background:none;font-size:.9rem;padding:.4rem .85rem;min-height:40px;color:#bbb9b3}
+.hand-study .hand-controls [role=group] button[aria-pressed=true]{background:#343536;color:#fffdfa}
+.hand-study .hand-controls>button{font-size:.91rem;padding:.5rem .9rem}
+.hand-study .posture-motion.hives-grid{margin-top:0;grid-template-columns:minmax(0,1.82fr) minmax(15rem,1fr);align-items:start;gap:clamp(1.3rem,3vw,2.6rem)}
+.hand-study .guided-demo{border-radius:1.1rem;overflow:hidden;background:#04151d;border:1px solid #253038;min-width:0}
+.hand-study .guided-scene{position:relative;overflow:hidden;aspect-ratio:768/410;background:#02131c;container-type:inline-size}
+.hand-study .guided-camera{position:absolute;left:21%;bottom:0;width:83.333333%;aspect-ratio:640/360;transition:opacity .16s ease-in-out}
+.hand-study .guided-camera[data-fade=yes]{opacity:0}
+.hand-study .guided-camera video{display:block;width:100%;border-radius:0;mask-image:linear-gradient(to right,transparent,#000 3%),linear-gradient(transparent,#000 6%);mask-composite:intersect;height:auto}
+.hand-study .guided-camera .joint-lines{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.joint-lines g{fill:#f3d8a9}
+.joint-lines path{fill:none;stroke:#dbb881;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.joint-lines circle.point{stroke:#402c20;stroke-width:1.2}
+.joint-lines text{font-size:20px;font-weight:530;letter-spacing:-.38px;fill:#fff0d9}
+.hand-study .guided-demo figcaption{display:flex;gap:1rem;align-items:center;margin:0;padding:.67rem 1rem;line-height:1.3;font-size:.825rem;color:#b9c3c5;background:#0d1d25}
+.hand-study button.guided-play{display:flex;align-items:center;gap:.48rem;min-height:44px;justify-content:center;min-width:6.25rem;font-size:.92rem;color:#20180d;background:#edd3a9;border:0;border-radius:999px;text-align:center;cursor:pointer;font-weight:560}
+.hand-study button.guided-play svg{height:17px;width:17px}
+.hand-study button.guided-play:focus-visible {outline:2px solid #ffd38d;outline-offset:3px}
+.guide-progress{flex:1;min-width:14px;height:3px;background:#34434a;border-radius:4px;overflow:hidden}
+.hand-study .guided-demo figcaption .guide-progress i{display:block;width:100%;height:100%;transform-origin:left;background:#e8c793;border-radius:0}
+.hand-study .posture-motion .hives-notes {padding-top:.2rem}
+.hand-study .below-pair{margin-top:2rem;max-width:49rem}
+.hand-study .posture-guide > :is(text,path,circle){animation:show-landmark .32s both}
+.hand-study .posture-guide > :nth-child(n+4){animation-delay:.37s}
+.hand-study .posture-guide > :nth-child(n+7){animation-delay:.72s}
+.hand-study .posture-guide > :nth-child(n+10){animation-delay:1.07s}
+@keyframes show-landmark{from{opacity:0}to{opacity:1}}
+@container(max-width:580px){
+ .joint-lines text{font-size:24px}
+ .joint-lines circle.point{r:5.15px}
+}
+@container(max-width:430px){
+ .joint-lines text{font-size:27px}
+ .joint-lines path{stroke-width:1.05}
+ .joint-lines circle.point{r:6.1px}
+}
+@media(max-width:900px){
+ .hand-study .posture-motion.hives-grid{grid-template-columns:minmax(0,1fr)}
+ .hand-study .posture-heading{align-items:start}
+}
+@media(max-width:640px){
+ .hand-study .guided-scene{aspect-ratio:676/420}
+ .hand-study .guided-camera{width:94.67456%;left:23.9%}
+ .hand-study .hand-controls{gap:.35rem;justify-content:space-between;width:100%}
+ .hand-study .hand-controls [role=group] button,.hand-study .hand-controls>button{font-size:.8125rem;padding:.35rem .61rem}
+ .hand-study .guided-demo figcaption{gap:.75rem;padding:.6rem .75rem;font-size:.76rem}
+ .hand-study button.guided-play{min-width:5.75rem;font-size:.85rem}
+}
+@media(max-width:359px){
+ .hand-study .hand-controls [role=group] button,.hand-study .hand-controls>button{font-size:.76rem;padding:.35rem .43rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .hand-study .posture-guide > :is(text,path,circle){animation:none}
+ .hand-study .guided-camera{transition:none}
+}
