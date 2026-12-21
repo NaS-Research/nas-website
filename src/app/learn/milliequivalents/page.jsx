@@ -1,3 +1,4 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import {releasedNarration} from "./releasedNarration";
 import {memberClient} from "./access";
 import {completePageMetadata} from "@/lib/pageMetadata.mjs";
@@ -14,5 +15,5 @@ export const metadata = completePageMetadata({
 
 export default async function Page() {
   const client=await memberClient();
-  return <Worksheet transcripts={await releasedNarration(client)}/>;
+  return <Worksheet transcripts={await releasedNarration(client)}><PublishedReferences from="module:milliequivalents"/></Worksheet>;
 }

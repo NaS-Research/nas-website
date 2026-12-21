@@ -11,6 +11,9 @@ import {keyOf,released,validId} from './publication.mjs';
 // Reviewed, typed exceptions to the search taxonomy. Do not infer these from
 // proximity in text, a related-content carousel, or a search alias.
 const tags = {
+  milliequivalents: [
+    ['term','Milliequivalent','catalog.mjs · Milliequivalents, Part 1'],
+  ],
   respiratory: [
     ['condition','Asthma','catalog.mjs · Asthma'],
     ['condition','Chronic obstructive pulmonary disease','catalog.mjs · COPD'],
