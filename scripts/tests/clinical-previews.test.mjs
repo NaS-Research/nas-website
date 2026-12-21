@@ -5,18 +5,21 @@ import assert from 'node:assert/strict';
 import {signPreviews, chooseSign} from '../../src/lib/member/clinical-previews.mjs';
 import {getClinicalExample} from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
 
-test('Only approved matching previews rotate and open their canonical entries',()=>{
+test('Only Nystagmus is approved for the Institute homepage, including return visits',()=>{
  const signs=signPreviews();
- assert.deepEqual(signs.map(s=>s.id).sort(),['horizontal-jerk-nystagmus','peripheral-edema']);
- for(const sign of signs){
-   assert.equal(sign.href,'/institute/clinical-signs?case='+sign.id);
-   assert.equal(sign.title,getClinicalExample(sign.id).title);
-   assert.notEqual(chooseSign(signs,sign.id).id,sign.id);
+ assert.deepEqual(signs.map(s=>s.id),['horizontal-jerk-nystagmus']);
+ const [gaze]=signs;
+ assert.equal(gaze.renderer,'gaze');
+ assert.equal(gaze.title,getClinicalExample(gaze.id).title);
+ assert.equal(gaze.href,'/institute/clinical-signs?case='+gaze.id);
+ for(const previous of [null,gaze.id,'peripheral-edema','urticaria']){
+   for(const random of [0,.5,.9999]) assert.equal(chooseSign(signs,previous,()=>random),gaze);
  }
- const ankle=signs.find(s=>s.renderer==='ankle');
- assert.equal(ankle.description,getClinicalExample(ankle.id).summary);
- assert.equal(signs.find(s=>s.renderer==='gaze').id,'horizontal-jerk-nystagmus');
- assert.deepEqual(ankle.views.map(view=>createHash('sha256').update(
+});
+test('Peripheral edema retains its full comparison without homepage approval',()=>{
+ const ankle=getClinicalExample('peripheral-edema');
+ assert.deepEqual(signPreviews([ankle]),[]);
+ assert.deepEqual(ankle.media.views.map(view=>createHash('sha256').update(
    readFileSync(new URL('../../public'+view.asset,import.meta.url))).digest('hex')),[
     'e4248284f525552bccd2061dacb3ee65fd4b97f0a447c10100c6e64581f57f39',
     'e41e887f60c7e8c56953ee9b10a6a5e393d1d44ca41445eb02a0521044776f4a']);
