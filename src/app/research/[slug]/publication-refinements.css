@@ -3,6 +3,10 @@
 .publication-page .publication-back { margin-bottom: 3rem; }
 .publication-page .publication-hero h1 { max-width: 58rem; font-size: clamp(2.5rem, 5.6vw, 5.25rem); font-weight: 450; letter-spacing: -.045em; line-height: 1.08; }
 .publication-page .publication-meta-line { color: #aaa; font-size: .76rem; }
+@media (max-width: 440px) {
+  .publication-meta-line:has(> time) > a:first-child { flex-basis: 100%; text-align: center; }
+  .publication-meta-line > time::before { content: none; }
+}
 .publication-page .publication-abstract { max-width: 43rem; margin-top: 1.8rem; font-size: clamp(1.08rem, 1.8vw, 1.3rem); line-height: 1.7; }
 .publication-page .publication-byline { flex-direction: column; gap: .6rem; margin-top: 1.6rem; color: #aaa; line-height: 1.6; }
 .publication-page .publication-byline > p:first-child { color: #e4e4e4; font-size: .9rem; }

@@ -9,6 +9,7 @@ import ArticleToolbar, {ArticleByline} from "@/components/research/ArticleToolba
 import {getArticleCitation} from "@/lib/articleTools.mjs";
 import {researchPresentationHistory} from '@/data/researchPresentationHistory.mjs';
 import PublicationContents from "@/components/research/PublicationContents";
+import PublicationDate from "@/components/research/PublicationDate";
 import RelatedResearch from "@/components/research/RelatedResearch";
 import { getRelatedResearch } from "@/lib/relatedResearch.mjs";
 import { publicationSectionTitle } from "@/lib/publicationHeadings";
@@ -212,7 +213,7 @@ export default async function ResearchPublicationPage({ params }) {
           <div className="publication-meta-line">
 
             <Link href={`/research?area=${encodeURIComponent(item.area)}`}>{item.area}</Link>
-            {isHeartDataNote && <time dateTime={item.dateISO}>{item.date}</time>}
+            <PublicationDate item={item} />
             <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
           </div>
           <h1>

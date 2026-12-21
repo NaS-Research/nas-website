@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import Footer from "@/components/Footer";
 import ArticleToolbar, {ArticleByline} from "@/components/research/ArticleToolbar";
 import PublicationContents from "@/components/research/PublicationContents";
+import PublicationDate from "@/components/research/PublicationDate";
 import MobileContents from "@/components/research/MobileContents";
 import RelatedResearch from "@/components/research/RelatedResearch";
 import {getRelatedResearch} from "@/lib/relatedResearch.mjs";
@@ -30,12 +31,10 @@ const slug = "the-milky-way-collection";
 const articlePath = "/research/" + slug;
 const canonical = "https://nasresearch.bio" + articlePath;
 const release = researchItems.find(entry => entry.slug === slug);
-const publishedDate = release.dateISO;
 const item = {
   ...release,
   introParagraphs: editorial.opening, sections: [...editorial.sections, {title:"", paragraphs:[`About ${galacticDistance.number} ${galacticDistance.unit}`,galacticDistance.text]}],
 };
-const displayDate = new Intl.DateTimeFormat("en-US", {year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(publishedDate+"T00:00:00Z"));
 const image = "https://nasresearch.bio" + articleCoverPoster;
 export const metadata = {
   title: editorial.title + " | NaS Research", description: editorial.abstract,
@@ -100,7 +99,7 @@ export default async function MilkyWayCollection() {
     <header className="publication-hero mw-opening mw-opening--reference">
       <div className="nas-shell publication-hero__inner">
         <div className="mw-editorial-meta">
-          <time className="mw-editorial-date" dateTime={publishedDate}>{displayDate}</time>
+          <PublicationDate item={item} className="mw-editorial-date" />
           <Link href="/research?type=Releases" prefetch={false}>{item.type}</Link>
         </div>
         <h1>{item.title}</h1>
