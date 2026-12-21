@@ -4,6 +4,7 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'insulin-receptor-6pxv': '/studio/anatomy/library-thumbnails/insulin-receptor-6pxv-e7ef4ec4d05c0390.webp',
   'insulin-4f1g': '/studio/anatomy/library-thumbnails/insulin-4f1g-f489ee888c1a4eaf.webp',
   'small-spotted-catshark': '/studio/anatomy/library-thumbnails/small-spotted-catshark-d8dfb6aad7c8bd78.webp',
   'ldlr-docking': 'https://d2jscton1nmbq9.cloudfront.net/models/ldlr-docking/643fc2501bf96f8ae97346d4fe8a5e61785d056173587fbd7a2229776926dcac/poster.png',

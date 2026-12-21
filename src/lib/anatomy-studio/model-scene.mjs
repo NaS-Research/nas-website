@@ -43,8 +43,14 @@ export async function parseModel(bytes, asset) {
   disposeModel(gltf.scene);
   throw Error('The model is missing its approved cloud rotation pivot.');
  }
+ if(asset.viewProfile?.molecularFiles) {
+  // Preserve the shared experimental origin and scale across different envelopes.
+  gltf.scene.scale.setScalar(.22);
+  root.add(gltf.scene);
+ } else {
  const box=new Box3().setFromObject(gltf.scene),size=box.getSize(new Vector3()),center=asset.id==='sun'||asset.id==='bennu' ? new Vector3() : box.getCenter(new Vector3());
  const scale=3.8/Math.max(size.x,size.y,size.z,.001);gltf.scene.scale.setScalar(scale);gltf.scene.position.copy(center.multiplyScalar(-scale));root.add(gltf.scene);
+ }
  if(asset.viewProfile?.spinAxis && !asset.viewProfile.openingFrame) {
   let fitBox;
   if(asset.viewProfile.fitLegacyTilt) {

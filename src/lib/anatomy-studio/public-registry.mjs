@@ -338,6 +338,35 @@ const humanWristCutaway = Object.freeze({
   view:'Illustrative cutaway'}),
 });
 
+// PDB 6PXV, biological assembly 1. All exports share an origin and coordinate scale.
+const receptorFiles = Object.freeze({
+  'ribbon':Object.freeze({deliveryURL:'/studio/anatomy/nas/insulin-receptor-6pxv-dfb69c9c2014750d.glb',
+    sourceSHA256:'dfb69c9c2014750d0a05ad7fa0895026c3de5f37769765220db01cf6a6f60fc7',bytes:12791656,byteBudget:12791656}),
+  'ball-stick':Object.freeze({deliveryURL:'/studio/anatomy/nas/insulin-receptor-6pxv-31de8bd42c2763c2.glb',
+    sourceSHA256:'31de8bd42c2763c2a4e73b5f77a5e892c0187483652bf133804dbc1bf4bee6b8',bytes:1301496,byteBudget:1301496}),
+  'surface':Object.freeze({deliveryURL:'/studio/anatomy/nas/insulin-receptor-6pxv-646fdb062eafe6cc.glb',
+    sourceSHA256:'646fdb062eafe6ccad1a0bce147c9fd81dda75c3bbf9284cc09d00cf67131442',bytes:19281048,byteBudget:19281048}),
+  'space-filling':Object.freeze({deliveryURL:'/studio/anatomy/nas/insulin-receptor-6pxv-fe07a52e42b2b961.glb',
+    sourceSHA256:'fe07a52e42b2b96124db2b6a29c5455d32649a938a7183690bd12bd4a70406d5',bytes:375632,byteBudget:375632}),
+});
+const insulinReceptor6pxv = Object.freeze({
+ id:'insulin-receptor-6pxv', label:'Human insulin receptor extracellular region with four bound insulin molecules · 6PXV',
+ ...receptorFiles.ribbon,
+ thumbnailURL:'/studio/anatomy/library-thumbnails/insulin-receptor-6pxv-e7ef4ec4d05c0390.webp',
+ structures:Object.freeze([{id:'insulin-receptor-6pxv',label:'Insulin receptor complex'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Cellular signaling']), scale:'molecular', subcollection:'Cell signaling'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  openingFrame:Object.freeze({width:3.95,height:4.6,fov:21,up:Object.freeze([0,1,0])}),
+  molecularFiles:receptorFiles}),
+ studioInfo:Object.freeze({system:'Cellular signaling',subtitle:'Extracellular region · PDB 6PXV',
+  description:'Compare the resolved extracellular region of the human insulin receptor and its four bound insulin molecules in four views of the same cryo-EM structure.',
+  view:'Rotate the receptor to find the four insulin molecules in gold and orange.',
+  sources:Object.freeze([{"label": "RCSB Protein Data Bank · 6PXV", "href": "https://www.rcsb.org/structure/6PXV"}, {"label": "Uchikawa et al. · Insulin receptor activation (eLife, 2019)", "href": "https://elifesciences.org/articles/48630"}])}),
+});
+
 const insulinSHA256 = '596f09c0bcc68557a5299d7f7867faaeac85f9111456819c4b41aab0bd66b142';
 const insulin4f1g = Object.freeze({
  id:'insulin-4f1g', label:'Human insulin · 4F1G',
@@ -890,7 +919,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

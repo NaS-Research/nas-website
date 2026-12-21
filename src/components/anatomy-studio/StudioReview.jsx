@@ -20,6 +20,7 @@ import {STUDIO_DISCOVERY_PREVIEWS,STUDIO_LIBRARY_THUMBNAILS} from '@/lib/anatomy
 import {initialSelection, reduceSelection, searchStructures} from '@/lib/anatomy-studio/selection.mjs';
 import {createOrganLoader} from '@/lib/anatomy-studio/loader.mjs';
 import {disposeModel,parseModel} from '@/lib/anatomy-studio/model-scene.mjs';
+import useMolecularFiles from './useMolecularFiles';
 import MolecularViews from './MolecularViews';
 import {molecularViews} from '@/lib/anatomy-studio/molecular-views.mjs';
 import StudioViewport from './StudioViewport';
@@ -118,8 +119,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const ready=!blockedModel && load.status==='ready' && load.assetId===organId;
  const [selection,setSelection]=useState(initialSelection);
  const [representation,setRepresentation]=useState(null);
- const views=ready&&organ.viewProfile?.molecularViews?load.model.userData.studioMolecularViews:null;
- const activeView=views?.find(view=>view.id===(representation??organ.viewProfile.molecularViews.initial))??views?.[0];
+ const separate=useMolecularFiles(organ,ready&&organ.viewProfile?.molecularFiles?load.model:null);
+ const views=separate?.views??(ready&&organ.viewProfile?.molecularViews?load.model.userData.studioMolecularViews:null);
+ const activeView=views?.find(view=>view.id===(separate?.id??representation??organ.viewProfile.molecularViews.initial))??views?.[0];
+ const selectedView=separate?views.find(view=>view.id===separate.requested):activeView;
  const [showProteinContext,setShowProteinContext]=useState(false);
  const proteinContext=organ.viewProfile?.proteinContext;
  const proteinView=showProteinContext?'on-ldl':'protein-only';
@@ -588,7 +591,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       {HAND_FOREARM_VIEWS.map(({id,label})=><button key={id} type="button" aria-pressed={handView.id===id}
        onClick={()=>openShelfModel(id,{focusViewer:false})}>{label}</button>)}
      </div>}
-     {activeView&&<MolecularViews control={representationControl} views={views} selected={activeView} onChange={setRepresentation}/>}
+     {activeView&&<MolecularViews control={representationControl} views={views} selected={selectedView} onChange={separate?.select??setRepresentation}/>}
      {ready&&!specializedAstronomy&&<details name={activeView?'studio-display':undefined} className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
       event.preventDefault();
@@ -683,12 +686,12 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
        <a href="#studio-library">Browse models</a>
       </div>
-     </div>:ready?<StudioViewport label={activeView?modelTitle+' · '+activeView.label:proteinContext?'Interactive ApoB-100 model':undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={activeView?.hidden??(showProteinContext?undefined:proteinContext?.layerNames)} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     </div>:ready?<StudioViewport label={activeView?modelTitle+' · '+activeView.label:proteinContext?'Interactive ApoB-100 model':undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} model={separate?.model??load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={activeView?.hidden??(showProteinContext?undefined:proteinContext?.layerNames)} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>dispatch({type:'select',id})} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>
       <div className={styles.stageHints}>
-       <span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>{solarMotion?'Spinning · slow camera orbit':'Rotate to explore'}</span>
+       {separate?.message?<span role="status" className={styles.rotationHint} data-visible="true">{separate.message}</span>:<span className={styles.rotationHint} data-visible={autoRotate && ready} aria-hidden={!(autoRotate && ready)}>{solarMotion?'Spinning · slow camera orbit':'Rotate to explore'}</span>}
        {regions.length > 0 && <span className={styles.rotationHint + " " + styles.regionHint} data-visible={!autoRotate} aria-hidden={autoRotate}>Select a dot to explore</span>}
       </div>
      </div>

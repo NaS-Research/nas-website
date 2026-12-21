@@ -308,7 +308,9 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
   orbit.enableDamping=damp;
   invalidate();
  },[astronomyFitSize,bounds,camera,invalidate,orbitOptions,size.width,size.height]);
- useLayoutEffect(()=>{resetOpening();},[model,resetOpening]);
+ // File-backed views share the same coordinate frame and camera.
+ const openingIdentity=orbitOptions.molecularFiles??model;
+ useLayoutEffect(()=>{resetOpening();},[openingIdentity,resetOpening]);
  const subject = useRef(null);
  const sunlightBlend=useRef(lightingMode==='sunlight'?1:0);
  const spinTarget=useMemo(()=>orbitOptions.spinTarget?model.getObjectByName(orbitOptions.spinTarget):null,[model,orbitOptions.spinTarget]);
