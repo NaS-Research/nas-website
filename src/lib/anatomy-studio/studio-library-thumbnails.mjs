@@ -4,6 +4,8 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'klor-con-10-tablet': '/studio/anatomy/library-thumbnails/klor-con-10-tablet-4f1d089fd1ac99ec.webp',
+  'klor-con-10-bottle': '/studio/anatomy/library-thumbnails/klor-con-10-bottle-fe09797baacf9fe3.webp',
   'glut4-7wsm': '/studio/anatomy/library-thumbnails/glut4-7wsm-84d3ce050acd46c9.webp',
   'acetylcholinesterase-4ey4': '/studio/anatomy/library-thumbnails/acetylcholinesterase-4ey4-3fc4af84244e5c48.webp',
   'insulin-receptor-6pxv': '/studio/anatomy/library-thumbnails/insulin-receptor-6pxv-e7ef4ec4d05c0390.webp',

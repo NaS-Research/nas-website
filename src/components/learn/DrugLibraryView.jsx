@@ -6,7 +6,10 @@ import styles from "@/components/learn/DrugLibraryPagination.module.css";
 
 // Pass only the reviewed search names to the catalog, keeping the full
 // product monograph on the server and separate from pictured products.
-const profileAliases = { [insulinGlargine.slug]: insulinGlargine.synonym };
+const profileAliases = {
+  [insulinGlargine.slug]: insulinGlargine.synonym,
+  "potassium-chloride": "KCl Klor-Con 10 Klor Con 10",
+};
 
 export default function DrugLibraryView({ guestPreview = false } = {}) {
   return (

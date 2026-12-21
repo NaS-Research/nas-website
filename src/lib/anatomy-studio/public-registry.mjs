@@ -160,6 +160,47 @@ const metforminTablet = Object.freeze({
  }),
 });
 
+const klorConTablet=Object.freeze({
+ id:'klor-con-10-tablet', label:'Klor-Con 10 — Tablet',
+ deliveryURL:'/studio/anatomy/nas/klor-con-10-tablet-bcb2a3825a144f5d.glb', thumbnailURL:'/studio/anatomy/library-thumbnails/klor-con-10-tablet-4f1d089fd1ac99ec.webp',
+ sourceSHA256:'bcb2a3825a144f5ddc36cdf7ec5815053efa3286ff72e28f4575a841efa13e26', bytes:5823280, byteBudget:5823280,
+ structures:Object.freeze([{id:'klor-con-10-tablet',label:'Klor-Con 10 tablet'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true, lighting:'tablet-deboss',
+ viewProfile:Object.freeze({stillFallback:true, highDetail:true, minDistance:3, maxDistance:35,
+  openingDirection:Object.freeze([0.2395675, 0.1391731, 0.9608529]),
+  openingFrame:Object.freeze({width:5.4482,height:5.4482,fov:32,up:Object.freeze([0,1,0])}),
+ }),
+ taxonomy:Object.freeze({collection:'medications',biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic',systems:Object.freeze([]),subcollection:'Oral tablet'}),
+ studioInfo:Object.freeze({
+  system:'Electrolyte replacement', subtitle:'Potassium chloride · 10 mEq per tablet',
+  description:'Turn the tablet to see the recessed KC and 10, then compare the smooth reverse face.', view:'The bevel, thickness, finish and depth of the imprint are illustrative. Do not use this model to identify a pill.',
+  href:'/learn/pharmacy/drugs/potassium-chloride#klor-con-10',
+  source:Object.freeze({label:'DailyMed · Klor-Con extended-release tablets',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ff53330-065c-4213-9c0c-ac498621d09d'}),
+ }),
+});
+const klorConBottle=Object.freeze({
+ id:'klor-con-10-bottle', label:'Klor-Con 10 — Bottle',
+ deliveryURL:'/studio/anatomy/nas/klor-con-10-bottle-4b07148edb8d2a8c.glb', thumbnailURL:'/studio/anatomy/library-thumbnails/klor-con-10-bottle-fe09797baacf9fe3.webp',
+ sourceSHA256:'4b07148edb8d2a8c37838bccd53163bcd24bed4d57828d2d6acb3c9733df4879', bytes:1933864, byteBudget:1933864,
+ structures:Object.freeze([{id:'klor-con-10-bottle',label:'Klor-Con 10 bottle'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true, lighting:'balanced',
+ viewProfile:Object.freeze({stillFallback:true, highDetail:true, minDistance:3, maxDistance:35,
+  openingDirection:Object.freeze([0.1041307, 0.0871557, 0.9907374]),
+  openingFrame:Object.freeze({width:3.25,height:5.2768,fov:32,up:Object.freeze([0,1,0])}),
+ }),
+ taxonomy:Object.freeze({collection:'medications',biologicalGroups:Object.freeze(['human']),
+  scale:'macroscopic',systems:Object.freeze([]),subcollection:'Packaging'}),
+ studioInfo:Object.freeze({
+  system:'Electrolyte replacement', subtitle:'Potassium chloride · 10 mEq per tablet',
+  description:'Compare the strength per tablet with the number of tablets in the bottle. These numbers describe different things.', view:'The bottle shape, label layout and closure are illustrative. The cap does not simulate a working safety mechanism. This model is for education only.',
+  href:'/learn/pharmacy/drugs/potassium-chloride#klor-con-10',
+  source:Object.freeze({label:'DailyMed · Klor-Con extended-release tablets',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ff53330-065c-4213-9c0c-ac498621d09d'}),
+ }),
+});
+
 const atorvastatinTablet=Object.freeze({
  id:'atorvastatin-tablet',label:'Atorvastatin 10 mg — Tablet',
  deliveryURL:ATORVASTATIN_TABLET_PATH,thumbnailURL:ATORVASTATIN_COVER,
@@ -977,7 +1018,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
