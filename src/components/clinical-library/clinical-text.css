@@ -1,0 +1,42 @@
+:is(.nas-conditions__detail, .study-frame) :is(a,button).clinical-word {
+  display:inline;
+  background:none;
+  border:0;
+  border-radius:0;
+  color:inherit;
+  padding:0;
+  margin:0;
+  font:inherit;
+  letter-spacing:inherit;
+  text-align:inherit;
+  vertical-align:baseline;
+  min-height:0;
+  max-width:100%;
+  white-space:normal;
+  cursor:pointer;
+  text-decoration:underline 1px #c4a578;
+  text-underline-offset:.2em;
+}
+:is(.nas-conditions__detail, .study-frame) button.clinical-word {text-decoration-style:dotted}
+:is(.nas-conditions__detail, .study-frame) .clinical-word:hover {color:#f1d19e}
+.clinical-definition {
+  position:fixed;
+  margin:auto;
+  padding:0;
+  width:min(26rem,calc(100% - 2rem));
+  max-height:calc(100dvh - 2rem);
+  overflow:auto;
+  background:#19191a;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+  color:#f5f1eb;
+  box-shadow:0 18px 80px #0006;
+}
+.clinical-definition::backdrop {background:rgb(0 0 0 / 62%)}
+.clinical-definition > div {padding:clamp(18px,4vw,28px)}
+.clinical-definition h2 {margin:0;font-size:1.45rem;letter-spacing:-.035em;line-height:1.18}
+.clinical-definition p {font-size:1rem;line-height:1.55;color:#d6d2cc;margin:1rem 0}
+.clinical-definition a {color:#e8c794;text-decoration:underline;text-underline-offset:4px;font-size:.95rem}
+.clinical-definition__actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.clinical-definition button {padding:0 1rem;min-height:44px;color:#171412;background:#e9d7bc;font:inherit;border:0;border-radius:10px;cursor:pointer}
+.clinical-definition :focus-visible,.clinical-word:focus-visible {outline:2px solid #e8c794;outline-offset:4px}

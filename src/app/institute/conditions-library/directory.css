@@ -1,0 +1,50 @@
+.nas-conditions:has(.condition-directory) {padding-top:clamp(6rem,8vw,8rem);padding-bottom:3rem}
+.nas-conditions:has(.condition-directory) .nas-conditions__intro {margin-bottom:0}
+.nas-conditions:has(.condition-directory) .nas-conditions__intro h1 {font-size:clamp(2.6rem,5.4vw,4.55rem);letter-spacing:-.06em}
+.condition-directory .research-tabs {gap:clamp(1.1rem,2.4vw,1.8rem);padding-block:1.1rem .6rem}
+.condition-directory .research-tabs button {color:#b3afa8;min-height:44px;padding:0;border:0;background:none}
+.condition-directory .research-tabs button::after {bottom:-.6rem}
+.condition-directory .research-tabs button.is-active {color:#fff}
+.condition-directory .research-tabs button:focus-visible {outline-offset:-2px}
+.condition-directory.research-library .research-toolbar {border-bottom:1px solid var(--nas-line)}
+.condition-directory .research-search {min-height:44px}
+.condition-directory .research-search input:focus-visible {outline:none}
+.condition-directory .research-search input::-webkit-search-cancel-button {display:none}
+.condition-directory :is(form,.condition-directory__status,.condition-directory__empty) button {background:none;cursor:pointer;color:#e5c9a0;font-size:.9rem;min-height:40px}
+.condition-directory form button {min-height:0}
+.condition-directory__status {display:flex;align-items:center;justify-content:space-between;min-height:3.6rem;font-size:.88rem;color:#b9b4ac;gap:.5rem}
+.condition-directory__cards {display:grid;list-style:none;margin:0;padding:0;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem 1.5rem}
+.condition-directory__card {display:grid;height:100%;align-content:start;gap:1rem;border-radius:1rem;text-decoration:none}
+.condition-directory__card span {color:#e2c599;font-size:.85rem;line-height:1.4}
+.condition-directory__card h2 {font-size:clamp(1.28rem,2.2vw,1.62rem);line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+.condition-directory__card p {font-size:.96rem;line-height:1.5;text-wrap:pretty}
+.condition-directory__card:is(:hover,:focus-visible) h2 {text-decoration:underline;text-underline-offset:.17em}
+.condition-directory__cards:not([data-layout=grid]) {grid-template-columns:minmax(0,1fr);gap:0}
+.condition-directory__cards:not([data-layout=grid]) li+li {border-top:1px solid var(--nas-line)}
+.condition-directory__cards:not([data-layout=grid]) .condition-directory__card {grid-template-columns:15% minmax(0,1fr);align-items:center;gap:1.65rem;padding-block:1.1rem}
+.condition-directory__cards:not([data-layout=grid]) li:first-child a {padding-top:0}
+.condition-directory__cards[data-layout=compact] .nas-conditions__art {aspect-ratio:1.75;border-radius:.6rem}
+.condition-directory__cards[data-layout=compact] h2 {font-size:1.32rem;margin:.25rem 0 0}
+.condition-directory__cards[data-layout=compact] p {display:none}
+.condition-directory__cards[data-layout=preview] .condition-directory__card {grid-template-columns:49% minmax(0,1fr);gap:clamp(1.3rem,4vw,3rem);padding-block:2.2rem}
+.condition-directory__cards[data-layout=preview] h2 {font-size:clamp(1.65rem,3.1vw,2.65rem)}
+.condition-directory__cards[data-layout=preview] .nas-conditions__art {aspect-ratio:4 / 3}
+.condition-directory__empty {padding:2rem 0}
+@media(max-width:860px) {
+  .condition-directory__cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px) {
+  .condition-directory .research-search input {font-size:1rem}
+  .condition-directory .catalog-layout-switcher {gap:0}
+  .condition-directory .catalog-menu-actions {gap:.9rem}
+  .condition-directory .catalog-menu summary {gap:.4rem}
+  .condition-directory .catalog-menu+.catalog-menu .catalog-popover {left:-4rem}
+  .condition-directory__cards {gap:1.95rem;grid-template-columns:minmax(0,1fr)}
+  .condition-directory__cards[data-layout=grid] .nas-conditions__art {aspect-ratio:4 / 3}
+  .condition-directory__cards[data-layout=compact] .condition-directory__card {grid-template-columns:27% minmax(0,1fr);gap:.8rem}
+  .condition-directory__cards[data-layout=compact] .nas-conditions__art {aspect-ratio:1.16}
+  .condition-directory__cards[data-layout=compact] h2 {font-size:1.06rem}
+  .condition-directory__cards[data-layout=preview] .condition-directory__card {grid-template-columns:minmax(0,1fr);gap:1.05rem}
+  .condition-directory__cards[data-layout=preview] .nas-conditions__art {aspect-ratio:1.15}
+  .condition-directory__cards[data-layout=preview] h2 {font-size:1.95rem}
+}
