@@ -1,3 +1,4 @@
+import {hypocalcemia} from './hypocalcemia.mjs';
 import {heartFailure} from './heart-failure.mjs';
 
 /** @typedef {{slug:string, name:string, category:string, summary:string, aliases:string[], overview?:string, comparisonLabel?:string, medications?:{title:string,href:string,context:string}[],  comparison?:{name:string,pattern:string,body:string}[], sections:{heading:string,body:string}[], signs:{title:string, href?:string, context:string}[], association?:{title:string,href:string,context:string}, sources:{title:string,href:string}[]}} Condition */
@@ -9,6 +10,7 @@ const aaaai = {title:'AAAAI: Hives and angioedema',href:'https://www.aaaai.org/t
 /** @type {Condition[]} */
 export const conditions = [
   heartFailure,
+  hypocalcemia,
   {
     slug:'viral-infections', name:'Viral infections', category:'Infectious conditions',
     summary:'Infections caused by viruses. Some can trigger a short episode of hives.',

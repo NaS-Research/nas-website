@@ -38,6 +38,15 @@
   .nas-conditions__art img {transition:transform .28s ease}
   .nas-conditions__discovery:is(:hover,:focus-visible) img {transform:scale(1.025)}
 }
+.nas-conditions__detail[data-condition="hypocalcemia"] {max-width:none}
+.nas-conditions__detail[data-condition="hypocalcemia"] > :is(section,details) {max-width:50rem}
+.nas-conditions__detail[data-condition="hypocalcemia"] section li {grid-template-columns:minmax(10rem,28%) 1fr;gap:.5rem 1.4rem}
+.nas-conditions__calcium {margin:0}
+.nas-conditions__calcium img {display:block;width:100%;height:auto;border-radius:1.05rem}
+.nas-conditions__calcium figcaption {color:#b7b2ab;line-height:1.5;font-size:.87rem;margin:.8rem .25rem 0}
+@media(max-width:520px) {
+  .nas-conditions__detail[data-condition="hypocalcemia"] section li {grid-template-columns:1fr;gap:0;margin-top:1rem}
+}
 @media(max-width:820px) {
   .nas-conditions__more ul {grid-template-columns:repeat(2,minmax(0,1fr))}
   .nas-conditions__more li:nth-child(n+3) {display:none}
@@ -54,3 +63,10 @@
   .nas-conditions__discovery span {margin-top:0;font-size:.77rem}
   .nas-conditions__more-heading {margin-bottom:1rem}
 }
+
+.nas-conditions__ranges table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:clamp(.81rem,2.6vw,1.06rem);font-variant-numeric:tabular-nums}
+.nas-conditions__ranges caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.nas-conditions__ranges :is(th,td){text-align:right;padding:1rem 0 1rem .35rem;border-bottom:1px solid #ffffff25;white-space:nowrap}
+.nas-conditions__ranges th:first-child{text-align:left;white-space:normal;padding-left:0}
+.nas-conditions__ranges thead th{color:#e5c391;font-weight:500}
+.nas-conditions__ranges th span{display:block;margin-top:.25rem;font-weight:400;color:#bfbbb5;font-size:.92em}

@@ -23,9 +23,9 @@ test('discovery only links to distinct conditions with real entries and excludes
   for (const slug of original) assert.ok(seen.has(slug));
 });
 
-test('the heart image and five original covers resolve to separate local WebP files', () => {
+test('the heart image and original covers resolve to separate local WebP files', () => {
   const paths = new Set([heartStudy, ...conditions.flatMap(c => moreConditions(c.slug).map(a=>a.cover))]);
-  assert.equal(paths.size,6);
+  assert.equal(paths.size,conditions.length+1);
   for (const url of paths) {
     const data = readFileSync(new URL('../../public' + url,import.meta.url));
     assert.equal(data.toString('ascii',8,12),'WEBP');

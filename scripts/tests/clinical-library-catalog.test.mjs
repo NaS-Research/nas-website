@@ -1,3 +1,4 @@
+import {hypocalcemia as calcium} from '../../src/app/institute/conditions-library/hypocalcemia.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFilters,resultsFor,signNames,categories} from '../../src/app/institute/conditions-library/filters.mjs';
@@ -30,6 +31,12 @@ test('reviewed links annotate first mentions with exact text and available publi
       seen.add(key);
     }
   };
+  check('calcium-overview',calcium.overview,['hypocalcemia','blood','ionized']);
+  check('calcium-total',calcium.comparison[0].body,['albumin']);
+  check(calcium.sections[0].heading,calcium.sections[0].body,['pth']);
+  check(calcium.sections[1].heading,calcium.sections[1].body,['symptom']);
+  check(calcium.sections[2].heading,calcium.sections[2].body,['millimole','milliequivalent']);
+  check('calcitriol',calcium.medications.at(-1).context,['hypoparathyroidism']);
   check('overview',hf.overview,['failure','blood','dyspnea']);
   check('HFrEF',hf.comparison[0].name,['reduced']);
   check('HFpEF',hf.comparison[1].name,['preserved']);
@@ -89,4 +96,14 @@ test('dictionary links require the current verified owner navigation grant and a
     routed.add(readMore);
   }
   assert.deepEqual(routed,new Set(titles));
+});
+
+test('serum calcium intervals use age-specific Mayo values and converted units',()=>{
+  assert.deepEqual(calcium.intervals.map(row=>[row.test,row.age,row.mg]),[
+    ['Total calcium','18–59 years','8.6–10.0'],['Total calcium','60 years and older','8.8–10.2'],
+    ['Ionized calcium','3–23 years','4.83–5.52'],['Ionized calcium','24–97 years','4.57–5.43']]);
+  for(const {mg,mmol} of calcium.intervals)
+    assert.equal(mg.split('–').map(v=>(Number(v)*10/40.078).toFixed(2)).join('–'),mmol);
+  assert.equal(calcium.signs[0].href,undefined);
+  assert.deepEqual(calcium.sources.slice(0,2).map(s=>s.href.split('/').at(-1)),['601514','8378']);
 });

@@ -1,3 +1,5 @@
+import {calciumTerms, calciumPassages} from './calciumTerms.mjs';
+
 // Short, independently written explanations for public readers. Each phrase
 // belongs to a reviewed passage. Never scan unrelated pages for partial matches.
 export const studioLinks = {
@@ -7,6 +9,7 @@ export const studioLinks = {
 };
 
 export const definitions = {
+  ...calciumTerms,
   failure: {
     name: 'Heart failure',
     explanation: 'The heart cannot fill or pump well enough to meet the body’s needs. This can cause breathlessness or fluid buildup.',
@@ -130,6 +133,7 @@ export const definitions = {
 };
 
 const passages = {
+  ...calciumPassages,
   overview: [['heart failure','failure'],['blood','blood'],['dyspnea','dyspnea']],
   HFrEF: [['Reduced ejection fraction','reduced']],
   HFpEF: [['Preserved ejection fraction','preserved']],
