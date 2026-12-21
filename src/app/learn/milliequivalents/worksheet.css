@@ -1,0 +1,180 @@
+.meq .rs-hero-figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:23px}
+.mq{margin:3rem 0 4rem;--gold:#edcb92;--mint:#8ae4d0;line-height:1.55;color:#eee}
+.mq h2{font-weight:520;font-size:clamp(1.65rem,3.3vw,2.55rem);letter-spacing:-.04em;line-height:1.2;text-wrap:balance;margin:2rem 0 1rem;max-width:33ch}
+.mq h3{font-size:1rem;font-weight:500;color:var(--gold)}
+.mq p,.mq li{color:#cbc9c6;max-width:70ch;margin:.8rem 0}
+.mq-board{padding:clamp(1.1rem,3.4vw,2.7rem);background:radial-gradient(ellipse at 40% -100%,#14433e,#0a1718 60%,#0a0f11);border-radius:22px;border:1px solid #283432;margin:1.5rem 0 3rem}
+.mq-board h2{margin-top:.55rem}
+.mq-tabs,.mq-actions,.mq-product,.mq-board form{display:flex;align-items:center;gap:.72rem;flex-wrap:wrap}
+.mq button{cursor:pointer;min-height:44px}
+.mq-tabs button,.mq-factors button{padding:.6rem 1.12rem;font-size:1rem;border-radius:30px;border:1px solid #494949;background:transparent;color:#fafafa}
+.mq button:hover,.mq-tabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#201b14}
+.mq button.rs-button:hover{color:#070707;background:#ffe6bc}
+.mq :is(button,input,select):focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.mq-actions{gap:1.4rem}
+.mq-actions button,.mq-feedback{color:var(--gold)}
+.mq-feedback:not(:empty){margin:1rem 0}
+.mq strong{color:var(--mint);font-weight:550}
+.mq-equation{margin:.7rem 0;font-size:clamp(1.45rem,3.3vw,2.65rem);letter-spacing:-.035em;text-wrap:balance;font-variant-numeric:tabular-nums}
+.mq-tickets{display:flex;gap:clamp(5px,1vw,14px);margin:.5rem auto 1.7rem;justify-content:center;max-width:690px}
+.mq-tickets>div{width:24%;text-align:center;padding:1.1rem 0 .8rem;border-radius:.45rem;color:#122423;background:linear-gradient(130deg,#fff5e2,#dfcda6);box-shadow:0 8px 26px #0005}
+.mq-tickets b{display:block;font-size:clamp(1.15rem,3vw,2.05rem)}
+.mq-tickets small{font-size:clamp(.68rem,2vw,.95rem)}
+.mq-tickets span{display:flex;gap:6%;justify-content:center;padding-top:.8rem;margin-top:.8rem;border-top:2px dashed #856c45}
+.mq-tickets i{width:19%;aspect-ratio:1;max-width:22px;border-radius:50%;background:#0c1b1c;box-shadow:inset 0 2px 4px #000}
+.mq-board>label{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.mq-board input[type=range]{accent-color:var(--gold);width:min(18rem,100%);height:42px}
+.mq-path{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;list-style:none;padding:0}
+.mq-path li{border-top:1px solid #55462c;padding-top:1rem;margin:0}
+.mq-path span,.mq-path small{display:block}
+.mq-path span{font-size:1.24rem;color:white}
+.mq-path small{margin-top:.6rem;color:var(--gold)}
+.mq-line,.mq-solution{border-bottom:1px solid #33514b;margin:0 0 1.4rem;padding:0 0 .6rem}
+.mq-product{font-size:clamp(1rem,1.8vw,1.4rem);gap:1rem}
+.mq-frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;gap:.25rem}
+.mq-frac>span:first-child{border-bottom:1px solid currentColor;padding-bottom:.25rem}
+.mq-cross{text-decoration:line-through 2px var(--gold)}
+.mq-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.mq-factors button{border-radius:14px;padding:1rem .45rem}
+.mq-factors button[aria-pressed=true]{border-color:var(--gold)}
+.mq form{align-items:end;margin:1.45rem 0;gap:1rem;--field-height:max(52px,3.25rem)}
+.mq form label{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-width:0}
+.mq form :is(input,select),.mq form .rs-button{min-height:var(--field-height)}
+.mq form :is(input,select){
+  display:block;width:100%;min-width:0;box-sizing:border-box;
+  font:inherit;font-size:max(16px,1rem);line-height:1.4;color:#f7f4ec;
+  background-color:#091314;border:1px solid #586967;border-radius:.75rem;
+  padding:.75rem 1rem;color-scheme:dark
+}
+.mq form select{
+  -webkit-appearance:none;appearance:none;padding-inline-end:2.75rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23edcb92' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:right .875rem center;background-size:1.25rem;background-repeat:no-repeat
+}
+.mq form select:has(option[value=""]:checked){color:#c3cdcb}
+.mq form :is(input,select):hover{border-color:#93a19e}
+.mq form :is(input,select):focus{border-color:var(--gold)}
+.mq form :is(input,select):focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px;border-color:transparent
+}
+@media(min-width:761px){
+  .mq form label:first-child{flex:0 1 12rem}
+  .mq form label:nth-child(2){flex:1 1 16rem;max-width:21rem}
+}
+/* Leave the platform picker in place on touch devices and in forced colors. */
+@supports (appearance:base-select) and selector(::picker(select)){
+  @media (pointer:fine) and (forced-colors:none){
+    .mq form select,.mq form select::picker(select){appearance:base-select}
+    .mq form select{display:flex;align-items:center;white-space:normal;overflow-wrap:anywhere}
+    .mq form select::picker-icon{display:none}
+    .mq form select::picker(select){
+      color:#f7f4ec;background:#101f20;border:1px solid #52625f;border-radius:.9rem;
+      padding:.35rem;margin-block:.4rem;box-shadow:0 .75rem 2.25rem #0008;
+      max-height:min(22rem,55dvh);overflow-y:auto;overscroll-behavior:contain
+    }
+    .mq form select option{
+      display:flex;align-items:center;gap:.5rem;min-height:44px;
+      padding:.65rem .8rem;border-radius:.55rem;line-height:1.4;
+      white-space:normal;overflow-wrap:anywhere;color:#f7f4ec;cursor:pointer
+    }
+    .mq form select option::checkmark{order:1;margin-inline-start:auto;color:var(--gold)}
+    .mq form select option[value=""]::checkmark{display:none}
+    .mq form select option:checked{color:var(--gold);background:#30291f}
+    .mq form select option:hover,.mq form select option:focus{background:#213838}
+    .mq form select option:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  }
+}
+/* The global neutral focus color is important. Limit this accent to the answer row. */
+@media(forced-colors:none){
+  .mq form :is(input,select,option,.rs-button):focus-visible{outline-color:var(--gold)!important}
+}
+@media(forced-colors:active){
+  .mq form select{-webkit-appearance:auto;appearance:auto;background-image:none;padding-inline-end:.75rem}
+  .mq form :is(input,select):focus-visible{outline-color:Highlight}
+}
+.mq ol:not(.mq-path){padding-left:1.35rem;list-style:decimal}
+.mq-solution{border:0;margin-top:1.3rem}
+.mq-solution strong{font-size:1.5rem}
+@media(max-width:760px){.mq-path,.mq-factors{grid-template-columns:1fr}.mq-board form label{width:100%}.mq-path small{margin-top:.2rem}.mq-tabs{gap:.45rem}.mq-tabs button{padding:.55rem .72rem;font-size:.92rem}.mq-product{gap:.65rem}.mq-product strong{flex-basis:100%}.mq-actions{gap:.75rem}.mq-board>label{gap:.35rem}.mq-board input[type=range]{order:3;flex-basis:100%}}
+
+.mq .mq-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mq .mq-counter{text-align:center}
+.mq-counter>label,.mq-predict{justify-content:center}
+.mq-counter p,.mq-counter h2{margin-inline:auto}
+.mq .mq-tickets{margin:1.8rem auto;max-width:630px}
+.mq .mq-tickets>div{position:relative;max-width:138px;border-radius:10px;box-shadow:0 12px 22px #0005,inset 0 0 0 1px #f5d79c;overflow:hidden;isolation:isolate;background:linear-gradient(147deg,#fef6de,#eac98f)}
+.mq-tickets b,.mq-tickets small{display:block;color:#1e2829}
+.mq-tickets>div::before,.mq-tickets>div::after{content:"";position:absolute;background:#102123;bottom:32%;width:14px;height:14px;border-radius:50%;left:-7px}
+.mq-tickets>div::after{left:auto;right:-7px}
+.mq-tickets>div span{min-height:46px;padding-top:.65rem;align-items:center;border-top:1.5px dashed #836537}
+.mq-tickets span em{font-size:1.3rem;line-height:1;font-style:normal;color:#705631}
+.mq-tickets span i{display:block;box-shadow:inset 1px 3px 4px #0009,0 1px 1px #fff9}
+.mq-counter .mq-note,.mq .mq-active{color:var(--gold)}
+.mq .mq-active{border-bottom:2px solid currentColor}
+.mq-line,.mq-work h3{scroll-margin:90px}
+.mq-work .mq-line{padding-block:1rem}
+.mq-cross{display:inline-block;position:relative;text-decoration:none;white-space:nowrap}
+.mq-cross::after{content:"";height:2px;position:absolute;top:50%;left:-2%;right:-2%;background:var(--gold);transform-origin:left}
+.mq-work .mq-frac{min-width:6rem}
+.mq-work .mq-equation{color:var(--mint)}
+.mq-factors button[aria-pressed=true]{background:#2b2114}
+.mq button.mq-flip{padding:.65rem 1rem;border-radius:1.5rem;color:#101818;background:var(--gold);margin-bottom:.65rem}
+.mq .mq-hydrate{margin:1rem 0;padding-block:1rem;border-block:1px solid #33514b}
+.mq-hydrate h3{font-size:clamp(1.35rem,3vw,2rem);line-height:1.2;color:white}
+.mq-compare{display:grid;grid-template-columns:minmax(270px,.82fr) 1fr;align-items:center;gap:2rem;margin:1.5rem 0 .6rem}
+.mq-ions{display:block;width:100%;max-width:430px;margin:auto}
+.mq-water{transform-box:fill-box;transform-origin:center}
+.mq-bar{display:flex;height:10px;border-radius:8px;background:#223438;overflow:hidden;margin:.75rem 0}
+.mq-bar span{width:75.4915%;background:var(--mint)}
+.mq-bar i{display:block;flex:1;background:#b0daff;transform:scaleX(0);transform-origin:left}
+.mq-bar i.mq-filled{transform:scaleX(1)}
+.mq-masses b,.mq-masses strong{display:block;font-weight:500}
+.mq-masses p{margin:.45rem 0 0}
+.mq-bridge{border-left:2px solid var(--gold);padding-left:clamp(12px,3vw,28px)}
+.mq-bridge h3{font-size:1.3rem}
+.mq-compare-row{display:flex;align-items:center;gap:.42em;font-size:clamp(1.14rem,2.5vw,1.65rem);color:#b0daff;margin:.6rem 0}
+.mq-compare-row b{color:var(--mint);min-width:3.12em;font-weight:500}
+.mq-compare-row span{display:flex;gap:.2em;margin-left:.25rem}
+.mq-compare-row i{width:.58em;aspect-ratio:1;border-radius:50%;background:#b0daff}
+.mq .mq-board input,.mq button,.mq select{touch-action:manipulation}
+.mq .mq-board input[type=range]{min-height:44px}
+.mq .mq-actions button{min-width:44px}
+@media(max-width:760px){
+ .mq-compare{grid-template-columns:1fr;gap:1rem}
+ .mq-ions{max-width:340px}
+ .mq .mq-counter>label{justify-content:space-between}
+ .mq .mq-predict button{flex:1;padding:.48rem .25rem}
+ .mq-tickets>div span{min-height:37px}
+ .mq .mq-factors {gap:.6rem}
+ .mq .mq-factors button{padding:.6rem .35rem}
+ .mq .mq-hydrate .mq-tabs button{padding:.5rem .58rem}
+ .mq .mq-line{padding-block:.42rem;margin-bottom:.9rem}
+ .mq-feedback{scroll-margin:5rem}
+}
+@keyframes mq-place{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mq-mark{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mq-stamp{0%{transform:scale(.08);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .mq-tickets>div,.mq-tickets b,.mq-masses strong{animation:mq-place .25s ease-out both}
+ .mq-tickets span i{animation:mq-stamp .22s cubic-bezier(.17,.67,.42,1) calc(var(--punch)*58ms) both}
+ .mq-ions .mq-water,.mq-compare-row i{animation:mq-stamp .32s ease-out calc(var(--water,0)*70ms) both}
+ .mq-bar i{transition:transform .38s ease}
+ .mq-line .mq-frac{animation:mq-place .22s ease-out both}
+ .mq-cross::after{animation:mq-mark .26s ease-out .2s both}
+ .mq-line .mq-frac .mq-cross::after{animation-delay:.29s}
+ .mq-line .mq-product strong{animation:mq-place .23s ease-out .48s both}
+ .mq-counter .mq-equation strong,.mq-work .mq-equation{display:inline-block;animation:mq-place .23s ease-out both}
+ .mq-line+h3+.mq-equation{animation-delay:.46s}
+ .mq .mq-note,.mq-feedback>span:not(.mq-hidden){display:block;animation:mq-place .18s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.mq *,.mq *::before,.mq *::after{transition:none!important;animation:none!important}}
+
+.mq-hydrate{padding-inline:clamp(.35rem,1.6vw,1.6rem)}
+.mq-flip{scroll-margin:1rem}
+
+.meq .mq-glossary{margin-block:2rem;border-block:1px solid #36332e}
+.meq .mq-glossary summary{cursor:pointer;padding-block:1rem;min-height:48px;color:#edcb91}
+.meq .mq-glossary summary:focus-visible{outline:2px solid #edcb91;outline-offset:3px}
+.meq .mq-glossary dl{margin:0 0 1.5rem;max-width:66ch}
+.meq .mq-glossary dt{margin-top:1rem;font-weight:600}
+.meq .mq-glossary dd{margin:.25rem 0 0;color:#cecac4;line-height:1.55}

@@ -19,7 +19,11 @@ import {lessons as lessons3} from '../../app/learn/lipoproteins/course.mjs';
 import * as insulin from '../../app/learn/insulin/progress.mjs';
 import {sections as insulinSections} from '../../app/learn/insulin/catalog.mjs';
 import {lessons as insulinLessons} from '../../app/learn/insulin/course.mjs';
+import * as meq from '../../app/learn/milliequivalents/progress.mjs';
+import {sections as meqSections} from '../../app/learn/milliequivalents/catalog.mjs';
+import {lessons as meqLessons} from '../../app/learn/milliequivalents/course.mjs';
 const guided = new Map([
+  ['milliequivalents', [meq, meqSections, meqLessons]],
   ['insulin', [insulin, insulinSections, insulinLessons]],
   ['albuterol', [api0, sections0, lessons0]],
   ['saliva', [api1, sections1, lessons1]],

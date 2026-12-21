@@ -45,3 +45,17 @@ test('reflex retains choice order and resumes after feedback',()=>{
   assert.equal(card.href,'/learn/withdrawal-reflex?resume=quiz#detection');
   assert.equal(normalize('__proto__',state),null);
 });
+
+test('Milliequivalents appears once and resumes a partially checked conversions quiz',async()=>{
+  const meq=await import('../../src/app/learn/milliequivalents/progress.mjs');
+  const state=meq.ensureQuizzes(meq.emptyProgress());
+  state.last='factors';
+  state.visited=['charge','factors'];
+  const q=meq.quizQuestions(state).factors[0];
+  state.practices[q.id]=meq.recordAnswer(q,q.answer,true);
+  const {card}=normalize('milliequivalents',state);
+  assert.equal(card.href,'/learn/milliequivalents?resume=quiz#factors');
+  assert.equal(card.mastered,false);
+  const {publicLearningModules}=await import('../../src/lib/publicLearningModules.mjs');
+  assert.equal(publicLearningModules.filter(m=>m.href==='/learn/milliequivalents').length,1);
+});
