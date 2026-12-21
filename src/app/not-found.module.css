@@ -1,0 +1,173 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  background: #000;
+  color: var(--nas-text);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: linear-gradient(#000 71%, rgb(0 0 0 / .74) 81%, rgb(0 0 0 / .16) 94%, transparent 100%);
+}
+
+.sky span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #f2f6ff;
+  border-radius: 50%;
+  opacity: var(--peak);
+}
+
+.sky span:nth-of-type(5n) { background: #ffdfac; }
+.sky span:nth-of-type(3n) { width: 1.5px; height: 1.5px; }
+
+:global(body):has(.page) :global(.nas-navbar:not(.nas-navbar--scrolled):not(.nas-navbar--open)) {
+  background: linear-gradient(rgb(0 0 0 / .6), transparent);
+  backdrop-filter: none;
+}
+
+.hero {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+}
+
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 39rem 21rem, #000 7%, rgb(0 0 0 / .78) 44%, transparent);
+}
+
+.content {
+  padding-block: 8rem 9rem;
+  text-align: center;
+}
+
+.kicker {
+  color: var(--nas-gold-light);
+  font-size: .76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+}
+
+.content h1 {
+  margin: 1.35rem 0 1.5rem;
+  font-size: clamp(2.5rem, 6.85vw, 6.75rem);
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -.064em;
+}
+
+.description {
+  max-width: 25em;
+  margin-inline: auto;
+  font-size: clamp(1.025rem, 1.36vw, 1.25rem);
+  line-height: 1.6;
+  color: #b8b8b8;
+  text-wrap: balance;
+}
+
+.links {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+.links a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  font-size: .98rem;
+  color: var(--nas-gold-light);
+}
+
+.links a:first-child {
+  padding: .75rem 1.45rem;
+  color: #141210;
+  background: var(--nas-text);
+  font-weight: 500;
+  border-radius: 2rem;
+}
+
+.links a:first-child:hover { background: var(--nas-gold-light); }
+.links a + a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.links a:focus-visible, .motion:focus-within {
+  outline: 2px solid var(--nas-gold);
+  outline-offset: 5px;
+}
+
+.motion { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion {
+    position: absolute;
+    bottom: 1.4rem;
+    left: max(var(--nas-gutter), (100% - var(--nas-wide)) / 2);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #555048;
+    display: grid;
+    place-items: center;
+    color: var(--nas-gold-light);
+  }
+  .motion:hover { border-color: currentColor; }
+  .motion input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .motion input:checked + svg path:first-child,
+  .motion input:not(:checked) + svg path:last-child { display: none; }
+  .sky span {
+    animation-name: twinkle;
+    animation-duration: 5s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .sky span:nth-of-type(3n) { animation-name: glint; }
+  .sky span:nth-of-type(7n) { animation-name: wink; }
+  .hero:has(.motion input:checked) .sky span { animation-play-state: paused; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  35% { opacity: var(--peak); }
+  78% { opacity: 0; }
+}
+
+@keyframes glint {
+  0%, 57%, 100% { opacity: 0; }
+  22% { opacity: var(--peak); }
+}
+
+@keyframes wink {
+  0%, 32%, 100% { opacity: 0; }
+  13% { opacity: var(--peak); }
+}
+
+@media (max-width: 760px) {
+  .sky::after { background: radial-gradient(ellipse 89% 31% at 50% 47%, #000 10%, rgb(0 0 0 / .65) 46%, transparent); }
+  .sky span:nth-of-type(even) { display: none; }
+  .content { padding-block: 6rem 9.25rem; }
+  .content h1 { font-size: clamp(2.2rem, 10.6vw, 3.5rem); margin-block: 1rem; }
+  .links { margin-top: 1.6rem; }
+  .links a { font-size: .91rem; }
+  .links a:first-child { padding-inline: 1.1rem; }
+}
