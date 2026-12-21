@@ -28,7 +28,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,readingIndex={},researchHighlights=[],watchSection,anatomyPreview,showMedicalTerminology=false}) {
+export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,browseModules,drugProfiles,readingIndex={},researchHighlights=[],watchSection,anatomyPreview,showMedicalTerminology=false}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  return <div className="member-home member-home--personal">
@@ -37,7 +37,7 @@ export default function MemberHome({displayName='',accountName=displayName,accou
    <header className="workspace-welcome"><h1>Welcome back{displayName?<>, <span>{displayName}</span></>:''}.</h1></header>
    <NicoleEntry workspace/>
   </div>
-  <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningModules={learningModules}
+  <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningModules={learningModules} browseModules={browseModules} drugProfiles={drugProfiles}
    watchSection={watchSection} anatomyPreview={anatomyPreview} showMedicalTerminology={showMedicalTerminology}/>
   <WorkspaceRecommendations cards={researchHighlights}/>
  </div>;
@@ -49,7 +49,7 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-export function InstituteGuestHome({learningModules, reading, watchSection, anatomyPreview}) {
+export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview}) {
  return <div className="member-home member-home--personal">
   <InstituteAccessCard title="NaS Institute" next="/account">
    Explore how living systems and medicines work through lessons, films, and interactive models.
@@ -61,7 +61,7 @@ export function InstituteGuestHome({learningModules, reading, watchSection, anat
     <InstituteModulesPreview modules={learningModules} guestPreview/>
    </section>
    {anatomyPreview}
-   <WorkspaceDrugLibrary guestPreview/>
+   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
    <WorkspaceClinicalSigns/>
    {watchSection}
   </div>
@@ -102,7 +102,7 @@ function ReadingRows({id, title, browse, browseLabel, rows, stillOnly = false}) 
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, watchSection, anatomyPreview, showMedicalTerminology}) {
+function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, browseModules, drugProfiles, watchSection, anatomyPreview, showMedicalTerminology}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -112,9 +112,9 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
   {ready && reading.length > 0 && <ReadingRows id="workspace-reading-list" title={savedReading.length ? "Reading list" : "From the research library"}
     browse="/research" browseLabel="Browse research"
     rows={reading}/>}
-  <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules}/>
+  <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules} browseModules={browseModules}/>
   {ready && anatomyPreview}
-  <WorkspaceDrugLibrary/>
+  <WorkspaceDrugLibrary profiles={drugProfiles}/>
   <div className="workspace-clinical-features">
    {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
    <WorkspaceClinicalSigns/>
@@ -163,13 +163,9 @@ function WorkspaceRecommendations({cards}) {
  );
 }
 
-const featuredDrugs = [
- {slug:'albuterol', name:'Albuterol', cover:'/learn/albuterol-drug-library-902689b418561e9e.webp', category:'Respiratory', description:'A short-acting bronchodilator for bronchospasm.'},
- {slug:'metformin', name:'Metformin', cover:'https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/metformin/0f10be10058370d34a15ac1f44cbd8e7a378d357d38133003673b04b0ea5c970/cover.jpg', category:'Diabetes', description:'An oral biguanide for type 2 diabetes.'},
- {slug:'atorvastatin', name:'Atorvastatin', cover:'/learn/atorvastatin-10mg-85337cd334e92b99.jpg', coverAlt:'Opposite faces of one generic atorvastatin 10 mg tablet, marked A 53 and 10', category:'Cardiovascular', description:'A statin that lowers LDL cholesterol.', artworkNote:'Generic 10 mg shown'},
-];
-
-function WorkspaceDrugLibrary({guestPreview = false}) {
+function WorkspaceDrugLibrary({profiles = [], guestPreview = false}) {
+ const [failed, setFailed] = useState([]);
+ const featuredDrugs = profiles.filter(drug => !failed.includes(drug.cover)).slice(0,3);
  const library = guestPreview ? guestDrugLibraryPath : drugLibraryPath;
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
@@ -184,13 +180,10 @@ function WorkspaceDrugLibrary({guestPreview = false}) {
     {featuredDrugs.map(({slug, name, category, description, cover,coverAlt,artworkNote}) => (
      <li key={slug}>
       <Link className="workspace-drug-library__drug" href={library + '/' + slug} prefetch={!guestPreview}>
-       <div className={`workspace-drug-library__image workspace-drug-library__image--${slug}`} aria-hidden={coverAlt?undefined:true}>
-        {cover ? (
-         <Image src={cover} alt={coverAlt||""} fill unoptimized={slug === 'metformin'||slug === 'atorvastatin'} sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px" />
-        ) : (
-         <Image src="/learn/drug-library-lineup.png" alt="" width={2172} height={724}
-          sizes="(max-width: 680px) 225vw, 100vw" />
-        )}
+       <div className="workspace-drug-library__image" aria-hidden={coverAlt?undefined:true}>
+        <Image src={cover} alt={coverAlt} fill unoptimized
+         sizes="(max-width: 410px) 76vw, (max-width: 680px) 304px, (max-width: 1440px) 33vw, 420px"
+         onError={() => setFailed(list => list.includes(cover) ? list : [...list, cover])}/>
        </div>
        <div className="workspace-drug-library__caption">
         <span>{category}</span>

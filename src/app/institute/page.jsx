@@ -1,3 +1,5 @@
+import {browsePair} from '@/lib/member/institute-browse.mjs';
+import {dailyDrugProfiles} from '@/lib/member/daily-drugs.mjs';
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
 import { redirect } from 'next/navigation';
 import { authReady } from '@/lib/auth/config.mjs';
@@ -27,7 +29,8 @@ export default async function InstitutePage() {
   const readingIndex = researchReadingIndex(researchItems, []);
   return <>
     <InstituteGuestHome
-      learningModules={shuffledLearningModules()}
+      learningModules={browsePair(shuffledLearningModules())}
+      drugProfiles={dailyDrugProfiles()}
       reading={shuffleResearch(researchItems).slice(0,3).map(({slug}) => {
         const path = '/research/' + slug;
         return {path, href:path, ...readingIndex[path]};

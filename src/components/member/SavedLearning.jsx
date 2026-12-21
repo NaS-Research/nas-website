@@ -14,7 +14,7 @@ function Chevron({direction}) {
   </svg>;
 }
 
-export default function SavedLearning({rows, learningModules}) {
+export default function SavedLearning({rows, learningModules, browseModules}) {
   const [data]=useLearningRows();
   const accountCards=savedLearningCards(rows);
   const synced=(data?.rows || []).filter(row=>row.saved).flatMap(row=>{
@@ -53,7 +53,7 @@ export default function SavedLearning({rows, learningModules}) {
         </div>}
       </section>}
       <section aria-labelledby="workspace-modules-heading">
-        <InstituteModulesPreview modules={learningModules} bookmarks={saved}/>
+        <InstituteModulesPreview modules={browseModules}/>
       </section>
     </div>
   );

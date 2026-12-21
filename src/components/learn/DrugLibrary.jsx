@@ -13,21 +13,7 @@ import CatalogMenus from "@/components/CatalogMenus";
 import CatalogLayoutSwitcher from "@/components/CatalogLayoutSwitcher";
 import "@/components/research/publication-artwork.css";
 
-// Only exact, reviewed profile slugs get a cover. Combination drugs stay separate.
-const profileCovers = {
-  albuterol: {
-    src: "/learn/albuterol-drug-library-902689b418561e9e.webp",
-    form: "Inhaler", strength: "90 mcg per actuation", alt: "Blue albuterol inhaler",
-  },
-  atorvastatin: {
-    src: "/learn/atorvastatin-10mg-85337cd334e92b99.jpg",
-    form: "Tablet", strength: "10 mg", alt: "Opposite faces of a tablet marked A 53 and 10",
-  },
-  metformin: {
-    src: "https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/metformin/0f10be10058370d34a15ac1f44cbd8e7a378d357d38133003673b04b0ea5c970/cover.jpg",
-    form: "Tablet", strength: "500 mg", alt: "Two views of a round white tablet",
-  },
-};
+import { profileCovers } from "@/data/drugProfileCovers.mjs";
 
 function MedicationCard({ drug, view, guestPreview, editorial, mixedWide, mixedMedium, failed, onCoverError }) {
   const example = profileCovers[drug.slug];
