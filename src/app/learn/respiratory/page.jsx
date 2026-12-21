@@ -1,3 +1,5 @@
+import {releasedNarration} from "./releasedNarration";
+import {memberClient} from "./access";
 import LearningSession from "@/components/learn/LearningSession";
 import { relatedLearningModules } from "@/lib/publicLearningModules.mjs";
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
@@ -29,15 +31,16 @@ const acinus = {
   alt: "Alveolar acinus cutaway showing the inlet bronchiole, air sacs, and surrounding blood vessels.",
 };
 
-export default function RespiratoryPage() {
+export default async function RespiratoryPage() {
   // Only the selected practice items cross the server / client boundary.
   const art = {
     tree: compactTree.src, detail: detailedTree.src,
     barrier: barrier.src, breathing: breathing.src, rest: rest.src,
     lungs: "/anatomy-release-preview/editorial/lungs-editorial-borderless-v2.webp",
   };
+  const client=await memberClient();
   return <div className="nas-page">
-    <LearningSession module="respiratory"><Journey art={art} acinus={acinus} practice={buildModulePractice()} /></LearningSession>
+    <LearningSession module="respiratory"><Journey transcripts={await releasedNarration(client)} art={art} acinus={acinus} practice={buildModulePractice()} /></LearningSession>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;

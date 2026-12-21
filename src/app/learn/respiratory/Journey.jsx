@@ -5,7 +5,8 @@ import {useEffect, useRef, useState} from "react";
 import {BookmarkIcon} from "@heroicons/react/24/outline";
 import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
 import {useArticleDockVisibility} from "@/components/research/ArticleDockVisibility";
-import {TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
+import ArticleAudioPlayer from "@/components/research/anatomy-release-preview/ArticleAudioPlayer";
+import {entry, TITLE, sections, sectionTitles, lessonNumber, lessonPosition, lessonProgress} from "./catalog.mjs";
 import {classes, references, readings, films, watch} from "./course.mjs";
 import {initial, MODULE_TRACK, parseModuleAnchor, readModuleProgress, moduleProgressSummary, mutate, changeActivity, changeAnswer, checkState} from "./progress.mjs";
 import {Icon, LessonNumber} from "./UI";
@@ -81,7 +82,20 @@ function Overview({course, track, questions, art, go, anchorState, linkOnly}) {
   </>;
 }
 
-function Lesson({course, section, track, questions, art, acinus, base, go, play, update, answer, linkOnly}) {
+
+// Release the current lesson's audio immediately when its panel unmounts.
+function stopOnExit(node){
+  const player=node.closest("article")?.querySelector("[data-article-audio] audio");
+  return ()=>player?.pause();
+}
+function Transcript({text}){
+  return <details ref={stopOnExit} className="rs-details">
+    <summary>Read the narration</summary>
+    <p style={{whiteSpace:"pre-line",lineHeight:1.65}}>{text}</p>
+  </details>;
+}
+
+function Lesson({transcripts, course, section, track, questions, art, acinus, base, go, play, update, answer, linkOnly}) {
   const index = sections.indexOf(section), isCase = section === "case";
   const counts = checkState(track, Object.values(questions).flat());
   return <article className="rs-lesson">
@@ -99,7 +113,10 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
       <p className="rs-objective">{course.objectives[index]}</p>
       <p className="rs-lecture">{course.intro[index]}</p>
       <p className="rs-prompt"><Icon name="arrow" size={18}/> {course.prompts[index]}</p>
+      {transcripts[section] && <ArticleAudioPlayer src={entry.href+"/narration/"+section}
+        title={course.headings[index]} cover={entry.cover.src} contentType="lesson"/>}
     </header>
+    {transcripts[section] && <Transcript text={transcripts[section]}/>}
     <div data-module-reading aria-hidden="true"/>
     {section === "airways" && <>
       <Film art={art} activity={track.activity} update={update} autoplay={play} linkOnly={linkOnly}/>
@@ -117,7 +134,7 @@ function Lesson({course, section, track, questions, art, acinus, base, go, play,
   </article>;
 }
 
-export default function Journey({art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
+export default function Journey({transcripts = {}, art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
   const dock = useArticleDockVisibility();
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
   const session=useLearningSession();
@@ -199,7 +216,7 @@ export default function Journey({art, acinus, practice, base = "", library = "/l
       <div role="status" className="rs-sr">{message}</div>
       {!section ? <Overview {...{course,track,questions,art,go,linkOnly}} anchorState={current}/> :
         section === "review" ? <Review {...{track,questions,course,go,repeat}}/> :
-          <Lesson key={section} {...{course,section,track,questions,art,acinus,base,go,play,update,answer,linkOnly}}/>}
+          <Lesson key={section} {...{transcripts,course,section,track,questions,art,acinus,base,go,play,update,answer,linkOnly}}/>}
       <aside className="rs-footnote" aria-label="Progress details">
         <span>NaS Institute · Respiratory module</span>
         <span>{lessonProgress(current.visited)}</span>
