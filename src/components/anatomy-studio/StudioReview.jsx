@@ -275,6 +275,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setFillLevel(DEFAULT_FILL_LIGHT);
   setLightingPreference(null);
   if(lightingControl.current)lightingControl.current.open=false;
+  if(representationControl.current)representationControl.current.open=false;
   setOrganId(id);
   return true;
  },[guestPreview]);
@@ -591,7 +592,6 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       {HAND_FOREARM_VIEWS.map(({id,label})=><button key={id} type="button" aria-pressed={handView.id===id}
        onClick={()=>openShelfModel(id,{focusViewer:false})}>{label}</button>)}
      </div>}
-     {activeView&&<MolecularViews control={representationControl} views={views} selected={selectedView} onChange={separate?.select??setRepresentation}/>}
      {ready&&!specializedAstronomy&&<details name={activeView?'studio-display':undefined} className={styles.lightingControl} ref={lightingControl} onKeyDown={event=>{
       if(event.key!=='Escape'||!event.currentTarget.open)return;
       event.preventDefault();
@@ -611,6 +611,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <div aria-hidden="true"><span>Focus</span><span>Bright</span></div>
       </div>
      </details>}
+     {activeView&&views.length>1&&<MolecularViews key={organ.id} control={representationControl} current={activeView} views={views} selected={selectedView} onChange={separate?.select??setRepresentation}/>}
      <button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
      {organ.viewMode!=='front-cutaway-orbit'&&!reducedMotion?<button

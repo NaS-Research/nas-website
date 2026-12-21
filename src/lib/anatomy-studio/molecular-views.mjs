@@ -7,6 +7,23 @@ export const MOLECULAR_VIEWS = Object.freeze([
   {id:'space-filling', label:'Space-filling'},
 ].map(Object.freeze));
 
+// Separate exports must share the admitted Ribbon and represent distinct files.
+export function molecularFileViews(asset) {
+  const files = asset.viewProfile?.molecularFiles;
+  if (!files?.ribbon || files.ribbon.sourceSHA256 !== asset.sourceSHA256 ||
+      files.ribbon.deliveryURL !== asset.deliveryURL) return null;
+  const seen = new Set();
+  const views = MOLECULAR_VIEWS.filter(({id}) => {
+    const file = files[id];
+    if (!file?.deliveryURL || !/^[a-f0-9]{64}$/.test(file.sourceSHA256) ||
+        seen.has(file.sourceSHA256) || seen.has(file.deliveryURL)) return false;
+    seen.add(file.sourceSHA256);
+    seen.add(file.deliveryURL);
+    return true;
+  });
+  return views.length > 1 ? views : null;
+}
+
 function invalid() {
   throw new Error('The molecular views do not match the reviewed model.');
 }

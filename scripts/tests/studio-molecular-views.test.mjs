@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {molecularViews, MOLECULAR_VIEWS} from '../../src/lib/anatomy-studio/molecular-views.mjs';
+import {molecularViews, molecularFileViews, MOLECULAR_VIEWS} from '../../src/lib/anatomy-studio/molecular-views.mjs';
 import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
 
 // Metadata and traversal records only. No preview assets, GLBs or catalog additions.
@@ -51,5 +51,20 @@ test('malformed or unreviewed bundles are rejected before rendering',()=>{
     const data=records();
     change(data);
     assert.throws(()=>molecularViews(data.asset,data.scene),/reviewed model/,String(change));
+  }
+});
+
+test('only distinct alternate files enable the selector, in the shared order',()=>{
+  const ribbon={sourceSHA256:'1'.repeat(64),deliveryURL:'/r.glb'};
+  const surface={sourceSHA256:'2'.repeat(64),deliveryURL:'/s.glb'};
+  const modes=files=>molecularFileViews({...ribbon,viewProfile:{molecularFiles:files}});
+  assert.equal(modes(undefined),null);
+  assert.equal(modes({ribbon}),null);
+  assert.equal(modes({surface}),null);
+  assert.equal(modes({ribbon,surface:{...surface,deliveryURL:ribbon.deliveryURL}}),null);
+  assert.equal(modes({ribbon,surface:{...surface,sourceSHA256:ribbon.sourceSHA256}}),null);
+  assert.deepEqual(modes({surface,ribbon}).map(v=>v.id),['ribbon','surface']);
+  for(const asset of PUBLIC_STUDIO_MODELS.filter(m=>m.viewProfile?.molecularFiles)){
+    assert.deepEqual(molecularFileViews(asset),MOLECULAR_VIEWS);
   }
 });
