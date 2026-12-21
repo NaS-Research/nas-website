@@ -466,6 +466,54 @@ const glut4Wsm = Object.freeze({
   sources:Object.freeze([{"label": "RCSB Protein Data Bank · 7WSM", "href": "https://www.rcsb.org/structure/7WSM"}, {"label": "Yuan et al. · Cryo-EM structure of human glucose transporter GLUT4 (2022)", "href": "https://doi.org/10.1038/s41467-022-30235-5"}])}),
 });
 
+// PDB 1AO6, assembly 1. All four files share the same origin and scale.
+const serumAlbumin1ao6Files = Object.freeze({
+  'ribbon':Object.freeze({deliveryURL:'/studio/anatomy/nas/human-serum-albumin-1ao6-ad5841c9f40f8afe.glb',
+    sourceSHA256:'ad5841c9f40f8afe737f4f6dc80a068d5c05c02305106ff41426c13a654d2cf5',bytes:1659352,byteBudget:1659352}),
+  'ball-stick':Object.freeze({deliveryURL:'/studio/anatomy/nas/human-serum-albumin-1ao6-b53c71c548ec25ff.glb',
+    sourceSHA256:'b53c71c548ec25ffca76dc90f2fdf520a241e9a5ef8e445568689c5ac28ef984',bytes:11764320,byteBudget:11764320}),
+  'surface':Object.freeze({deliveryURL:'/studio/anatomy/nas/human-serum-albumin-1ao6-be53961322c6c44a.glb',
+    sourceSHA256:'be53961322c6c44ad4c6a8ad0e096344429e259bd526eda6e58b0d5924242e8e',bytes:5039044,byteBudget:5039044}),
+  'space-filling':Object.freeze({deliveryURL:'/studio/anatomy/nas/human-serum-albumin-1ao6-e6c2eb149c673438.glb',
+    sourceSHA256:'e6c2eb149c673438052a02908614a3f17840780c3bffd500ac500a0956c7aab7',bytes:9053892,byteBudget:9053892}),
+});
+const serumAlbumin1ao6 = Object.freeze({
+ id:'human-serum-albumin-1ao6', label:'Human serum albumin · 1AO6',
+ ...serumAlbumin1ao6Files.ribbon,
+ thumbnailURL:'/studio/anatomy/library-thumbnails/human-serum-albumin-1ao6-5f9aff8761336fb5.webp',
+ structures:Object.freeze([{id:'human-serum-albumin-1ao6',label:'Human serum albumin'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Cardiovascular']), scale:'molecular', subcollection:'Transport proteins'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  openingFrame:Object.freeze({width:2.95,height:2.2,fov:21,up:Object.freeze([0,1,0])}),
+  molecularFiles:serumAlbumin1ao6Files}),
+ studioInfo:Object.freeze({system:'Cardiovascular',subtitle:'Chain A · PDB 1AO6',
+  description:'Explore the folds of a human blood plasma protein in four views. This model shows chain A from PDB 1AO6.',
+  view:'Follow the coils in Ribbon, then switch to Surface to see how the folds shape the outside of the protein.',
+  sources:Object.freeze([{"label": "RCSB Protein Data Bank · 1AO6", "href": "https://www.rcsb.org/structure/1AO6"}, {"label": "Sugio et al. · Human serum albumin (1999)", "href": "https://pubmed.ncbi.nlm.nih.gov/10388840/"}])}),
+});
+
+// Standalone ion. No binding pose.
+const calciumIon = Object.freeze({
+ id:'calcium-ion', label:'Calcium ion (Ca²⁺)',
+ deliveryURL:'/studio/anatomy/nas/calcium-ion-afc6593906fb1798.glb',
+    sourceSHA256:'afc6593906fb17988a75a41167441a35666dc4b08ad6752f8f0f985772dc45d6',bytes:93368,byteBudget:93368,
+ thumbnailURL:'/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',
+ structures:Object.freeze([{id:'calcium-ion',label:'Calcium ion'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze([]),
+  systems:Object.freeze([]), scale:'molecular', subcollection:'Ions'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  openingFrame:Object.freeze({width:5.9,height:5.7,fov:21,up:Object.freeze([0,1,0])})}),
+ studioInfo:Object.freeze({system:'Electrolytes',subtitle:'Ca²⁺ · Charge +2',
+  description:'Inspect a single calcium ion, Ca²⁺. The sphere represents one free ion, separate from the albumin model.',
+  view:'Read the superscript 2+ as the charge of one calcium ion.',
+  sources:Object.freeze([{"label": "RCSB PDB · Calcium ion (CA)", "href": "https://www.rcsb.org/ligand/CA"}, {"label": "NIST · Calcium", "href": "https://physics.nist.gov/PhysRefData/Handbook/Tables/calciumtable1.htm"}])}),
+});
+
 const insulinSHA256 = '596f09c0bcc68557a5299d7f7867faaeac85f9111456819c4b41aab0bd66b142';
 const insulin4f1g = Object.freeze({
  id:'insulin-4f1g', label:'Human insulin · 4F1G',
@@ -1018,7 +1066,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, serumAlbumin1ao6, calciumIon, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));

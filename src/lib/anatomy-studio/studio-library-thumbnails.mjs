@@ -4,6 +4,8 @@ import {ACTIVE_COMET_POSTER} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
+  'calcium-ion': '/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',
+  'human-serum-albumin-1ao6': '/studio/anatomy/library-thumbnails/human-serum-albumin-1ao6-5f9aff8761336fb5.webp',
   'klor-con-10-tablet': '/studio/anatomy/library-thumbnails/klor-con-10-tablet-4f1d089fd1ac99ec.webp',
   'klor-con-10-bottle': '/studio/anatomy/library-thumbnails/klor-con-10-bottle-fe09797baacf9fe3.webp',
   'glut4-7wsm': '/studio/anatomy/library-thumbnails/glut4-7wsm-84d3ce050acd46c9.webp',
