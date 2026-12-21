@@ -57,3 +57,24 @@
 @media (max-width: 690px) {
   .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "sample" "action"; row-gap: .95rem; }
 }
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 1vw, .875rem);
+}
+.pair figure { margin: 0; }
+.still {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(.75rem, 1.5vw, 1.25rem);
+  background: #1e1f23;
+}
+.still img { object-fit: contain; }
+.pair figcaption {
+  margin-top: .65rem;
+  color: #c8c0b4;
+  font-size: clamp(.8125rem, 1.25vw, .9375rem);
+  line-height: 1.3;
+  text-align: center;
+}
