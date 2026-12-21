@@ -164,7 +164,9 @@ export function LearningModuleCards({modules, guestPreview = false}) {
       <li key={href}>
         <Link href={guestPreview ? instituteSignInHref(href) : href} className={cover ? 'learning-module-link' : 'learning-module-link learning-module-link--text'}>
           {cover && <span className="learning-module-cover" aria-hidden="true">
-            <ModuleCover cover={cover} alt="" sizes="(max-width: 630px) 88px, 128px" />
+            {guestPreview && cover.guestSrc
+              ? <img src={cover.guestSrc} alt="" loading="lazy" width="88" height="88"/>
+              : <ModuleCover cover={cover} alt="" sizes="(max-width: 630px) 88px, 128px" />}
           </span>}
           <div className="learning-module-copy">
             <span className="learning-module-subject">{subject}</span>

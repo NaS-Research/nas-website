@@ -101,3 +101,15 @@ test('recordings require a verified member before reading the protected row',()=
  assert.deepEqual(Object.keys(approved).sort(),[...sections].sort());
  sections.forEach((id,i)=>assert.ok(approved[id].startsWith(lessons[i].title+'.')));
 });
+
+test('Insulin artwork stays behind sign-in and ships with the server handler',()=>{
+ const route=file('cover/route.js');
+ assert.match(route,/from "\.\/illustration"/);
+ assert.doesNotMatch(route,/process\.cwd|readFile/);
+ assert.match(route,/private, no-store/);
+ const art=file('cover/illustration.js');
+ assert.match(art,/import "server-only"/);
+ assert.equal(JSON.parse(art.split('export default ')[1].trim().slice(0,-1)),file('cover.svg'));
+ assert.equal(entry.cover.guestSrc,'/favicon.svg');
+ assert.match(src('components/learn/LearningCatalog.jsx'),/guestPreview && cover\.guestSrc/);
+});
