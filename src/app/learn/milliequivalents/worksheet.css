@@ -62,7 +62,7 @@
   .mq form label:nth-child(2){flex:1 1 16rem;max-width:21rem}
 }
 /* Leave the platform picker in place on touch devices and in forced colors. */
-@supports (appearance:base-select) and selector(::picker(select)){
+@supports (appearance: base-select) and selector(select::picker(select)){
   @media (pointer:fine) and (forced-colors:none){
     .mq form select,.mq form select::picker(select){appearance:base-select}
     .mq form select{display:flex;align-items:center;white-space:normal;overflow-wrap:anywhere}
