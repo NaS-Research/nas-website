@@ -205,25 +205,18 @@ export function NicoleEntry({workspace = false}) {
  const [question, setQuestion] = useState('');
  const [focused, setFocused] = useState(false);
  const [exampleIndex, setExampleIndex] = useState(0);
+ const [animateExample, setAnimateExample] = useState(false);
  const showExamples = workspace && !focused && !question;
  useEffect(() => {
   if (!showExamples) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let rotation;
   function syncMotion() {
-   clearInterval(rotation);
-   if (motion.matches) {
-    setExampleIndex(0);
-   } else {
-    rotation = setInterval(() => setExampleIndex(index => (index + 1) % institutePlaceholders.length), 3000);
-   }
+   if (motion.matches) setExampleIndex(0);
+   setAnimateExample(!motion.matches);
   }
   syncMotion();
   motion.addEventListener('change', syncMotion);
-  return () => {
-   clearInterval(rotation);
-   motion.removeEventListener('change', syncMotion);
-  };
+  return () => motion.removeEventListener('change', syncMotion);
  }, [showExamples]);
  const id = useId();
  const input = useRef(null);
@@ -241,7 +234,11 @@ export function NicoleEntry({workspace = false}) {
  return <section className="nicole-entry" aria-label="Ask Nicole">
   <form onSubmit={event=>{event.preventDefault();chat.send(question,{expand:true});}}>
    <label htmlFor={id} className="sr-only">Your question for Nicole</label>
-   {showExamples && <span className="nicole-entry__example" key={exampleIndex} aria-hidden="true">{institutePlaceholders[exampleIndex]}</span>}
+   {showExamples && <span className="nicole-entry__example" key={exampleIndex} aria-hidden="true"
+    data-rotating={animateExample || undefined}
+    onAnimationEnd={() => setExampleIndex(index => (index + 1) % institutePlaceholders.length)}>
+    {institutePlaceholders[exampleIndex]}
+   </span>}
    <textarea id={id} ref={input} rows={2} maxLength={4000} placeholder={showExamples ? undefined : entryPlaceholder} value={question}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
     onChange={event=>setQuestion(event.target.value)}
