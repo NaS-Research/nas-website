@@ -7,6 +7,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from 'next/dist/build/swc/index.js';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
+import * as clinical from '../../src/lib/member/clinical-previews.mjs';
 import * as directory from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
 import {terminologyVisit} from '../../src/lib/terminologyVisit.mjs';
 import * as preview from '../../src/lib/featured-terminology.mjs';
@@ -38,7 +39,8 @@ const {default:featuredComponent}=fixture(readFileSync(featureFile,'utf8'),{
 });
 const signsFile=new URL('../../src/components/member/WorkspaceClinicalSigns.jsx',import.meta.url);
 const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),{
-  'next/link':link,'@/app/institute/clinical-signs/Eyes':empty,
+  'next/link':link,'next/image':empty,'@/lib/member/clinical-previews.mjs':clinical,
+  '@/app/institute/clinical-signs/Eyes':empty,
   '@/app/institute/clinical-signs/public-study/motion.mjs':{},
   '@/app/institute/clinical-signs/public-study/directory.mjs':directory,
 });
