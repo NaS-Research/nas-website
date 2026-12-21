@@ -33,7 +33,10 @@ const tags = {
 
 // Private editorial inventories, when in use, only ever suppress an entry.
 // Publication requires registration in the corresponding active catalog.
-const editorial = [];
+const editorial = [
+  {kind:'sign', id:'trousseau-sign-of-latent-tetany', name:'Trousseau sign of latent tetany',
+    status:'draft', visualApproval:'pending'},
+];
 
 const sections = new Map([['Medical Terminology','term'],['Conditions Library','condition'],
   ['Clinical Signs','sign'],['Symptoms','symptom']]);

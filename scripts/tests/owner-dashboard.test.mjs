@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dailyWork} from '../../src/lib/admin/daily-work.mjs';
-import {libraryWork,modelWork} from '../../src/lib/admin/library-work.mjs';
+import {libraryWork,modelWork,terminologyWork,drugWork} from '../../src/lib/admin/library-work.mjs';
+import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
 import {libraryRelations} from '../../src/lib/clinical-relations/library.mjs';
 
 const now=Date.parse('2026-12-21T17:30:00Z');
@@ -42,5 +43,41 @@ test('library checks keep private dictionary content, internal receipts and blan
   assert(updates.find(item=>item.key==='dictionary:qa').detail.includes('audio'));
   assert.equal(new Set(updates.map(r=>r.key)).size,updates.length);
   assert(updates.every(r=>r.href.startsWith('/')&&!r.href.startsWith('//')));
-  assert(modelWork([{id:'qa-model',label:'Test'}],()=>[])[0].detail.includes('model notes'));
+  assert(modelWork([{id:'qa-model',label:'Test'}])[0].detail.includes('model notes'));
+});
+
+test('approved stand-alone subjects clear without a usage link, real missing fields and holds remain',()=>{
+  const complete=PUBLIC_STUDIO_MODELS.filter(m=>['active-comet','human-serum-albumin-1ao6'].includes(m.id));
+  assert.equal(complete.length,2);
+  assert.deepEqual(modelWork(complete),[]);
+  const gap={id:'qa-asset',label:'Incomplete'};
+  const pending={...complete[0],publicationApproved:false};
+  const before=modelWork([pending,gap]);
+  assert.equal(before.length,2);
+  assert.equal(before[0].status,'Approval needed');
+  assert.match(before[1].detail,/model notes, sources, thumbnail/);
+  assert.deepEqual(modelWork([...complete,gap]),[before[1]]);
+});
+test('record completion removes only its own task, including private terms and resolved flags',()=>{
+  const term={id:'term-a',term:'A',private:true,source:'Source',definition:'Meaning',pronunciation:'Guide',spoken:true};
+  const missing={...term,id:'term-b',term:'B',definition:'  '};
+  const before=terminologyWork([{...term,spoken:false},missing]);
+  assert.equal(before.length,2);
+  assert.equal(before[0].detail,'Add audio.');
+  assert.deepEqual(terminologyWork([term,missing]),[before[1]]);
+  assert.deepEqual(terminologyWork([term]),[]);
+  const ledger={fullInventoryClosure:{remainingReviewFlags:[]},drugs:[{slug:'acetaminophen',status:'requires_review'}]};
+  assert.equal(drugWork(ledger).length,1);
+  ledger.drugs[0].status='complete';
+  assert.deepEqual(drugWork(ledger),[]);
+});
+test('a referenced unpublished comparison stays on hold until approval and release',()=>{
+  const draft={id:'asthma',name:'Asthma',kind:'condition',status:'draft',visualApproval:'pending'};
+  const dependency=record=>libraryRelations([], [record]).queue().find(r=>r.key==='condition:asthma');
+  const hold=dependency(draft);
+  assert.equal(hold.status,'Visual review');
+  assert.equal(hold.uses.length,2);
+  assert.equal(dependency({...draft,visualApproval:'approved'}).status,'Draft');
+  const after=libraryRelations([], [{...draft,id:'heart-failure',name:'Heart failure'}]);
+  assert(!after.queue().some(r=>r.key==='condition:heart-failure'));
 });

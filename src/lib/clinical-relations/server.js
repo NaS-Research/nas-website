@@ -22,7 +22,19 @@ export async function readQueue() {
   const data = await loadOwnerTerminology(async()=>session.client);
   const {libraryWork}=await import('../admin/library-work.mjs');
   const terms=data?.terms ?? null;
-  return {rows:libraryRelations(terms).queue(),verified:Boolean(data),...await libraryWork(terms)};
+  // An offline dictionary does not prove any of its terms are missing.
+  const actions={
+    'Visual review':'Review the revised comparison and approve the visual before publishing.',
+    Missing:'Create the referenced entry or correct the reference.',
+    Draft:'Finish the draft and review it for publication.',
+    Placeholder:'Complete the placeholder and review it for publication.',
+    Ambiguous:'Resolve the identity of the referenced entry.',
+    Unpublished:'Review the unpublished entry and its references.',
+  };
+  const rows=libraryRelations(terms).queue()
+    .filter(row=>row.status!=='Check dictionary')
+    .map(row=>({...row,detail:actions[row.status]}));
+  return {rows,verified:Boolean(data),...await libraryWork(terms)};
 }
 
 // Only offer the reverse path to a Learn module if this request is signed in.

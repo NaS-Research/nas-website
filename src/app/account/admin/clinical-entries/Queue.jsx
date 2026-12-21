@@ -48,6 +48,7 @@ export default function LibraryWork({refreshActivity}){
     return ()=>{controller.abort();clearInterval(timer);};
   },[revision]);
   const rows=[...(result?.rows??[]),...(result?.updates??[])];
+  const complete=result?.verified&&result?.drugAudit;
   const unique=field=>[...new Set(rows.map(item=>item[field]))].sort();
   const words=normalize(query).split(' ');
   const active=Boolean(kind||query||status);
@@ -61,7 +62,7 @@ export default function LibraryWork({refreshActivity}){
       <button className={s.text} onClick={()=>{refresh(n=>n+1);if(result?.failed)refreshActivity();}}>Refresh</button></div>
     {!result?<p role="status">Checking the libraries…</p>:result.failed?
       <p role="alert">Couldn’t load the library records. Refresh to try again.</p>:<>
-      <div className={s.tools}>
+      {Boolean(rows.length||active)&&<div className={s.tools}>
         <input aria-label="Search entries or referring pages" placeholder="Search entries or referring pages" type="search"
           maxLength={100} value={query} onChange={e=>search(e.target.value)}/>
         <select aria-label="Entry type" value={kind} onChange={e=>choose(e.target.value)}>
@@ -70,13 +71,13 @@ export default function LibraryWork({refreshActivity}){
         <select aria-label="Entry status" value={status} onChange={e=>select(e.target.value)}>
           <option value="">All statuses</option>{unique('status').map(k=><option key={k}>{k}</option>)}
         </select>
-      </div>
-      {!result.verified&&<p className={s.note}>Dictionary unavailable. Verify terms before creating entries.</p>}
+      </div>}
+      {!result.verified&&<p className={s.note}>Dictionary unavailable. Refresh to check medical terms.</p>}
       {!result.drugAudit&&<p className={s.note}>Drug Library review flags unavailable.</p>}
       <div className={s.count}><span role="status">{filtered.length} {filtered.length===1?'item':'items'} · {filtered.filter(item=>!item.href).length} pending references</span>
         {active&&<button className={s.text} onClick={()=>{search('');choose('');select('');}}>Clear filters</button>}</div>
       {filtered.length?Object.entries(names).map(([key,name])=><Group key={key+String(active)}
-        title={name} searching={active} items={filtered.filter(item=>section(item)===key)}/>):<p>{rows.length?'No entries match these filters.':'No pending items in the checked records.'}</p>}
+        title={name} searching={active} items={filtered.filter(item=>section(item)===key)}/>):<p>{rows.length?'No entries match these filters.':complete?'All caught up.':'No pending items in the available records.'}</p>}
     </>}
   </section>;
 }

@@ -8,6 +8,7 @@ export function canonicalId(text) {
 
 function state(record) {
   if (!record) return 'Missing';
+  if (record.visualApproval==='pending' || record.visualApproval==='rejected') return 'Visual review';
   if (record.placeholder || record.status === 'placeholder') return 'Placeholder';
   if (record.draft || [record.status,record.publicationStatus].includes('draft')) return 'Draft';
   if (!released(record)) return 'Unpublished';

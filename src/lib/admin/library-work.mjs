@@ -5,12 +5,11 @@ import {PUBLIC_STUDIO_MODELS} from '../anatomy-studio/public-registry.mjs';
 import {STUDIO_MODEL_INFORMATION} from '../anatomy-studio/model-information.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '../anatomy-studio/studio-library-thumbnails.mjs';
 import {studioLibraryId} from '../anatomy-studio/hand-forearm-views.mjs';
-import {modelAppearances} from '../anatomy-studio/model-appearances.mjs';
 import {PUBLIC_STUDIO_PATH} from '../anatomy-studio/public-model-discovery.mjs';
 import {coreDrugs} from '../../data/drugLibrary.js';
 import {drugLibraryPath} from '../auth/guest-drug-library.mjs';
 
-export function modelWork(models=PUBLIC_STUDIO_MODELS, appearances=modelAppearances) {
+export function modelWork(models=PUBLIC_STUDIO_MODELS) {
   const subjects=new Map();
   for(const model of models) {
     const id=studioLibraryId(model.id);
@@ -21,18 +20,25 @@ export function modelWork(models=PUBLIC_STUDIO_MODELS, appearances=modelAppearan
   for(const [id,variants] of subjects) {
     const model=variants.find(v=>v.id===id) ?? variants[0];
     const fields=[];
-    if(variants.some(v=>!STUDIO_MODEL_INFORMATION[v.id]?.watchFor))fields.push('model notes');
+    if(variants.some(v=>!STUDIO_MODEL_INFORMATION[v.id]?.watchFor?.trim()))fields.push('model notes');
     if(variants.some(v=>!STUDIO_MODEL_INFORMATION[v.id]?.sources?.length))fields.push('sources');
     if(variants.every(v=>!v.thumbnailURL&&!STUDIO_LIBRARY_THUMBNAILS[v.id]))fields.push('thumbnail');
-    const uses=variants.flatMap(v=>appearances(v.id));
-    if(!fields.length && uses.length)continue;
+    // A standalone model need not have been featured anywhere.
+    const actions=[];
+    if(fields.length)actions.push('Add '+fields.join(', ')+'.');
+    if(variants.some(v=>v.publicationApproved===false))actions.push('Resolve the publication hold.');
+    if(variants.some(v=>v.deliveryApproved===false))actions.push('Resolve the delivery hold.');
+    if(!actions.length)continue;
     rows.push({kind:'model',key:'model:'+id,name:model.label,
-      status:fields.length?'Missing information':'Check appearances',
-      detail:fields.length?'Missing '+fields.join(', ')+'.':'No verified “Featured in” link. Check for a documented use.',
+      status:fields.length?'Missing information':'Approval needed',
+      detail:actions.join(' '),
       href:PUBLIC_STUDIO_PATH+'?model='+encodeURIComponent(model.id),uses:[]});
   }
   return rows;
 }
+
+const missing=value=>!value || (typeof value==='string'&&!value.trim())
+  || (Array.isArray(value)&&!value.length);
 
 export function terminologyWork(terms) {
   if(!terms)return [];
@@ -40,12 +46,12 @@ export function terminologyWork(terms) {
   for(const term of terms){
     if(!term.id||!term.term)continue;
     const fields=[];
-    if(!term.definition)fields.push('definition');
-    if(!term.source)fields.push('source');
-    if(!term.pronunciation)fields.push('pronunciation guide');
+    if(missing(term.definition))fields.push('definition');
+    if(missing(term.source))fields.push('source');
+    if(missing(term.pronunciation))fields.push('pronunciation guide');
     if(!term.spoken)fields.push('audio');
-    if(fields.length)rows.push({kind:'term',key:'dictionary:'+term.id,name:term.term,status:'Private entry',
-      detail:'Missing '+fields.join(', ')+'.',href:'/institute/medical-terminology?term='+encodeURIComponent(term.id),uses:[]});
+    if(fields.length)rows.push({kind:'term',key:'dictionary:'+term.id,name:term.term,status:'Missing information',
+      detail:'Add '+fields.join(', ')+'.',href:'/institute/medical-terminology?term='+encodeURIComponent(term.id),uses:[]});
   }
   return rows;
 }
@@ -81,12 +87,9 @@ export function drugWork(ledger) {
   return [...items.values()];
 }
 
-let audit;
 async function readAudit(){
-  if(audit)return audit;
   const file=join(process.cwd(),'docs/drug-library/completion-audit.json');
-  audit=drugWork(JSON.parse(await readFile(file,'utf8')));
-  return audit;
+  return drugWork(JSON.parse(await readFile(file,'utf8')));
 }
 
 export async function libraryWork(terms){
