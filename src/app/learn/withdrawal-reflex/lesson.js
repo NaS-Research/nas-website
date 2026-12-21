@@ -1,15 +1,14 @@
 import {resumeAtQuiz} from "@/components/learn/LearningSession";
 import lessons from "./lessons.json";
 import bank from "./questions.json";
-import terms from "./entries.json";
-import { PATH, readProgress, destination } from "./catalog.mjs";
+import { PATH, readProgress } from "./catalog.mjs";
 import { shell } from "./shell.mjs";
 const videoId = "91gz3Ylq8Ho";
 const media = {
   hdr: Object.fromEntries(["hook", "heat", "nerve", "cleft", "parallel", "recap"].map(id => [id, PATH + "/hdr/" + id + ".mp4"]))
 };
 const src = id => PATH + "/media/" + id + (Object.hasOwn(media.hdr, id) ? ".mp4" : ".jpg");
-export function mountLesson(root, onSave, session, onLesson) {
+export function mountLesson(root, onSave, session, onLesson, terms) {
   const ac = new AbortController();
   const {
     signal
@@ -32,8 +31,11 @@ export function mountLesson(root, onSave, session, onLesson) {
     persist();
   }
   function termLink(t, name, style) {
-    const href = destination(t);
-    return '<a class="' + style + '" href="' + href + '" target="_blank" rel="noopener" data-entry="' + t.id + '" title="' + t.section + ' · ' + t.definition.replace(/"/g, '&quot;') + '">' + name + '<span class="sr"> (opens ' + t.section + ' in a new tab)</span></a>';
+    const title=t.definition.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    if (!t.href) return style === 'pill'
+      ? '<details><summary>' + name + '</summary><p>' + title + '</p></details>'
+      : '<span title="' + title + '">' + name + '</span>';
+    return '<a class="' + style + '" href="' + t.href + '" title="' + title + '">' + name + '</a>';
   }
   function word(i, name = terms[i].term) {
     return termLink(terms[i], name, 'word');
@@ -165,8 +167,8 @@ export function mountLesson(root, onSave, session, onLesson) {
 <div class="split wide"><figure><img class="still" id="still" alt=""><figcaption id="stillcap"></figcaption></figure><div class="stops"><div id="points">${l.steps.map((s, i) => '<button data-action="selectStep(' + i + ')"><span class="num">' + (i + 1) + '</span>' + s[1] + '</button>').join('')}</div><p id="explain" aria-live="polite"></p></div></div></section>
 <section class="block"><div class="eyebrow">Try it yourself</div><h2>${l.lab}</h2><p>${l.instruction}</p><div id="lab" class="lab"></div><p>${linkify(l.take)}</p><details class="panel"><summary>${l.ask}</summary><p>${linkify(l.answer)}</p></details></section>
 <section class="block" id="quiz"></section><section class="block"><h2>Review the language</h2><div class="ctrl">${vocab(l.terms.split('|').map(s => terms.find(t => t.term === s)))}</div>
-${page === 0 ? '<div class="panel"><h3>Thermal burn</h3><p>Heat can injure tissue. The film shows a protective response and leaves the question of injury open.</p><a href="/institute/conditions-library?q=thermal%20burn" target="_blank" rel="noopener">Browse the Conditions Library ↗</a></div>' : ''}
-${page >= 2 ? '<div class="panel"><h3>Observation and interpretation</h3><p>Withdrawal is a visible movement. Pain is a symptom Maya can describe. Neither alone identifies a condition.</p><a href="/institute/clinical-signs?q=withdrawal%20reflex" target="_blank" rel="noopener">Browse Clinical Signs ↗</a></div>' : ''}
+${page === 0 ? '<div class="panel"><h3>Thermal burn</h3><p>Heat can injure tissue. A person can also pull away before an injury occurs, so the movement alone cannot establish a burn. The film shows a protective response and leaves the question of injury open.</p></div>' : ''}
+${page >= 2 ? '<div class="panel"><h3>Observation and interpretation</h3><p>Withdrawal is a visible, protective movement away from a potentially harmful stimulus. The movement alone cannot tell you how much pain someone feels. Pain is a symptom Maya can describe. Neither alone identifies a condition.</p></div>' : ''}
 <div class="actions line"><button class="btn" data-action="go(${page - 1})">← ${page ? label(page - 1) : 'Overview'}</button><button class="btn gold" data-action="go(${page === 3 ? -1 : page + 1})">${page === 3 ? 'Module review' : label(page + 1)} →</button></div></section>`;
   }
   function selectStep(i) {

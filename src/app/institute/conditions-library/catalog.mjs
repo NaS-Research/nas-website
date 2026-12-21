@@ -1,4 +1,5 @@
 import {hypocalcemia} from './hypocalcemia.mjs';
+import {released} from '../../../lib/clinical-relations/publication.mjs';
 import {heartFailure} from './heart-failure.mjs';
 
 /** @typedef {{slug:string, name:string, category:string, summary:string, aliases:string[], overview?:string, comparisonLabel?:string, medications?:{title:string,href:string,context:string}[],  comparison?:{name:string,pattern:string,body:string}[], sections:{heading:string,body:string}[], signs:{title:string, href?:string, context:string}[], association?:{title:string,href:string,context:string}, sources:{title:string,href:string}[]}} Condition */
@@ -60,7 +61,7 @@ export const conditions = [
     signs:[{title:'Nystagmus',href:nystagmus,context:'Position-triggered eye movement'}],
     sources:[{title:'American Academy of Otolaryngology–Head and Neck Surgery · BPPV guideline',href:'https://pubmed.ncbi.nlm.nih.gov/28248609/'}],
   },
-].sort((a,b)=>a.name.localeCompare(b.name));
+].filter(released).sort((a,b)=>a.name.localeCompare(b.name));
 export const getCondition = slug => conditions.find(entry=>entry.slug===slug);
 export const conditionHref = slug => getCondition(slug) ? libraryPath+'/'+slug : null;
 export function searchConditions(query) {

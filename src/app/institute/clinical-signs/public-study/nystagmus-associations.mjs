@@ -1,7 +1,9 @@
 import {conditionHref, getCondition} from '../../conditions-library/catalog.mjs';
 
 function association(slug, detail) {
-  const {name, aliases, sources} = getCondition(slug);
+  const record = getCondition(slug);
+  if (!record) return null;
+  const {name, aliases, sources} = record;
   return {name, aliases, href: conditionHref(slug), detail,
     source: {label: sources[0].title, href: sources[0].href}};
 }
@@ -9,7 +11,7 @@ function association(slug, detail) {
 export const associatedConditions = [
   association('vestibular-neuritis', 'The eyes can move even when the head is still. The movement is often horizontal with a slight twist.'),
   association('benign-paroxysmal-positional-vertigo', 'When the horizontal canal is involved, turning the head while lying down can trigger side-to-side eye movements.'),
-];
+].filter(Boolean);
 
 // Brand names are search aliases. Each set ID identifies a reviewed product label.
 const labels = [

@@ -1,3 +1,4 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import {releasedNarration} from "./releasedNarration";
 import {memberClient} from "./access";
 import LearningSession from "@/components/learn/LearningSession";
@@ -41,6 +42,7 @@ export default async function RespiratoryPage() {
   const client=await memberClient();
   return <div className="nas-page">
     <LearningSession module="respiratory"><Journey transcripts={await releasedNarration(client)} art={art} acinus={acinus} practice={buildModulePractice()} /></LearningSession>
+    <PublishedReferences from="module:respiratory"/>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;

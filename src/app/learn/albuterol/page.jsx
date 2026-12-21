@@ -1,3 +1,4 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import {completePageMetadata} from "@/lib/pageMetadata.mjs";
@@ -40,6 +41,7 @@ const models = Object.fromEntries(Object.entries(modelIds).map(([key, id]) =>
 export default function AlbuterolPage() {
   return <div className="nas-page">
     <LearningSession module="albuterol"><Journey images={images} models={models}/></LearningSession>
+    <PublishedReferences from="module:albuterol"/>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer/>
   </div>;

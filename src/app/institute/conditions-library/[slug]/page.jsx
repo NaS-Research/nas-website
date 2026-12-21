@@ -1,3 +1,5 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
+import {libraryRelations,signTarget} from '@/lib/clinical-relations/server';
 import '../condition-artwork.css';
 import ClinicalText from '@/components/clinical-library/ClinicalText';
 import {studioLinks} from '@/components/clinical-library/clinicalTerms.mjs';
@@ -18,6 +20,11 @@ export async function generateMetadata({params}) {
 export default async function ConditionPage({params}) {
  const item=getCondition((await params).slug);
  if(!item) notFound();
+ const from='condition:'+item.slug;
+ const graph=libraryRelations();
+ const target=sign=>graph.href(from,sign.kind ?? 'sign',signTarget(sign));
+ const association=item.association && target(item.association);
+ const current=[...item.signs.map(target),association].filter(Boolean);
  const annotate=(text,passage)=>['heart-failure','hypocalcemia'].includes(item.slug) && passage ? <ClinicalText text={text} passage={passage}/> : text;
  return <>
  <article className="nas-conditions__detail" data-condition={item.slug}>
@@ -60,10 +67,10 @@ export default async function ConditionPage({params}) {
    </section>}
    {item.sections.map(section=><section key={section.heading}><h2>{section.heading}</h2><p>{annotate(section.body,section.heading)}</p></section>)}
    <section><h2>Related clinical signs</h2><ul>{item.signs.map(sign=><li key={sign.href ?? sign.title}>
-     {sign.href ? <Link href={sign.href}>{sign.title}</Link> : <strong>{sign.title}</strong>}<span>{sign.context}</span>
+     {target(sign) ? <Link href={target(sign)}>{sign.title}</Link> : <strong>{sign.title}</strong>}<span>{sign.context}</span>
    </li>)}</ul>
      {item.association && <p className="nas-conditions__association">
-       <Link href={item.association.href}>{item.association.title}</Link>
+       {association ? <Link href={association}>{item.association.title}</Link> : <span>{item.association.title}</span>}
        <span>{item.association.context}</span>
      </p>}
    </section>
@@ -75,6 +82,7 @@ export default async function ConditionPage({params}) {
    </section>}
    <details><summary>Clinical sources</summary><ul>{item.sources.map(source=><li key={source.href}><a href={source.href}>{source.title}</a></li>)}</ul></details>
  </article>
+ <PublishedReferences from={from} exclude={current}/>
  <MoreConditions current={item.slug}/>
  </>;
 }

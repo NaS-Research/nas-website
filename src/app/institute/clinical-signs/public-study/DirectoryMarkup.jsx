@@ -163,12 +163,8 @@ export default function DirectoryMarkup({area, type, initialQuery=''}) {
           </div>
           {!examples.length && (
             <div className="result-card">
-              {!activeFilters.length && query.trim().toLowerCase()==='withdrawal reflex' ? <>
-                <h2>Withdrawal reflex</h2>
-                <p>A protective movement away from a potentially harmful stimulus. The movement alone cannot tell you how much pain someone feels.</p>
-                <a className="nas-text-link" href="/learn/withdrawal-reflex#withdrawal">Explore the spinal circuit in The Withdrawal Reflex →</a>
-              </> : <><h2>No matching examples</h2>
-              <p>Try a different search or clear the filters.</p></>}
+              <h2>No matching examples</h2>
+              <p>Try a different search or clear the filters.</p>
               <button type="button" onClick={() => {
                 updateFilters(clinicalFilters());
                 clearSearch();

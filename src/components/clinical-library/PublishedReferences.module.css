@@ -1,0 +1,7 @@
+.related{padding-block:2rem 3rem;color:#f3eee6}
+.related h2{font-size:clamp(1.4rem,2.5vw,2rem);letter-spacing:-.04em}
+.related ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;margin:1rem 0;padding:0}
+.related a{display:block;border-top:1px solid #ffffff22;padding-block:1rem;font-size:1.1rem;font-weight:550;color:inherit}
+.related small{display:block;color:#dfbd8c;font-weight:400;margin-bottom:.5rem}
+.related a:focus-visible{outline:2px solid #dfbd8c;outline-offset:4px}
+.related a:hover{text-decoration:underline}

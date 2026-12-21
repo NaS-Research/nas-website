@@ -1,3 +1,4 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
@@ -22,6 +23,7 @@ const model = PUBLIC_STUDIO_MODELS.find(({id}) => id === "parotid-acinus-and-duc
 export default function SalivaPage() {
   return <div className="nas-page">
     <LearningSession module="saliva"><SalivaJourney model={model}/></LearningSession>
+    <PublishedReferences from="module:saliva"/>
     <SuggestedModules modules={relatedLearningModules(entry)}/>
     <Footer/>
   </div>;

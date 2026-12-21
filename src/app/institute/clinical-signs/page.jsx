@@ -1,3 +1,6 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
+import {exampleKind} from '@/lib/clinical-relations/server';
+import {associatedConditions as motionConditions} from './public-study/nystagmus-associations.mjs';
 import {notFound} from 'next/navigation';
 import Footer from '@/components/Footer';
 import ClinicalSignsClient from './ClinicalSignsClient';
@@ -29,6 +32,8 @@ export default async function ClinicalSignsPage({searchParams}) {
         ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>
         : <DirectoryMarkup key={typeof params?.q==='string'?params.q.slice(0,120):''} initialQuery={typeof params?.q==='string'?params.q.slice(0,120):''} area={params?.area} type={params?.type}/>}
     </ClinicalSignsClient>
+    {example && <PublishedReferences from={exampleKind(example)+':'+example.id}
+      exclude={(motion ? motionConditions : example.associatedConditions ?? []).map(item=>item.href)}/>}
     <Footer />
   </>;
 }

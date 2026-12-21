@@ -26,11 +26,6 @@ export const entry = {
   recommendationTags: ["nervous-system", "neuroscience", "sensory-physiology", "cell-biology", "spinal-cord", "receptor-signaling", "pain", "motor-control", "muscle-contraction"]
 };
 export const glossaryPath = "/institute/medical-terminology/glossary";
-export function destination(t) {
-  if (t.entry) return t.entry;
-  const base = t.section === "Medical Terminology" ? glossaryPath : t.url;
-  return base + "?q=" + encodeURIComponent(t.term);
-}
 export function readProgress(raw) {
   let data;
   try {

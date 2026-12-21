@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PATH,entry,sections,readProgress,resumeHref,destination,glossaryPath} from "../../src/app/learn/withdrawal-reflex/catalog.mjs";
+import {PATH,entry,sections,readProgress,resumeHref} from "../../src/app/learn/withdrawal-reflex/catalog.mjs";
+import {libraryRelations,lessonWords} from "../../src/lib/clinical-relations/library.mjs";
 import {publicLearningModules} from "../../src/lib/publicLearningModules.mjs";
 import {instituteReturnPath,instituteToolPath} from "../../src/lib/auth/institute-access.mjs";
 
@@ -29,18 +30,16 @@ test("Each lesson has three choices of question per topic",()=>{
   assert.ok(row.every(s=>s.trim()));
  }
 });
-test("Lesson vocabulary opens a student directory with its term, or a published entry",()=>{
+test("Lesson vocabulary preserves teaching text and links only to available records",()=>{
  const names=new Set(terms.map(t=>t.term));
  assert.equal(names.size,terms.length);
  for(const l of lessons)for(const word of l.terms.split("|"))assert.ok(names.has(word),word);
- for(const t of terms){
-  const dest=new URL(destination(t),"https://nasresearch.bio");
-  assert.equal(dest.origin,"https://nasresearch.bio");
-  assert.notEqual(dest.pathname,"/institute/medical-terminology");
-  if(t.entry)continue;
-  assert.equal(dest.pathname,t.id==="thermal-burn"?"/institute/conditions-library":
-    t.id==="withdrawal-reflex"?"/institute/clinical-signs":glossaryPath);
-  assert.equal(dest.searchParams.get("q"),t.term);
+ const words=lessonWords(libraryRelations());
+ assert.deepEqual(words.map(t=>[t.term,t.definition]),terms.map(t=>[t.term,t.definition]));
+ for(const word of words){
+  assert.equal(word.id,undefined);
+  assert.equal(word.url,undefined);
+  if(word.href)assert.match(word.href,/^\/institute\/(?:conditions-library\/|clinical-signs\?case=)[a-z-]+$/);
  }
 });
 test("Only reviewed lesson recordings with transcripts can appear in the player",()=>{

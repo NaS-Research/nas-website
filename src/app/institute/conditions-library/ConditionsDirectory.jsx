@@ -21,7 +21,6 @@ export default function ConditionsDirectory({initial}) {
   const id=useId();
   const {q,category,sign,sort,view}=state;
   const results=resultsFor(state);
-  const burn=!category&&!sign&&q.trim().toLowerCase()==='thermal burn';
   useEffect(()=>{
     function restore(){
       const params=Object.fromEntries(new URLSearchParams(location.search));
@@ -78,7 +77,7 @@ export default function ConditionsDirectory({initial}) {
       <CatalogLayoutSwitcher label="Conditions layout" view={view} onChange={value=>change({view:value})}/>
     </div>
     <div className="condition-directory__status">
-      <span role="status">{burn?'From the Learning Library':results.length+' '+(results.length===1?'condition':'conditions')}{sign?' · '+sign:''}</span>
+      <span role="status">{results.length+' '+(results.length===1?'condition':'conditions')}{sign?' · '+sign:''}</span>
       {(category||sign||q)&&<button type="button" onClick={reset}>Clear all</button>}
     </div>
     <div id={id+'-results'}>
@@ -93,10 +92,7 @@ export default function ConditionsDirectory({initial}) {
             </Link>
           </li>;
         })}
-      </ul>:burn?<article><h2>Thermal burn</h2>
-        <p>Heat can injure tissue. A person can also pull away before an injury occurs, so the movement alone cannot establish a burn.</p>
-        <Link href="/learn/withdrawal-reflex#detection">Study heat detection in The Withdrawal Reflex</Link>
-      </article>:<div className="condition-directory__empty"><h2>No matching conditions</h2>
+      </ul>:<div className="condition-directory__empty"><h2>No matching conditions</h2>
         <p>Try a different search or clear the filters.</p><button type="button" onClick={reset}>Reset search and filters</button>
       </div>}
     </div>

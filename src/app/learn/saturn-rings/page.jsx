@@ -1,3 +1,4 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
@@ -20,6 +21,7 @@ export const metadata = completePageMetadata({
 export default function SaturnPage() {
   return <div className="nas-page">
     <LearningSession module="saturn-rings"><SaturnJourney/></LearningSession>
+    <PublishedReferences from="module:saturn-rings"/>
     <SuggestedModules modules={relatedLearningModules(entry)}/>
     <Footer/>
   </div>;

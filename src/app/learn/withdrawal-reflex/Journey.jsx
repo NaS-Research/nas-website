@@ -28,7 +28,7 @@ function LessonAudio({lesson, track}) {
   </div>;
 }
 
-export default function Journey() {
+export default function Journey({terms}) {
   const session=useLearningSession();
   const host = useRef(null);
   const [lesson, setLesson] = useState(null);
@@ -42,8 +42,8 @@ export default function Journey() {
     const el = host.current;
     return mountLesson(el.shadowRoot || el.attachShadow({
       mode: "open"
-    }), setSaved, session, setLesson);
-  }, [session]);
+    }), setSaved, session, setLesson, terms);
+  }, [session,terms]);
   return <div data-module-page style={{
     position: "relative"
   }}>

@@ -43,7 +43,6 @@ export default async function Glossary({
           return <article key={t.id}>
       <h2>{t.term[0].toUpperCase() + t.term.slice(1)}</h2>
       <p>{t.definition}</p>
-      {t.entry && <Link href={t.entry}>Read the full entry →</Link>}
       <Link href={lesson ? PATH + "#" + lesson.key : PATH}>Study {lesson?.title ?? "The Withdrawal Reflex"} →</Link>
      </article>;
         })}

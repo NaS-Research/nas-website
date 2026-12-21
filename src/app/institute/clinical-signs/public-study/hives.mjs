@@ -21,7 +21,7 @@ export const hivesCase = Object.freeze({
       source: {label: 'American Academy of Dermatology · Causes', href: 'https://www.aad.org/public/diseases/a-z/hives-causes'}},
     {name: 'Thyroid autoimmunity', href: conditionHref('autoimmune-thyroid-disease'), detail: 'Chronic spontaneous hives can occur alongside thyroid autoimmunity. Hives alone do not establish thyroid disease.',
       source: {label: 'AAAAI · Chronic hives and autoimmunity', href: 'https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/hives-%28urticaria%29-and-angioedema-overview'}},
-  ],
+  ].filter(item => item.href),
   medicationTriggers: {
     heading: 'Medications that can trigger hives',
     note: 'Some labels report hives as a reaction. NSAIDs can also worsen hives in some people. Hives alone cannot identify the cause. These are selected label examples from the Drug Library.',

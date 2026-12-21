@@ -12,6 +12,12 @@ const records = [edemaCase, hivesCase, clinicalCase];
 export function getClinicalExample(id) {
   return records.find(record => record.id === id);
 }
+
+// Keep the registered list and the release policy separate. Route lookup,
+// metadata, filter options and search all use the same active records.
+import {released} from '../../../../lib/clinical-relations/publication.mjs';
+records.splice(0, records.length, ...records.filter(released));
+
 export const filterGroups = [
   {key: 'area', label: 'Body area', all: 'All body areas', options: [...new Set(records.map(record => record.region))].sort()},
   {key: 'type', label: 'Type', all: 'All types', options: [...new Set(records.map(record => record.type))].sort()},

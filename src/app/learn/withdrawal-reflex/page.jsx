@@ -1,3 +1,5 @@
+import PublishedReferences from '@/components/clinical-library/PublishedReferences';
+import {lessonWords,libraryRelations} from '@/lib/clinical-relations/server';
 import LearningSession from "@/components/learn/LearningSession";
 import Footer from "@/components/Footer";
 import SuggestedModules from "@/components/learn/SuggestedModules";
@@ -23,8 +25,10 @@ export const metadata = completePageMetadata({
   }
 });
 export default function ReflexPage() {
+  const terms=lessonWords(libraryRelations());
   return <div className="nas-page">
-    <LearningSession module="withdrawal-reflex"><ReflexJourney /></LearningSession>
+    <LearningSession module="withdrawal-reflex"><ReflexJourney terms={terms} /></LearningSession>
+    <PublishedReferences from="module:withdrawal-reflex" exclude={terms.map(t=>t.href).filter(Boolean)}/>
     <SuggestedModules modules={relatedLearningModules(entry)} />
     <Footer />
   </div>;
