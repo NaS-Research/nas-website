@@ -58,3 +58,11 @@
 .appearances .arrow {font-size:1.22rem}
 .appearances a:hover strong,.appearances a:focus-visible strong {color:var(--info-gold);text-decoration:underline;text-underline-offset:.22em}
 .appearances a:focus-visible {outline:2px solid var(--info-gold);outline-offset:3px;border-radius:4px}
+
+/* Fit the enzyme name in the narrow single- and two-column introductions. */
+.card[data-model-information="acetylcholinesterase-4ey4"] .intro > div:first-child {
+  container-type: inline-size;
+}
+.card[data-model-information="acetylcholinesterase-4ey4"] .title {
+  font-size: clamp(1.5rem, 11.5cqi, clamp(32px, 4vw, 48px));
+}

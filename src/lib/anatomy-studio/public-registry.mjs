@@ -367,6 +367,64 @@ const insulinReceptor6pxv = Object.freeze({
   sources:Object.freeze([{"label": "RCSB Protein Data Bank · 6PXV", "href": "https://www.rcsb.org/structure/6PXV"}, {"label": "Uchikawa et al. · Insulin receptor activation (eLife, 2019)", "href": "https://elifesciences.org/articles/48630"}])}),
 });
 
+// PDB 4EY4, assembly 1. All four files share the same origin and scale.
+const ache4ey4Files = Object.freeze({
+  'ribbon':Object.freeze({deliveryURL:'/studio/anatomy/nas/acetylcholinesterase-4ey4-841481ae53e570d5.glb',
+    sourceSHA256:'841481ae53e570d5d3381af38f737f11a786905c29a98909420355b63a5d7b84',bytes:13485012,byteBudget:13485012}),
+  'ball-stick':Object.freeze({deliveryURL:'/studio/anatomy/nas/acetylcholinesterase-4ey4-4d10b4e9e1b00115.glb',
+    sourceSHA256:'4d10b4e9e1b001151e38834759da30152312a952dbcee5745cd1c77024f993d2',bytes:879444,byteBudget:879444}),
+  'surface':Object.freeze({deliveryURL:'/studio/anatomy/nas/acetylcholinesterase-4ey4-214950163d8cf440.glb',
+    sourceSHA256:'214950163d8cf44075f09bb9948828e5019449c606108256c2320965439f84ef',bytes:8469828,byteBudget:8469828}),
+  'space-filling':Object.freeze({deliveryURL:'/studio/anatomy/nas/acetylcholinesterase-4ey4-e9220f36b4e24b14.glb',
+    sourceSHA256:'e9220f36b4e24b14344cb53406fa3f097be32557b87f56f04a0a1f1c82ab1316',bytes:221628,byteBudget:221628}),
+});
+const ache4ey4 = Object.freeze({
+ id:'acetylcholinesterase-4ey4', label:'Human acetylcholinesterase (AChE) · 4EY4',
+ ...ache4ey4Files.ribbon,
+ thumbnailURL:'/studio/anatomy/library-thumbnails/acetylcholinesterase-4ey4-3fc4af84244e5c48.webp',
+ structures:Object.freeze([{id:'acetylcholinesterase-4ey4',label:'Acetylcholinesterase dimer'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Nervous']), scale:'molecular', subcollection:'Enzymes'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  openingFrame:Object.freeze({width:3.85,height:2.25,fov:21,up:Object.freeze([0,1,0])}),
+  molecularFiles:ache4ey4Files}),
+ studioInfo:Object.freeze({system:'Nervous',subtitle:'Apo catalytic dimer · PDB 4EY4',
+  description:'Explore the catalytic dimer of human acetylcholinesterase in its drug-free state. Compare the protein folds and attached sugars across four views of PDB 4EY4.',
+  view:'Find the teal and violet halves of the enzyme. Rotate the dimer to see where the two chains meet, then switch to Surface to trace their contours.',
+  sources:Object.freeze([{"label": "RCSB Protein Data Bank · 4EY4", "href": "https://www.rcsb.org/structure/4EY4"}, {"label": "Cheung et al. · Human acetylcholinesterase structures (2012)", "href": "https://doi.org/10.1021/jm300871x"}])}),
+});
+
+// PDB 7WSM, assembly 1. All four files share the same origin and scale.
+const glut4WsmFiles = Object.freeze({
+  'ribbon':Object.freeze({deliveryURL:'/studio/anatomy/nas/glut4-7wsm-3c97910144e8c6d7.glb',
+    sourceSHA256:'3c97910144e8c6d7244e0da67f68436176b1a06d7b549aaea2948bdc0d344788',bytes:5566784,byteBudget:5566784}),
+  'ball-stick':Object.freeze({deliveryURL:'/studio/anatomy/nas/glut4-7wsm-d0663d7773ec28ed.glb',
+    sourceSHA256:'d0663d7773ec28edc01f1b6befe3245d1b738db6a753dcfff9bbd41522afc714',bytes:379176,byteBudget:379176}),
+  'surface':Object.freeze({deliveryURL:'/studio/anatomy/nas/glut4-7wsm-cb85a7cc7c9fd0c2.glb',
+    sourceSHA256:'cb85a7cc7c9fd0c253a74c385ba927147ec16951609ff7f89ac591524dd1b32f',bytes:4339472,byteBudget:4339472}),
+  'space-filling':Object.freeze({deliveryURL:'/studio/anatomy/nas/glut4-7wsm-48fedb162b104ceb.glb',
+    sourceSHA256:'48fedb162b104ceba0986aef5cceabaace9b3598514fb93a950d07a5e340abdb',bytes:101844,byteBudget:101844}),
+});
+const glut4Wsm = Object.freeze({
+ id:'glut4-7wsm', label:'Human GLUT4 bound to cytochalasin B · 7WSM',
+ ...glut4WsmFiles.ribbon,
+ thumbnailURL:'/studio/anatomy/library-thumbnails/glut4-7wsm-84d3ce050acd46c9.webp',
+ structures:Object.freeze([{id:'glut4-7wsm',label:'Glucose transporter GLUT4'}]),
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:Object.freeze({publicWebsiteUseAuthorized:true}), preserveMaterials:true,
+ taxonomy:Object.freeze({collection:'cells-tissues', biologicalGroups:Object.freeze(['human']),
+  systems:Object.freeze(['Cellular transport']), scale:'molecular', subcollection:'Transport proteins'}),
+ viewProfile:Object.freeze({openingDirection:Object.freeze([0,0,1]),stillFallback:true,
+  openingFrame:Object.freeze({width:1.77,height:2.32,fov:21,up:Object.freeze([0,1,0])}),
+  molecularFiles:glut4WsmFiles}),
+ studioInfo:Object.freeze({system:'Cellular transport',subtitle:'Inward-open glucose transporter · PDB 7WSM',
+  description:'See where the inhibitor cytochalasin B binds in human glucose transporter GLUT4. Compare four views of the inward-open structure in PDB 7WSM.',
+  view:'Turn the teal ribbon to find the gold inhibitor between the helices. Compare its position with the violet sugar chain on the outside of the protein.',
+  sources:Object.freeze([{"label": "RCSB Protein Data Bank · 7WSM", "href": "https://www.rcsb.org/structure/7WSM"}, {"label": "Yuan et al. · Cryo-EM structure of human glucose transporter GLUT4 (2022)", "href": "https://doi.org/10.1038/s41467-022-30235-5"}])}),
+});
+
 const insulinSHA256 = '596f09c0bcc68557a5299d7f7867faaeac85f9111456819c4b41aab0bd66b142';
 const insulin4f1g = Object.freeze({
  id:'insulin-4f1g', label:'Human insulin · 4F1G',
@@ -919,7 +977,7 @@ const activeComet=Object.freeze({
  }),
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
- ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
+ ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
  : asset)));
