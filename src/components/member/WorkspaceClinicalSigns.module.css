@@ -57,3 +57,19 @@
 @media (max-width: 690px) {
   .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "sample" "action"; row-gap: .95rem; }
 }
+
+/* Approved matched views. Load only the two light detail plates for this visit. */
+.plate{position:relative;width:100%;overflow:hidden;border-radius:1rem;aspect-ratio:8/5}
+.plate img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.plate .top{clip-path:inset(0 50% 0 0);animation:compare 6s cubic-bezier(.5,0,.5,1) infinite}
+.moving::after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:#fff4d8;animation:sweep 6s cubic-bezier(.5,0,.5,1) infinite}
+.plate div{position:absolute;top:5%;color:#fff;z-index:1;padding:.2em .65em;font-size:clamp(12px,1.2vw,14px);background:#17252bd9;border-radius:10rem;opacity:0}
+.plate .a{left:4%;animation:leftTag 6s linear infinite}.plate .b{right:4%;animation:rightTag 6s linear infinite}
+@keyframes compare{0%,14%,100%{clip-path:inset(0 0% 0 0)}50%,64%{clip-path:inset(0 100% 0 0)}}
+@keyframes sweep{0%,14%,100%{left:100%}50%,64%{left:-2px}}
+@keyframes leftTag{0%,26%,88%,100%{opacity:1}34%,81%{opacity:0}}
+@keyframes rightTag{0%,29%,78%,100%{opacity:0}37%,71%{opacity:1}}
+.plate .pending{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .plate .top,.moving::after,.plate div.a,.plate div.b{animation:none;opacity:1}
+}

@@ -11,6 +11,15 @@ function eligible(item) {
 // Register only the exact reviewed animation and its matching case here.
 // Directory comparisons, thumbnails and models never qualify by themselves.
 const approvedMotion = new Map([
+  ['peripheral-edema', {
+    renderer: 'ankle',
+    matches: media => media.type === 'comparison' && media.views?.length === 2 &&
+      ['typical', 'edema'].every((id, i) => {
+        const view = media.views[i];
+        return view?.id === id && eligible(view) && view.label && view.alt &&
+          view.asset === '/clinical-signs/peripheral-edema/foot-v06/detail-' + id + '.webp';
+      }),
+  }],
   ['horizontal-jerk-nystagmus', {
     renderer: 'gaze',
     matches: media => media.type === 'motion' && media.rig === 'frontal-two-eye-pivots' &&
@@ -28,7 +37,8 @@ export function signPreviews(records = findClinicalExamples('', {})) {
         previews.some(item => item.id === record.id)) continue;
     const {id, title} = record;
     previews.push({id, title, href: directoryHref({}, id),
-      renderer: preview.renderer, description: preview.description});
+      renderer: preview.renderer, description: preview.description ?? record.summary,
+      ...(preview.renderer === 'ankle' ? {views: record.media.views.map(({asset, label, alt}) => ({asset, label, alt}))} : {})});
   }
   return previews;
 }

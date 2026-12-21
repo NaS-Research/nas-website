@@ -81,6 +81,28 @@ function GazePreview() {
   </div>;
 }
 
+function AnklePreview({views}) {
+  const [typical, edema] = views;
+  const [failed, setFailed] = useState(null);
+  const [ready, setReady] = useState({});
+  const moving = !failed && ready.typical && ready.edema;
+  const fallback = failed === 'edema' ? typical : edema;
+  return <div className={styles.preview}>
+    <div className={moving ? styles.plate+' '+styles.moving : styles.plate} role="img" aria-label={moving
+      ? 'Two views of the same ankle. Swelling softens the ankle outline and obscures the tendons on top of the foot.'
+      : fallback.alt}>
+      <img src={fallback.asset} alt="" width={1088} height={680}
+        onLoad={()=>setReady(state=>({...state,edema:true}))} onError={()=>setFailed('edema')}/>
+      {!failed && <img className={moving ? styles.top : styles.pending} src={typical.asset} alt="" width={1088} height={680}
+        onLoad={()=>setReady(state=>({...state,typical:true}))} onError={()=>setFailed('typical')}/>}
+      {moving && <>
+        <div className={styles.a}>{typical.label}</div>
+        <div className={styles.b}>{edema.label}</div>
+      </>}
+    </div>
+  </div>;
+}
+
 // Clear a previous directory filter before opening a new example.
 function openAllSigns() {
   try { window.sessionStorage.removeItem(directorySearchKey); } catch {}
@@ -107,12 +129,13 @@ export default function WorkspaceClinicalSigns() {
   }, []);
 
   return (
-    <section className={styles.card} aria-labelledby="workspace-signs-heading">
+    <section className={styles.card} data-preview={sign?.id} aria-labelledby="workspace-signs-heading">
       <div className={styles.intro}>
         <h2 id="workspace-signs-heading">Clinical Signs</h2>
         <p>{sign?.description ?? 'Compare examples of clinical signs and learn what to look for.'}</p>
       </div>
       {sign?.renderer === 'gaze' ? <GazePreview/>
+        : sign?.renderer === 'ankle' ? <AnklePreview views={sign.views}/>
         : <div className={styles.preview} aria-hidden="true"/>}
       <Link className="workspace-studio-entry__link" href={sign?.href ?? directoryPath} prefetch={false} onNavigate={openAllSigns}>
         {sign ? 'Explore ' + sign.title : 'Explore Clinical Signs'}
