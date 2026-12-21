@@ -81,6 +81,38 @@ function GazePreview() {
   </div>;
 }
 
+function HivesPreview({sign}) {
+  const motion = useRef(null);
+  useEffect(() => {
+    const el = motion.current;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let version = 0;
+    function still() {
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+    }
+    function sync() {
+      const visit = ++version;
+      if (preference.matches) return still();
+      el.src = sign.motion;
+      el.play().catch(() => { if (visit === version) still(); });
+    }
+    sync();
+    preference.addEventListener('change', sync);
+    return () => {
+      ++version;
+      preference.removeEventListener('change', sync);
+      still();
+    };
+  }, [sign.motion]);
+  return <div className={styles.preview}>
+    <div className={styles.whealSurface} role="img" aria-label={sign.alt}>
+      <video ref={motion} muted playsInline loop preload="none" poster={sign.poster} aria-hidden="true" disablePictureInPicture tabIndex={-1}/>
+    </div>
+  </div>;
+}
+
 function AnklePreview({views}) {
   const [typical, edema] = views;
   const [failed, setFailed] = useState(null);
@@ -135,6 +167,7 @@ export default function WorkspaceClinicalSigns() {
         <p>{sign?.description ?? 'Compare examples of clinical signs and learn what to look for.'}</p>
       </div>
       {sign?.renderer === 'gaze' ? <GazePreview/>
+        : sign?.renderer === 'macro' ? <HivesPreview sign={sign}/>
         : sign?.renderer === 'ankle' ? <AnklePreview views={sign.views}/>
         : <div className={styles.preview} aria-hidden="true"/>}
       <Link className="workspace-studio-entry__link" href={sign?.href ?? directoryPath} prefetch={false} onNavigate={openAllSigns}>

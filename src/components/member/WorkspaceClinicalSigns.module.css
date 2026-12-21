@@ -73,3 +73,19 @@
 @media(prefers-reduced-motion:reduce){
   .plate .top,.moving::after,.plate div.a,.plate div.b{animation:none;opacity:1}
 }
+
+/* The artwork spans the entire Institute card. A soft scrim follows the copy block. */
+.card[data-preview="urticaria"] { position:relative; overflow:hidden; isolation:isolate }
+.card[data-preview="urticaria"]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff1f;pointer-events:none}
+.card[data-preview="urticaria"] .whealSurface{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#191413}
+.whealSurface video{display:block;width:100%;height:100%;object-fit:cover;object-position:81% 52%}
+.whealSurface::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(98deg,#0b0a09ed 1%,#0e0c0bd7 27%,#130d0ac4 38%,#1d100b93 46%,#210d0724 56%,transparent 69%),
+            linear-gradient(to top,#1b090834,transparent 42%,#240e0905 80%,#210f0c15)}
+.card[data-preview="urticaria"] > a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.card[data-preview="urticaria"]:focus-within{outline:2px solid #ddb778;outline-offset:4px}
+@media(max-width:690px){
+ .whealSurface video{object-position:81% 50%}
+ .whealSurface::after{background:linear-gradient(173deg,#0e0b0aee 1%,#120d0add 16%,#170e0ad2 25%,#21120b51 36%,#240c0804 44%,transparent 57%),
+ linear-gradient(16deg,#160d09a6 1%,#21100924 21%,transparent 37%)}
+}

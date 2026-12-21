@@ -11,6 +11,21 @@ function eligible(item) {
 // Register only the exact reviewed animation and its matching case here.
 // Directory comparisons, thumbnails and models never qualify by themselves.
 const approvedMotion = new Map([
+  ['urticaria', {
+    renderer: 'macro',
+    matches: media => media.type === 'comparison' &&
+      media.model === '/clinical-signs/urticaria/v08r3-r04/hives-comparison.glb' &&
+      media.views?.length === 2 && ['typical', 'with-hives'].every((id, index) => {
+        const view = media.views[index];
+        return view?.id === id && eligible(view) && view.label && view.alt &&
+          view.asset === '/clinical-signs/urticaria/v08r3-r03-light01/' + id + '.png';
+      }),
+    assets: {
+      motion: '/clinical-signs/urticaria/institute-04/wheals.mp4',
+      poster: '/clinical-signs/urticaria/institute-04/wheals.webp',
+      alt: 'A close view of the same patch of skin with raised, irregular pink welts and paler centers.',
+    },
+  }],
   ['horizontal-jerk-nystagmus', {
     renderer: 'gaze',
     matches: media => media.type === 'motion' && media.rig === 'frontal-two-eye-pivots' &&
@@ -29,6 +44,7 @@ export function signPreviews(records = findClinicalExamples('', {})) {
     const {id, title} = record;
     previews.push({id, title, href: directoryHref({}, id),
       renderer: preview.renderer, description: preview.description ?? record.summary,
+      ...preview.assets,
       ...(preview.renderer === 'ankle' ? {views: record.media.views.map(({asset, label, alt}) => ({asset, label, alt}))} : {})});
   }
   return previews;
