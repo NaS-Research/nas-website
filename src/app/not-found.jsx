@@ -2,6 +2,9 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import styles from "./not-found.module.css";
 
+// Next.js supplies noindex for this boundary. Clear the inherited index directives.
+export const metadata = { robots: null };
+
 // Match StudioViewport's seeded sky without bringing its WebGL renderer onto a 404.
 // Group the faint background into paths so the shared error boundary stays small.
 function Sky() {
