@@ -40,8 +40,11 @@ function useTermTimer(sample, enabled, setSnapshot) {
     timer=undefined;
    } else if (timer===undefined) {
     timer=window.setInterval(() => {
-     if (inView()) setSnapshot(advancePreview);
-     else sync();
+     if (!inView()) sync();
+     else if (!sample.matches(':focus-within, :active') &&
+       !(window.matchMedia('(hover: hover)').matches && sample.matches(':hover'))) {
+      setSnapshot(advancePreview);
+     }
     },FEATURED_TERM_INTERVAL);
    }
   }
@@ -148,7 +151,10 @@ export default function WorkspaceMedicalTerminology({member}) {
   </div>
   <figure ref={setSample} className="workspace-terminology__sample" aria-hidden={term ? undefined : true} data-loading={loading || undefined}>
    <div className="workspace-terminology__sample-top">
-    {term && <p className="workspace-terminology__kicker">A word, decoded</p>}
+    {term && <p className="workspace-terminology__kicker">
+     <Link className="workspace-terminology__term-link" href={dictionaryPath+'?term='+encodeURIComponent(term.id)}
+      prefetch={false} aria-label={'A word, decoded: '+term.title+'. Open in Medical Terminology'}>A word, decoded</Link>
+    </p>}
     {loading && <span className="workspace-terminology__skeleton workspace-terminology__skeleton--kicker"/>}
     {canAdvance && reduced && <button type="button" className="workspace-terminology__rotation"
       onClick={advance}>Next term</button>}

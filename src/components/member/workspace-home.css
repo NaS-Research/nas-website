@@ -303,6 +303,8 @@
 }
 
 .workspace-terminology__sample {
+  position: relative;
+  isolation: isolate;
   grid-area: sample;
   min-width: 0;
   margin: 0;
@@ -349,7 +351,21 @@
   line-height: 1.4;
 }
 
+.workspace-terminology__term-link { color: inherit; text-decoration: none; }
+.workspace-terminology__term-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(.85rem, 1.6vw, 1.3rem);
+  z-index: 1;
+}
+.workspace-terminology__term-link:focus-visible { outline: none; }
+.workspace-terminology__term-link:focus-visible::after { outline: 2px solid #20211f; outline-offset: 3px; }
+.workspace-terminology__term-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+
 .workspace-terminology__rotation {
+  position: relative;
+  z-index: 2;
   min-width: 68px;
   min-height: 44px;
   padding-inline: .6rem;

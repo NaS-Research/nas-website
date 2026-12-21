@@ -12,13 +12,15 @@ export function selectFeaturedTerminology(terms) {
   if (!Array.isArray(terms)) return [];
   return terms.flatMap(term => {
     const title = shortText(term?.term,84);
-    if (!title) return [];
+    // Use the dictionary's stable key even when the display title is shortened.
+    const id = term?.id;
+    if (!title || typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return [];
     const roots = (Array.isArray(term.parts) ? term.parts : []).flatMap(part => {
       if (!Array.isArray(part)) return [];
       const label = shortText(part[0],20), meaning = shortText(part[2],27);
       return label && meaning ? [{label,meaning}] : [];
     }).slice(0,2);
-    return [{title,definition:shortText(term.definition,136),roots}];
+    return [{id,title,definition:shortText(term.definition,136),roots}];
   });
 }
 

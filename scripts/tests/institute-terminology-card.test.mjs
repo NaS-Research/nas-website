@@ -8,6 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from 'next/dist/build/swc/index.js';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
 import * as directory from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
+import {terminologyVisit} from '../../src/lib/terminologyVisit.mjs';
 import * as preview from '../../src/lib/featured-terminology.mjs';
 
 const nativeRequire=createRequire(import.meta.url);
@@ -93,19 +94,19 @@ test('guests and ordinary members get no terminology card or private link',()=>{
   }
 });
 test('the account uses only the confirmed server user for the new visibility flag',()=>{
-  assert.match(accountSource,/const \{user\}=await adminSession\(\);\s*if\(!user\)redirect\('\/login'\)/);
+  assert.match(accountSource,/const \{(?:client,)?user\}=await adminSession\(\);\s*if\(!user\)redirect\('\/login'\)/);
   assert.match(accountSource,/showMedicalTerminology=\{isTerminologyOwner\(user\)\}/);
   assert.ok(!isTerminologyOwner({id:'not-the-owner',is_anonymous:false,email_confirmed_at:'2026-12-16',app_metadata:{role:'admin'}}));
 });
 test('featured previews send only safe, bounded fields, with every real selectable row available',()=>{
  const shelf=[
-  {id:'private-id',term:'cholestasis',definition:'Reduced or blocked bile flow.',parts:[['chole','root','bile'],['stasis','root','stoppage']],audio:'https://private.invalid/audio.mp3',system:'Internal value',quiz:{hidden:true}},
-  {term:'Paresthesia',definition:'x'.repeat(350),parts:[],provider:{key:'secret'}},
-  {term:' Long term \u202e test ',definition:'Definition text https://private.invalid/audio.mp3',parts:[null,['',null,'no'],['valid','Root','plain meaning']],diagnosticData:'secret'},
+  {id:'cholestasis',term:'cholestasis',privateId:'private-id',definition:'Reduced or blocked bile flow.',parts:[['chole','root','bile'],['stasis','root','stoppage']],audio:'https://private.invalid/audio.mp3',system:'Internal value',quiz:{hidden:true}},
+  {id:'paresthesia',term:'Paresthesia',definition:'x'.repeat(350),parts:[],provider:{key:'secret'}},
+  {id:'long-term',term:' Long term \u202e test ',definition:'Definition text https://private.invalid/audio.mp3',parts:[null,['',null,'no'],['valid','Root','plain meaning']],diagnosticData:'secret'},
  ];
  const features=preview.selectFeaturedTerminology(shelf);
  assert.equal(features.length,3);
- assert.deepEqual(features[0],{title:'cholestasis',definition:'Reduced or blocked bile flow.',roots:[{label:'chole',meaning:'bile'},{label:'stasis',meaning:'stoppage'}]});
+ assert.deepEqual(features[0],{id:'cholestasis',title:'cholestasis',definition:'Reduced or blocked bile flow.',roots:[{label:'chole',meaning:'bile'},{label:'stasis',meaning:'stoppage'}]});
  assert.deepEqual(features[1].roots,[]);
  assert.ok(features[1].definition.endsWith('…'));
  assert.ok(features[1].definition.length<=136);
@@ -113,6 +114,17 @@ test('featured previews send only safe, bounded fields, with every real selectab
  assert.equal(features[2].definition,'Definition text');
  assert.ok(!/private|secret|quiz|system|audio|provider|diagnosticData/.test(JSON.stringify(features)));
  assert.deepEqual(preview.selectFeaturedTerminology(null),[]);
+});
+test('every card resolves to its exact entry even when display titles truncate identically',()=>{
+ const terms=['one','two','three'].map(id=>({id,term:'Long word '.repeat(12)+id}));
+ const cards=preview.selectFeaturedTerminology(terms);
+ assert.equal(cards.length,3);
+ assert.equal(cards[0].title,cards[1].title);
+ for(const card of cards) {
+  const visit=terminologyVisit(terms,{term:card.id},()=>assert.fail('must not select at random'));
+  assert.equal(visit.selected,card.id);
+ }
+ assert.deepEqual(preview.selectFeaturedTerminology([{term:'No key'},{term:'Bad key',id:'?q=test'}]),[]);
 });
 test('the first card can be any term in the dictionary',()=>{
  const terms=['Fatigue','Edema','cholestasis','Dysphagia','Glossitis'].map(title=>({title}));
@@ -153,13 +165,13 @@ test('the private API uses the existing owner reader, fails closed, and sends no
  });
  for (const condition of ['not-configured','nonowner','expired','owner']) {
   available=condition!=='not-configured';
-  payload=condition==='owner'?{terms:[{term:'Item',definition:'Fixture',parts:[],private:'test-secret'}],practice:['test-secret']}:null;
+  payload=condition==='owner'?{terms:[{id:'item',term:'Item',definition:'Fixture',parts:[],private:'test-secret'}],practice:['test-secret']}:null;
   const response=await GET();
   const body=await response.json();
   for(const header of ['Cache-Control','CDN-Cache-Control','Netlify-CDN-Cache-Control']) assert.match(response.headers.get(header),/no-store/);
   assert.equal(response.headers.get('Vary'),'Cookie');
   assert.equal(response.status,condition==='owner'?200:404);
-  assert.deepEqual(body,condition==='owner'?{terms:[{title:'Item',definition:'Fixture',roots:[]}]}:{error:'Not found'});
+  assert.deepEqual(body,condition==='owner'?{terms:[{id:'item',title:'Item',definition:'Fixture',roots:[]}]}:{error:'Not found'});
  }
  assert.equal(calls,3);
 });
