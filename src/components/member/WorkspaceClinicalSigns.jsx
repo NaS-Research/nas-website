@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import {chooseSign, signPreviews} from '@/lib/member/clinical-previews.mjs';
 import {useEffect, useRef, useState} from 'react';
 import {directoryPath, directorySearchKey} from '@/app/institute/clinical-signs/public-study/directory.mjs';
@@ -90,20 +89,6 @@ function openAllSigns() {
 const previews = signPreviews();
 const historyKey = 'nas-institute-previous-sign';
 
-function ComparisonPreview({sign, onError}) {
-  return <div className={styles.preview}>
-    <div className={styles.pair}>
-      {sign.views.map(view => <figure key={view.asset}>
-        <div className={styles.still} style={{aspectRatio:sign.aspect}}>
-          <Image src={view.asset} alt={view.alt} fill sizes="(max-width: 690px) 40vw, (max-width: 1220px) 18vw, 240px"
-            onError={onError}/>
-        </div>
-        <figcaption>{view.label}</figcaption>
-      </figure>)}
-    </div>
-  </div>;
-}
-
 function remember(sign) {
   try { if (sign) window.localStorage.setItem(historyKey, sign.id); } catch {}
 }
@@ -111,7 +96,6 @@ function remember(sign) {
 export default function WorkspaceClinicalSigns() {
   const [sign, setSign] = useState(null);
   const initialized = useRef(false);
-  const failed = useRef(new Set());
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
@@ -122,21 +106,13 @@ export default function WorkspaceClinicalSigns() {
     setSign(selected);
   }, []);
 
-  function replaceFailedPair() {
-    if (failed.current.has(sign.id)) return;
-    failed.current.add(sign.id);
-    const next = chooseSign(previews.filter(item => !failed.current.has(item.id)));
-    remember(next);
-    setSign(next);
-  }
-
   return (
     <section className={styles.card} aria-labelledby="workspace-signs-heading">
       <div className={styles.intro}>
         <h2 id="workspace-signs-heading">Clinical Signs</h2>
         <p>{sign?.description ?? 'Compare examples of clinical signs and learn what to look for.'}</p>
       </div>
-      {sign ? sign.views ? <ComparisonPreview key={sign.id} sign={sign} onError={replaceFailedPair}/> : <GazePreview/>
+      {sign?.renderer === 'gaze' ? <GazePreview/>
         : <div className={styles.preview} aria-hidden="true"/>}
       <Link className="workspace-studio-entry__link" href={sign?.href ?? directoryPath} prefetch={false} onNavigate={openAllSigns}>
         {sign ? 'Explore ' + sign.title : 'Explore Clinical Signs'}

@@ -7,28 +7,28 @@ function eligible(item) {
       [item.status, item.publicationStatus, item.visibility].join(' '));
 }
 
-// The public directory supplies both the copy and the exact two comparison
-// views. Do not surface staging files, models or unrelated stock imagery.
+// Homepage motion is approved separately from publication of a sign.
+// Register only the exact reviewed animation and its matching case here.
+// Directory comparisons, thumbnails and models never qualify by themselves.
+const approvedMotion = new Map([
+  ['horizontal-jerk-nystagmus', {
+    renderer: 'gaze',
+    matches: media => media.type === 'motion' && media.rig === 'frontal-two-eye-pivots' &&
+      media.waveform === 'schematic-right-beating',
+    description: 'In this example of nystagmus, both eyes drift slowly to one side, then quickly return.',
+  }],
+]);
+
 export function signPreviews(records = findClinicalExamples('', {})) {
   const previews = [];
   for (const record of records) {
-    if (!eligible(record) || record.type !== 'Sign' || !record.title || !record.definition ||
-        !/^[a-z0-9-]+$/.test(record.id) || !eligible(record.media) ||
+    const preview = approvedMotion.get(record?.id);
+    if (!preview || !eligible(record) || record.type !== 'Sign' || !record.title ||
+        !eligible(record.media) || !preview.matches(record.media) ||
         previews.some(item => item.id === record.id)) continue;
-    const {id, title, media} = record;
-    const href = directoryHref({}, id);
-    if (id === 'horizontal-jerk-nystagmus' && media.type === 'motion' && media.rig === 'frontal-two-eye-pivots') {
-      previews.push({id, title, href, description:'In this example of nystagmus, both eyes drift slowly to one side, then quickly return.'});
-      continue;
-    }
-    const {views} = media;
-    if (media.type !== 'comparison' || views?.length !== 2 || views[0]?.id !== 'typical' ||
-        !views.every(view => eligible(view) && view.label && view.alt && view.asset?.startsWith('/clinical-signs/' + id + '/') &&
-          /^\/clinical-signs\/[a-z0-9_/-]+\.(webp|png|jpe?g|avif)$/i.test(view.asset) &&
-          !/placeholder|preview|draft|fallback|rejected/i.test(view.asset)) || views[0].asset === views[1].asset) continue;
-    previews.push({id, title, href, description:record.definition,
-      views:views.map(({label, alt, asset}) => ({label, alt, asset})),
-      aspect:media.width && media.height ? media.width + ' / ' + media.height : '8 / 9'});
+    const {id, title} = record;
+    previews.push({id, title, href: directoryHref({}, id),
+      renderer: preview.renderer, description: preview.description});
   }
   return previews;
 }
