@@ -21,7 +21,6 @@ import LivePlanetDeck from "./live-planet-deck";
 import ArticleCometViews from "./article-comet-views";
 import {editorial, galacticDistance, studies} from "./editorial";
 import {articleCometFilm, articleHeroDelivery, articleNarration, articlePdf, articleCoverPoster} from "./article-delivery";
-import UnlistedArticleBookmark from "./article-bookmark";
 import "../[slug]/publication-refinements.css";
 import "@/components/research/publication-navigation.css";
 import "@/components/research/studio-announcement/studio-announcement.css";
@@ -30,10 +29,10 @@ import "./release.css";
 const slug = "the-milky-way-collection";
 const articlePath = "/research/" + slug;
 const canonical = "https://nasresearch.bio" + articlePath;
-const publishedDate = "2026-12-21";
+const release = researchItems.find(entry => entry.slug === slug);
+const publishedDate = release.dateISO;
 const item = {
-  slug, title: editorial.title, abstract: editorial.abstract, authors: ["NaS Research"], type: "Releases",
-  publicationStatus: "published", visibility: "unlisted", dateISO: publishedDate, area: "Scientific Infrastructure",
+  ...release,
   introParagraphs: editorial.opening, sections: [...editorial.sections, {title:"", paragraphs:[`About ${galacticDistance.number} ${galacticDistance.unit}`,galacticDistance.text]}],
 };
 const displayDate = new Intl.DateTimeFormat("en-US", {year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(publishedDate+"T00:00:00Z"));
@@ -41,7 +40,7 @@ const image = "https://nasresearch.bio" + articleCoverPoster;
 export const metadata = {
   title: editorial.title + " | NaS Research", description: editorial.abstract,
   authors: [{name:"NaS Research"}], alternates:{canonical},
-  robots:{index:false,follow:false,nocache:true,googleBot:{index:false,follow:false}},
+  robots:{index:true,follow:true},
   openGraph:{type:"article",url:canonical,title:editorial.title,description:editorial.abstract,images:[{url:image,width:1920,height:1080,alt:"The Milky Way’s bright central bar and spiral arms against black"}]},
   twitter:{card:"summary_large_image",title:editorial.title,description:editorial.abstract,images:[image]},
 };
@@ -219,7 +218,6 @@ export default async function MilkyWayCollection() {
         </ArticleGalaxyProvider>
       </article>
     </div>
-    <UnlistedArticleBookmark />
     <RelatedResearch items={related} />
     <Footer />
   </div>;

@@ -75,7 +75,9 @@ function PublicationFigure({ figure, inDisclosure }) {
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return [...researchItems, ...researchDrafts].map((item) => ({ slug: item.slug }));
+  return [...researchItems, ...researchDrafts]
+    .filter((item) => !item.dedicatedRoute)
+    .map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params }) {

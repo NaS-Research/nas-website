@@ -15,6 +15,19 @@ import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 import { heartDiseaseDataNote } from "./heartDiseaseDataNote.mjs";
 
 const researchCatalog = [
+  {
+    slug: "the-milky-way-collection",
+    title: "The Milky Way Collection",
+    abstract: "Explore our galaxy, from the ice on a moon to the black hole at the center.",
+    authors: ["NaS Research"],
+    area: "Scientific Infrastructure",
+    type: "Releases",
+    publicationStatus: "published",
+    date: "December 21, 2026",
+    dateISO: "2026-12-21",
+    publishedAt: "2026-12-21T19:00:00Z",
+    dedicatedRoute: true,
+  },
   heartDiseaseDataNote,
   medicalTerminologyRelease,
   studioAnnouncement,

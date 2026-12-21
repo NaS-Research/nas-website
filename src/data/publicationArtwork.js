@@ -1,5 +1,14 @@
 // Original NaS artwork; conceptual images do not represent measured outcomes.
 export const publicationArtwork = {
+  "the-milky-way-collection": {
+    src: "/research/the-milky-way-collection/release-assets/milky-way-cover-c8b365562f461a55.webp",
+    width: 1920, height: 1080,
+    alt: "The tilted Milky Way, with a luminous central bar and spiral arms against black",
+    coverFilm: "/research/the-milky-way-collection/release-assets/milky-way-cover-f58284448a059557.mp4",
+    coverPoster: "/research/the-milky-way-collection/release-assets/milky-way-cover-c8b365562f461a55.webp",
+    coverContain: true,
+    adaptiveCoverFilm: true,
+  },
   "heart-disease-deaths-and-age-adjusted-rates": {
     src: "/research/heart-disease-deaths-and-age-adjusted-rates/cover.webp",
     width: 1600, height: 900, contain: true,
@@ -77,6 +86,7 @@ export const instituteSquareCovers = {
   "introducing-nas-denials": "/research/institute-covers/introducing-nas-denials.webp",
   "introducing-nas-workspace": "/research/institute-covers/introducing-nas-workspace.webp",
   "pam50-technical-repeatability": "/research/institute-covers/pam50-technical-repeatability.webp",
+  "the-milky-way-collection": "/research/institute-covers/the-milky-way-collection.webp",
   "why-hyde-park": "/research/institute-covers/why-hyde-park.webp",
   "why-nas-exists": "/research/institute-covers/why-nas-exists.webp",
 };
