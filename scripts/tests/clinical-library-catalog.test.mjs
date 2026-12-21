@@ -2,16 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFilters,resultsFor,signNames,categories} from '../../src/app/institute/conditions-library/filters.mjs';
 import {heartFailure as hf} from '../../src/app/institute/conditions-library/heart-failure.mjs';
+import {edemaCase as edema} from '../../src/app/institute/clinical-signs/public-study/peripheral-edema.mjs';
 import {clinicalSegments,definitions,dictionaryLink,studioLinks} from '../../src/components/clinical-library/clinicalTerms.mjs';
 import {publicStudioSearchRecords} from '../../src/lib/anatomy-studio/public-model-discovery.mjs';
 import {terminologyVisit} from '../../src/lib/terminologyVisit.mjs';
 
 test('filter and category intersections use actual sign associations and condition aliases',()=>{
-  assert.ok(!signNames.includes('Peripheral edema'));
-  assert.ok(hf.signs.every(sign => !sign.href));
+  assert.ok(signNames.includes('Peripheral edema'));
   for(const sign of signNames) assert.ok(resultsFor({sign}).length);
   for(const category of categories) assert.ok(resultsFor({category}).every(c=>c.category===category));
-  assert.deepEqual(resultsFor({q:'HFpEF',category:hf.category}),[hf]);
+  assert.deepEqual(resultsFor({q:'HFpEF',sign:'Peripheral edema',category:hf.category}),[hf]);
   assert.deepEqual(resultsFor({q:'HFpEF',sign:'Nystagmus'}),[]);
   assert.deepEqual(resultsFor({sort:'title-desc'}),resultsFor({}).reverse());
   const byCategory=resultsFor({sort:'category'}).map(c=>c.category);
@@ -37,6 +37,12 @@ test('reviewed links annotate first mentions with exact text and available publi
   check(hf.sections[0].heading,hf.sections[0].body,['vein','tissue','lungs']);
   check(hf.sections[1].heading,hf.sections[1].body,['echo','ultrasound','ef','mildly','symptom']);
   check('furosemide',hf.medications[0].context,['diuretic','kidneys']);
+  check('swelling',edema.definition,['peripheral','tissue']);
+  check('pressure',edema.color,['pitting']);
+  check('urgent',edema.context,['dyspnea','chest']);
+  check('circulation',edema.associatedConditions[0].detail,['vein']);
+  check('amlodipine',edema.medicationTriggers.items[0].detail,['trial']);
+  check('gabapentin',edema.medicationTriggers.items[1].detail,['phn','placebo']);
   check('unrelated',hf.overview,[]);
   assert.deepEqual(seen,new Set(Object.keys(definitions)));
   for(const href of Object.values(studioLinks)) assert.equal(publicStudioSearchRecords.filter(m=>m.href===href).length,1);
@@ -53,6 +59,7 @@ test('dictionary links require the current verified owner navigation grant and a
     'Echocardiography',
     'Ultrasound',
     'Symptom',
+    'Placebo',
     'Heart failure',
     'Ejection fraction',
     'Left ventricle',
@@ -60,6 +67,11 @@ test('dictionary links require the current verified owner navigation grant and a
     'Heart failure with preserved ejection fraction',
     'Heart failure with mildly reduced ejection fraction',
     'Diuretic',
+    'Peripheral edema',
+    'Pitting edema',
+    'Chest pain',
+    'Clinical trial',
+    'Postherpetic neuralgia',
   ];
   const known=titles.map(term=>({term,id:term.toLowerCase().replaceAll(' ','-')}));
   const routed=new Set();

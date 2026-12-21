@@ -12,7 +12,7 @@ export async function generateMetadata({searchParams}) {
   const example = getClinicalExample((await searchParams)?.case);
   return {
     title: example ? example.title + ' | Clinical Signs | NaS Institute' : 'Clinical Signs | NaS Institute',
-    description: example?.summary ?? 'Explore clinical signs through illustrated, interactive comparisons of hives and nystagmus.',
+    description: example?.summary ?? 'Explore clinical signs through interactive comparisons of changes in appearance and movement.',
     alternates: {canonical: example ? directoryHref({}, example.id) : directoryPath},
     robots: {index: false, follow: true, googleBot: {index: false, follow: true}},
   };

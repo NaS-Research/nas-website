@@ -22,3 +22,13 @@
 .drug-profile-page .drug-profile-layout{grid-template-columns:minmax(0,1fr)}
 .drug-profile-page .drug-profile-facts{padding:22px 24px}.drug-profile-page .drug-profile-facts dt{color:#b29c7c;font-size:.65rem}.drug-profile-page .drug-profile-facts dd{font-size:.84rem;color:#d3ccc2}
 .organized-label .official-label-card__identity{background:#12110f}.organized-label .official-label-card__identity>div{background:transparent;padding:0}.organized-label .official-label-card__identity dt{color:#b29c7c}
+
+.clinical-library-reference { margin-block: -1rem 2rem; }
+.clinical-library-reference a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold, #dec39b);
+  font-size: .95rem;
+  text-underline-offset: .25em;
+}

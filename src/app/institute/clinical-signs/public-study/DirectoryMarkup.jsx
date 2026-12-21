@@ -22,6 +22,9 @@ function CaseArtwork({media, eager, view}) {
   }
   if (media.type !== 'comparison') return null;
   const subject = media.views.at(-1);
+  if (media.angles) return <div className="case-preview case-ankle" aria-hidden="true">
+    <Image src={media.cover ?? subject.asset} width={media.coverWidth ?? media.width} height={media.coverHeight ?? media.height} alt="" loading={loading} unoptimized/>
+  </div>;
   return <div className="case-preview case-wrist" aria-hidden="true">
     <Image src={subject.asset} width={1280} height={1440} alt="" loading={loading}
       sizes={view === 'compact' ? '230px' : '(max-width: 720px) 138vw, (max-width: 1200px) 68vw, 900px'}/>
@@ -151,10 +154,10 @@ export default function DirectoryMarkup({area, type, initialQuery=''}) {
                   <h2>{example.title}</h2>
                   <p>{example.summary}</p>
                 </div>
-                <svg className="case-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                {!example.media.angles && <svg className="case-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
                   stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 12h16m-7-7 7 7-7 7"/>
-                </svg>
+                </svg>}
               </a>
             ))}
           </div>

@@ -13,6 +13,12 @@ export const definitions = {
     source: 'https://www.nhlbi.nih.gov/health/heart-failure',
     readMore: 'Heart failure',
   },
+  peripheral: {
+    name: 'Peripheral edema',
+    explanation: 'Fluid builds up in tissue away from the center of the body. It often causes swelling around the ankles and feet.',
+    source: 'https://medlineplus.gov/ency/article/003104.htm',
+    readMore: 'Peripheral edema',
+  },
   blood: {
     name: 'Blood',
     explanation: 'Blood carries oxygen and nutrients to tissues and takes away waste. It contains cells and platelets suspended in a liquid called plasma.',
@@ -91,6 +97,36 @@ export const definitions = {
     source: 'https://www.cancer.gov/publications/dictionaries/cancer-terms/def/diuretic',
     readMore: 'Diuretic',
   },
+  pitting: {
+    name: 'Pitting edema',
+    explanation: 'Swelling that leaves a temporary indentation after pressure is released. Some types of swelling do not pit.',
+    source: 'https://medlineplus.gov/ency/article/003103.htm',
+    readMore: 'Pitting edema',
+  },
+  chest: {
+    name: 'Chest pain',
+    explanation: 'Pain, tightness or heaviness in the chest. Call emergency services if it occurs with swelling in a foot, ankle or leg.',
+    source: 'https://www.nhs.uk/conditions/oedema/',
+    readMore: 'Chest pain',
+  },
+  trial: {
+    name: 'Clinical trial',
+    explanation: 'A research study in people that tests a medical approach, such as a treatment, and tracks its effects.',
+    source: 'https://www.cancer.gov/publications/dictionaries/cancer-terms/def/clinical-trial',
+    readMore: 'Clinical trial',
+  },
+  phn: {
+    name: 'Postherpetic neuralgia',
+    explanation: 'Nerve pain that continues in the affected area after the shingles rash has healed.',
+    source: 'https://medlineplus.gov/ency/patientinstructions/000555.htm',
+    readMore: 'Postherpetic neuralgia',
+  },
+  placebo: {
+    name: 'Placebo',
+    explanation: 'An inactive treatment made to resemble the treatment being studied. It gives researchers a comparison group.',
+    source: 'https://www.cancer.gov/publications/dictionaries/cancer-terms/def/placebo',
+    readMore: 'Placebo',
+  },
 };
 
 const passages = {
@@ -104,6 +140,12 @@ const passages = {
     ['mildly reduced ejection fraction','mildly'],['symptoms','symptom'],
   ],
   furosemide: [['diuretic','diuretic'],['kidneys','kidneys']],
+  swelling: [['Peripheral edema','peripheral'],['tissues','tissue']],
+  pressure: [['pitting edema','pitting']],
+  urgent: [['shortness of breath','dyspnea'],['chest pain','chest']],
+  circulation: [['veins','vein']],
+  amlodipine: [['clinical trials','trial']],
+  gabapentin: [['nerve pain after shingles','phn'],['placebo','placebo']],
 };
 
 export function clinicalSegments(text, passage) {

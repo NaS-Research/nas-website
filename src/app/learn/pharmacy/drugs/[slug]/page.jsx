@@ -1,3 +1,4 @@
+import {clinicalReferenceForDrug} from "@/data/clinicalConnections.mjs";
 import KlorConModels from "@/components/learn/KlorConModels";
 import AlbuterolModelGallery from "@/components/learn/AlbuterolModelGallery";
 import Link from "next/link";
@@ -44,10 +45,15 @@ export default async function DrugProfilePage({ params }) {
   if (!drug) notFound();
   if (slug === acetaminophen.slug) return <DrugMonograph monograph={acetaminophen} />;
   const monograph = reviewedDrugMonographs[slug];
-  if (monograph) return <DrugMonograph monograph={monograph} modelGallery={
-    slug === "albuterol" ? <AlbuterolModelGallery /> :
-    slug === "potassium-chloride" ? <KlorConModels /> : undefined
-  } />;
+  if (monograph) {
+    const clinical = clinicalReferenceForDrug(slug);
+    const supplement = slug === "albuterol" ? <AlbuterolModelGallery /> :
+      slug === "potassium-chloride" ? <KlorConModels /> : clinical ?
+      <aside aria-label="NaS Institute" className="clinical-library-reference">
+        <Link href={clinical.href}>{clinical.label}</Link>
+      </aside> : undefined;
+    return <DrugMonograph monograph={monograph} modelGallery={supplement} />;
+  }
   const hasReviewedCard = Boolean(drug.brand);
   const classification = drug.className || (drug.therapeuticClass !== "Miscellaneous agents" ? drug.therapeuticClass : null);
   const groups = drugPageGroups.filter(group => group.id === 'overview' || group.sections.some(([key]) => drug[key]?.length));

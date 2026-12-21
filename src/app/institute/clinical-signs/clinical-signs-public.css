@@ -162,6 +162,7 @@
   display:block;position:absolute;left:50%;top:50%;max-width:none;height:auto;
 }
 .directory .case-eyes .adult-portrait {width:151%;transform:translate(-50%,-47.5%)}
+.directory .case-ankle > img {inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
 .directory .case-wrist img {width:133%;left:57%;top:57%;transform:translate(-50%,-50%) rotate(58deg)}
 .directory .case-preview::after {
   content:"";position:absolute;inset:0;border-radius:inherit;
@@ -214,6 +215,7 @@
   .directory .case-grid[data-layout=preview] .case-link {grid-template-columns:minmax(0,1fr) auto;gap:1rem}
   .directory .case-grid[data-layout=preview] .case-preview {grid-column:1/-1;aspect-ratio:1.18}
   .directory [data-layout=preview] .case-eyes .adult-portrait {width:108%}
+  .directory .case-grid:is([data-layout=compact],[data-layout=preview]) .case-ankle {aspect-ratio:1.6}
   .directory [data-layout=preview] .case-wrist img {width:148%;left:55%;top:53%}
 }
 @media(max-width:365px){

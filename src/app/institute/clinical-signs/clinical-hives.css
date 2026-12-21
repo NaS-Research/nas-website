@@ -61,6 +61,39 @@
 @media (prefers-reduced-motion: reduce) {
   .hives-toggle::before {transition: none}
 }
+.paired-illustrations {display:grid;position:relative;overflow:hidden;background:#293744;container-type:inline-size}
+.paired-illustrations img {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;visibility:hidden}
+.paired-illustrations img[data-visible="true"] {visibility:visible}
+.hives-viewer:has(.paired-illustrations) .hives-toggle {margin-inline:auto}
+.hives-case .foot-views {grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 1rem,23rem)}
+.foot-views::before {width:calc((100% - .4rem) / 4)}
+.foot-views[data-selected="2"]::before {transform:translateX(200%)}
+.foot-views[data-selected="3"]::before {transform:translateX(300%)}
+.foot-orbit {position:absolute;inset:0;visibility:hidden}
+.foot-orbit[data-ready="true"] {visibility:visible}
+.foot-orbit canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.foot-orbit canvas:active {cursor:grabbing}
+.foot-orbit canvas:focus-visible {outline:2px solid #e5c9a0;outline-offset:-3px}
+/* On narrow viewers keep the hint above the toes, opposite the cropped shin. */
+@container (max-width: 32rem) {
+  .foot-orbit[data-ready="true"] + .hives-help {top:.55rem;bottom:auto}
+  .foot-orbit[data-ready="true"]:not([data-view^="-"]) + .hives-help {inset-inline:auto .55rem}
+}
+.hives-case .foot-fallback,.hives-case .foot-credit {font-size:.9rem;color:#c4c2bb;line-height:1.5;margin:.6rem 0}
+.hives-case .foot-fallback {padding:0 .8rem;text-align:center}
+@media(max-width:520px) {
+  body:has(.clinical-study .foot-views) .nicole-launcher {width:44px;height:44px;padding:0;justify-content:center}
+  body:has(.clinical-study .foot-views) .nicole-launcher span {display:none}
+  .hives-case .hives-viewer .foot-views {
+    grid-template-columns:1.63fr 1.08fr .97fr .91fr;
+    width:min(100% - 4.15rem,20rem);
+    margin-inline:.5rem auto;
+    scroll-margin-bottom:6rem;
+  }
+  .foot-views::before {display:none}
+  .foot-views input:checked + span {background:#30271c;box-shadow:inset 0 0 0 1px #c4a5764a}
+  .hives-case .foot-views span {font-size:.82rem;padding-inline:.1rem}
+}
 .hives-stage {position: relative; background: #111314; height: clamp(22rem, 51svh, 31rem)}
 .hives-failure {display: grid; justify-items: center; align-content: center; height: 100%; gap: 1rem; padding: 1rem; text-align: center}
 .hives-failure button {min-height: 44px; padding: 0 1rem}

@@ -1,4 +1,4 @@
-import {drugHref, fluidSigns, heartFailureTherapy} from '../../../data/clinicalConnections.mjs';
+import {drugHref, edemaPath, fluidSigns, heartFailureTherapy} from '../../../data/clinicalConnections.mjs';
 
 export const heartFailure = {
   slug:'heart-failure', name:'Heart failure', category:'Cardiovascular conditions',
@@ -15,7 +15,7 @@ export const heartFailure = {
     {heading:'How clinicians assess it',body:'An echocardiogram uses ultrasound to show how the heart fills and pumps. It can measure the ejection fraction, the percentage of blood the left ventricle pumps out per beat. Some people fall between the two patterns above, with a mildly reduced ejection fraction. Clinicians interpret this measurement alongside symptoms, an exam and blood tests.'},
   ],
   signs:[
-    {title:'Peripheral edema',context:'Fluid can collect in both ankles or legs. Swelling has many possible causes.'},
+    {title:'Peripheral edema',href:edemaPath,context:'Fluid can collect in both ankles or legs. Swelling has many possible causes.'},
     {title:'Rapid weight gain',context:'Retaining fluid can cause weight to rise over a short time.'},
     {title:'Prominent neck veins',context:'A clinician may see fuller neck veins when pressure rises in the veins returning blood to the heart.'},
   ],

@@ -1,5 +1,6 @@
 "use client";
 
+import ClinicalText from '@/components/clinical-library/ClinicalText';
 import {useId, useRef, useState} from 'react';
 import {normalizeSearch} from '@/lib/site-search/engine.mjs';
 import '@/components/research/publication-artwork.css';
@@ -13,11 +14,11 @@ function matches(item, words) {
 }
 
 function RelatedList({items}) {
-  return <ul>{items.map(({name, detail, href, badge}) => (
+  return <ul>{items.map(({name, detail, href, badge, passage}) => (
     <li key={name}>
       {href ? <a className="case-related-link" href={href}><strong>{name}</strong></a> : <strong>{name}</strong>}
       {badge && <small className="case-related-type">{badge}</small>}
-      {detail && <p>{detail}</p>}
+      {detail && <p>{passage ? <ClinicalText text={detail} passage={passage}/> : detail}</p>}
     </li>
   ))}</ul>;
 }
