@@ -38,7 +38,8 @@ function canonicalInstitutePath(path) {
   if (path === '/account' || path === '/learn') return '/institute';
   if (path === '/learn/anatomy') return studioPath;
   if (typeof path !== 'string') return path;
-  if (within(path, legacyDrugLibraryPath)) return drugLibraryPath + path.slice(legacyDrugLibraryPath.length);
+  if (path === legacyDrugLibraryPath) return drugLibraryPath;
+  if (/^\/learn\/pharmacy\/drugs\/[a-z0-9-]+$/.test(path)) return drugLibraryPath + path.slice(legacyDrugLibraryPath.length);
   if (!path.startsWith('/learn/')) return path;
   const candidate = '/institute' + path.slice('/learn'.length);
   if (institutePages.includes(candidate) || /^\/institute\/pharmacy\/(?:modules\/)?[a-z0-9-]+$/.test(candidate) &&

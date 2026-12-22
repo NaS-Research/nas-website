@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { authReady } from './lib/auth/config.mjs';
+import instituteRoutes from './lib/auth/institute-routes.cjs';
 import { isTerminologyOwner } from './lib/ownerTerminology.mjs';
 import { medicalTerminologyPrivateNotice } from './lib/medicalTerminologyPrivateNotice.mjs';
 import { instituteSignInHref, instituteToolApi, instituteToolPath } from './lib/auth/institute-access.mjs';
@@ -8,6 +9,16 @@ import { guestDrugCookie, guestDrugLabelAllowed, guestDrugLibraryPath, guestDrug
 import { getCoreDrug } from './data/drugLibrary.js';
 export async function proxy(request) {
  const {pathname, search} = request.nextUrl;
+ // Netlify can run Proxy before Next's redirects. Canonicalize legacy pages
+ // before access checks so guests reach the same preview and sign-in flow.
+ if (pathname.startsWith('/learn')) {
+  const canonical = instituteRoutes.canonicalInstitutePath(pathname);
+  if (canonical !== pathname) {
+   const destination = request.nextUrl.clone();
+   destination.pathname = canonical;
+   return NextResponse.redirect(destination, 308);
+  }
+ }
  const ownerPreview = pathname === '/institute/medical-terminology';
  // Only this educational page is public. Other previews/APIs retain their
  // existing authentication and ownership gates.
@@ -79,4 +90,4 @@ export async function proxy(request) {
  if (protectedPage || guestLibrary) response.headers.set('X-Robots-Tag','noindex, nofollow');
  return response;
 }
-export const config={matcher:['/login','/institute','/institute/medical-terminology','/institute/clinical-signs','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/institute/albuterol','/institute/insulin','/institute/library','/institute/lipoproteins','/institute/milliequivalents','/institute/resources','/institute/respiratory','/institute/saliva','/institute/saturn-rings','/institute/watch','/institute/withdrawal-reflex','/institute/pharmacy/:path*','/institute/body-atlas/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva', '/learn/saturn-rings', '/learn/lipoproteins', '/learn/insulin', '/learn/withdrawal-reflex', '/learn/milliequivalents','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/institute','/institute/medical-terminology','/institute/clinical-signs','/institute/3d-studio','/institute/drug-library/:path*','/account/:path*','/learn','/institute/albuterol','/institute/insulin','/institute/library','/institute/lipoproteins','/institute/milliequivalents','/institute/resources','/institute/respiratory','/institute/saliva','/institute/saturn-rings','/institute/watch','/institute/withdrawal-reflex','/institute/pharmacy/:path*','/institute/body-atlas/:path*','/learn/albuterol','/learn/anatomy','/learn/library','/learn/resources','/learn/respiratory','/learn/saliva', '/learn/saturn-rings', '/learn/lipoproteins', '/learn/insulin', '/learn/withdrawal-reflex', '/learn/milliequivalents','/learn/watch','/learn/pharmacy/:path*','/learn/body-atlas/:path*','/learn/interactive/:path*','/api/drugs/search','/api/drugs/profile','/auth/:path*','/api/member','/nicole','/api/nicole/:path*','/api/admin/:path*']};

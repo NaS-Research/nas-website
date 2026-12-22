@@ -118,7 +118,8 @@ test('updates rendered URLs while preserving existing saved-item keys and media 
     assert.equal(routes.memberItemKey(routes.canonicalInstitutePath(path)), path);
   }
   for (const path of ['/learn/insulin/narration/insulin', '/learn/insulin/cover',
-    '/learn/body-atlas/viewer.js', '/learn/pharmacy/models/a.glb']) {
+    '/learn/body-atlas/viewer.js', '/learn/pharmacy/models/a.glb',
+    '/learn/pharmacy/drugs/metformin/unknown', '/learn/pharmacy/unknown.glb']) {
     assert.equal(routes.canonicalInstitutePath(path), path);
   }
   const {safeSearchHref} = await import('../../src/lib/site-search/engine.mjs');
