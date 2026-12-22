@@ -22,7 +22,11 @@ import {lessons as insulinLessons} from '../../app/learn/insulin/course.mjs';
 import * as meq from '../../app/learn/milliequivalents/progress.mjs';
 import {sections as meqSections} from '../../app/learn/milliequivalents/catalog.mjs';
 import {lessons as meqLessons} from '../../app/learn/milliequivalents/course.mjs';
+import * as rx from '../../app/learn/pharmacy-practice/progress.mjs';
+import {sections as rxSections} from '../../app/learn/pharmacy-practice/catalog.mjs';
+import {lessons as rxLessons} from '../../app/learn/pharmacy-practice/course.mjs';
 const guided = new Map([
+  ['pharmacy-practice', [rx, rxSections, rxLessons]],
   ['milliequivalents', [meq, meqSections, meqLessons]],
   ['insulin', [insulin, insulinSections, insulinLessons]],
   ['albuterol', [api0, sections0, lessons0]],

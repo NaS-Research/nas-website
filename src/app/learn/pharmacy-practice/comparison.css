@@ -1,0 +1,39 @@
+.rx-comparison{padding:clamp(14px,3vw,34px);background:linear-gradient(150deg,#17191d,#0b0c10);border-radius:24px;border:1px solid #27282a;margin-top:1.8rem;font-variant-numeric:tabular-nums}
+.rx-tools,.rx-hints{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rx-tools>div{display:flex;gap:2px;border-radius:40px;background:#050608;padding:4px}
+.rx-tools button,.rx-hints button{font-size:.94rem;line-height:1.25;font-weight:500;min-height:42px;color:#dbdbde}
+.rx-tools>div button{padding:.55rem 1.05rem;border-radius:40px}
+.rx-comparison .rx-tools button[aria-pressed=true]{background:#353639;color:white}
+.rx-comparison .rx-tools button:hover:not(:disabled){background:#28292b;color:white}
+.rx-tools button.rx-replay,.rx-hints button{display:inline-flex;align-items:center;gap:6px;color:var(--warm);padding:0 5px;border-radius:6px}
+.rx-lab .rx-hints button:hover:not(:disabled),.rx-comparison .rx-tools .rx-replay:hover:not(:disabled){background:none;color:#fff1d4}
+.rx-streams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,28px);margin:1.65rem 0}
+.rx-stream span{display:flex;align-items:center;gap:.5rem;color:var(--ink);font-size:clamp(.83rem,1.55vw,1.04rem)}
+.rx-stream span:before{content:"";width:.52em;height:.52em;background:currentColor;border-radius:50%;flex:none}
+.rx-stream strong{display:block;font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.04em;font-weight:500;line-height:1.2;margin:.2rem 0 .8rem;color:#fff}
+.rx-stream small{font-size:.94rem;letter-spacing:0;color:#c7c6c7;font-weight:400}
+.rx-stream canvas{width:100%;height:clamp(90px,12vw,144px);display:block;border-radius:14px}
+.rx-graph{position:relative}
+.rx-graph svg{width:100%;height:auto;display:block;overflow:visible}
+.rx-graph input{position:absolute;left:0;bottom:-8px;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.rx-graph:has(input:focus-visible){outline:2px solid var(--warm);outline-offset:4px;border-radius:6px}
+.rx-hints span,.rx-hints button{font-size:.86rem}
+.rx-hints span{color:#bbbcc2}
+.rx-lab p.rx-summary{margin:1.6rem 0 .75rem;color:#e0dfdd}
+.rx-summary strong:first-child{color:#76e8db}
+.rx-summary strong:last-child{color:#ffca71}
+@media(max-width:580px){
+ .rx-comparison{margin-inline:-.55rem;border-radius:18px}
+ .rx-tools>div button{font-size:.8rem;padding:.45rem .6rem}
+ .rx-tools button.rx-replay,.rx-hints button,.rx-hints span{font-size:.8rem}
+ .rx-streams{margin:1.15rem 0}
+ .rx-stream span{gap:5px;font-size:clamp(.72rem,3.5vw,.94rem)}
+ .rx-stream small{font-size:.78rem}
+ .rx-stream canvas{border-radius:9px;height:clamp(75px,23vw,114px)}
+}
+@media(max-width:365px){
+ .rx-tools>div button{font-size:.74rem;padding-inline:5px}
+ .rx-tools button.rx-replay{padding:0;font-size:.75rem;gap:3px}
+ .rx-tools>div{padding:2px}
+ .rx-hints button,.rx-hints span{font-size:.74rem}
+}

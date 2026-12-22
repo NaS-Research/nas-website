@@ -5,6 +5,7 @@ import {entry as saturnEntry} from '../app/learn/saturn-rings/catalog.mjs';
 import {entry as reflexEntry, libraryCover as reflexCover} from '../app/learn/withdrawal-reflex/catalog.mjs';
 import {entry as insulinEntry} from '../app/learn/insulin/catalog.mjs';
 import {entry as milliequivalentsEntry} from '../app/learn/milliequivalents/catalog.mjs';
+import {entry as pharmacyPracticeEntry} from '../app/learn/pharmacy-practice/catalog.mjs';
 import {entry as lipidEntry} from '../app/learn/lipoproteins/catalog.mjs';
 import {publicRecord, safeSearchHref} from './site-search/engine.mjs';
 import {shuffleResearch} from '../components/sections/shuffle-research.mjs';
@@ -21,6 +22,7 @@ export const publicLearningModules = [
   insulinEntry,
   {...reflexEntry, cover: reflexCover},
   milliequivalentsEntry,
+  pharmacyPracticeEntry,
 ].filter(isPublicModule);
 
 export function shuffledLearningModules() {

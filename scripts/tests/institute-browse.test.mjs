@@ -109,7 +109,15 @@ test('every local Institute module cover and responsive size resolves to its ass
   const sources = [cover.src,cover.thumbnail,cover.guestSrc,
    ...String(cover.srcSet ?? '').split(',').map(candidate=>candidate.trim().split(/\s+/)[0])];
   for (const src of new Set(sources.filter(src=>src?.startsWith('/')))) {
-   if (src === privateCover) {
+   if (src === '/learn/pharmacy-practice/media/counter.webp') {
+    assert.equal(href,'/institute/pharmacy-practice');
+    const root = new URL('../../src/app/learn/pharmacy-practice/',import.meta.url);
+    const handler = readFileSync(new URL('media/[asset]/route.js',root),'utf8');
+    assert.match(handler,/!await memberClient\(\)/);
+    assert.match(handler,/_assets\/counter\.webp/);
+    assert.ok(statSync(new URL('_assets/counter.webp',root)).size>0);
+    assert.ok(cover.guestSrc);
+   } else if (src === privateCover) {
     assert.equal(href,'/institute/insulin');
     const handler = readFileSync(new URL('../../src/app'+src+'/route.js',import.meta.url),'utf8');
     assert.match(handler,/await memberClient\(\)/);

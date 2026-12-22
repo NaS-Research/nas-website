@@ -38,6 +38,7 @@ function Overview({progress, go, module}) {
         <div className="rs-actions"><button className="rs-button" onClick={() => go(progress.last || sections[0])}>
           {progress.last ? "Continue learning" : "Start learning"} <Icon/>
         </button>
+          {module.companionUrl && <Away href={module.companionUrl} showIcon={false}>Watch on YouTube</Away>}
           {film && <Away href={"https://www.youtube.com/watch?v=" + film.id}>Watch the companion video</Away>}
         </div>
       </div>
@@ -144,11 +145,11 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
     <section aria-labelledby="guided-resources">
       <h2 id="guided-resources">Explore further</h2>
       <div className="guided-resources">
-        {resources.map(([label, href]) => <Link key={href} className="rs-link" href={href}>{label}</Link>)}
+        {(lesson.resources ?? resources).map(([label, href]) => <Link key={href} className="rs-link" href={href}>{label}</Link>)}
       </div>
     </section>
     <details className="rs-details rs-sources"><summary>Sources and further reading</summary>
-      <div><ul>{sources.map(([title, href]) => <li key={href}><Away href={href}>{title}</Away></li>)}</ul></div>
+      <div><ul>{(lesson.sources ?? sources).map(([title, href]) => <li key={href}><Away href={href}>{title}</Away></li>)}</ul></div>
     </details>
     <div className="rs-next">
       <button className="rs-link" onClick={() => go(sections[index - 1] || null)}>

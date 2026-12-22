@@ -4,6 +4,7 @@ const institutePages = [
   '/institute/library',
   '/institute/lipoproteins',
   '/institute/milliequivalents',
+  '/institute/pharmacy-practice',
   '/institute/resources',
   '/institute/respiratory',
   '/institute/saliva',
