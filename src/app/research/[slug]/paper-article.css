@@ -146,3 +146,137 @@
   .publication-page--paper .publication-results-table td { padding: .7rem .65rem; font-size: .82rem; min-width: 5rem; }
   .publication-evidence-figure { margin: 1.75rem 0 2.25rem; }
 }
+
+/* The Illinois Part D figures use their own dark canvases; no white mat. */
+[data-article-slug="illinois-part-d-diabetes-formularies"] .publication-evidence-figure picture {
+  background: transparent;
+  border: 0;
+}
+
+/* Optional editorial tables. Existing paper tables keep their original styles. */
+.publication-page--paper .publication-results-table.publication-results-table--editorial {
+  margin-block: clamp(2.5rem, 5vw, 4rem);
+  border: 0;
+  background: transparent;
+}
+.publication-page--paper .publication-results-table--editorial table {
+  table-layout: fixed;
+  width: 100%;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.publication-page--paper .publication-results-table--editorial caption {
+  padding: 0 0 1rem;
+  margin: 0;
+  color: var(--nas-muted);
+  text-align: left;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.publication-page--paper .publication-results-table--editorial caption strong {
+  display: block;
+  color: var(--nas-text);
+  margin-bottom: .45rem;
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+.publication-page--paper .publication-results-table--editorial :is(thead th, tbody th, td),
+.publication-page--paper .publication-results-table--editorial tbody tr:nth-child(even) {
+  background: transparent;
+}
+.publication-page--paper .publication-results-table--editorial :is(th, td) {
+  padding: .82rem .25rem;
+  min-width: 0;
+  border-bottom: 1px solid var(--nas-line);
+  text-align: right;
+}
+.publication-page--paper .publication-results-table--editorial th:first-child {
+  width: 25%;
+  padding-left: 0;
+  text-align: left;
+}
+.publication-page--paper .publication-results-table--editorial :is(th,td):last-child { padding-right: 0; }
+.publication-page--paper .publication-results-table--editorial thead th {
+  color: var(--nas-muted);
+  font-size: .78rem;
+  font-weight: 550;
+  vertical-align: bottom;
+}
+.publication-page--paper .publication-results-table--editorial tbody th {
+  color: var(--nas-text);
+  font-weight: 630;
+  letter-spacing: -.012em;
+}
+.publication-page--paper .publication-results-table--editorial td {
+  color: var(--nas-text);
+  white-space: nowrap;
+}
+.publication-page--paper .publication-results-table--editorial td.publication-results-table__highlight {
+  color: var(--nas-gold-light);
+  font-weight: 680;
+}
+.publication-page--paper .publication-results-table--editorial .publication-results-table__note {
+  color: var(--nas-muted);
+  font-size: .78rem;
+  margin: 1rem 0 0;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  .publication-page--paper .publication-results-table--editorial :is(th,td) {
+    padding: .78rem .18rem;
+    font-size: .78rem;
+  }
+  .publication-page--paper .publication-results-table--editorial thead th { font-size: .73rem; }
+  .publication-page--paper .publication-results-table--editorial th:first-child { width: 26%; }
+}
+
+
+/* Table 1 percent tracks encode the printed rates; no additional data layer. */
+.publication-page--paper #table-1 { scroll-margin-top: 8rem; }
+.publication-page--paper #table-1 caption { margin: 0; padding: 0 0 1.25rem; font-size: .875rem; }
+.publication-page--paper #table-1 caption strong {
+  margin: .45rem 0 .3rem;
+  color: var(--nas-text);
+  font-size: clamp(1.35rem, 1.05rem + 1.25vw, 1.9rem);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.publication-page--paper #table-1 .publication-results-table__eyebrow {
+  color: var(--nas-text);
+  font-size: .69rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.publication-page--paper #table-1 :is(th, td) { padding-block: .96rem; }
+.publication-page--paper #table-1 thead th { border-top: 1px solid var(--nas-line); line-height: 1.2; }
+.publication-page--paper #table-1 td.publication-results-table__highlight { color: #8be8c7; }
+.publication-page--paper #table-1 tr:has(.publication-results-table__highlight) th { color: #8be8c7; }
+.publication-page--paper #table-1 .publication-results-table__rate {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .65rem;
+}
+.publication-page--paper #table-1 .publication-results-table__rate > :last-child { min-width: 4.15em; }
+.publication-page--paper #table-1 .publication-results-table__track {
+  display: block;
+  flex: 0 1 4.5rem;
+  height: 3px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 14%);
+}
+.publication-page--paper #table-1 .publication-results-table__track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #89928e;
+}
+.publication-page--paper #table-1 .publication-results-table__highlight .publication-results-table__track i { background: currentColor; }
+@media (max-width: 540px) {
+  .publication-page--paper #table-1 .publication-results-table__rate { gap: 0; }
+  .publication-page--paper #table-1 .publication-results-table__track { display: none; }
+  .publication-page--paper #table-1 .publication-results-table__rate > :last-child { min-width: 0; }
+  .publication-page--paper #table-1 :is(th, td) { padding-block: .8rem; }
+}

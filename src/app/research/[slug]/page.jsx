@@ -280,11 +280,32 @@ export default async function ResearchPublicationPage({ params }) {
               {isStudioAnnouncement && section.id === "look-closer" && <StudioAnnouncementGallery kind="studies" />}
               {isStudioAnnouncement && section.id === "medicines-and-devices" && <StudioAnnouncementGallery kind="examples" />}
               {item.slug === "introducing-nas-workspace" && section.id === "nicole" && <NicolePreviewInterface />}
-              {section.resultsTable && <div className="publication-results-table"><table>
+              {section.resultsTable && !section.resultsTablePresentation && <div className="publication-results-table"><table>
                 <caption>{section.resultsTableCaption ?? "Primary results with 95% position-cluster bootstrap intervals"}</caption>
                 <thead><tr>{section.resultsTable[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
                 <tbody>{section.resultsTable.slice(1).map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th scope="row" key={i}>{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody>
               </table></div>}
+              {section.resultsTable && section.resultsTablePresentation && (
+                <div id={section.resultsTablePresentation?.id} className={`publication-results-table${section.resultsTablePresentation?.variant === "editorial" ? " publication-results-table--editorial" : ""}`}>
+                  <table aria-describedby={section.resultsTablePresentation?.note ? `${section.id}-table-note` : undefined}>
+                    <caption>
+                      {section.resultsTablePresentation?.title
+                        ? <><span className="publication-results-table__eyebrow">{section.resultsTablePresentation.label}</span><strong>{section.resultsTablePresentation.title}</strong><span>{section.resultsTableCaption}</span></>
+                        : <>{section.resultsTablePresentation?.label && <strong>{section.resultsTablePresentation.label}</strong>}{section.resultsTableCaption ?? "Primary results with 95% position-cluster bootstrap intervals"}</>}
+                    </caption>
+                    <thead><tr>{section.resultsTable[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
+                    <tbody>{section.resultsTable.slice(1).map((row) => (
+                      <tr key={row[0]}>{row.map((cell, i) => i === 0
+                        ? <th scope="row" key={i}>{cell}</th>
+                        : <td className={row[0] === section.resultsTablePresentation?.highlight?.row && i === section.resultsTablePresentation?.highlight?.column ? "publication-results-table__highlight" : undefined} key={i}>{section.resultsTablePresentation?.percentageColumn === i && /^\d+(?:\.\d+)?%$/.test(cell)
+                            ? <span className="publication-results-table__rate"><span aria-hidden="true" className="publication-results-table__track"><i style={{ width: cell }} /></span><span>{cell}</span></span>
+                            : cell}</td>
+                      )}</tr>
+                    ))}</tbody>
+                  </table>
+                  {section.resultsTablePresentation?.note && <p className="publication-results-table__note" id={`${section.id}-table-note`}>{section.resultsTablePresentation.note}</p>}
+                </div>
+              )}
               {section.tableSourceRefs && <p className="publication-table-source">Source<SourceReferences references={section.tableSourceRefs} /></p>}
               {section.figures?.filter((figure) => figure.afterParagraph === undefined).map((figure) => <PublicationFigure inDisclosure={isHeartDataNote} figure={figure} key={figure.src} />)}
               {section.figureGallery?.length > 0 && <PublicationFigureGallery figures={section.figureGallery} />}

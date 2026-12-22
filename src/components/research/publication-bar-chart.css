@@ -1,0 +1,15 @@
+.nas-bar-chart .nas-bar-chart__svg { display: block; width: 100%; height: auto; }
+.nas-bar-chart .nas-bar-chart__svg--compact { display: none; }
+@media (max-width: 767px) {
+  .nas-bar-chart .nas-bar-chart__svg--wide { display: none; }
+  .nas-bar-chart .nas-bar-chart__svg--compact { display: block; }
+}
+/* Without the viewport enhancement, bars render at their true sizes. */
+@media (prefers-reduced-motion: no-preference) {
+  .nas-bar-chart__bar { transform-box: fill-box; transform-origin: center bottom; }
+  .nas-bar-chart[data-bar-motion="ready"] .nas-bar-chart__bar { transform: scaleY(0); }
+  .nas-bar-chart[data-bar-motion="played"] .nas-bar-chart__bar {
+    animation: nas-bar-chart-grow 500ms cubic-bezier(.22, .74, .25, 1) var(--nas-bar-delay, 0ms) 1 both;
+  }
+  @keyframes nas-bar-chart-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}

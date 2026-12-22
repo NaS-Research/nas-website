@@ -1,0 +1,65 @@
+.nas-line-chart .nas-line-chart__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nas-line-chart .nas-line-chart__plot--compact { display: none; }
+@media (max-width: 767px) {
+  .nas-line-chart .nas-line-chart__plot--wide { display: none; }
+  .nas-line-chart .nas-line-chart__plot--compact { display: block; }
+}
+
+.nas-line-chart .nas-line-chart__emphasis { opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  .nas-line-chart .nas-line-chart__emphasis { animation: nas-chart-emphasis .9s ease-out both; }
+}
+@keyframes nas-chart-emphasis { from { opacity: .22; } to { opacity: .85; } }
+
+.nas-line-chart__data { margin-top: .9rem; font-size: .82rem; color: inherit; }
+.nas-line-chart__data summary { width: fit-content; cursor: pointer; color: inherit; }
+.nas-line-chart__table-scroll { max-width: 100%; overflow-x: auto; margin-top: .8rem; }
+.nas-line-chart__data table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nas-line-chart__data caption { padding: .25rem 0 .6rem; text-align: left; }
+.nas-line-chart__data th, .nas-line-chart__data td { text-align: left; padding: .55rem .55rem; border-bottom: 1px solid currentColor; }
+.nas-line-chart__data td { white-space: nowrap; }
+.nas-line-chart__data summary:focus-visible, .nas-line-chart__table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+
+
+/* Optional in-article editorial chart. Final values are rendered without JavaScript. */
+.nas-line-chart--editorial { scroll-margin-top: 6rem; }
+.nas-line-chart__panel {
+  display: grid;
+  grid-template-columns: minmax(11rem, .8fr) minmax(0, 2fr);
+  gap: clamp(.85rem, 2vw, 1.8rem);
+  align-items: center;
+  padding: clamp(.95rem, 2.25vw, 1.6rem);
+  border-radius: 16px;
+  border: 1px solid #272727;
+  background: #090909;
+  color: #eeeeef;
+}
+.nas-line-chart__callout { min-width: 0; }
+.nas-line-chart__eyebrow { color: #b9b9bf; font-size: .64rem; font-weight: 620; letter-spacing: .105em; margin: 0 0 .55rem; }
+.nas-line-chart__headline { font-size: clamp(1.45rem, 3vw, 2.36rem); letter-spacing: -.055em; font-weight: 625; line-height: 1.04; margin: 0 0 .7rem; }
+.nas-line-chart__subject { color: #7fe4ce; font-size: .8rem; font-weight: 620; margin: 0 0 .7rem; }
+.nas-line-chart__snapshots { display: grid; gap: .7rem; margin: 0; font-variant-numeric: tabular-nums; }
+.nas-line-chart__snapshots > div + div { border-top: 1px solid #262626; padding-top: .7rem; }
+.nas-line-chart__snapshots dt { color: #b9b9bf; font-size: .7rem; margin-bottom: .1rem; }
+.nas-line-chart__snapshots dd { margin: 0; }
+.nas-line-chart__snapshots strong { font-size: clamp(2rem, 5vw, 3.7rem); letter-spacing: -.068em; line-height: 1; font-weight: 590; display: block; }
+.nas-line-chart__snapshots > div + div strong { color: #7fe4ce; }
+.nas-line-chart__snapshots small { display: block; font-size: .72rem; line-height: 1.2; margin-top: .35rem; color: #c6c6cc; }
+@media (max-width: 950px) {
+  .nas-line-chart__panel { grid-template-columns: 1fr; gap: 1rem; }
+  .nas-line-chart__snapshots { grid-template-columns: 1fr 1fr; gap: .85rem; }
+  .nas-line-chart__snapshots > div + div { border-top: 0; border-left: 1px solid #303030; padding: 0 0 0 .85rem; }
+}
+.nas-line-chart--editorial .nas-line-chart__emphasis { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .nas-line-chart--editorial[data-bar-motion="ready"] .nas-line-chart__reveal { opacity: 0; }
+  .nas-line-chart--editorial[data-bar-motion="played"] .nas-line-chart__reveal { animation: nas-line-chart-reveal 760ms cubic-bezier(.25,.68,.32,1) both; }
+  .nas-line-chart--editorial[data-bar-motion="played"] .nas-line-chart__emphasis { animation: nas-chart-emphasis 380ms ease-out 480ms both; }
+  @keyframes nas-line-chart-reveal { from { opacity: 0; clip-path: inset(-2% 100% -2% -2%); } to { opacity: 1; clip-path: inset(-2% -2% -2% -2%); } }
+}

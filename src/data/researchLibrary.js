@@ -1,3 +1,4 @@
+import { illinoisPartDResearchNote } from "./illinoisPartDResearchNote.mjs";
 import { medicalTerminologyRelease } from "./medicalTerminologyRelease.mjs";
 import { studioAnnouncement } from "./studioAnnouncement.mjs";
 import {computingMilestoneRelease} from './computingMilestoneRelease.mjs';
@@ -15,6 +16,7 @@ import { aiHospitalBillingEssay } from "@/data/aiHospitalBillingEssay";
 import { heartDiseaseDataNote } from "./heartDiseaseDataNote.mjs";
 
 const researchCatalog = [
+  illinoisPartDResearchNote,
   {
     slug: "the-milky-way-collection",
     title: "The Milky Way Collection",

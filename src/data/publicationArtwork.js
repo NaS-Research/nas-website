@@ -1,5 +1,12 @@
 // Original NaS artwork; conceptual images do not represent measured outcomes.
 export const publicationArtwork = {
+  "illinois-part-d-diabetes-formularies": {
+    src: "/research/illinois-part-d/cover-cobalt-landscape.png",
+    width: 1600,
+    height: 900,
+    alt: "34 of 80 matched Cook County Medicare Part D plan options stopped listing Farxiga, set against a cobalt and sea-glass color field.",
+    contain: true,
+  },
   "the-milky-way-collection": {
     src: "/research/the-milky-way-collection/release-assets/milky-way-cover-c8b365562f461a55.webp",
     width: 1920, height: 1080,
@@ -74,6 +81,7 @@ export const publicationArtwork = {
 
 // Square covers for Institute. Research continues to read the landscape artwork above.
 export const instituteSquareCovers = {
+  "illinois-part-d-diabetes-formularies": "/research/illinois-part-d/cover-cobalt-square.png",
   "ai-hospital-billing-evidence": "/research/institute-covers/ai-hospital-billing-evidence.webp",
   "alphagenome-atlas-rnu4-2": "/research/institute-covers/alphagenome-atlas-rnu4-2.webp",
   "blood-brain-barrier-prediction-audit": "/research/institute-covers/blood-brain-barrier-prediction-audit.webp",
