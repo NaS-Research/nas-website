@@ -1,3 +1,5 @@
+import { scientificResearchAreas } from "./scientificResearchAreas.mjs";
+
 // The public library uses four formats and a reviewed subject vocabulary.
 export const researchTypeGroups = {
   Publications: ["Publication", "Research Report", "Technical Report", "White Paper", "Model Card", "Model Cards"],
@@ -5,7 +7,7 @@ export const researchTypeGroups = {
   Releases: ["Release"],
   Essays: ["Institutional Essay"],
 };
-export const researchAreas = ["Drug Discovery", "Genomics", "Healthcare Operations", "Institutional", "Oncology", "Public Health", "Scientific Infrastructure"];
+export const researchAreas = ["Drug Discovery", "Genomics", "Healthcare Operations", "Institutional", "Oncology", "Public Health", "Scientific Infrastructure", ...scientificResearchAreas.map(({ name }) => name)];
 // Preserve links shared before the editorial taxonomy update.
 export const researchTypeGroup = type => Object.keys(researchTypeGroups).find(group => group === type || researchTypeGroups[group].includes(type)) || type;
 export const researchAreaGroup = area => area === "Community" ? "Institutional" : area;

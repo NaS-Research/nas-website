@@ -93,6 +93,7 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `/research/${item.slug}` },
     openGraph: {
       title: item.title,
+      ...(item.slug === "heart-disease-deaths-and-age-adjusted-rates" && { section: item.area }),
       description: item.abstract,
       url: `/research/${item.slug}`,
       siteName: "NaS Research",

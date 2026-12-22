@@ -90,8 +90,11 @@
 @media(prefers-reduced-motion: reduce) { .research-toolbar--minimal .research-search { transition: none; } }
 
 .research-heading-row { display:flex; align-items:baseline; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; }
-.research-heading-row>a { color:#bba586; font-size:.85rem; padding:.5rem 0; }
-.research-heading-row>a:hover { text-decoration:underline; text-underline-offset:.3em; }
+.research-areas-intro { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1.5rem; padding-block:1.1rem; border-bottom:1px solid var(--nas-line); }
+.research-areas-intro h2 { margin:0; font-size:1.15rem; font-weight:500; }
+.research-areas-intro p { margin:.25rem 0 0; font-size:.9rem; color:var(--nas-muted); }
+.research-areas-intro a { display:inline-flex; align-items:center; min-height:44px; color:#d8c3a3; font-size:.85rem; text-underline-offset:.3em; }
+.research-areas-intro a:hover { text-decoration:underline; }
 
 .publication-workspace-film { position:absolute; inset:0; background:#000; }
 .publication-workspace-film picture, .publication-workspace-film img, .publication-workspace-film video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }

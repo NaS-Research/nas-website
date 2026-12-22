@@ -14,6 +14,7 @@ const quickLinks = [
   { label: "3D Studio", href: "/learn/anatomy" },
   { label: "Learning Library", href: "/learn/library" },
   { label: "Drug Library", href: "/learn/pharmacy/drugs" },
+  { label: "Research areas", href: "/research/areas" },
   { label: "Publications", href: "/research?type=Publications" },
   { label: "Work with NaS", href: "/support" },
   { label: "Sitemap", href: "/sitemap", secondary: true },

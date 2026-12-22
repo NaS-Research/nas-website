@@ -1,5 +1,6 @@
 const slug = "heart-disease-deaths-and-age-adjusted-rates";
 const base = "/research/" + slug;
+const area = "Infectious Disease & Epidemiology";
 const rows = [
   // Year, final underlying-cause deaths, Vintage 2025 population, published adjusted rate.
   [2023, 680981, 336755052, 162.1],
@@ -13,7 +14,7 @@ export const heartDiseaseDataNote = {
   shortTitle: "Heart disease deaths and rates",
   authors: ["NaS Research"],
   type: "Research Notes",
-  area: "Public Health",
+  area,
   date: "December 20, 2026",
   dateISO: "2026-12-20",
   version: "1.0",
@@ -30,7 +31,7 @@ export const heartDiseaseDataNote = {
   ],
   pdfStatus: "none",
   pdfUrl: null,
-  homeHero: { eyebrow: "Public Health · NaS Data Note", label: "Read the data note" },
+  homeHero: { eyebrow: `${area} · NaS Data Note`, label: "Read the data note" },
   abstract: "What can a rising death count tell us about the death rate? We compared U.S. heart disease deaths and population estimates from 2023 through 2025.",
   summaryLabel: "In brief",
   summary: "In 2024, the United States recorded 2,510 more heart disease deaths than in 2023. The population grew faster than the death count, so the crude death rate fell by 0.59%. In 2025, deaths rose by another 12,409. This time the count grew faster than the population, and the crude rate rose by 1.28%.",
