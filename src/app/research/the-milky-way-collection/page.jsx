@@ -51,11 +51,12 @@ function Prose({children}) {
 function Figure({id, hero = false, galaxyPose}) {
   const study = id === "milky-way-edge" ? {src:MILKY_WAY_EDGE_POSTER, width:1310, height:860, alt:"The NaS Milky Way model edge-on, with a narrow blue disk crossing a bright central bulge",caption:"The same survey-informed NaS reconstruction seen edge-on."} : studies.find(s => s.id === id);
   const sizes="(max-width:650px) 100vw, (max-width:1360px) 94vw, 1280px";
+  const still = <Image src={study.src} alt={study.alt} width={study.width} height={study.height} priority={hero} sizes={sizes}/>;
   return <figure className={hero ? "mw-figure mw-figure--hero" : "mw-figure"} data-article-model={id==="milky-way-edge" ? "milky-way" : id}>
     {galaxyPose==="sagittarius" ? <SagittariusArticleView study={study} sizes={sizes} subject={galaxyPose}/>:
       galaxyPose==="saturn"||galaxyPose==="charon" ? <SaturnArticleView study={study} sizes={sizes} subject={galaxyPose}/>:
       galaxyPose ? <ArticleGalaxyView study={study} pose={galaxyPose} sizes={sizes}/>:
-      <Image src={study.src} alt={study.alt} width={study.width} height={study.height} priority={hero} sizes={sizes}/>}
+      id === "enceladus" ? <div className="mw-enceladus-still">{still}</div> : still}
     <figcaption>{galaxyPose==="oblique"
       ? "Seen from above, the Milky Way’s spiral arms wind around a bright central bar in this model based on astronomical surveys."
       : study.caption}</figcaption>

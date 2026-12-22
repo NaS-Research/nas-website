@@ -24,6 +24,11 @@
 .mw-pair .mw-figure{width:100%;margin:0}
 .mw-pair .mw-figure:nth-child(2){margin-top:clamp(12px,5vw,64px)}
 .mw-pair .mw-figure img{aspect-ratio:4/3;object-fit:cover}
+.mw-enceladus-still { overflow:hidden; border-radius:12px; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .mw-enceladus-still img { transition:transform 300ms ease-in-out; }
+  .mw-enceladus-still:hover img { transform:scale(1.05); }
+}
 .mw-scale{font-size:13px;color:var(--mw-muted);margin:0;grid-column:1/-1}
 .mw-carousel,.mw-deck{width:var(--mw-width);margin:40px auto 48px}
 .mw-rail{position:relative;display:flex;gap:14px;overflow:auto;scrollbar-width:thin;padding:7px 3px 12px;overscroll-behavior-inline:contain;scroll-behavior:auto}
