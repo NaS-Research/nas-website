@@ -25,6 +25,7 @@ const tags = {
   ],
   insulin: [
     ['condition','Hypoglycemia','questions.mjs · low blood glucose'],
+    ['sign','Tremor','course.mjs · Hypoglycemia, shaking as a possible clue'],
   ],
   'withdrawal-reflex': [
     ['symptom','Pain','lesson.js · Observation and interpretation'],
@@ -52,7 +53,7 @@ export function signTarget(item) {
 }
 function usedTerms(c) {
   // Exactly the same passages as the published annotation renderer.
-  const rows = [[c.slug==='hypocalcemia'?'calcium-overview':'overview',c.overview],...(c.comparison??[]).flatMap(t=>[[t.pattern,t.name],[t.passage ?? (t.pattern==='HFrEF'?'chamber':null),t.body]]),
+  const rows = [[c.overviewPassage ?? (c.slug==='hypocalcemia'?'calcium-overview':'overview'),c.overview],...(c.comparison??[]).flatMap(t=>[[t.pattern,t.name],[t.passage ?? (t.pattern==='HFrEF'?'chamber':null),t.body]]),
     ...c.sections.map(t=>[t.heading,t.body]),...(c.medications??[]).map(t=>[t.title.toLowerCase(),t.context])];
   return rows.flatMap(([passage,text])=>text && passage ? clinicalSegments(text,passage)
     .map(s=>definitions[s.key]).filter(Boolean):[]);
@@ -76,7 +77,7 @@ export function libraryRelations(dictionary = null, pending = editorial) {
     if(item.slug==='heart-failure') {
       cite(from,'symptom','Dyspnea',definitions.dyspnea.source);
     }
-    if(['heart-failure','hypocalcemia'].includes(item.slug)) {
+    if(['heart-failure','hypocalcemia','hypoglycemia'].includes(item.slug)) {
       for(const term of usedTerms(item)) cite(from,'term',term.readMore ?? term.name,term.source);
     }
   }

@@ -1,3 +1,4 @@
+import {glucoseTerms,glucosePassages} from './glucoseTerms.mjs';
 import {calciumTerms, calciumPassages} from './calciumTerms.mjs';
 
 // Short, independently written explanations for public readers. Each phrase
@@ -10,6 +11,7 @@ export const studioLinks = {
 
 export const definitions = {
   ...calciumTerms,
+  ...glucoseTerms,
   failure: {
     name: 'Heart failure',
     explanation: 'The heart cannot fill or pump well enough to meet the body’s needs. This can cause breathlessness or fluid buildup.',
@@ -134,6 +136,7 @@ export const definitions = {
 
 const passages = {
   ...calciumPassages,
+  ...glucosePassages,
   overview: [['heart failure','failure'],['blood','blood'],['dyspnea','dyspnea']],
   HFrEF: [['Reduced ejection fraction','reduced']],
   HFpEF: [['Preserved ejection fraction','preserved']],

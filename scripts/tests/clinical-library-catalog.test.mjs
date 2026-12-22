@@ -1,3 +1,5 @@
+import {hypoglycemia} from '../../src/app/institute/conditions-library/hypoglycemia.mjs';
+import {tremor} from '../../src/app/institute/clinical-signs/public-study/tremor.mjs';
 import {hypocalcemia as calcium} from '../../src/app/institute/conditions-library/hypocalcemia.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,6 +34,10 @@ test('reviewed links annotate first mentions with exact text and available publi
       seen.add(key);
     }
   };
+  check(hypoglycemia.overviewPassage,hypoglycemia.overview,['lowGlucose','bloodGlucose']);
+  check(hypoglycemia.sections[2].heading,hypoglycemia.sections[2].body,['glucoseInsulin']);
+  check('glipizide',hypoglycemia.medications[1].context,['sulfonylurea']);
+  check('tremor-intro',tremor.definition,['postural']);
   check('calcium-overview',calcium.overview,['hypocalcemia','blood','ionized']);
   check('calcium-total',calcium.comparison[0].body,['albumin']);
   check(calcium.sections[0].heading,calcium.sections[0].body,['pth']);

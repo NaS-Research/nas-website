@@ -3,6 +3,7 @@ import {conditions} from './catalog.mjs';
 const base = '/conditions-library/';
 export const heartStudy = '/conditions-library/art-v1/hero.webp';
 const covers = new Map([
+  ['hypoglycemia','glucose-v1/glucose'],
   ['hypocalcemia','calcium-v1/plasma'],
   ['heart-failure', 'art-v3/heart'],
   ['viral-infections', 'art-v2/virus'],

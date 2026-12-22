@@ -20,6 +20,9 @@ function CaseArtwork({media, eager, view}) {
   if (media.rig === 'frontal-two-eye-pivots') {
     return <GazePreview loading={loading}/>;
   }
+  if (media.type === 'tremor') return <div className="case-preview case-ankle" aria-hidden="true">
+    <Image src={media.cover} width={888} height={504} alt="" loading={loading} unoptimized/>
+  </div>;
   if (media.type === 'arm-study') return <div className="case-preview case-ankle" aria-hidden="true">
     <Image src={media.cover} width={1024} height={576} alt="" loading={loading} unoptimized/>
   </div>;
@@ -157,7 +160,7 @@ export default function DirectoryMarkup({area, type, initialQuery=''}) {
                   <h2>{example.title}</h2>
                   <p>{example.summary}</p>
                 </div>
-                {!example.media.angles && <svg className="case-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                {example.media.type !== 'tremor' && !example.media.angles && <svg className="case-arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none"
                   stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 12h16m-7-7 7 7-7 7"/>
                 </svg>}

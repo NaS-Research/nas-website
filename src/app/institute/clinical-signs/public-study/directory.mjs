@@ -1,3 +1,4 @@
+import {tremor} from './tremor.mjs';
 import {clinicalCase} from './case.mjs';
 import {trousseau} from './trousseau.mjs';
 import {edemaCase} from './peripheral-edema.mjs';
@@ -8,7 +9,7 @@ export const directorySearchKey = 'nas-clinical-signs-search-v1';
 export const maxQueryLength = 120;
 
 // Keep the newest publication first, independent of revisions to an existing sign.
-const records = [trousseau, edemaCase, hivesCase, clinicalCase];
+const records = [tremor, trousseau, edemaCase, hivesCase, clinicalCase];
 
 export function getClinicalExample(id) {
   return records.find(record => record.id === id);

@@ -25,7 +25,7 @@ export default async function ConditionPage({params}) {
  const target=sign=>graph.href(from,sign.kind ?? 'sign',signTarget(sign));
  const association=item.association && target(item.association);
  const current=[...item.signs.map(target),association].filter(Boolean);
- const annotate=(text,passage)=>['heart-failure','hypocalcemia'].includes(item.slug) && passage ? <ClinicalText text={text} passage={passage}/> : text;
+ const annotate=(text,passage)=>['heart-failure','hypocalcemia','hypoglycemia'].includes(item.slug) && passage ? <ClinicalText text={text} passage={passage}/> : text;
  return <>
  <article className="nas-conditions__detail" data-condition={item.slug}>
    <Link href={libraryPath}>Conditions Library</Link>
@@ -33,8 +33,13 @@ export default async function ConditionPage({params}) {
     <header className="nas-conditions__intro">
      <p className="nas-conditions__eyebrow">{item.category}</p>
      <h1>{item.name}</h1>
-     <p>{annotate(item.overview ?? item.summary,item.slug==='hypocalcemia'?'calcium-overview':'overview')}</p>
+     <p>{annotate(item.overview ?? item.summary,item.overviewPassage ?? (item.slug==='hypocalcemia'?'calcium-overview':'overview'))}</p>
     </header>
+    {item.slug === 'hypoglycemia' && <figure className="nas-conditions__calcium">
+      <Image src={conditionCover(item.slug)} width={1440} height={1080} unoptimized loading="eager"
+        alt="A ring-shaped glucose molecule with red blood cells in the background."/>
+      <figcaption>Glucose circulates in the blood. The molecule is enlarged for clarity.</figcaption>
+    </figure>}
     {item.slug === 'hypocalcemia' && <figure className="nas-conditions__calcium">
       <Image src={conditionCover(item.slug)} width={1448} height={1086} unoptimized loading="eager"
         alt="Teal calcium ions in the fluid around a molecule of albumin, with red blood cells in the background."/>

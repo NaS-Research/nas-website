@@ -1,3 +1,4 @@
+import TremorStudy from './public-study/TremorStudy';
 import PublishedReferences from '@/components/clinical-library/PublishedReferences';
 import {exampleKind} from '@/lib/clinical-relations/server';
 import {associatedConditions as motionConditions} from './public-study/nystagmus-associations.mjs';
@@ -30,7 +31,9 @@ export default async function ClinicalSignsPage({searchParams}) {
   const motion = example?.media.type === 'motion';
   return <>
     <ClinicalSignsClient key={example?.id ?? 'directory'} motion={motion}>
-      {motion ? <MotionMarkup/> : example?.media.type === 'arm-study'
+      {motion ? <MotionMarkup/> : example?.media.type === 'tremor'
+        ? <TremorStudy example={example} backHref={directoryHref(clinicalFilters(params))}/>
+        : example?.media.type === 'arm-study'
         ? <HandStudy example={example} backHref={directoryHref(clinicalFilters(params))}/>
         : example
         ? <ComparisonMarkup example={example} backHref={directoryHref(clinicalFilters(params))}/>

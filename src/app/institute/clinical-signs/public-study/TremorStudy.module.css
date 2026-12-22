@@ -1,0 +1,18 @@
+.panel{overflow:hidden;border-radius:1rem;background:#191b1c;border:1px solid #ffffff19;min-width:0}
+.view{position:relative;aspect-ratio:888/504;background:#51747b center/cover}
+.frames{position:absolute;inset:0;background-repeat:no-repeat;background-position:center;background-size:500% 500%}
+.reference{position:absolute;left:0;top:41.6%;width:19%;height:1px;background:linear-gradient(90deg,#fff6d78c,#fff6d7 40%,#fff6d750);box-shadow:0 1px 2px #0004}
+.controls,.speed,.trace>div{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+.controls{padding:.72rem clamp(.5rem,2vw,1rem)}
+.panel .controls fieldset{margin:0;flex:1 1 auto;max-width:15rem}
+.controls button{border-radius:.7rem;color:#ede7df;border:1px solid #ffffff27;font:inherit;font-size:.87rem;background:#242729;min-width:44px;min-height:44px;cursor:pointer}
+.controls button[aria-pressed=true]{background:#453729;color:#ffdfb7;border-color:#d2a767}
+.controls button:disabled{opacity:.52;cursor:default}
+.controls .play{padding:0 .85rem;background:#e7c89d;color:#241709;font-weight:600;min-width:4.9rem}
+.controls button:focus-visible{outline:2px solid #f4cf9d;outline-offset:2px}
+.trace{padding:.75rem 1rem 1rem;border-top:1px solid #ffffff1e}
+.trace>div{color:#f3e9d7;font-size:.9rem;font-weight:550}
+.trace>div span+span,.trace p{color:#bcb9b2;font-size:.8rem;font-weight:400}
+.trace p{line-height:1.45;margin:0}
+.trace svg{display:block;width:100%;margin:.68rem 0}
+@media(max-width:410px){.controls .play{min-width:3.8rem;padding:0 .38rem}.controls,.speed{gap:.24rem}.panel .controls fieldset span{font-size:.8rem}.trace{padding-inline:.7rem}}

@@ -1,3 +1,4 @@
+import {hypoglycemia} from './hypoglycemia.mjs';
 import {hypocalcemia} from './hypocalcemia.mjs';
 import {released} from '../../../lib/clinical-relations/publication.mjs';
 import {heartFailure} from './heart-failure.mjs';
@@ -12,6 +13,7 @@ const aaaai = {title:'AAAAI: Hives and angioedema',href:'https://www.aaaai.org/t
 export const conditions = [
   heartFailure,
   hypocalcemia,
+  hypoglycemia,
   {
     slug:'viral-infections', name:'Viral infections', category:'Infectious conditions',
     summary:'Infections caused by viruses. Some can trigger a short episode of hives.',
