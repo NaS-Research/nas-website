@@ -1,12 +1,11 @@
 .nas-conditions:has(.condition-directory) {padding-top:clamp(6rem,8vw,8rem);padding-bottom:3rem}
-.nas-conditions:has(.condition-directory) .nas-conditions__intro {margin-bottom:0}
+.nas-conditions:has(.condition-directory) .nas-conditions__intro {margin-bottom:1.5rem}
 .nas-conditions:has(.condition-directory) .nas-conditions__intro h1 {font-size:clamp(2.6rem,5.4vw,4.55rem);letter-spacing:-.06em}
-.condition-directory .research-tabs {gap:clamp(1.1rem,2.4vw,1.8rem);padding-block:1.1rem .6rem}
-.condition-directory .research-tabs button {color:#b3afa8;min-height:44px;padding:0;border:0;background:none}
-.condition-directory .research-tabs button::after {bottom:-.6rem}
-.condition-directory .research-tabs button.is-active {color:#fff}
-.condition-directory .research-tabs button:focus-visible {outline-offset:-2px}
-.condition-directory.research-library .research-toolbar {border-bottom:1px solid var(--nas-line)}
+.condition-directory.research-library .research-toolbar {border-block:1px solid var(--nas-line)}
+.condition-directory .catalog-popover {z-index:52} /* Above the floating launcher, below its open panel. */
+.condition-directory .catalog-popover fieldset {min-width:0;margin:0;padding:0;border:0}
+.condition-directory .catalog-popover fieldset+fieldset {margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--nas-line)}
+.condition-directory__status button {flex-shrink:0}
 .condition-directory .research-search {min-height:44px}
 .condition-directory .research-search input:focus-visible {outline:none}
 .condition-directory .research-search input::-webkit-search-cancel-button {display:none}

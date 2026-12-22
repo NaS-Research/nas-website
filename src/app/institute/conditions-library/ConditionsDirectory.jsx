@@ -13,11 +13,14 @@ import './directory.css';
 
 const prefs='nas-conditions-layout-v1';
 const defaults=readFilters();
+const filterGroups=[
+  {key:'category',label:'Condition category',all:'All categories',options:categories},
+  {key:'sign',label:'Associated clinical sign',all:'All clinical signs',options:signNames},
+];
 
 export default function ConditionsDirectory({initial}) {
   const [state,setState]=useState(initial);
   const input=useRef(null);
-  const tabs=useRef(null);
   const id=useId();
   const {q,category,sign,sort,view}=state;
   const results=resultsFor(state);
@@ -35,17 +38,6 @@ export default function ConditionsDirectory({initial}) {
     window.addEventListener('popstate',restore);
     return ()=>window.removeEventListener('popstate',restore);
   },[]);
-  useEffect(()=>{
-    // Restore the selected category within the horizontal rail without scrolling the page.
-    const row=tabs.current;
-    const selected=row?.querySelector('[aria-pressed="true"]');
-    if (!selected || row.scrollWidth<=row.clientWidth) return;
-    const item=selected.getBoundingClientRect();
-    const viewport=row.getBoundingClientRect();
-    if (item.left<viewport.left || item.right>viewport.right) {
-      row.scrollLeft += item.left-viewport.left-(viewport.width-item.width)/2;
-    }
-  },[category]);
   function change(values) {
     const next=readFilters({...state,...values});
     setState(next);
@@ -59,14 +51,23 @@ export default function ConditionsDirectory({initial}) {
   }
   function reset(){change({q:'',sign:'',category:''});input.current?.focus();}
   return <section className="research-library condition-directory" aria-label="Browse conditions">
-    <div ref={tabs} className="research-tabs" role="group" aria-label="Condition categories">
-      {['',...categories].map(value=><button type="button" key={value} className={category===value?'is-active':''}
-        onClick={()=>change({category:value})} aria-pressed={category===value}>{value||'All'}</button>)}
-    </div>
     <div className="research-toolbar research-toolbar--minimal">
-      <CatalogMenus filterLabel="Associated clinical sign" allLabel="All clinical signs" filterOptions={signNames}
-        filter={sign||'All clinical signs'} onFilter={value=>change({sign:value})}
-        sort={sort} sortOptions={orderOptions} onSort={value=>change({sort:value})}/>
+      <CatalogMenus filterActive={Boolean(category||sign)} filterPanel={
+        <div className="catalog-popover">
+          {filterGroups.map(({key,label,all,options})=>(
+            <fieldset key={key}>
+              <legend>{label}</legend>
+              {['',...options].map(value=>(
+                <label key={value}>
+                  <input type="radio" name={id+'-'+key} checked={state[key]===value}
+                    onChange={()=>change({[key]:value})}/>
+                  {value||all}
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      } sort={sort} sortOptions={orderOptions} onSort={value=>change({sort:value})}/>
       <form role="search" aria-label="Search conditions" className="research-search" onSubmit={e=>e.preventDefault()}>
         <label className="sr-only" htmlFor={id}>Search conditions</label><span aria-hidden="true">⌕</span>
         <input id={id} type="search" name="q" maxLength={100} ref={input} value={q} placeholder="Search"
@@ -77,7 +78,7 @@ export default function ConditionsDirectory({initial}) {
       <CatalogLayoutSwitcher label="Conditions layout" view={view} onChange={value=>change({view:value})}/>
     </div>
     <div className="condition-directory__status">
-      <span role="status">{results.length+' '+(results.length===1?'condition':'conditions')}{sign?' · '+sign:''}</span>
+      <span role="status">{results.length+' '+(results.length===1?'condition':'conditions')}{category&&' · '+category}{sign&&' · '+sign}</span>
       {(category||sign||q)&&<button type="button" onClick={reset}>Clear all</button>}
     </div>
     <div id={id+'-results'}>
