@@ -1,13 +1,12 @@
 import { scientificResearchAreas } from "../data/scientificResearchAreas.mjs";
 import { listedResearch } from "./latestPublicResearch.mjs";
+import { researchAreaGroup } from "../data/researchTaxonomy.mjs";
 
 export function researchArticlesByScientificArea(items, now) {
   const byArea = new Map(scientificResearchAreas.map(({ name }) => [name, []]));
-  const legacyNames = new Map(scientificResearchAreas
-    .filter(({ catalogArea }) => catalogArea)
-    .map(({ catalogArea, name }) => [catalogArea, name]));
+  const sectionByGroup = new Map(scientificResearchAreas.map(({ name }) => [researchAreaGroup(name), name]));
   for (const article of listedResearch(items, now)) {
-    byArea.get(legacyNames.get(article.area) ?? article.area)?.push(article);
+    byArea.get(sectionByGroup.get(researchAreaGroup(article.area)))?.push(article);
   }
   return byArea;
 }

@@ -7,11 +7,15 @@ import CatalogMenus from "@/components/CatalogMenus";
 import CatalogLayoutSwitcher, { catalogPageSizes } from "@/components/CatalogLayoutSwitcher";
 import { useEffect, useMemo, useState } from "react";
 
-import { matchesResearchType, researchTypeGroup, researchAreaGroup } from "@/data/researchTaxonomy.mjs";
+import { matchesResearchArea, matchesResearchType, researchTypeGroup, researchAreaGroup } from "@/data/researchTaxonomy.mjs";
 
 export default function ResearchLibrary({ items, types, initialArea = "All areas", initialType = "All" }) {
   const validType = value => types.includes(researchTypeGroup(value)) ? researchTypeGroup(value) : "All";
-  const validArea = value => items.some(item => item.area === researchAreaGroup(value)) ? researchAreaGroup(value) : "All areas";
+  const areas = [...new Set(items.map(item => researchAreaGroup(item.area)))].sort();
+  const validArea = value => {
+    const group = researchAreaGroup(value);
+    return areas.includes(group) ? group : "All areas";
+  };
   const [activeType, setActiveType] = useState(() => validType(initialType));
   const [area, setArea] = useState(() => validArea(initialArea));
   const [sort, setSort] = useState("newest");
@@ -35,13 +39,12 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
   };
 
   const change = (setter, value) => { setter(value); setLimit(catalogPageSizes[view]); if (setter === setActiveType) updateURL(value, area); if (setter === setArea) updateURL(activeType, value); };
-  const areas = [...new Set(items.map((item) => item.area))].sort();
 
   const filteredItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return items
       .filter((item) => matchesResearchType(item, activeType))
-      .filter((item) => area === "All areas" || item.area === area)
+      .filter(item => matchesResearchArea(item, area))
       .filter((item) =>
         !normalizedQuery ||
         `${item.title} ${item.abstract} ${item.area} ${item.type}`

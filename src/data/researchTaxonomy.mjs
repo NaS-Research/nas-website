@@ -10,7 +10,13 @@ export const researchTypeGroups = {
 export const researchAreas = ["Drug Discovery", "Genomics", "Healthcare Operations", "Institutional", "Oncology", "Public Health", "Scientific Infrastructure", ...scientificResearchAreas.map(({ name }) => name)];
 // Preserve links shared before the editorial taxonomy update.
 export const researchTypeGroup = type => Object.keys(researchTypeGroups).find(group => group === type || researchTypeGroups[group].includes(type)) || type;
-export const researchAreaGroup = area => area === "Community" ? "Institutional" : area;
+const areaAliases = new Map([["Community", "Institutional"]]);
+for (const { name, catalogArea } of scientificResearchAreas) {
+  if (catalogArea) areaAliases.set(name, catalogArea);
+}
+export const researchAreaGroup = area => areaAliases.get(area) ?? area;
+export const matchesResearchArea = (item, area) =>
+  area === "All areas" || researchAreaGroup(item.area) === researchAreaGroup(area);
 export const matchesResearchType = (item, group) => group === "All" || researchTypeGroup(item.type) === researchTypeGroup(group);
 export const getResearchPdfUrl = item => ["Publications", "Research Notes"].includes(researchTypeGroup(item.type)) ? item.pdfUrl || null : null;
 export const availableResearchTypes = items => ["All", ...Object.keys(researchTypeGroups).filter(group => items.some(item => matchesResearchType(item, group)))];
