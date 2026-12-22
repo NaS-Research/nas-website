@@ -2,8 +2,6 @@
 .hand-study .posture-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.75rem,2vw,1.6rem)}
 .hand-study .posture-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.85rem}
 .hand-study .posture-heading h2 {font-size:clamp(1.15rem,2.4vw,1.65rem);letter-spacing:-.035em;line-height:1.16;margin:0}
-.hand-study .posture-heading button {flex-shrink:0;min-height:44px;padding:.45rem .85rem;font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:2rem;color:var(--ink);cursor:pointer;background:transparent}
-.hand-study .posture-heading button[aria-pressed=true] {color:#f3d6a7;background:#29231b;border-color:#564634}
 .hand-study .posture-heading button:focus-visible,.hand-study video:focus-visible {outline:2px solid var(--gold);outline-offset:4px}
 .hand-study figure {padding:0;margin:0}
 .hand-study .posture-plate {background:#05141d;border-radius:1.1rem;overflow:hidden;border:1px solid #293339}
@@ -29,11 +27,27 @@
 /* The guided film is a single 640 x 360 coordinate system with an extra
    margin for labels. Only the heading and player layout reflow. */
 .hand-study .posture-heading{flex-wrap:wrap;margin-bottom:1.1rem;gap:.9rem}
-.hand-study .hand-controls{display:flex;align-items:center;gap:.95rem;flex-wrap:wrap}
-.hand-study .hand-controls [role=group]{display:flex;border-radius:12px;padding:3px;background:#1b1c1c}
-.hand-study .hand-controls [role=group] button{border-radius:9px;border:none;background:none;font-size:.9rem;padding:.4rem .85rem;min-height:40px;color:#bbb9b3}
-.hand-study .hand-controls [role=group] button[aria-pressed=true]{background:#343536;color:#fffdfa}
-.hand-study .hand-controls>button{font-size:.91rem;padding:.5rem .9rem}
+.hand-study .hand-controls {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;max-width:100%}
+.hand-study .hand-controls .hives-toggle {margin:0;width:16.75rem}
+.hand-study .joint-switch {
+  display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:0;
+  background:none;border:0;border-radius:.5rem;color:var(--text);font:inherit;font-size:.9rem;cursor:pointer;
+}
+.hand-study .joint-switch span {
+  display:flex;align-items:center;width:38px;height:22px;padding:3px;border-radius:99px;
+  background:#555654;transition:background-color .22s ease;
+}
+.hand-study .joint-switch span::before {
+  content:"";width:16px;height:16px;border-radius:50%;background:#fffaf1;
+  box-shadow:0 1px 3px #0004;transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .22s ease;
+}
+.hand-study .joint-switch[aria-checked=true] span {background:var(--gold)}
+.hand-study .joint-switch[aria-checked=true] span::before {transform:translateX(16px);background:#30271c}
+@media(forced-colors:active) {
+  .hand-study .joint-switch span {outline:1px solid ButtonText}
+  .hand-study .joint-switch[aria-checked] span::before {background:ButtonText}
+  .hand-study .hives-toggle input:checked + span {outline:2px solid Highlight;outline-offset:-1px}
+}
 .hand-study .posture-motion.hives-grid{margin-top:0;grid-template-columns:minmax(0,1.82fr) minmax(15rem,1fr);align-items:start;gap:clamp(1.3rem,3vw,2.6rem)}
 .hand-study .guided-demo{border-radius:1.1rem;overflow:hidden;background:#04151d;border:1px solid #253038;min-width:0}
 .hand-study .guided-scene{position:relative;overflow:hidden;aspect-ratio:768/410;background:#02131c;container-type:inline-size}
@@ -69,20 +83,22 @@
 }
 @media(max-width:900px){
  .hand-study .posture-motion.hives-grid{grid-template-columns:minmax(0,1fr)}
- .hand-study .posture-heading{align-items:start}
 }
 @media(max-width:640px){
  .hand-study .guided-scene{aspect-ratio:676/420}
  .hand-study .guided-camera{width:94.67456%;left:23.9%}
- .hand-study .hand-controls{gap:.35rem;justify-content:space-between;width:100%}
- .hand-study .hand-controls [role=group] button,.hand-study .hand-controls>button{font-size:.8125rem;padding:.35rem .61rem}
+ .hand-study .hand-controls {gap:.45rem .8rem;justify-content:space-between;width:100%}
+ .hand-study .hand-controls .hives-toggle {flex:1 1 13.25rem;max-width:18rem}
+ .hand-study .hand-controls .hives-toggle span,.hand-study .joint-switch {font-size:.8125rem}
+ .hand-study .joint-switch {gap:.4rem}
  .hand-study .guided-demo figcaption{gap:.75rem;padding:.6rem .75rem;font-size:.76rem}
  .hand-study button.guided-play{min-width:5.75rem;font-size:.85rem}
 }
-@media(max-width:359px){
- .hand-study .hand-controls [role=group] button,.hand-study .hand-controls>button{font-size:.76rem;padding:.35rem .43rem}
+@media(max-width:374px){
+ .hand-study .hand-controls .hives-toggle {flex-basis:100%;max-width:none}
+ .hand-study .joint-switch {width:100%;justify-content:space-between;padding-inline:.45rem}
 }
 @media(prefers-reduced-motion:reduce){
  .hand-study .posture-guide > :is(text,path,circle){animation:none}
- .hand-study .guided-camera{transition:none}
+ .hand-study .guided-camera,.hand-study .joint-switch span,.hand-study .joint-switch span::before{transition:none}
 }

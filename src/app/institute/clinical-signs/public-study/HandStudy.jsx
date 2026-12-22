@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import tracks from './posture-tracks.json';
 import ClinicalText from '@/components/clinical-library/ClinicalText';
 import CaseAssociations from './CaseAssociations';
@@ -143,6 +143,7 @@ function MotionPlayer({clip,poster,guide,reduced}) {
 }
 
 export default function HandStudy({example,backHref}) {
+  const viewGroup=useId();
   const [guide,setGuide]=useState(true);
   const [mode,setMode]=useState('compare');
   const [reduced,setReduced]=useState(true);
@@ -166,11 +167,21 @@ export default function HandStudy({example,backHref}) {
       <div className="posture-heading">
         <h2>How the hand changes</h2>
         <div className="hand-controls">
-          <div role="group" aria-label="View">
-            <button type="button" aria-pressed={mode==='watch'} onClick={()=>setMode('watch')}>Movement</button>
-            <button type="button" aria-pressed={mode==='compare'} onClick={()=>setMode('compare')}>Compare hands</button>
-          </div>
-          <button type="button" aria-pressed={guide} onClick={()=>setGuide(v=>!v)}>Joint labels</button>
+          <fieldset className="hives-toggle" data-selected={mode==='watch'?0:1}>
+            <legend className="sr">Hand view</legend>
+            <label>
+              <input type="radio" name={viewGroup} checked={mode==='watch'} onChange={()=>setMode('watch')}/>
+              <span>Movement</span>
+            </label>
+            <label>
+              <input type="radio" name={viewGroup} checked={mode==='compare'} onChange={()=>setMode('compare')}/>
+              <span>Compare hands</span>
+            </label>
+          </fieldset>
+          <button className="joint-switch" type="button" role="switch" aria-checked={guide}
+            onClick={()=>setGuide(v=>!v)}>
+            Joint labels<span aria-hidden="true"/>
+          </button>
         </div>
       </div>
       {mode==='compare' && <div className="posture-pair">
