@@ -17,9 +17,15 @@ export default function ResearchAreasPage() {
   {scientificResearchAreas.map(area=><article className="areas-feature" key={area.name}>
    <div className="areas-name"><h2>{area.name}</h2></div>
    <div><p className="areas-description">{area.description}</p>
-    {articlesByArea.get(area.name).map(item => (
-     <div key={item.slug}><Link className="areas-study" href={`/research/${item.slug}`}>{item.title}</Link></div>
-    ))}
+    {articlesByArea.get(area.name).length > 0 && (
+     <Link
+      className="areas-study"
+      href={`/research?area=${encodeURIComponent(area.catalogArea ?? area.name)}`}
+      aria-label={`Explore research in ${area.name}`}
+     >
+      Explore research
+     </Link>
+    )}
    </div>
   </article>)}
   <div className="areas-outlook"><Link className="areas-vision" href="/about#vision">Explore the wider NaS vision ↗</Link></div>
