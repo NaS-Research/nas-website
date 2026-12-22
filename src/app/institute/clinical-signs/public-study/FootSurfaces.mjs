@@ -111,25 +111,31 @@ export function footCameraFrame(geometry, center) {
   for (let i=0; i<p.length; i+=3*9) {
     for (const f of [0,1]) sample.push(p[i]+f*d[i]-center.x,p[i+1]+f*d[i+1]-center.y,p[i+2]+f*d[i+2]-center.z);
   }
-  let lastA,lastB,frame;
-  return (a,b)=>{
-    if(lastA===a && lastB===b) return frame;
+  let lastA,lastB,lastAspect,frame;
+  return (a,b,aspect)=>{
+    if(lastA===a && lastB===b && lastAspect===aspect) return frame;
     const c=Math.cos(a),s=Math.sin(a),v=Math.sin(b),u=Math.cos(b);
-    let left=Infinity,right=-Infinity,low=Infinity,edge=Infinity;
+    let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity,edge=Infinity;
     for(let i=0;i<sample.length;i+=3) {
       const x=sample[i],y=sample[i+1],z=sample[i+2];
       const h=-c*x-s*z, t=-s*v*x+u*y+c*v*z;
       if(y>.189) edge=Math.min(edge,t);
       else if(y<.091) {
         low=Math.min(low,t);
+        high=Math.max(high,t);
         left=Math.min(left,h);
         right=Math.max(right,h);
       }
     }
+    // Fit both clinical states inside the current illustration's viewport
+    // without stretching the model or showing the cut end of the shin.
     const half=Math.max(.099,(right-left)*.569);
     const mid=(left+right)*.5;
-    const bottom=Math.min(low-half*.153, edge-.008-half*1.8);
-    lastA=a;lastB=b;
-    return frame={left:mid-half,right:mid+half,top:bottom+half*1.8,bottom};
+    const margin=half*.153;
+    const height=Math.max(2*half/aspect, high-low+2*margin);
+    const radius=height*aspect*.5;
+    const top=Math.min(low-margin+height,edge-.008);
+    lastA=a;lastB=b;lastAspect=aspect;
+    return frame={left:mid-radius,right:mid+radius,top,bottom:top-height};
   };
 }

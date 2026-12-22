@@ -3,6 +3,8 @@ import {drugHref, fluidSigns, swellingReports} from '../../../../data/clinicalCo
 
 const heartFailure = getCondition('heart-failure');
 const studyRoot = '/clinical-signs/peripheral-edema/foot-v06';
+// First frames of the same rotatable v06 mesh, in the order of media.angles.
+const orbitPosters = state => ['angled','front','side'].map(angle => studyRoot+'/orbit-'+angle+'-'+state+'.webp');
 const approved = '/clinical-signs/peripheral-edema/foot-v05/front-typical.webp';
 
 export const edemaCase = {
@@ -38,9 +40,9 @@ export const edemaCase = {
     model:studyRoot+'/ankle-study-06.glb', cover:studyRoot+'/cover.webp',
     angles:['Illustration','Front','Side'],
     views:[
-      {id:'typical',label:'Typical',asset:studyRoot+'/detail-typical.webp',front:approved,side:studyRoot+'/side-typical.webp',
+      {id:'typical',label:'Typical',orbitPosters:orbitPosters('typical'),asset:studyRoot+'/detail-typical.webp',front:approved,side:studyRoot+'/side-typical.webp',
         alt:'Right foot with distinct ankle bones and visible tendons over the top of the foot.'},
-      {id:'edema',label:'With edema',asset:studyRoot+'/detail-edema.webp',front:studyRoot+'/front-edema.webp',side:studyRoot+'/side-edema.webp',
+      {id:'edema',label:'With edema',orbitPosters:orbitPosters('edema'),asset:studyRoot+'/detail-edema.webp',front:studyRoot+'/front-edema.webp',side:studyRoot+'/side-edema.webp',
         alt:'The same right foot with a broader ankle, a fuller top of the foot and less visible tendons.'},
     ],
   },

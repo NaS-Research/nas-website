@@ -21,6 +21,8 @@ export default function FootOrbit({model, affected, angle, onUnavailable, skinDe
     const {signal}=abort;
     let renderer, scene, observer, detailMap, frame=0;
     const fail=()=>{if(!signal.aborted) onUnavailable();};
+    const timeout=setTimeout(fail,25000);
+    let painted=false;
     async function mount() {
       const [T,{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
         import('three'),import('three/addons/loaders/GLTFLoader.js'),
@@ -28,6 +30,7 @@ export default function FootOrbit({model, affected, angle, onUnavailable, skinDe
       ]);
       if (signal.aborted) return;
       renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+      renderer.setClearColor(getComputedStyle(el).backgroundColor);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
       const canvas=renderer.domElement;
       canvas.addEventListener('webglcontextlost',fail,{signal});
@@ -72,13 +75,18 @@ export default function FootOrbit({model, affected, angle, onUnavailable, skinDe
         if(!w||!h) return;
         const before=renderer.getSize(new T.Vector2());
         if(before.x!==w||before.y!==h) renderer.setSize(w,h,false);
-        const bounds=frameAt(yaw,pitch);
+        const bounds=frameAt(yaw,pitch,w/h);
         Object.assign(camera,bounds);
         camera.position.set(Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)).add(center);
         camera.lookAt(center);
         camera.updateProjectionMatrix();
         foot.morphTargetInfluences[index]=weight.current;
         renderer.render(scene,camera);
+        if(!painted){
+          painted=true;
+          clearTimeout(timeout);
+          setReady(true);
+        }
         el.dataset.view=[yaw,pitch].map(x=>x.toFixed(6)).join(',');
         el.dataset.edema=String(foot.morphTargetInfluences[index]);
       }
@@ -115,10 +123,10 @@ export default function FootOrbit({model, affected, angle, onUnavailable, skinDe
       observer=new ResizeObserver(draw);
       observer.observe(el);
       draw();
-      setReady(true);
     }
     mount().catch(fail);
     return ()=>{
+      clearTimeout(timeout);
       abort.abort();
       update.current=null;
       cancelAnimationFrame(frame);
@@ -137,7 +145,7 @@ export default function FootOrbit({model, affected, angle, onUnavailable, skinDe
   },[model,angle,onUnavailable,skinDetail]);
 
   return <>
-    <div className="foot-orbit" ref={host} data-ready={ready}/>
+    <div className="foot-orbit" ref={host} data-ready={ready} data-front={angle===1}/>
     {ready ? <span className="hives-help" aria-hidden="true">Drag to turn</span>
       : <span className="hives-help" role="status">Loading 3D foot…</span>}
   </>;

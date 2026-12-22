@@ -69,15 +69,17 @@
 .foot-views::before {width:calc((100% - .4rem) / 4)}
 .foot-views[data-selected="2"]::before {transform:translateX(200%)}
 .foot-views[data-selected="3"]::before {transform:translateX(300%)}
-.foot-orbit {position:absolute;inset:0;visibility:hidden}
+/* Match the visible outer floor of the v06 scene before the first frame. */
+.paired-illustrations[data-orbit="true"] {background:#6f8d94}
+.foot-orbit {position:absolute;inset:0;visibility:hidden;background:inherit}
 .foot-orbit[data-ready="true"] {visibility:visible}
-.foot-orbit canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.foot-orbit canvas {background:inherit;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .foot-orbit canvas:active {cursor:grabbing}
 .foot-orbit canvas:focus-visible {outline:2px solid #e5c9a0;outline-offset:-3px}
 /* On narrow viewers keep the hint above the toes, opposite the cropped shin. */
 @container (max-width: 32rem) {
-  .foot-orbit[data-ready="true"] + .hives-help {top:.55rem;bottom:auto}
-  .foot-orbit[data-ready="true"]:not([data-view^="-"]) + .hives-help {inset-inline:auto .55rem}
+  .hives-case .foot-orbit + .hives-help {top:.55rem;bottom:auto}
+  .foot-orbit:is([data-view]:not([data-view^="-"]),:not([data-view])[data-front="true"]) + .hives-help {inset-inline:auto .55rem}
 }
 .hives-case .foot-fallback,.hives-case .foot-credit {font-size:.9rem;color:#c4c2bb;line-height:1.5;margin:.6rem 0}
 .hives-case .foot-fallback {padding:0 .8rem;text-align:center}

@@ -20,7 +20,8 @@ export default function ComparisonMarkup({example, backHref}) {
   }, []);
   const group = useId();
   const skinDetail = useRef(null);
-  const aspectRatio = rotate ? "10 / 9" : angle === 1 ? frontWidth + " / " + frontHeight : width + " / " + height;
+  // A 3D view inherits the exact slot and starting direction of its illustration.
+  const aspectRatio = angle === 1 ? frontWidth + " / " + frontHeight : width + " / " + height;
   const sources = [...new Map([
     ...example.sources,
     ...example.associatedConditions.map(item => item.source),
@@ -45,11 +46,16 @@ export default function ComparisonMarkup({example, backHref}) {
           </label>)}
         </fieldset>
         {angles ? <>
-          <div className="paired-illustrations" style={{aspectRatio}}>
+          <div className="paired-illustrations" data-orbit={rotate} style={{aspectRatio}}>
             {views.map((view, i) => [view.asset, view.front, view.side].map((asset, j) =>
               <Image key={asset} width={j === 1 ? frontWidth : width} height={j === 1 ? frontHeight : height}
                 ref={i === 0 && j === 1 ? skinDetail : undefined} src={asset} unoptimized loading="eager"
-                alt="" aria-hidden="true" data-visible={selected === i && angle === j}/>))}
+                alt="" aria-hidden="true" data-visible={!rotate && selected === i && angle === j}/>))}
+            {views.map((view,i) => {
+              const poster = view.orbitPosters[angle];
+              return <Image key={poster} src={poster} fill unoptimized loading="eager" fetchPriority="low"
+                alt="" aria-hidden="true" data-visible={rotate && selected === i}/>;
+            })}
             {rotate && <FootOrbit skinDetail={skinDetail} model={model} affected={selected===1}
               angle={angle} onUnavailable={fallback}/>}
           </div>
