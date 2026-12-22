@@ -63,7 +63,7 @@ const render=(Component,properties={})=>renderToStaticMarkup(React.createElement
 const path='/institute/medical-terminology';
 
 test('Institute owner gets an accessible Medical Terminology entry immediately after the drug cards',()=>{
-  const html=render(InstituteGuestHome,{reading:[],signedIn:true,showMedicalTerminology:true});
+  const html=render(MemberHome,{showMedicalTerminology:true});
   const drugs=html.indexOf('Featured drug profiles');
   const terms=html.indexOf('href="'+path+'"');
   const watch=html.indexOf('test-watch-fixture');
@@ -96,8 +96,9 @@ test('guests and ordinary members get no terminology card or private link',()=>{
   }
 });
 test('Institute uses only the confirmed server user for the owner feature',()=>{
-  assert.match(instituteSource,/const user = await instituteMember\(\)/);
-  assert.match(instituteSource,/showMedicalTerminology=\{Boolean\(user && isTerminologyOwner\(user\)\)\}/);
+  assert.match(instituteSource,/const session = await instituteMemberSession\(\)/);
+  assert.match(instituteSource,/if \(session\) \{\s*const \{client,user\} = session;/);
+  assert.match(instituteSource,/showMedicalTerminology=\{isTerminologyOwner\(user\)\}/);
   assert.ok(!isTerminologyOwner({id:'not-the-owner',is_anonymous:false,email_confirmed_at:'2026-12-16',app_metadata:{role:'admin'}}));
 });
 test('featured previews send only safe, bounded fields, with every real selectable row available',()=>{

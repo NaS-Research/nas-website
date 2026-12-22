@@ -49,21 +49,19 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview, signedIn, showMedicalTerminology}) {
- const member = useMember();
+export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview}) {
  return <div className="member-home member-home--personal">
-  <InstituteAccessCard title="NaS Institute" next="/institute" showActions={!signedIn}>
+  <InstituteAccessCard title="NaS Institute" next="/institute">
    Explore how living systems and medicines work through lessons, films, and interactive models.
   </InstituteAccessCard>
   <div className="workspace-personal-library" id="workspace-collections">
    {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
     browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-    <InstituteModulesPreview modules={learningModules} guestPreview={!signedIn}/>
+    <InstituteModulesPreview modules={learningModules} guestPreview/>
    </section>
    {anatomyPreview}
-   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview={!signedIn}/>
-   {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
+   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
    <WorkspaceClinicalSigns/>
    {watchSection}
   </div>
