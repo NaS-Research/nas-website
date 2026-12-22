@@ -50,6 +50,14 @@
 .filter :global(.catalog-popover) input{margin:0;accent-color:#d7b784}
 .refresh{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--accent);font:inherit;font-size:14px}
 .refresh:hover{border-color:#896c41;background:#d5b58c0d}
+.refresh:disabled{opacity:.65;cursor:wait}
+.refreshTools{display:flex;align-items:center;gap:10px}
+.refreshStatus{color:var(--soft);font-size:13px;text-align:right}
+.refreshStatus:not(:empty):before{content:"";display:inline-block;width:5px;height:5px;margin-right:7px;vertical-align:2px;border-radius:50%;background:var(--accent)}
+.libraryPlaceholder{display:grid;gap:10px;color:var(--soft);font-size:14px;padding:10px 0;min-height:116px}
+.libraryPlaceholder div{height:14px;border-radius:6px;background:#ffffff0a}
+.libraryPlaceholder div:last-child{width:70%}
+@media(max-width:520px){.refreshTools{gap:7px}.refreshStatus{max-width:82px;font-size:11px;line-height:1.2}}
 .count{padding:12px 0;min-height:58px}
 .note{margin:10px 0 0;color:#dfc6a3}
 .group,.task{border-top:1px solid var(--line)}

@@ -67,21 +67,39 @@ export default function LibraryWork({refreshActivity}){
   const [query,search]=useState('');
   const [kind,choose]=useState('');
   const [status,select]=useState('');
+  const [refreshing,setRefreshing]=useState(true);
+  const [refreshFailed,setRefreshFailed]=useState(false);
   const [revision,refresh]=useState(0);
   const filterGroup=useId();
   const tools=useCatalogMenuDismiss();
   useEffect(()=>{
     const controller=new AbortController();
     const {signal}=controller;
+    let pending=false;
     async function load(){
+      if(pending)return;
+      pending=true;
+      setRefreshing(true);
+      setRefreshFailed(false);
       try{
         const response=await fetch('/api/admin/clinical-entries',{cache:'no-store',credentials:'same-origin',signal});
-        if(!response.ok)throw Error();
+        if(!response.ok){
+          // Denied sessions must not retain the last authorized records.
+          if([401,403,404].includes(response.status) && !signal.aborted) setResult({failed:true});
+          throw Error();
+        }
         const data=await response.json();
         if(!signal.aborted)setResult(data);
-      }catch{if(!signal.aborted)setResult({failed:true});}
+      }catch{
+        if(!signal.aborted){
+          setResult(previous=>previous??{failed:true});
+          setRefreshFailed(true);
+        }
+      }finally{
+        pending=false;
+        if(!signal.aborted)setRefreshing(false);
+      }
     }
-    setResult(null);
     load();
     const timer=setInterval(load,300000);
     return ()=>{controller.abort();clearInterval(timer);};
@@ -98,8 +116,19 @@ export default function LibraryWork({refreshActivity}){
   });
   return <section id="library" className={s.library} aria-labelledby="work-title">
     <div className={s.heading}><h2 id="work-title">Library work</h2>
-      <button type="button" className={s.refresh} onClick={()=>{refresh(n=>n+1);if(result?.failed)refreshActivity();}}>Refresh</button></div>
-    {!result?<p role="status">Checking the libraries…</p>:result.failed?
+      <div className={s.refreshTools}>
+        <span className={s.refreshStatus} role="status">{refreshing && result ? 'Refreshing library…' : ''}</span>
+        <button type="button" className={s.refresh} disabled={refreshing} onClick={()=>{
+          setRefreshing(true);
+          if(result?.failed) refreshActivity(); else refresh(n=>n+1);
+        }}>Refresh</button>
+      </div>
+    </div>
+    <div aria-busy={refreshing}>
+    {refreshFailed&&!result?.failed&&<p className={s.note} role="alert">Couldn’t refresh. The last loaded records are still shown.</p>}
+    {!result?<div className={s.libraryPlaceholder} role="status">
+      <span>Loading library…</span><div aria-hidden="true"/><div aria-hidden="true"/>
+    </div>:result.failed?
       <p role="alert">Couldn’t load the library records. Refresh to try again.</p>:<>
       {Boolean(rows.length||active)&&<div className={s.tools} ref={tools}>
         <label className={s.search}>
@@ -121,5 +150,6 @@ export default function LibraryWork({refreshActivity}){
       {filtered.length?Object.entries(names).map(([key,name])=><Group key={key+String(active)}
         title={name} searching={active} items={filtered.filter(item=>section(item)===key)}/>):<p>{rows.length?'No entries match these filters.':complete?'All caught up.':'No pending items in the available records.'}</p>}
     </>}
+    </div>
   </section>;
 }
