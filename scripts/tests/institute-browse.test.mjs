@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import {register} from 'node:module';
+import {readFileSync, statSync} from 'node:fs';
 import assert from 'node:assert/strict';
 register('../learning-catalog-loader.mjs', import.meta.url);
 const {publicLearningModules,shuffledLearningModules}=await import('../../src/lib/publicLearningModules.mjs');
@@ -99,4 +100,25 @@ test('No substitute art, generic fallback, broken, unreleased, or duplicate card
  covers['drug-5'].broken=true;covers['drug-6'].src='/learn/drug-library-lineup.png';
  list[7].status='scheduled';list[8].draft=true;covers['drug-9'].src='/learn/default.jpg';
  assert.deepEqual(draw(when,[...list,list[10]],covers),['drug-10']);
+});
+
+
+test('every local Institute module cover and responsive size resolves to its asset', () => {
+ const privateCover = '/learn/insulin/cover';
+ for (const {href,cover} of publicLearningModules) {
+  const sources = [cover.src,cover.thumbnail,cover.guestSrc,
+   ...String(cover.srcSet ?? '').split(',').map(candidate=>candidate.trim().split(/\s+/)[0])];
+  for (const src of new Set(sources.filter(src=>src?.startsWith('/')))) {
+   if (src === privateCover) {
+    assert.equal(href,'/institute/insulin');
+    const handler = readFileSync(new URL('../../src/app'+src+'/route.js',import.meta.url),'utf8');
+    assert.match(handler,/await memberClient\(\)/);
+    assert.ok(cover.guestSrc);
+   } else {
+    assert.ok(statSync(new URL('../../public'+src,import.meta.url)).size > 0, href + ': ' + src);
+   }
+  }
+ }
+ const particle = publicLearningModules.find(module=>module.href === '/institute/lipoproteins').cover.src;
+ assert.match(readFileSync(new URL('../../public'+particle,import.meta.url),'utf8'),/<svg\b/);
 });

@@ -1,7 +1,7 @@
 export const PATH = "/institute/withdrawal-reflex";
 export const STORAGE_KEY = "nas.learn.withdrawal-reflex.v1";
 export const sections = ["detection", "conduction", "withdrawal", "perception"];
-const panImage = width => PATH + "/cover/hot-pan-v1-" + width + ".webp";
+const panImage = width => "/learn/withdrawal-reflex/cover/hot-pan-v1-" + width + ".webp";
 export const libraryCover = {
   src: panImage(1080),
   width: 1080,
@@ -18,7 +18,7 @@ export const entry = {
   detail: "4 lessons",
   updatedAt: "2026-12-18",
   cover: {
-    src: PATH + "/media/1.7.jpg",
+    src: "/learn/withdrawal-reflex/media/1.7.jpg",
     width: 1920,
     height: 1080
   },
