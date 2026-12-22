@@ -61,6 +61,7 @@ export function terminologyWork(terms) {
 export function drugWork(ledger) {
   const flags=ledger.fullInventoryClosure?.remainingReviewFlags;
   if(!Array.isArray(flags)||!Array.isArray(ledger.drugs))throw Error('Audit unavailable');
+  const resolutions=ledger.postClosureClinicalFollowUps ?? [];
   const drugs=new Map(coreDrugs.map(d=>[d.slug,d]));
   const items=new Map();
   function add(drug,detail) {
@@ -78,7 +79,8 @@ export function drugWork(ledger) {
     const drug=/\bciprofloxacin\b/i.test(flag)?drugs.get('ciprofloxacin'):
       /\b(APAP|acetaminophen)\b/i.test(flag)?drugs.get('acetaminophen'):null;
     if(!drug)throw Error('Reconcile audit flags');
-    add(drug,flag);
+    const resolved=resolutions.some(review=>review.slug===drug.slug && review.flag===flag && review.status==='resolved');
+    if(!resolved)add(drug,flag);
   }
   for(const item of ledger.drugs) {
     if(item.status==='requires_review'||item.materialErrors?.length)

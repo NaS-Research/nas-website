@@ -102,6 +102,13 @@ export const ciprofloxacin = {
       "publisher": "U.S. Food and Drug Administration",
       "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/021473s043lbl.pdf",
       "note": "Complete publicly attached reference label; brand is discontinued. Used only for IR/ER distinction, not represented as current generic labeling or a current generic dosing recommendation."
+    },
+    {
+      "id": "erhistorical",
+      "title": "Dr. Reddy’s ciprofloxacin ER · 2012 label archive",
+      "publisher": "DailyMed / National Library of Medicine",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4ab110e4-7b91-42aa-8052-f24cd79293f0",
+      "note": "SPL version 5, published February 28, 2012. Matches product 55111-423 and ANDA 077701; the record contains inactive NDCs and predates FDA’s September 2024 labeling supplement. Historical reference only."
     }
   ],
   "sections": [
@@ -146,14 +153,16 @@ export const ciprofloxacin = {
           ]
         },
         {
-          "title": "Extended-release status · Current directions require review",
+          "title": "Extended-release regulatory status",
           "paragraphs": [
-            "Current FDA records list Dr. Reddy’s total 1000 mg ER product as prescription and its total 500 mg product as discontinued. Cipro XR, Proquin XR and Otiprio appear in the discontinued list. The current generic ER PI was not retrieved; the publicly attached 2021 Cipro XR reference label is not presented as that generic’s current directions. Do not interchange IR and ER milligram-for-milligram or infer a regimen from discontinued products. ER actionable dosing is outside this verified profile until the current PI is obtained."
+            "The FDA Orange Book lists Dr. Reddy’s ANDA 077701, product 001 (1000 mg total ciprofloxacin), as a prescription ER product and reference standard. Product 002 (500 mg total) is discontinued, as are Cipro XR and Proquin XR. FDA’s prescription classification does not establish current pharmacy supply.",
+            "The matching Dr. Reddy’s DailyMed record dates to 2012, contains inactive NDCs and predates the September 2024 labeling supplement, which has no public insert in Drugs@FDA. Neither that historical generic record nor the 2021 Cipro XR reference label establishes current generic directions. Verify the exact product and its current prescribing information before prescribing or dispensing. Do not substitute immediate-release tablets for ER tablets milligram for milligram."
           ],
           "sources": [
             "orange2026",
             "erapp",
-            "erref2021"
+            "erref2021",
+            "erhistorical"
           ]
         }
       ]

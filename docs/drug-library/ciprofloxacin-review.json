@@ -156,6 +156,15 @@
       "access": "public complete primary source",
       "retrieved_source": "/tmp/nas-drug-sources/ciproer-fda2021.pdf",
       "source_sha256": "993957aaa13b950b95b7f52be9776f3d7a15769c94e3aaea17d786e6013a5341"
+    },
+    {
+      "id": "erhistorical",
+      "title": "Dr. Reddy’s ciprofloxacin ER · 2012 label archive",
+      "publisher": "DailyMed / National Library of Medicine",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4ab110e4-7b91-42aa-8052-f24cd79293f0",
+      "note": "SPL version 5, published February 28, 2012. Matches product 55111-423 and ANDA 077701; the record contains inactive NDCs and predates FDA’s September 2024 labeling supplement. Historical reference only.",
+      "checked": "2026-12-22",
+      "access": "Public historical manufacturer SPL; no current generic PI or supply verified."
     }
   ],
   "assertion_source_map": [
@@ -1143,5 +1152,20 @@
       "scope": "Excluded current generic ER executable directions; current ER regulatory status only is verified in published profile"
     }
   ],
-  "gap_classification_rationale": "The sole unresolved ER prescribing-information retrieval concerns excluded executable ER regimens, not material unsupported assertions in the published current-formulation profile. Independent reviewer and author agree. The unresolved requires_review provenance and published warning are preserved; no whole-ingredient ER completion is claimed."
+  "gap_classification_rationale": "The sole unresolved ER prescribing-information retrieval concerns excluded executable ER regimens, not material unsupported assertions in the published current-formulation profile. Independent reviewer and author agree. The unresolved requires_review provenance and published warning are preserved; no whole-ingredient ER completion is claimed.",
+  "december2026ExtendedReleaseFollowUp": {
+    "checked": "2026-12-22",
+    "status": "open_current_prescribing_information",
+    "assertions": [
+      "The FDA Orange Book lists Dr. Reddy’s ANDA 077701, product 001 (1000 mg total ciprofloxacin), as a prescription ER product and reference standard. Product 002 (500 mg total) is discontinued, as are Cipro XR and Proquin XR. FDA’s prescription classification does not establish current pharmacy supply.",
+      "The matching Dr. Reddy’s DailyMed record dates to 2012, contains inactive NDCs and predates the September 2024 labeling supplement, which has no public insert in Drugs@FDA. Neither that historical generic record nor the 2021 Cipro XR reference label establishes current generic directions. Verify the exact product and its current prescribing information before prescribing or dispensing. Do not substitute immediate-release tablets for ER tablets milligram for milligram."
+    ],
+    "sources": {
+      "orange2026": "FDA monthly Orange Book Products.txt, ANDA 077701 products 001/002 and reference NDA 021473.",
+      "erapp": "Drugs@FDA case 077701; supplement 17; FDA public NDC directory returned no 55111-423 match at check.",
+      "erhistorical": "DailyMed version 5 and NDC section; 55111-423 links to ANDA077701.",
+      "erref2021": "Discontinued reference brand label only."
+    },
+    "currentMonographSHA256": "75bf5cf709ebd98269b4ecee5f2e7aa2026595d91d2f9dea247ff5fa7ef59012"
+  }
 }

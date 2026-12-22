@@ -39,6 +39,8 @@ test('a stale task cannot count as active or complete, incomplete library entrie
 });
 test('library checks keep private dictionary content, internal receipts and blank links out of the projection',async()=>{
   const {updates,drugAudit}=await libraryWork([{id:'qa',term:'QA',spoken:false,definition:'hidden-value'}]);
+  assert(updates.some(item=>item.key==='drug:ciprofloxacin'));
+  assert(!updates.some(item=>item.key==='drug:acetaminophen'));
   assert(drugAudit);assert(!JSON.stringify(updates).includes('hidden-value'));assert(!JSON.stringify(updates).includes('/Volumes/'));
   assert(updates.find(item=>item.key==='dictionary:qa').detail.includes('audio'));
   assert.equal(new Set(updates.map(r=>r.key)).size,updates.length);
