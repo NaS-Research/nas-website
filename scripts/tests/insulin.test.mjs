@@ -89,6 +89,14 @@ test('mastery requires a full set and at least 90% correct',()=>{
   assert.deepEqual(api.masteryResult(s),{completed:true,correct:17,total:18,passed:true});
   assert.equal(normalize('insulin',s).card.mastered,true);
 });
+test('the Institute overview points to the English main and the player uses the protected Learn endpoint',()=>{
+ const journey=file('Journey.jsx');
+ assert.equal(entry.href,'/institute/insulin');
+ assert.ok(journey.includes('companionUrl:"https://www.youtube.com/watch?v=I1654iEvpw4"'));
+ assert.ok(journey.includes('"/learn/insulin/narration/"+id'));
+ assert.ok(!journey.includes('entry.href+"/narration/"'));
+});
+
 test('recordings require a verified member before reading the protected row',()=>{
  const route=file('narration/[lesson]/route.js');
  assert.match(route,/if\(!client\) return deny\(\)/);

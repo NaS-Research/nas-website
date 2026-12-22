@@ -17,6 +17,7 @@ function Cover(){
 }
 const config = {
   entry, sections, lessons, course, teaching, sources, resources, Cover, film:null,
+  companionUrl:"https://www.youtube.com/watch?v=I1654iEvpw4",
   eyebrow:"Endocrinology · Part 1 · 12–16 min",
   intro:"Jordan finds insulin in his pharmacy bag and asks, “Does this mean I did something wrong?” Go back to breakfast to see what changed, then return to the counter with him.",
   reviewTitle:"Insulin in review", footer:"Endocrinology · Part 1"
@@ -24,7 +25,7 @@ const config = {
 export default function Journey({transcripts={}}){
   // Only the authorized server page can supply approved narration.
   const narration=Object.fromEntries(sections.filter(id=>transcripts[id]?.trim())
-    .map(id=>[id,entry.href+"/narration/"+id]));
+    .map(id=>[id,"/learn/insulin/narration/"+id]));
   return <GuidedLearningModule className="insulin" module={{...config,narration}} progressApi={progressApi}
     renderActivity={id=><>
       {narration[id] && <details ref={bindLessonAudio} className="rs-details"><summary>Read the narration</summary>
