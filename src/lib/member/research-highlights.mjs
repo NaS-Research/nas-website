@@ -1,12 +1,15 @@
-import {publicRecord, safeSearchHref} from '../site-search/engine.mjs';
+import {publicationArtwork} from '../../data/publicationArtwork.js';
+import {listedResearch} from '../latestPublicResearch.mjs';
 
-export function researchHighlightCards(items) {
-  return items.filter(item => publicRecord(item) && item.title && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug))
-    .map(({slug, title, abstract, area, type, dateISO}) => ({
+export function researchHighlightCards(items, now) {
+  return listedResearch(items, now).map(({slug, title, abstract, area, type, dateISO}) => {
+    const art = publicationArtwork[slug];
+    const film = art?.coverFilm ?? art?.previewFilm ?? art?.film ?? art?.video;
+    return {
       path: '/research/' + slug, title, description: abstract, label: area || type, dateISO,
-    }))
-    .filter(item => safeSearchHref(item.path))
-    .sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || '') || a.title.localeCompare(b.title));
+      ...(film && {film,cover:art.coverPoster ?? art.src,contain:Boolean(art.coverContain ?? art.contain)}),
+    };
+  }).sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || '') || a.title.localeCompare(b.title));
 }
 
 export function nextResearchHighlights(cards, previousLastPath) {

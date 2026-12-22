@@ -146,14 +146,20 @@ function WorkspaceRecommendations({cards}) {
    </div>
    <div id="workspace-recommendations" className="workspace-explore__grid">
     {highlights.map(item => (
-     <Link href={item.path} className="workspace-card" key={item.path}>
-      <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), 50vw"/>
-      <div className="workspace-card__copy">
-       <span className="workspace-label">{item.label}</span>
-       <h3>{item.title}</h3>
-       <p>{item.description}</p>
-      </div>
-     </Link>
+     <div className="workspace-card" key={item.path}>
+      {item.film
+       ? <div className={'workspace-art workspace-highlight-film'+(item.contain ? ' workspace-highlight-film--contain' : '')} data-artwork={item.path.split('/').at(-1)}>
+          <ArtworkFilm src={item.film} poster={item.cover} showControl/>
+         </div>
+       : <Artwork path={item.path} sizes="(max-width: 650px) calc(100vw - 32px), 50vw"/>}
+      <Link href={item.path} className="workspace-card__link">
+       <div className="workspace-card__copy">
+        <span className="workspace-label">{item.label}</span>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+       </div>
+      </Link>
+     </div>
     ))}
    </div>
    <div className="workspace-explore__controls">
