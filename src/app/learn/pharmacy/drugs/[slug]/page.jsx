@@ -30,8 +30,8 @@ export async function generateMetadata({ params }) {
       : drug.brand
       ? `Study ${drug.generic}, including indications, mechanism, safety, monitoring, counseling, and current official medication references.`
       : `Review ${drug.generic} through its medication profile and current public medication label records.`,
-    alternates: { canonical: `/learn/pharmacy/drugs/${drug.slug}` },
-    openGraph: { url: `/learn/pharmacy/drugs/${drug.slug}`, siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
+    alternates: { canonical: `/institute/drug-library/${drug.slug}` },
+    openGraph: { url: `/institute/drug-library/${drug.slug}`, siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
   };
 }
 
@@ -61,14 +61,14 @@ export default async function DrugProfilePage({ params }) {
     <div className="nas-page drug-profile-page">
       <div data-page-main>
         <header className="nas-shell drug-profile-hero">
-          <Link href="/learn/pharmacy/drugs" className="learning-back">← Drug library</Link>
+          <Link href="/institute/drug-library" className="learning-back">← Drug library</Link>
           <div className="drug-profile-kicker"><span>Medication reference</span><span>{hasReviewedCard ? "Study guide" : "Official label reader"}</span></div>
           <h1>{titleCase(drug.generic)}</h1>
           <p className="drug-profile-subtitle">{drug.brand || classification || "Public medication reference"}</p>
           <dl className="drug-profile-facts">
             <div><dt>Therapeutic class</dt><dd>{classification || "See the specific product label"}</dd></div>
             <div><dt>{hasReviewedCard ? "Formulation" : "Reference type"}</dt><dd>{drug.form || "Product-specific public labeling"}</dd></div>
-            <div><dt>Explore</dt><dd>{getDrugAtlasLesson(drug.slug) ? <Link href={`/learn/pharmacy/atlas?drug=${drug.slug}`}>Open teaching atlas ↗</Link> : <Link href="/learn/pharmacy/drugs">Browse the drug library ↗</Link>}</dd></div>
+            <div><dt>Explore</dt><dd>{getDrugAtlasLesson(drug.slug) ? <Link href={`/institute/pharmacy/atlas?drug=${drug.slug}`}>Open teaching atlas ↗</Link> : <Link href="/institute/drug-library">Browse the drug library ↗</Link>}</dd></div>
           </dl>
         </header>
         <div className="nas-shell drug-profile-layout">

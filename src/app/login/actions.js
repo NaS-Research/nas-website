@@ -46,7 +46,7 @@ export async function authenticate(previous,form) {
   const {error}=await client.auth.signInWithPassword({email,password});
   if(error) return {error:'Unable to sign in. Check your email and password, and confirm your email if needed.'};
  } catch { return {error:'Sign-in is temporarily unavailable. Please try again later.'}; }
- redirect(next || '/account');
+ redirect(next || '/institute');
 }
 export async function socialSignIn(form) {
  const provider=String(form.get('provider'));

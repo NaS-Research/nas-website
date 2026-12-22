@@ -199,7 +199,7 @@ export default function FullBodyAtlas({ initialFocus = null, onOpenHeart, onExpl
       </aside>
       <div ref={stageRef} className="full-body-atlas__stage atlas-stage">
         <div className="full-body-atlas__stage-heading"><span>Human Atlas / Anatomy</span><strong>{lesson ? lesson.name : isolated ? selected?.name : layers.find(layer => layer.id === focus)?.name || "Whole body"}</strong></div>
-        <iframe key={`${sex}-${attempt}`} ref={frame} src={`/learn/body-atlas/index.html?sex=${sex}`} className="full-body-atlas__viewer" title="Interactive layered three dimensional human body" />
+        <iframe key={`${sex}-${attempt}`} ref={frame} src={`/institute/body-atlas/index.html?sex=${sex}`} className="full-body-atlas__viewer" title="Interactive layered three dimensional human body" />
         {error && <div className="atlas-error" role="alert"><p>{error}</p><button type="button" onClick={retry}>Retry viewer</button></div>}
         {!error && !!loadingLayers.length && <p className="atlas-load-status" role="status">Loading {loadingLayers.join(", ")}…</p>}
         {ready && !visible.length && <p className="atlas-empty">All systems are hidden. Enable a layer to explore.</p>}
@@ -231,7 +231,7 @@ export default function FullBodyAtlas({ initialFocus = null, onOpenHeart, onExpl
         </section>
         </details>
       </aside>
-      <footer className="atlas-footer"><span>NaS Learn <i>/</i> Human Atlas</span><a href="/learn/models/body/LICENSE.txt" target="_blank" rel="noreferrer">{sex === "female" ? "Human Reference Atlas" : "Z-Anatomy / BodyParts3D"} · Model sources & licenses ↗</a></footer>
+      <footer className="atlas-footer"><span>NaS Institute <i>/</i> Human Atlas</span><a href="/learn/models/body/LICENSE.txt" target="_blank" rel="noreferrer">{sex === "female" ? "Human Reference Atlas" : "Z-Anatomy / BodyParts3D"} · Model sources & licenses ↗</a></footer>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export default function DrugLibraryView({ guestPreview = false } = {}) {
   return (
     <div className={`nas-page drug-library-page ${styles.page}`}>
       <div data-page-main className="nas-shell">
-        <Link href={guestPreview ? "/institute" : "/learn"} className="learning-back drug-library-back">{guestPreview ? "← NaS Institute" : "← NaS Learn"}</Link>
+        <Link href="/institute" className="learning-back drug-library-back">← NaS Institute</Link>
         <DrugLibrary guestPreview={guestPreview} profileAliases={profileAliases} />
       </div>
       <Footer />

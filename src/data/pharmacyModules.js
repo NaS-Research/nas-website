@@ -269,7 +269,7 @@ export const legacyPharmacyModules = [
         summary: "A drug product is an engineered delivery system. Route, dosage form, release design, concentration, and measurement all affect safe use.",
         concepts: ["Route versus dosage form", "Immediate, delayed, and extended release", "Concentrations, ratios, dilutions, and reconstitution", "Flow rates, isotonicity, pH, and buffers"],
         application: "Confirm the exact product and units before calculating. A mathematically correct answer can still be clinically wrong when the product, route, or concentration is misidentified.",
-        href: "/learn/pharmacy/drug-formulations-and-routes",
+        href: "/institute/pharmacy/drug-formulations-and-routes",
         check: { question: "A liquid contains 250 mg in 5 mL. How many milliliters provide 500 mg?", choices: ["2.5 mL", "5 mL", "10 mL", "20 mL"], answer: 2, rationale: "The concentration is 50 mg/mL, so 500 mg requires 10 mL." },
       },
       {

@@ -14,7 +14,7 @@ const moduleConfig={
  intro:"Follow the fat in a meal from the intestine into blood. Then trace a second route from the liver and see why two samples with equal LDL cholesterol can hold different numbers of particles.",
  coverAlt:"Cross section of a lipoprotein with a phospholipid coat and oily core",
  reviewTitle:"Lipoproteins in review",footer:"Lipid transport",
- resources:[["Review digestion in the saliva module","/learn/saliva"]]
+ resources:[["Review digestion in the saliva module","/institute/saliva"]]
 };
 export default function LipidJourney(){
  return <GuidedLearningModule module={moduleConfig} progressApi={progressApi} renderActivity={id=><Activity key={id} index={sections.indexOf(id)}/>}/>;

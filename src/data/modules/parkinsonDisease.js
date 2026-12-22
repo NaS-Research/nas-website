@@ -110,7 +110,7 @@ export const parkinsonDiseaseModule = {
   ],
   questionBank: parkinsonDiseaseQuestionBank,
   references: [
-    { label: "RxPrep 2023 Parkinson Disease chapter, printed pages 876 through 880", href: "/learn/pharmacy" },
+    { label: "RxPrep 2023 Parkinson Disease chapter, printed pages 876 through 880", href: "/institute/pharmacy" },
     { label: "AAN: Dopaminergic Therapy for Motor Symptoms in Early Parkinson Disease", href: "https://www.aan.com/Guidelines/home/GetGuidelineContent/1048" },
     { label: "NICE NG71: Parkinson's disease in adults", href: "https://www.nice.org.uk/guidance/ng71" },
     { label: "FDA: SINEMET prescribing information, 2026", href: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/017555s076lbl.pdf" },

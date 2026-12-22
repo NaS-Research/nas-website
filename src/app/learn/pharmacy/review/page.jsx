@@ -7,8 +7,8 @@ import { PHARMACY_PRACTICE } from "@/lib/member/practice.mjs";
 export const metadata = {
   title: "Knowledge Review: Pharmacy | NaS",
   description: "A 30-question pharmacy review connecting mechanisms, monitoring, counseling, calculations, and clinical cases.",
-  alternates: { canonical: "/learn/pharmacy/review" },
-    openGraph: { url: "/learn/pharmacy/review", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
+  alternates: { canonical: "/institute/pharmacy/review" },
+    openGraph: { url: "/institute/pharmacy/review", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
 };
 
 export default function PharmacyReviewPage() {
@@ -16,7 +16,7 @@ export default function PharmacyReviewPage() {
     <div className="nas-page pharmacy-review-page">
       <header className="pharmacy-review-hero">
         <div className="nas-shell">
-          <Link href="/learn/library" className="learning-back">← Learning library</Link>
+          <Link href="/institute/library" className="learning-back">← Learning library</Link>
           <p className="nas-kicker">Cumulative review</p>
           <h1>Bring the systems together.</h1>
           <p>Connect mechanisms, monitoring, patient counseling, calculations, and clinical cases. Each attempt draws 10 questions from a 30-question review bank.</p>

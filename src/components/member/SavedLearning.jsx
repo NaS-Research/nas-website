@@ -18,7 +18,7 @@ export default function SavedLearning({rows, learningModules, browseModules}) {
   const [data]=useLearningRows();
   const accountCards=savedLearningCards(rows);
   const synced=(data?.rows || []).filter(row=>row.saved).flatMap(row=>{
-    const item=learningModules.find(item=>item.href==='/learn/'+row.module);
+    const item=learningModules.find(item=>item.href==='/institute/'+row.module);
     return item ? [{...item,href:row.href}] : [];
   });
   const saved=[...synced,...accountCards.filter(card=>!synced.some(row=>row.href.split(/[?#]/)[0]===card.href.split(/[?#]/)[0]))];

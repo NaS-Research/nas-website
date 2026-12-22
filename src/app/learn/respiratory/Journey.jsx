@@ -134,7 +134,7 @@ function Lesson({transcripts, course, section, track, questions, art, acinus, ba
   </article>;
 }
 
-export default function Journey({transcripts = {}, art, acinus, practice, base = "", library = "/learn/library", linkOnly = false}) {
+export default function Journey({transcripts = {}, art, acinus, practice, base = "", library = "/institute/library", linkOnly = false}) {
   const dock = useArticleDockVisibility();
   const [data, setData] = useState(initial), [section,setSection] = useState(null);
   const session=useLearningSession();

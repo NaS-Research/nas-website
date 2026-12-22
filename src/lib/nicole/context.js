@@ -18,13 +18,13 @@ function passages(value){
  return fields.flatMap(key=>passages(value[key]));
 }
 const bodies=new Map();
-for(const [prefix,collection] of [['/research/',researchItems],['/learn/pharmacy/',pharmacyLessons]]){
+for(const [prefix,collection] of [['/research/',researchItems],['/institute/pharmacy/',pharmacyLessons]]){
  for(const item of collection.filter(publicRecord))bodies.set(prefix+item.slug,passages(item));
 }
 const pages=[
  ...publicSearchIndex.map(row=>({title:row.title,path:row.href,description:row.description,category:row.category,keywords:row.searchText,passages:bodies.get(row.href)})),
  ...researchProjects.filter(publicRecord).map(row=>({title:row.title,path:'/research/projects/'+row.slug,category:'Research project',description:row.statusDetail,keywords:row.area})),
- ...PUBLIC_STUDIO_ORGANS.map(row=>({title:row.label+' model',path:'/learn/anatomy?model='+encodeURIComponent(row.id),category:'Model',description:row.studioInfo?.description||row.label,keywords:row.studioInfo?.system})),
+ ...PUBLIC_STUDIO_ORGANS.map(row=>({title:row.label+' model',path:'/institute/3d-studio?model='+encodeURIComponent(row.id),category:'Model',description:row.studioInfo?.description||row.label,keywords:row.studioInfo?.system})),
  ...[['/','NaS Research home'],['/legal/privacy','Privacy policy'],['/legal/terms','Terms of use'],['/sitemap','Site map']].map(([path,title])=>({path,title,category:'Page',description:title}))
 ];
 const instituteOverview = {

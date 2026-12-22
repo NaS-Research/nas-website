@@ -79,7 +79,7 @@ export default function ActivityConsole(){
   if(!visible)return null;
   if(connection.state==='unauthorized')return <div className={'nas-shell '+s.page}>Session unavailable. <a href="/login">Sign in</a></div>;
   return <div className={'nas-shell '+s.page}>
-    <header className={s.top}><div><a href="/account">NaS Admin</a><h1>Dashboard</h1></div>
+    <header className={s.top}><div><a href="/institute">NaS Admin</a><h1>Dashboard</h1></div>
       <a href="/account/admin/modules">Module archive</a>
     </header>
     <Today data={data} now={now} connected={connection.state==='connected'}/>

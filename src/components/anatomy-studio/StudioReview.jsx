@@ -324,7 +324,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   setBlockedModel(null);
   stage.current?.focus({preventScroll:true});
  };
- const blockedReturn=blockedModel?'/learn/anatomy?model='+encodeURIComponent(blockedModel.id):null;
+ const blockedReturn=blockedModel?'/institute/3d-studio?model='+encodeURIComponent(blockedModel.id):null;
  const command=type=>{
   setRotationOverride(false);
   setCameraCommand({type,serial:Date.now()+Math.random()});

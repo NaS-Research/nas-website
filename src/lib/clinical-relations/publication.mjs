@@ -17,7 +17,7 @@ export function publicPath(kind,id) {
     case 'condition': return '/institute/conditions-library/' + id;
     case 'sign':
     case 'symptom': return '/institute/clinical-signs?case=' + id;
-    case 'module': return '/learn/' + id;
+    case 'module': return '/institute/' + id;
     // No public dictionary route has been approved.
     default: return null;
   }

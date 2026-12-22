@@ -64,7 +64,7 @@ export default function LearningLibrary({ lessons }) {
       {results.length > 0 ? (
         <div className="learning-results">
           {results.map((lesson, index) => (
-            <Link href={`/learn/pharmacy/${lesson.slug}`} className="learning-result" key={lesson.slug}>
+            <Link href={`/institute/pharmacy/${lesson.slug}`} className="learning-result" key={lesson.slug}>
               <div className="learning-result__number">{String(index + 1).padStart(2, "0")}</div>
               <div className="learning-result__body">
                 <p>{lesson.collection}</p>

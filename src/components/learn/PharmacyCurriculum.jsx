@@ -58,16 +58,16 @@ export default function PharmacyCurriculum({ areas, collections, lessons }) {
               <h3>{collection.title}</h3>
               <p>{collection.description}</p>
               <ul>{collection.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
-              <Link className="curriculum-card__open" href={`/learn/pharmacy/modules/${collection.slug}`}><span>Open module</span><span aria-hidden="true">↗</span></Link>
+              <Link className="curriculum-card__open" href={`/institute/pharmacy/modules/${collection.slug}`}><span>Open module</span><span aria-hidden="true">↗</span></Link>
               {published.length > 0 && <div className="curriculum-card__guides">
-                {published.map((lesson) => <Link href={`/learn/pharmacy/${lesson.slug}`} key={lesson.slug}><span>{lesson.shortTitle}</span><span aria-hidden="true">↗</span></Link>)}
+                {published.map((lesson) => <Link href={`/institute/pharmacy/${lesson.slug}`} key={lesson.slug}><span>{lesson.shortTitle}</span><span aria-hidden="true">↗</span></Link>)}
               </div>}
             </article>
           );
         })}
       </div> : <div className="curriculum-empty"><strong>No modules match.</strong><p>Try another subject area or a broader search.</p><button type="button" onClick={() => { setQuery(""); setArea("All"); }}>Clear filters</button></div>}
 
-      {collections.length > 1 && <Link className="pharmacy-curriculum__review" href="/learn/pharmacy/review">
+      {collections.length > 1 && <Link className="pharmacy-curriculum__review" href="/institute/pharmacy/review">
         <div><span>Cumulative review</span><strong>Test the complete sequence with direct questions and patient cases.</strong></div><span aria-hidden="true">↗</span>
       </Link>}
     </section>

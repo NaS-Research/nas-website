@@ -4,12 +4,12 @@ import {publicRecord, safeSearchHref} from '../site-search/engine.mjs';
 // The dynamic page shuffles the published catalog once. Only its two chosen
 // cards cross this boundary. A bookmark alone says nothing about completion.
 export function browsePair(shuffled, rows = []) {
-  const progress = new Map(rows.map(row => ['/learn/' + row.module, row]));
+  const progress = new Map(rows.map(row => ['/institute/' + row.module, row]));
   const seen = new Set(), unfinished = [], finished = [];
   for (const item of shuffled) {
     const {href} = item;
     if (item.type !== 'Module' || !publicRecord(item) || !safeSearchHref(href) ||
-        !/^\/learn\/[a-z0-9-]+$/.test(href) || seen.has(href) ||
+        !/^\/institute\/[a-z0-9-]+$/.test(href) || seen.has(href) ||
         item.scheduled || item.hidden || /scheduled|unpublished|archived|pending/i.test([item.status, item.publicationStatus, item.visibility].join(' '))) continue;
     seen.add(href);
     const row = progress.get(href);

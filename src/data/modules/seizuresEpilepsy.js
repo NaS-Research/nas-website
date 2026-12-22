@@ -108,7 +108,7 @@ export const seizuresEpilepsyModule = {
   references: [
     { label: "DailyMed. Topiramate labeling: hyperammonemia and hypothermia (April 2026)", href: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c909a53-ae66-4b28-a741-b60bb25a69cf" },
     { label: "DailyMed. Divalproex labeling: hyperammonemia and hypothermia", href: "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=a67855ff-a879-43f0-bca3-94c304348bf5&type=display" },
-    { label: "RxPrep 2023 Seizures and Epilepsy chapter, printed pages 886 through 900", href: "/learn/pharmacy" },
+    { label: "RxPrep 2023 Seizures and Epilepsy chapter, printed pages 886 through 900", href: "/institute/pharmacy" },
     { label: "ILAE: Updated classification of epileptic seizures, 2025", href: "https://www.ilae.org/guidelines/definition-and-classification/updated-classification-of-epileptic-seizures-2025" },
     { label: "AES: Treatment of convulsive status epilepticus", href: "https://www.aesnet.org/clinical-care/clinical-guidance" },
     { label: "AAN, AES, and SMFM: Antiseizure medication in pregnancy guideline, 2024", href: "https://doi.org/10.1212/WNL.0000000000209279" },

@@ -19,7 +19,7 @@ function Model({model, study = false, index = 0, count}) {
       <div className="announcement-model__surface" role="group" tabIndex={0} aria-label={model.title + ". " + interaction}/>
       <p className="announcement-model__status" role="status">
         <span/>
-        <a hidden className="announcement-model__fallback" href={"/learn/anatomy?model=" + model.id}>Open in 3D Studio</a>
+        <a hidden className="announcement-model__fallback" href={"/institute/3d-studio?model=" + model.id}>Open in 3D Studio</a>
       </p>
     </div>
     <figcaption>{!study && <strong>{model.title}</strong>}{model.caption}</figcaption>

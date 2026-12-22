@@ -85,7 +85,7 @@ export function normalize(module, raw) {
   if (guided.has(module)) state.mastered=mastered;
   const question = results[index].question;
   const hash = !started || (review && module==='withdrawal-reflex') ? '' : '#' + (review ? 'review' : sections[index]);
-  const href = '/learn/'+module+(question?'?resume=quiz':'')+hash;
+  const href = '/institute/'+module+(question?'?resume=quiz':'')+hash;
   return {state, card:{module, href, started, saved:state.saved, completed, total, mastered, question,
     lesson:review ? 'Module review' : labels[index], lessonNo:index+1, score, count}};
 }

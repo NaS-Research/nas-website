@@ -159,4 +159,4 @@ details p{margin-top:12px}
 #save svg{flex-shrink:0}
 #root{min-height:65vh}
  .bar a:hover{text-decoration:underline}
-</style><header><div class="bound bar"><a href="/learn/library">← Library</a><button data-action="go(-1)">Overview</button><button id="save" data-action="saveToggle()"></button></div></header><main id="root"></main><footer><div class="bound status"><button data-action="go(-1)">NaS Institute · Neuroscience</button><span id="saved"></span></div></footer>`;
+</style><header><div class="bound bar"><a href="/institute/library">← Library</a><button data-action="go(-1)">Overview</button><button id="save" data-action="saveToggle()"></button></div></header><main id="root"></main><footer><div class="bound status"><button data-action="go(-1)">NaS Institute · Neuroscience</button><span id="saved"></span></div></footer>`;

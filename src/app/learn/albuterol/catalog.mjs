@@ -1,4 +1,4 @@
-export const PATH = "/learn/albuterol";
+export const PATH = "/institute/albuterol";
 export const STORAGE_KEY = "nas.learn.albuterol.v1";
 export const sections = ["airway-narrowing", "receptor-signaling", "applied-case"];
 export const entry = {

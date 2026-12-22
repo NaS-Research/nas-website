@@ -1,3 +1,5 @@
+import routes from '../auth/institute-routes.cjs';
+
 // Public metadata only. No document bodies, member records, or generated answers.
 export const MAX_QUERY_LENGTH = 160;
 export const SEARCH_PROMPTS = ["Explore research", "Discover new releases", "Find a product", "Explore biological models", "Find a learning module"];
@@ -12,8 +14,12 @@ export function publicRecord(record) {
 export function safeSearchHref(href) {
   if (typeof href === "string" && /^\/institute\/3d-studio\?model=[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/.test(href)) return true;
   if (href === "/products/3d-collections" || href === "/products/milky-way") return true;
-  return typeof href === "string" && /^\/(?:research(?:\/|$|\?)|learn(?:\/|$|#)|products(?:$|#)|about$|support$)/.test(href) &&
-    !/[\\%]|\/\/|\.\.|(?:^|[/?#])(?:preview|studio|admin|account|api|auth|login|drafts?)(?:[/?#]|$)/i.test(href);
+  if (typeof href !== "string" || /[\\%]|\/\/|\.\.|(?:^|[/?#])(?:preview|studio|admin|account|api|auth|login|drafts?)(?:[/?#]|$)/i.test(href)) return false;
+  const [path] = href.split(/[?#]/, 1);
+  if (path === '/institute' || path === routes.studioPath || path === routes.drugLibraryPath) return true;
+  if (routes.institutePages.includes(path) && !path.startsWith('/institute/body-atlas/')) return true;
+  if (/^\/institute\/(?:drug-library|pharmacy)\/[a-z0-9-]+$/.test(path)) return true;
+  return /^\/(?:research(?:\/|$|\?)|products(?:$|#)|about$|support$)/.test(href);
 }
 export function createSearchIndex(records) {
   const seen = new Set();

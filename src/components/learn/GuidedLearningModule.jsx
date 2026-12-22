@@ -243,7 +243,7 @@ export default function GuidedLearningModule({module, progressApi, renderActivit
   return <div className={`respiratory guided-learning-module ${className}`} ref={root} data-module-page>
     <div className="rs-wrap">
       <div className="rs-tools">
-        <Link href="/learn/library" className="rs-library"><Icon name="back" size={18}/>Learning library</Link>
+        <Link href="/institute/library" className="rs-library"><Icon name="back" size={18}/>Learning library</Link>
         {section && <button className="rs-overview" onClick={() => open(null)}>Overview</button>}
         <button type="button" className="rs-save" onClick={bookmark} aria-label={label} aria-pressed={progress.saved}>
           <Icon name="bookmark" size={18}/>{progress.saved ? "Saved" : "Save"}

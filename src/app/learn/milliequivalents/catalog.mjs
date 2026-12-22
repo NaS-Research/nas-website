@@ -1,4 +1,4 @@
-export const PATH="/learn/milliequivalents";
+export const PATH="/institute/milliequivalents";
 export const sections=["charge","factors","challenge"];
 export const entry={
   title:"Milliequivalents, Part 1",subject:"Pharmaceutical Calculations",href:PATH,type:"Module",

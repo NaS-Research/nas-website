@@ -34,7 +34,7 @@ test('request-specific catalog publication, withdrawal and re-publication have n
     assert.deepEqual(g.related('sign:test-sign'),[]);
     assert.deepEqual(g.related(from),[]);
     assert.equal(g.related(from,{member:true}).length,status?0:1);
-    assert.deepEqual(g.related('sign:test-sign',{member:true}).map(t=>t.href),status?[]:['/learn/example']);
+    assert.deepEqual(g.related('sign:test-sign',{member:true}).map(t=>t.href),status?[]:['/institute/example']);
     assert.equal(g.queue()[0]?.status ?? null,status);
   }
 });
@@ -98,7 +98,8 @@ test('real catalog edges are reciprocal, unique and point to native routes',()=>
     for(const item of g.related('sign:'+example.id)) assert.equal(getCondition(item.id)?.name,item.name);
   }
   for(const module of publicLearningModules){
-    assert.match(read('app'+module.href+'/page.jsx'),/PublishedReferences/);
+    assert.match(read('app/institute/(learning)/'+module.href.split('/').at(-1)+'/page.jsx'),/app\/learn/);
+    assert.match(read('app/learn/'+module.href.split('/').at(-1)+'/page.jsx'),/PublishedReferences/);
   }
   const rows=g.queue();
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);

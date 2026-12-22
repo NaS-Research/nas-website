@@ -22,4 +22,4 @@ export function clinicalReferenceForDrug(slug) {
   if (swellingReports.some(drug => drug.slug === slug)) return {href:edemaPath, label:'Clinical sign · Peripheral edema'};
   return null;
 }
-export const drugHref = slug => '/learn/pharmacy/drugs/' + slug;
+export const drugHref = slug => '/institute/drug-library/' + slug;

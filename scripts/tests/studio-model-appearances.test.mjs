@@ -32,7 +32,7 @@ test('all lesson links point to published modules and restorable sections',async
   assert.equal(publicLearningModules.find(module=>module.href===pathname)?.title,title,href);
   assert.equal(instituteReturnPath(href),href);
   assert.equal(instituteReturnWithAnchor(pathname,hash),href);
-  const api=await import('../../src/app'+pathname+'/progress.mjs');
+  const api=await import('../../src/app/learn/'+pathname.split('/').at(-1)+'/progress.mjs');
   assert.ok(hash);
   assert.equal((api.readSection??api.parseModuleAnchor)(hash),hash.slice(1),href);
  }
@@ -44,7 +44,7 @@ test('lesson assets match the models and the respiratory stills are still used',
  }
  for(const {id,href} of byKind('lesson')){
   const {pathname}=new URL(href,'https://nasresearch.bio');
-  if(['/learn/saliva','/learn/albuterol'].includes(pathname))assert.ok(source('app'+pathname+'/page.jsx').includes(id),id);
+  if(['/institute/saliva','/institute/albuterol'].includes(pathname))assert.ok(source('app/learn/'+pathname.split('/').at(-1)+'/page.jsx').includes(id),id);
  }
  const page=source('app/learn/respiratory/page.jsx');
  assert.ok(page.includes(editorialStills.find(item=>item.id==='lungs').src));
@@ -53,7 +53,7 @@ test('lesson assets match the models and the respiratory stills are still used',
 
 test('the Learning Resources section embeds the registered kidney model',()=>{
  const rows=byKind('resource').filter(row=>row.id==='kidneys');
- assert.deepEqual(rows.map(row=>[row.id,row.href]),[['kidneys','/learn/resources#anatomy-studio']]);
+ assert.deepEqual(rows.map(row=>[row.id,row.href]),[['kidneys','/institute/resources#anatomy-studio']]);
  assert.equal(instituteReturnPath(rows[0].href),rows[0].href);
  assert.match(source('app/learn/resources/page.jsx'),/<LearnAnatomyStudio/);
  const viewer=source('components/learn/LearnAnatomyStudio.jsx');
@@ -64,10 +64,11 @@ test('the Learning Resources section embeds the registered kidney model',()=>{
 
 test('cover appearances point to the published module and Institute gallery',()=>{
  const home=source('components/member/MemberHome.jsx');
- const module=publicLearningModules.find(entry=>entry.href==='/learn/albuterol');
+ const module=publicLearningModules.find(entry=>entry.href==='/institute/albuterol');
  assert.equal(module.cover.src,'/learn/albuterol-drug-library-902689b418561e9e.webp');
- assert.ok(home.includes(module.cover.src));
- assert.ok(home.includes('/learn/atorvastatin-10mg-85337cd334e92b99.jpg'));
+ const covers=source('data/drugProfileCovers.mjs');
+ assert.ok(covers.includes(module.cover.src));
+ assert.ok(covers.includes('/learn/atorvastatin-10mg-85337cd334e92b99.jpg'));
  assert.ok(home.includes('id="workspace-drug-library-heading"'));
  const gallery='/institute#workspace-drug-library-heading';
  assert.deepEqual(byKind('resource').filter(row=>row.id!=='kidneys').map(row=>[row.id,row.href]).sort(),[
@@ -109,7 +110,7 @@ test('drug appearances reflect the working 3D gallery, excluding reference-only 
  assert.deepEqual(byKind('drug').map(row=>row.id).sort(),ALBUTEROL_MODELS.map(model=>model.id).sort());
  for(const {id,href} of byKind('drug')){
   assert.equal(href,models.get(id).studioInfo.href);
-  assert.equal(href,'/learn/pharmacy/drugs/albuterol#albuterol-3d');
+  assert.equal(href,'/institute/drug-library/albuterol#albuterol-3d');
   assert.equal(models.get(id).sourceSHA256,ALBUTEROL_MODELS.find(item=>item.id===id).sourceSHA256);
  }
 });

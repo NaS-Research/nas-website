@@ -101,7 +101,7 @@ export default function AgentTree({sources=[],organization=null,now=Date.now(),i
  }
  return <section className={'agent-tree'+(exploring?' is-exploring':'')} aria-label="NaS departments and agent tree" aria-busy={loading}>
   <header className="agent-tree-bar">
-   <a href="/account" title="Return to your NaS workspace"><b aria-hidden="true">✦</b> Agents</a>
+   <a href="/institute" title="Return to your NaS workspace"><b aria-hidden="true">✦</b> Agents</a>
    <div className="agent-totals" aria-label="Reported activity totals">
     {roleCount>0&&<span>{roleCount} roles</span>}{unavailable?<span>Activity unavailable</span>:<><span>{agents} agent observation{agents===1?'':'s'}{people>0?' · '+people+' people':''}{jobCount>0?' · '+jobCount+' job'+(jobCount===1?'':'s'):''}</span><span className="total-running">{running} active observations</span><button className="total-needs" onClick={()=>revealBlockers(organization?.nodes.find(node=>node.kind==='organization')?.id||null)} aria-label={'View all '+needsYou+' blockers'}>{needsYou} blocked</button></>}
     {scopeBlockers(nodes,null,true).length>0&&<button className="total-needs" onClick={()=>revealBlockers(organization?.nodes.find(node=>node.kind==='organization')?.id||null)} aria-label="View saved task reviews">{scopeBlockers(nodes,null,true).length} saved reviews</button>}

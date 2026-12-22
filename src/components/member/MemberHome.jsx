@@ -13,7 +13,7 @@ import WorkspaceAccount from './WorkspaceAccount';
 import WorkspaceClinicalSigns from './WorkspaceClinicalSigns';
 import WorkspaceMedicalTerminology from './WorkspaceMedicalTerminology';
 import InstituteAccessCard from './InstituteAccessCard';
-import {drugLibraryPath, guestDrugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
+import {drugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
 import SavedLearning from './SavedLearning';
 import InstituteModulesPreview from './InstituteModulesPreview';
 import './workspace-home.css';
@@ -49,19 +49,21 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview}) {
+export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview, signedIn, showMedicalTerminology}) {
+ const member = useMember();
  return <div className="member-home member-home--personal">
-  <InstituteAccessCard title="NaS Institute" next="/account">
+  <InstituteAccessCard title="NaS Institute" next="/institute" showActions={!signedIn}>
    Explore how living systems and medicines work through lessons, films, and interactive models.
   </InstituteAccessCard>
   <div className="workspace-personal-library" id="workspace-collections">
    {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
     browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-    <InstituteModulesPreview modules={learningModules} guestPreview/>
+    <InstituteModulesPreview modules={learningModules} guestPreview={!signedIn}/>
    </section>
    {anatomyPreview}
-   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
+   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview={!signedIn}/>
+   {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
    <WorkspaceClinicalSigns/>
    {watchSection}
   </div>
@@ -166,7 +168,7 @@ function WorkspaceRecommendations({cards}) {
 function WorkspaceDrugLibrary({profiles = [], guestPreview = false}) {
  const [failed, setFailed] = useState([]);
  const featuredDrugs = profiles.filter(drug => !failed.includes(drug.cover)).slice(0,3);
- const library = guestPreview ? guestDrugLibraryPath : drugLibraryPath;
+ const library = drugLibraryPath;
  return (
   <section className="workspace-drug-library" aria-labelledby="workspace-drug-library-heading">
    <header className="workspace-drug-library__header">

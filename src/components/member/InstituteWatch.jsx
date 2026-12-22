@@ -14,7 +14,7 @@ import './institute-watch.css';
 const rollPixelsPerSecond = 22;
 const thumbnail = id => `https://i.ytimg.com/vi/${id}/hq720.jpg`;
 
-const guestWatchHref = instituteSignInHref('/learn/watch');
+const guestWatchHref = instituteSignInHref('/institute/watch');
 const embedOrigin = 'https://www.youtube-nocookie.com';
 
 function FeaturedPlayer({feature}) {

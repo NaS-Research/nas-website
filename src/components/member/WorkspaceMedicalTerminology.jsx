@@ -129,7 +129,7 @@ function PreviewTerm({term, className, hidden}) {
 export default function WorkspaceMedicalTerminology({member}) {
  const [sample,setSample]=useState(null);
  const {visible,reduced}=usePreviewConditions();
- const entitled = member.authenticated===true && member.footerPath==='/account' &&
+ const entitled = member.authenticated===true && member.footerPath==='/institute' &&
   member.footerPreviewLinks?.some(link=>link.href===dictionaryPath);
  // The account page has already gated this component. The endpoint checks the
  // owner again, so the request can run alongside the member bootstrap.

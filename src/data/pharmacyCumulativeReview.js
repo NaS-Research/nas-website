@@ -25,14 +25,14 @@ export const pharmacyCumulativeReviewPool = [
       ...question,
       id: `cumulative-${module.slug}-${question.id}`,
       module: module.title,
-      reviewHref: `/learn/pharmacy/modules/${module.slug}`,
+      reviewHref: `/institute/pharmacy/modules/${module.slug}`,
     })),
   ),
 ];
 
 const moduleQuestions = pharmacyModules.flatMap((module) => (module.questionBank || []).map((question) => ({
   ...question, id: `cumulative-${module.slug}-${question.id}`, module: module.title,
-  reviewHref: `/learn/pharmacy/modules/${module.slug}`,
+  reviewHref: `/institute/pharmacy/modules/${module.slug}`,
 })));
 const selectedById = new Map(moduleQuestions.map((question) => [question.id, question]));
 if (selectedById.size !== moduleQuestions.length) throw new Error("Duplicate module question ID in cumulative review");

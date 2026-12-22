@@ -1,6 +1,6 @@
 import posters from './posters.json' with {type: 'json'};
 
-export const PATH = "/learn/saturn-rings";
+export const PATH = "/institute/saturn-rings";
 export const STORAGE_KEY = "nas.learn.saturn-rings.v1";
 export const sections = ["rings"];
 export const entry = {

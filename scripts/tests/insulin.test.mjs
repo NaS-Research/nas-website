@@ -70,7 +70,7 @@ test('saved progress resumes at the first unanswered question and honors the ori
   assert.deepEqual(state.sets,s.sets);
   assert.ok(card.saved);
   assert.equal(card.question,2);
-  assert.equal(card.href,'/learn/insulin?resume=quiz#response');
+  assert.equal(card.href,'/institute/insulin?resume=quiz#response');
   const next=api.restartQuiz(s,'response');
   assert.deepEqual(next.sets.signal,s.sets.signal);
   assert.ok(next.sets.response.every(id=>!s.sets.response.includes(id)));

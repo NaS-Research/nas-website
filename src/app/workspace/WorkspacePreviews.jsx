@@ -6,7 +6,7 @@ export function AnatomyPreview() {
   return <div className="workspace-anatomy workspace-preview">
     <div className="workspace-preview-top"><span>Human heart</span><span>Human Atlas</span></div>
     <WorkspaceHeart />
-    <div className="workspace-preview-bottom"><Link href="/learn/pharmacy/atlas">Explore the interactive atlas ↗</Link><a href="/learn/models/README.md">neshallads · CC BY 4.0</a></div>
+    <div className="workspace-preview-bottom"><Link href="/institute/pharmacy/atlas">Explore the interactive atlas ↗</Link><a href="/learn/models/README.md">neshallads · CC BY 4.0</a></div>
   </div>;
 }
 const mechanismNotes = ["Begin with the medicine. This example follows albuterol’s action in airway smooth muscle.", "Albuterol activates beta₂-adrenergic receptors, stimulating adenyl cyclase.", "The resulting rise in cyclic AMP carries the signal within the cell.", "Increased cyclic AMP is associated with relaxation of bronchial smooth muscle."];

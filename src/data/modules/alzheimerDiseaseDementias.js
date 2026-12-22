@@ -103,7 +103,7 @@ export const alzheimerDiseaseDementiasModule = {
   ],
   questionBank: alzheimerDiseaseDementiasQuestionBank,
   references: [
-    { label: "RxPrep 2023 Alzheimer Disease chapter, printed pages 881 through 885", href: "/learn/pharmacy" },
+    { label: "RxPrep 2023 Alzheimer Disease chapter, printed pages 881 through 885", href: "/institute/pharmacy" },
     { label: "Alzheimer Association: Revised criteria for diagnosis and staging, 2024", href: "https://doi.org/10.1002/alz.13859" },
     { label: "Alzheimer Association: DETeCD-ADRD clinical practice guideline", href: "https://www.alz.org/news/2024/clinical-practice-guideline-evaluation-alzheimers" },
     { label: "Alzheimer Association: Blood-based biomarkers in specialty care, 2025", href: "https://www.alz.org/professionals/health-systems-medical-professionals/clinical-practice-guidelines-and-evidence" },

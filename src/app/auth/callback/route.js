@@ -9,7 +9,7 @@ export async function GET(request) {
  if(code){
   const client=await authClient();
   const {error}=await client.auth.exchangeCodeForSession(code);
-  if(!error) destination=url.searchParams.get('next')==='reset' ? '/login?mode=update' : instituteReturnPath(request.cookies.get(instituteReturnCookie)?.value) || '/account';
+  if(!error) destination=url.searchParams.get('next')==='reset' ? '/login?mode=update' : instituteReturnPath(request.cookies.get(instituteReturnCookie)?.value) || '/institute';
  }
  const response=NextResponse.redirect(new URL(destination,siteOrigin()));
  response.cookies.delete(instituteReturnCookie);

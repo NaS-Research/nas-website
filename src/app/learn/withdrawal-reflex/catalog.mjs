@@ -1,4 +1,4 @@
-export const PATH = "/learn/withdrawal-reflex";
+export const PATH = "/institute/withdrawal-reflex";
 export const STORAGE_KEY = "nas.learn.withdrawal-reflex.v1";
 export const sections = ["detection", "conduction", "withdrawal", "perception"];
 const panImage = width => PATH + "/cover/hot-pan-v1-" + width + ".webp";

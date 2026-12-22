@@ -23,7 +23,7 @@ test('visits do not complete lessons and a partial quiz resumes at its first gap
   assert.deepEqual(row().state.sets,state.sets);
   state.practices[qs[1].id]=a.recordAnswer(qs[1],qs[1].answer,true);
   assert.equal(row().card.completed,1);
-  assert.equal(row().card.href,'/learn/albuterol#receptor-signaling');
+  assert.equal(row().card.href,'/institute/albuterol#receptor-signaling');
 });
 test('the 90% boundary requires all answers and excludes stale scores',()=>{
   const s=b.initial(), sets=buildModulePractice().school;
@@ -35,14 +35,14 @@ test('the 90% boundary requires all answers and excludes stale scores',()=>{
     assert.equal(row.card.mastered, (qs.length-i)*100>=90*qs.length);
     const q=qs[i];x=b.changeAnswer(x,q,(q.answer+1)%q.choices.length,true);
   }
-  assert.equal(normalize('respiratory',x).card.href,'/learn/respiratory#review');
+  assert.equal(normalize('respiratory',x).card.href,'/institute/respiratory#review');
 });
 test('reflex retains choice order and resumes after feedback',()=>{
   const state={last:0,visited:[0],attempts:{0:{ids:[1,3,7,10,14,16],orders:Array(6).fill([2,0,1]),answers:[2,0],pos:1}}};
   const {card,state:clean}=normalize('withdrawal-reflex',state);
   assert.deepEqual(clean.attempts,state.attempts);
   assert.equal(card.question,3);
-  assert.equal(card.href,'/learn/withdrawal-reflex?resume=quiz#detection');
+  assert.equal(card.href,'/institute/withdrawal-reflex?resume=quiz#detection');
   assert.equal(normalize('__proto__',state),null);
 });
 
@@ -54,8 +54,8 @@ test('Milliequivalents appears once and resumes a partially checked conversions 
   const q=meq.quizQuestions(state).factors[0];
   state.practices[q.id]=meq.recordAnswer(q,q.answer,true);
   const {card}=normalize('milliequivalents',state);
-  assert.equal(card.href,'/learn/milliequivalents?resume=quiz#factors');
+  assert.equal(card.href,'/institute/milliequivalents?resume=quiz#factors');
   assert.equal(card.mastered,false);
   const {publicLearningModules}=await import('../../src/lib/publicLearningModules.mjs');
-  assert.equal(publicLearningModules.filter(m=>m.href==='/learn/milliequivalents').length,1);
+  assert.equal(publicLearningModules.filter(m=>m.href==='/institute/milliequivalents').length,1);
 });

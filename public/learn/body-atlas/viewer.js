@@ -66,7 +66,7 @@ controls.minDistance = 0.015;
 controls.maxDistance = 18;
 controls.autoRotateSpeed = 0.8;
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath("./libs/draco/");
+dracoLoader.setDecoderPath("/learn/body-atlas/libs/draco/");
 const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 const models = new Map();

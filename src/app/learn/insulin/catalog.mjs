@@ -1,4 +1,4 @@
-export const PATH = "/learn/insulin";
+export const PATH = "/institute/insulin";
 export const sections = ["signal","response","follow-up"];
 export const entry = {
   title:"Insulin and Glucose Regulation",

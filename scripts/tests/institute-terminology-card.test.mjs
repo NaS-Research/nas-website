@@ -14,9 +14,9 @@ import * as preview from '../../src/lib/featured-terminology.mjs';
 
 const nativeRequire=createRequire(import.meta.url);
 const workspaceFile=new URL('../../src/components/member/MemberHome.jsx',import.meta.url);
-const accountFile=new URL('../../src/app/account/page.jsx',import.meta.url);
+const instituteFile=new URL('../../src/app/institute/page.jsx',import.meta.url);
 const workspaceSource=readFileSync(workspaceFile,'utf8');
-const accountSource=readFileSync(accountFile,'utf8');
+const instituteSource=readFileSync(instituteFile,'utf8');
 const compile=source=>transformSync(source,{
   jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},
   module:{type:'commonjs'},
@@ -46,7 +46,7 @@ const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),{
 });
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
-  './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/account',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
+  './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/institute',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
   './WorkspaceMedicalTerminology':featuredComponent,
   './WorkspaceClinicalSigns':signsComponent,
   '@/components/nicole/NicoleProvider':{NicoleEntry:empty},
@@ -56,14 +56,14 @@ const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   '@/lib/member/research-highlights.mjs':{nextResearchHighlights:()=>[]},
   './WorkspaceAccount':empty,'./InstituteAccessCard':empty,'./SavedLearning':empty,
   './InstituteModulesPreview':empty,
-  '@/lib/auth/guest-drug-library.mjs':{drugLibraryPath:'/learn/pharmacy/drugs',guestDrugLibraryPath:'/institute/drug-library'},
+  '@/lib/auth/guest-drug-library.mjs':{drugLibraryPath:'/institute/drug-library',guestDrugLibraryPath:'/institute/drug-library'},
 });
 const watchSection=React.createElement('section',{id:'test-watch-fixture'},'Watch');
 const render=(Component,properties={})=>renderToStaticMarkup(React.createElement(Component,{watchSection,...properties}));
 const path='/institute/medical-terminology';
 
 test('Institute owner gets an accessible Medical Terminology entry immediately after the drug cards',()=>{
-  const html=render(MemberHome,{showMedicalTerminology:true});
+  const html=render(InstituteGuestHome,{reading:[],signedIn:true,showMedicalTerminology:true});
   const drugs=html.indexOf('Featured drug profiles');
   const terms=html.indexOf('href="'+path+'"');
   const watch=html.indexOf('test-watch-fixture');
@@ -95,9 +95,9 @@ test('guests and ordinary members get no terminology card or private link',()=>{
     assert.ok(!html.includes(path));
   }
 });
-test('the account uses only the confirmed server user for the new visibility flag',()=>{
-  assert.match(accountSource,/const \{(?:client,)?user\}=await adminSession\(\);\s*if\(!user\)redirect\('\/login'\)/);
-  assert.match(accountSource,/showMedicalTerminology=\{isTerminologyOwner\(user\)\}/);
+test('Institute uses only the confirmed server user for the owner feature',()=>{
+  assert.match(instituteSource,/const user = await instituteMember\(\)/);
+  assert.match(instituteSource,/showMedicalTerminology=\{Boolean\(user && isTerminologyOwner\(user\)\)\}/);
   assert.ok(!isTerminologyOwner({id:'not-the-owner',is_anonymous:false,email_confirmed_at:'2026-12-16',app_metadata:{role:'admin'}}));
 });
 test('featured previews send only safe, bounded fields, with every real selectable row available',()=>{

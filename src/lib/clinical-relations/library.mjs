@@ -89,7 +89,7 @@ export function libraryRelations(dictionary = null, pending = editorial) {
     }
   }
   for(const item of publicLearningModules.filter(released)) {
-    const id = item.href.slice('/learn/'.length);
+    const id = item.href.slice('/institute/'.length);
     if (!validId(id)) continue;
     const from = add('module',id,item.title,item);
     for(const [kind,name,source,targetId] of tags[id] ?? []) cite(from,kind,name,id+'/'+source,targetId);

@@ -23,10 +23,10 @@ const groups = [
     links: [
       ["3D Studio", "/institute/3d-studio", true],
       ["Conditions Library", "/institute/conditions-library"],
-      ["Drug Library", "/learn/pharmacy/drugs"],
-      ["Learning Library", "/learn/library"],
+      ["Drug Library", "/institute/drug-library"],
+      ["Learning Library", "/institute/library"],
       ["Medical Terminology", "/institute/medical-terminology", true],
-      ["YouTube", "/learn/watch"],
+      ["YouTube", "/institute/watch"],
     ],
   },
   {
@@ -73,7 +73,7 @@ export default function Footer() {
                   <h2><Link href={href}>{title}</Link></h2>
                   <ul>
                     {visibleLinks.map(([label, href, skipPrefetch]) => (
-                      <li key={href}><Link href={member?.authenticated && href === "/institute/3d-studio" ? "/learn/anatomy" : href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
+                      <li key={href}><Link href={href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
                     ))}
                   </ul>
                 </div>

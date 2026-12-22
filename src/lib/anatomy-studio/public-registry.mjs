@@ -92,7 +92,7 @@ const medicationModels = ALBUTEROL_MODELS.filter(asset =>
   taxonomy:Object.freeze({collection:'medications', biologicalGroups:Object.freeze(['human']),
    scale:'macroscopic', systems:Object.freeze(['Respiratory']), subcollection}),
   studioInfo:Object.freeze({system:'Respiratory system', subtitle, description, view,
-   href:'/learn/pharmacy/drugs/albuterol#albuterol-3d'}),
+   href:'/institute/drug-library/albuterol#albuterol-3d'}),
  });
 });
 
@@ -140,7 +140,7 @@ const metforminBottle = Object.freeze({
   scale:'macroscopic', systems:Object.freeze(['Endocrine']), subcollection:'Packaging'}),
  studioInfo:Object.freeze({system:'Endocrine system', subtitle:'500 tablets · Heritage',
   description:'Metformin hydrochloride 500 mg tablet packaging. The bottle is labeled for 500 tablets and carries the Heritage name.',
-  view:'Packaging model', href:'/learn/pharmacy/drugs/metformin'}),
+  view:'Packaging model', href:'/institute/drug-library/metformin'}),
 });
 
 const metforminTablet = Object.freeze({
@@ -155,7 +155,7 @@ const metforminTablet = Object.freeze({
  studioInfo:Object.freeze({
   system:'Endocrine system', subtitle:'001 / 500 imprint',
   description:'A single round, film-coated metformin hydrochloride tablet. Rotate it to see “001” on one face and “500” on the other.',
-  view:'Tablet exterior', href:'/learn/pharmacy/drugs/metformin',
+  view:'Tablet exterior', href:'/institute/drug-library/metformin',
   source:Object.freeze({label:'DailyMed · Dosage forms and strengths',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5073c482-952c-400c-afff-64380f133bc8'}),
  }),
 });
@@ -176,7 +176,7 @@ const klorConTablet=Object.freeze({
  studioInfo:Object.freeze({
   system:'Electrolyte replacement', subtitle:'Potassium chloride · 10 mEq per tablet',
   description:'Turn the tablet to see the recessed KC and 10, then compare the smooth reverse face.', view:'The bevel, thickness, finish and depth of the imprint are illustrative. Do not use this model to identify a pill.',
-  href:'/learn/pharmacy/drugs/potassium-chloride#klor-con-10',
+  href:'/institute/drug-library/potassium-chloride#klor-con-10',
   source:Object.freeze({label:'DailyMed · Klor-Con extended-release tablets',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ff53330-065c-4213-9c0c-ac498621d09d'}),
  }),
 });
@@ -196,7 +196,7 @@ const klorConBottle=Object.freeze({
  studioInfo:Object.freeze({
   system:'Electrolyte replacement', subtitle:'Potassium chloride · 10 mEq per tablet',
   description:'Compare the strength per tablet with the number of tablets in the bottle. These numbers describe different things.', view:'The bottle shape, label layout and closure are illustrative. The cap does not simulate a working safety mechanism. This model is for education only.',
-  href:'/learn/pharmacy/drugs/potassium-chloride#klor-con-10',
+  href:'/institute/drug-library/potassium-chloride#klor-con-10',
   source:Object.freeze({label:'DailyMed · Klor-Con extended-release tablets',href:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ff53330-065c-4213-9c0c-ac498621d09d'}),
  }),
 });
@@ -218,7 +218,7 @@ const atorvastatinTablet=Object.freeze({
   system:'Cardiovascular system',subtitle:'Generic 10 mg shown',
   description:'Turn the same unscored tablet over to see A 53 on one face and 10 on the other. This example follows one generic atorvastatin calcium label, not branded Lipitor.',
   view:'The label lists a 10 mm length. Rounded width and thickness are estimated. Other generic tablets and strengths may look different. For learning, not medication identification.',
-  href:'/learn/pharmacy/drugs/atorvastatin',
+  href:'/institute/drug-library/atorvastatin',
   source:Object.freeze({label:'DailyMed · Exact generic atorvastatin 10 mg label',href:ATORVASTATIN_LABEL}),
  }),
 });

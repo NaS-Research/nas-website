@@ -701,8 +701,8 @@ export default async function PharmacyModulePage({ params }) {
           </aside>
 
           <nav className="pharmacy-module-sequence" aria-label="Module sequence">
-            {previous ? <Link href={`/learn/pharmacy/modules/${previous.slug}`}><span>Previous</span><strong>{previous.title}</strong></Link> : <span />}
-            {next ? <Link href={`/learn/pharmacy/modules/${next.slug}`}><span>Next</span><strong>{next.title}</strong></Link> : <Link href="/learn/pharmacy/review"><span>Next</span><strong>Final review</strong></Link>}
+            {previous ? <Link href={`/institute/pharmacy/modules/${previous.slug}`}><span>Previous</span><strong>{previous.title}</strong></Link> : <span />}
+            {next ? <Link href={`/institute/pharmacy/modules/${next.slug}`}><span>Next</span><strong>{next.title}</strong></Link> : <Link href="/institute/pharmacy/review"><span>Next</span><strong>Final review</strong></Link>}
           </nav>
         </article>
       </div>

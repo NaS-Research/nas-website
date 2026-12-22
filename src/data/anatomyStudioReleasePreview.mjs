@@ -144,7 +144,7 @@ export const anatomyStudioReleasePreview = {
   ],
   "cta": {
     "label": "Explore Anatomy Studio",
-    "href": "https://nasresearch.bio/learn/anatomy"
+    "href": "https://nasresearch.bio/institute/3d-studio"
   },
   "homepageExcerpt": "Anatomy Studio brings computational organ models into NaS Learn as the first part of BioBank, the institute’s developing biological library.",
   "metaDescription": "Anatomy Studio is the first part of NaS Research BioBank, a developing biological library beginning with computational models, environments and educational assets."

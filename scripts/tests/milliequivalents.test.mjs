@@ -69,7 +69,7 @@ test('Institute access covers the page and resources, with definitions available
   assert(readFileSync(new URL('../../src/proxy.js',import.meta.url),'utf8').includes("'"+entry.href+"'"));
   assert.deepEqual(Object.keys(glossary),sections);
   assert.deepEqual(resources.map(([,url])=>url).filter(url=>url.startsWith('/')),
-    ['/learn/pharmacy/drugs/sodium-salts','/learn/pharmacy/drugs/calcium']);
+    ['/institute/drug-library/sodium-salts','/institute/drug-library/calcium']);
   for(const terms of Object.values(glossary)){
     assert(terms.some(([term])=>term.includes('mEq')));
     assert(terms.every(([term,definition])=>term && definition));

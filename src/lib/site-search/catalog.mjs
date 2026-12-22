@@ -14,12 +14,12 @@ const pages = [
   {href:"/products/3d-collections",title:"3D Collections",category:"Products",description:"Browse interactive collections in NaS 3D Studio, starting with the Milky Way.",keywords:["3D models","3D assets"]},
   {href:"/products/milky-way",title:"The Milky Way Collection",category:"Products",description:"Explore 3D models of the galaxy, planets, moons and small bodies.",keywords:["astronomy","solar system"]},
   {href:"/products#denials",title:"NaS Denials",category:"Products",description:"An evidence-linked workbench in development for specialty denial cases and human-reviewed appeals.",keywords:["hospital billing","insurance","healthcare operations"]},
-  {href:"/learn/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},
-  {href:"/learn/anatomy",title:"3D Studio",category:"Models",description:"Explore anatomy, medicines, devices, and space in 3D.",keywords:["anatomy studio","anatomy","human atlas","medicines","devices","biobank","organs","biological models","astronomy","heart","brain"]},
-  {href:"/learn/resources#interactive-library",title:"Interactive Library",category:"Learning",description:"Preview visual learning experiences in cardiac conduction, receptor action, and DNA.",keywords:["interactive modules","agonist antagonist","activate block","electrical system","models"]},
-  {href:"/learn/pharmacy/drugs",title:"Drug Library",category:"Learning",description:"Explore medicines, mechanisms, uses, and safety.",keywords:["pharmacology","receptors"]},
-  {href:"/learn/pharmacy/review",title:"Pharmacy Knowledge Review",category:"Learning",description:"Practice mechanisms, clinical reasoning, calculations, and counseling."},
-  {href:"/learn/watch",title:"Films from NaS Research",category:"Learning",description:"Watch science films and lectures from NaS.",keywords:["videos","youtube"]},
+  {href:"/institute/library",title:"Learning Library",category:"Learning",description:"Find study guides across mechanisms, medicines, and care.",keywords:["NaS Institute","study guides","biology","life sciences","pharmacy"]},
+  {href:"/institute/3d-studio",title:"3D Studio",category:"Models",description:"Explore anatomy, medicines, devices, and space in 3D.",keywords:["anatomy studio","anatomy","human atlas","medicines","devices","biobank","organs","biological models","astronomy","heart","brain"]},
+  {href:"/institute/resources#interactive-library",title:"Interactive Library",category:"Learning",description:"Preview visual learning experiences in cardiac conduction, receptor action, and DNA.",keywords:["interactive modules","agonist antagonist","activate block","electrical system","models"]},
+  {href:"/institute/drug-library",title:"Drug Library",category:"Learning",description:"Explore medicines, mechanisms, uses, and safety.",keywords:["pharmacology","receptors"]},
+  {href:"/institute/pharmacy/review",title:"Pharmacy Knowledge Review",category:"Learning",description:"Practice mechanisms, clinical reasoning, calculations, and counseling."},
+  {href:"/institute/watch",title:"Films from NaS Research",category:"Learning",description:"Watch science films and lectures from NaS.",keywords:["videos","youtube"]},
   {href:"/about",title:"About NaS Research",category:"NaS",description:"Our purpose and approach to work in the life sciences."},
   {href:"/support",title:"Work with NaS",category:"NaS",description:"Bring a question, an idea, or expertise to share."},
 ];
@@ -37,11 +37,11 @@ export const publicSearchIndex = createSearchIndex([
     keywords:[item.area,"research"],
   })),
   ...coreDrugs.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
-    href:"/learn/pharmacy/drugs/"+item.slug,title:item.generic,category:"Drug Library",
+    href:"/institute/drug-library/"+item.slug,title:item.generic,category:"Drug Library",
     description:item.therapeuticClass || item.className || item.category,
     keywords:[item.brand,item.category,item.therapeuticClass],
   })),
   ...pharmacyLessons.filter(item => publicRecord(item) && slug(item.slug)).map(item => ({
-    href:"/learn/pharmacy/"+item.slug,title:item.title,category:"Study guides",description:item.description,keywords:[item.collection],
+    href:"/institute/pharmacy/"+item.slug,title:item.title,category:"Study guides",description:item.description,keywords:[item.collection],
   })),
 ]);

@@ -5,7 +5,7 @@ import MemberHome from './MemberHome';
 import {MemberPreviewProvider} from './MemberProvider';
 const examples=[
  {path:'/research/pam50-technical-repeatability',item:{title:'PAM50 technical repeatability',type:'paper',sections:[]},saved:true,progress:{},notes:{},practices:{}},
- {path:'/learn/pharmacy/atlas',item:{title:'Human Atlas',type:'tool',sections:[]},saved:true,progress:{},notes:{},practices:{}},
+ {path:'/institute/pharmacy/atlas',item:{title:'Human Atlas',type:'tool',sections:[]},saved:true,progress:{},notes:{},practices:{}},
 ];
 export default function MemberPreview({learningIndex,readingIndex,researchHighlights,watchSection,anatomyPreview,sampleLearning=[]}){
  const [empty,setEmpty]=useState(false);

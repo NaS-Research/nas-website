@@ -18,7 +18,7 @@ export function restorePractice(questions,state){
 }
 
 export const PHARMACY_PRACTICE = Object.freeze({
-  path: '/learn/pharmacy/review',
+  path: '/institute/pharmacy/review',
   assessmentId: 'pharmacy-cumulative-review',
   questionCount: 10,
 });

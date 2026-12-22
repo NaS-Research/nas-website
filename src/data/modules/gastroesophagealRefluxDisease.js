@@ -97,7 +97,7 @@ export const gastroesophagealRefluxDiseaseModule = {
     ], ["Continue treatment when a durable indication exists.", "Step down when benefit can be preserved at lower intensity.", "Rebound symptoms can be temporary.", "Monitoring follows patient risk, not fear alone."], { question: "A patient with a healed peptic stricture asks to stop a chronic PPI because of online claims about dementia. What is the best response?", choices: ["Preserve the indicated therapy and explain the evidence and patient-specific risks", "Stop immediately because every association is causal", "Replace it with scheduled antacid only", "Double the dose without review"], answer: 0, rationale: "Complicated GERD usually supports continued PPI therapy, and deprescribing decisions should be driven by indication rather than fear of observational associations.", reviewHref: "#gerd-maintenance-safety" }),
   ],
   references: [
-    { label: "RxPrep 2023 Gastroesophageal Reflux Disease chapter, printed pages 902 through 907", href: "/learn/pharmacy" },
+    { label: "RxPrep 2023 Gastroesophageal Reflux Disease chapter, printed pages 902 through 907", href: "/institute/pharmacy" },
     { label: "American College of Gastroenterology clinical guideline for diagnosis and management of GERD", href: "https://pubmed.ncbi.nlm.nih.gov/34807007/" },
     { label: "AGA clinical practice update on the personalized approach to GERD", href: "https://pubmed.ncbi.nlm.nih.gov/35123084/" },
     { label: "AGA clinical practice update on extraesophageal GERD", href: "https://pubmed.ncbi.nlm.nih.gov/37061897/" },

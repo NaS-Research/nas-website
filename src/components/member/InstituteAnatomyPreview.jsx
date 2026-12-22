@@ -30,7 +30,7 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
         </div>
       </div> : <InstituteModelExplorer models={INSTITUTE_MODEL_ROSTER} initialModel={initialModel}/>}
       <div className="workspace-studio-entry">
-        <Link className="workspace-studio-entry__link" href="/learn/anatomy?view=library" prefetch={false}>
+        <Link className="workspace-studio-entry__link" href="/institute/3d-studio?view=library" prefetch={false}>
           Explore 3D Studio <span aria-hidden="true">→</span>
         </Link>
       </div>

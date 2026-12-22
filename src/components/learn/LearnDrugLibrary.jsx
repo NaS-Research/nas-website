@@ -1,7 +1,7 @@
 import Link from "next/link";
 import styles from "./LearnDrugLibrary.module.css";
 
-const profile = "/learn/pharmacy/drugs/acetaminophen";
+const profile = "/institute/drug-library/acetaminophen";
 
 export default function LearnDrugLibrary() {
   return (
@@ -11,12 +11,12 @@ export default function LearnDrugLibrary() {
           <p className={styles.eyebrow}>Drug library</p>
           <h2 id="drug-library-title">A closer look<br />at medicines.</h2>
           <p className={styles.description}>From the active ingredient to the product label. Find a medication and explore the information behind it.</p>
-          <form action="/learn/pharmacy/drugs" method="get" className={styles.search} role="search" aria-label="Find a medication">
+          <form action="/institute/drug-library" method="get" className={styles.search} role="search" aria-label="Find a medication">
             <label htmlFor="learn-drug-search" className="sr-only">Generic name, brand name, or therapeutic class</label>
             <input id="learn-drug-search" type="search" name="q" placeholder="Search a medication" maxLength={160} required />
             <button type="submit" aria-label="Search the drug library">↗</button>
           </form>
-          <Link href="/learn/pharmacy/drugs" className={styles.browse}>Browse the drug library <span aria-hidden="true">↗</span></Link>
+          <Link href="/institute/drug-library" className={styles.browse}>Browse the drug library <span aria-hidden="true">↗</span></Link>
         </div>
 
         <article className={styles.profile} aria-labelledby="featured-drug-title">

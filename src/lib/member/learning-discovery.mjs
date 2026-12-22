@@ -1,17 +1,17 @@
 import { normalizeSearch, publicRecord, safeSearchHref, searchPublicIndex } from '../site-search/engine.mjs';
 
 export const LEARNING_SUBJECTS = ['Anatomy & physiology', 'Pharmacy', 'Study tools'];
-const featuredPaths = ['/learn/library', '/learn/anatomy'];
+const featuredPaths = ['/institute/library', '/institute/3d-studio'];
 
 function subjectFor(href) {
-  if (href.startsWith('/learn/pharmacy')) return LEARNING_SUBJECTS[1];
-  if (href.startsWith('/learn/anatomy') || href === '/learn/watch' || href === '/learn/respiratory') return LEARNING_SUBJECTS[0];
+  if (href.startsWith('/institute/pharmacy') || href.startsWith('/institute/drug-library')) return LEARNING_SUBJECTS[1];
+  if (href.startsWith('/institute/3d-studio') || href === '/institute/watch' || href === '/institute/respiratory') return LEARNING_SUBJECTS[0];
   return LEARNING_SUBJECTS[2];
 }
 
 export function learnerTopicIndex(publicIndex) {
   return publicIndex
-    .filter(record => publicRecord(record) && safeSearchHref(record.href) && /^\/learn(?:$|[\/#])/.test(record.href))
+    .filter(record => publicRecord(record) && safeSearchHref(record.href) && /^\/institute(?:$|[\/#])/.test(record.href))
     .map(record => {
       const category = subjectFor(record.href);
       return {...record, category, categoryText:normalizeSearch(category),

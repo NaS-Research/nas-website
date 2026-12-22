@@ -181,7 +181,7 @@ export default function AcinusExplorer({model, poster}) {
         <p>Drag to rotate and pinch or scroll to zoom. Find the tiny opening in the cluster and follow it into the duct.</p>
         <InlineModelPreview asset={model} className="saliva-cutaway" enableZoom
           poster={<img src={poster} alt="Cutaway of parotid secretory cells and the adjoining duct" width={640} height={480} loading="lazy"/>}/>
-        <Link className="rs-link" href="/learn/anatomy?model=parotid-acinus-and-duct-cutaway">Open in Anatomy Studio</Link>
+        <Link className="rs-link" href="/institute/3d-studio?model=parotid-acinus-and-duct-cutaway">Open in Anatomy Studio</Link>
       </div>
     </details>
   </section>;

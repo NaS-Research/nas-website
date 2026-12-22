@@ -1,9 +1,8 @@
 import {browsePair} from '@/lib/member/institute-browse.mjs';
 import {dailyDrugProfiles} from '@/lib/member/daily-drugs.mjs';
 import { completePageMetadata } from "@/lib/pageMetadata.mjs";
-import { redirect } from 'next/navigation';
-import { authReady } from '@/lib/auth/config.mjs';
-import { authClient } from '@/lib/auth/server';
+import { instituteMember } from '@/lib/auth/institute-member';
+import { isTerminologyOwner } from '@/lib/ownerTerminology.mjs';
 import { researchItems } from '@/data/researchLibrary';
 import { shuffleResearch } from '@/components/sections/shuffle-research.mjs';
 import { researchReadingIndex } from '@/lib/researchSummaries.mjs';
@@ -21,14 +20,10 @@ export const metadata = completePageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function InstitutePage() {
-  if (authReady()) {
-    const client = await authClient();
-    const { data, error } = await client.auth.getUser();
-    if (!error && data?.user?.id && !data.user.is_anonymous) redirect('/account');
-  }
+  const user = await instituteMember();
   const readingIndex = researchReadingIndex(researchItems, []);
   return <>
-    <InstituteGuestHome
+    <InstituteGuestHome signedIn={Boolean(user)} showMedicalTerminology={Boolean(user && isTerminologyOwner(user))}
       learningModules={browsePair(shuffledLearningModules())}
       drugProfiles={dailyDrugProfiles()}
       reading={shuffleResearch(researchItems).slice(0,3).map(({slug}) => {

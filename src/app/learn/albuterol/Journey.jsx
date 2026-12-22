@@ -24,9 +24,9 @@ const moduleConfig = {
   footer: "Albuterol module",
   film: {...film, prompt: "Watch what happens to the airway muscle, swollen lining, and mucus after a puff of albuterol."},
   resources: [
-    ["Albuterol profile", "/learn/pharmacy/drugs/albuterol"],
-    ["Inhaler in 3D", "/learn/anatomy?model=generic-capped-inhaler"],
-    ["Respiratory module", "/learn/respiratory#airways"],
+    ["Albuterol profile", "/institute/drug-library/albuterol"],
+    ["Inhaler in 3D", "/institute/3d-studio?model=generic-capped-inhaler"],
+    ["Respiratory module", "/institute/respiratory#airways"],
   ],
 };
 

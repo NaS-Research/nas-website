@@ -67,7 +67,7 @@ export default function LearningShelf({entries}){
   const [notice,setNotice]=useState(null);
   const [saving,setSaving]=useState(false);
   const rail=useRef(null);
-  const find=row=>entries.find(item=>item.href==='/learn/'+row.module);
+  const find=row=>entries.find(item=>item.href==='/institute/'+row.module);
   const rows=(data?.rows || []).filter(row=>row.started && find(row));
   const unfinished=rows.filter(row=>!row.mastered && !row.hidden);
   const complete=rows.filter(row=>row.mastered);

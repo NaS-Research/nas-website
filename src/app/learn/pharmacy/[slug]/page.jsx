@@ -13,11 +13,11 @@ export async function generateMetadata({ params }) {
   const lesson = getPharmacyLesson(slug);
   if (!lesson) return {};
   return completePageMetadata({
-    title: `${lesson.title} | NaS Learn`,
+    title: `${lesson.title} | NaS Institute`,
     description: lesson.description,
-    alternates: { canonical: `/learn/pharmacy/${lesson.slug}` },
-    openGraph: { title: `${lesson.title} | NaS Learn`, description: lesson.description, type: "article", images: [] },
-    twitter: { card: "summary_large_image", title: `${lesson.title} | NaS Learn`, description: lesson.description, images: [] },
+    alternates: { canonical: `/institute/pharmacy/${lesson.slug}` },
+    openGraph: { title: `${lesson.title} | NaS Institute`, description: lesson.description, type: "article", images: [] },
+    twitter: { card: "summary_large_image", title: `${lesson.title} | NaS Institute`, description: lesson.description, images: [] },
   });
 }
 
@@ -60,7 +60,7 @@ export default async function PharmacyLessonPage({ params }) {
     "@type": "LearningResource",
     name: lesson.title,
     description: lesson.description,
-    url: `https://nasresearch.bio/learn/pharmacy/${lesson.slug}`,
+    url: `https://nasresearch.bio/institute/pharmacy/${lesson.slug}`,
     educationalLevel: lesson.level,
     learningResourceType: "Study guide",
     datePublished: lesson.dateISO,
@@ -73,7 +73,7 @@ export default async function PharmacyLessonPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(learningResourceJsonLd).replace(/</g, "\\u003c") }} />
       <header className="lesson-hero">
         <div className="nas-shell lesson-hero__inner">
-          <Link href="/learn/library" className="learning-back">← Learning library</Link>
+          <Link href="/institute/library" className="learning-back">← Learning library</Link>
           <div className="lesson-hero__meta"><span>{lesson.collection}</span><span>{lesson.level}</span><span>{lesson.readTime}</span></div>
           <h1>{lesson.title}</h1>
           <p>{lesson.description}</p>

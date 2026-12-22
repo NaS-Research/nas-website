@@ -50,7 +50,7 @@ test("Only reviewed lesson recordings with transcripts can appear in the player"
  for(const lesson of lessons){
   const track=tracks[lesson.key];
   assert.ok(track.transcript.startsWith(lesson.title+"."));
-  assert.ok(track.src.startsWith(PATH+"/"));
+  assert.ok(track.src.startsWith("/learn/withdrawal-reflex/"));
   assert.ok(track.src.endsWith(".mp3"));
   assert.ok(readFileSync(new URL("../../public"+track.src,import.meta.url)).length>0);
  }

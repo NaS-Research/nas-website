@@ -3,7 +3,7 @@ import {LearningModuleCards} from '@/components/learn/LearningCatalog';
 import {instituteSignInHref} from '@/lib/auth/institute-access.mjs';
 import './workspace-saved-learning.css';
 
-const libraryHref = '/learn/library';
+const libraryHref = '/institute/library';
 
 export default function InstituteModulesPreview({modules, guestPreview = false}) {
   return (

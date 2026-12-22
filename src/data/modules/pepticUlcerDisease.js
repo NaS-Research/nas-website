@@ -101,7 +101,7 @@ export const pepticUlcerDiseaseModule = {
     ], ["Very-low-risk bleeding can be identified with validated scoring.", "High-risk stigmata require endoscopic therapy.", "High-dose PPI follows successful hemostasis.", "Recurrent bleeding usually returns to endoscopy first."], { question: "What acid-suppression sequence follows successful endoscopic hemostasis of a high-risk bleeding ulcer?", choices: ["High-dose PPI for three days, then oral PPI twice daily through the first two weeks", "An antacid only as needed", "Stop all acid suppression immediately", "Sucralfate once monthly"], answer: 0, rationale: "Current ACG guidance recommends three days of high-dose PPI followed by twice-daily oral PPI through the first two weeks after endoscopy.", reviewHref: "#pud-complications-followup" }),
   ],
   references: [
-    { label: "RxPrep 2023 Peptic Ulcer Disease material, printed pages 907 through 910", href: "/learn/pharmacy" },
+    { label: "RxPrep 2023 Peptic Ulcer Disease material, printed pages 907 through 910", href: "/institute/pharmacy" },
     { label: "ACG clinical guideline for treatment of Helicobacter pylori infection", href: "https://pubmed.ncbi.nlm.nih.gov/39626064/" },
     { label: "ACG 2024 Helicobacter pylori guideline highlights", href: "https://gi.org/wp-content/uploads/2025/01/ACG-Hpylori-Guidelines-Highlights-2024-FINAL.pdf.pdf" },
     { label: "ACG clinical guideline for upper gastrointestinal and ulcer bleeding", href: "https://pubmed.ncbi.nlm.nih.gov/33929377/" },

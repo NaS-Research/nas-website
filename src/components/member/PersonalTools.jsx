@@ -13,13 +13,13 @@ export default function PersonalTools(){
  useEffect(()=>{bookmarkOperation.current++;setOptimisticSaved(null);return()=>{bookmarkOperation.current++;};},[member.pathname,member.userId,member.status]);
  const item=member.current?.path===member.pathname ? member.current : null;
  const isArticle=item?.type==='article'||item?.type==='paper';
- const isModule=item?.type==='module'&&member.pathname?.startsWith('/learn/');
+ const isModule=item?.type==='module'&&member.pathname?.startsWith('/institute/');
  const toolsRef=useRef(null);
  const record=member.items.find(r=>r.path===item?.path);
  const [open,setOpen]=useState(false);const [section,setSection]=useState('');const [draft,setDraft]=useState('');const [dirty,setDirty]=useState(false);
  const last=useRef('');const saveRef=useRef(member.save);saveRef.current=member.save;
  useEffect(()=>{
-  const editArticleNote=(member.pathname?.startsWith('/research/')||member.pathname?.startsWith('/learn/')) && new URLSearchParams(window.location.search).has('edit-note');
+  const editArticleNote=(member.pathname?.startsWith('/research/')||member.pathname?.startsWith('/institute/')) && new URLSearchParams(window.location.search).has('edit-note');
   setOpen(editArticleNote);setDirty(false);setSection('');setDraft('');last.current='';
  },[member.pathname]);
  useEffect(()=>{if(!dirty)setDraft(record?.notes?.[section]||'');},[record,section,dirty]);

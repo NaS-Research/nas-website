@@ -11,8 +11,8 @@ export const metadata = {
   title: "Learning resources | NaS Institute",
   description:
     "Lessons, models, and references for understanding living systems. Explore the learning library from NaS.",
-  alternates: { canonical: "/learn/resources" },
-    openGraph: { url: "/learn/resources", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
+  alternates: { canonical: "/institute/resources" },
+    openGraph: { url: "/institute/resources", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
 };
 
 export default function LearningPage() {
@@ -36,7 +36,7 @@ export default function LearningPage() {
             <p className="nas-section-label">Learning library</p>
             <h2 id="library-title">From mechanism to understanding.</h2>
             <p>Explore the connections between living systems, medicines, and care. Find a focused module or follow a subject further.</p>
-            <Link href="/learn/library" className="learning-primary-link">Explore the library <span aria-hidden="true">↗</span></Link>
+            <Link href="/institute/library" className="learning-primary-link">Explore the library <span aria-hidden="true">↗</span></Link>
           </div>
           <div className="learning-discipline__map" aria-label="Learning topics">
             <span>Mechanisms</span><span>Living systems</span><span>Medicines</span><span>Evidence</span><span>Care</span>

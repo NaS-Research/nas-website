@@ -11,7 +11,7 @@ test('Atorvastatin public entry uses only the reviewed generic 10 mg tablet and 
  assert.equal(entry.bytes,5222140);
  assert.equal(entry.taxonomy.collection,'medications');
  assert.equal(entry.studioInfo.subtitle,'Generic 10 mg shown');
- assert.equal(entry.studioInfo.href,'/learn/pharmacy/drugs/atorvastatin');
+ assert.equal(entry.studioInfo.href,'/institute/drug-library/atorvastatin');
  assert.equal(entry.thumbnailURL,'/learn/atorvastatin-10mg-85337cd334e92b99.jpg');
  assert.match(entry.studioInfo.source.href,/f15094eb-3161-441e-b8ea-c33db2af6b50/);
  assert.match(STUDIO_MODEL_INFORMATION[entry.id].illustrated,/not branded Lipitor or a pill identification tool/);

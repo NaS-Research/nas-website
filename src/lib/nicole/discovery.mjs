@@ -19,7 +19,7 @@ export function rankResources(rows, question, maximum=7) {
      return {text,score:words.reduce((n,word)=>n+Number(content.has(word)),0)};
    }).sort((a,b)=>b.score-a.score);
    score+=Math.min(5,(passages[0]?.score||0)*2);
-   if(!score&&generic&&['/learn/library','/research','/learn/anatomy','/learn/watch'].includes(row.path))score=1;
+   if(!score&&generic&&['/institute/library','/research','/institute/3d-studio','/institute/watch'].includes(row.path))score=1;
    if(format===row.category && (score || words.length<=2))score+=12;
    return {score,resource:{title:row.title,path:row.path,category:row.category,description:row.description,excerpt:passages.slice(0,2).map(p=>p.text).join('\n').slice(0,1600)}};
  });

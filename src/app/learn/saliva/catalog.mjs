@@ -1,4 +1,4 @@
-export const PATH = "/learn/saliva";
+export const PATH = "/institute/saliva";
 export const STORAGE_KEY = "nas.learn.saliva.v1";
 export const sections = ["glands-and-signals", "acinus-and-duct", "duct-modification", "applied-case"];
 

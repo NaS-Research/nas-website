@@ -30,7 +30,7 @@ export const medicationTriggers = {
   items: labels.map(([slug, alias, setId]) => {
     const name = slug[0].toUpperCase() + slug.slice(1);
     return {
-      name, aliases: [alias], href: '/learn/pharmacy/drugs/' + slug,
+      name, aliases: [alias], href: '/institute/drug-library/' + slug,
       source: {label: 'DailyMed · ' + name, href: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + setId},
     };
   }),

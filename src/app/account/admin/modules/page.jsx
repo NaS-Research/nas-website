@@ -21,7 +21,7 @@ export default async function ModuleArchive() {
     <section className="nas-shell learning-library" aria-label="Archived modules">
       <div className="learning-results">
         {pharmacyModules.map(module => <Link className="learning-result" key={module.slug}
-          href={`/learn/pharmacy/modules/${module.slug}`} prefetch={false}>
+          href={`/institute/pharmacy/modules/${module.slug}`} prefetch={false}>
           <div className="learning-result__body"><h2>{module.title}</h2></div>
           <div className="learning-result__details"><span>{module.submodules.length} lessons</span></div>
         </Link>)}

@@ -69,7 +69,7 @@ export function AirwayRoute({models, images}) {
     <div className="albuterol-activity-grid">
       <GuidedModel asset={asset} poster={closeup ? images.acinus : images.tree} view={current?.view ?? airwayOverview}>
         <span>{closeup ? "Alveolar acinus cutaway" : "Bronchial tree"}</span>
-        <Link className="rs-link" href="/learn/anatomy?model=lungs">Open lungs in Anatomy Studio</Link>
+        <Link className="rs-link" href="/institute/3d-studio?model=lungs">Open lungs in Anatomy Studio</Link>
       </GuidedModel>
       <div>
         <div className="rs-labels" role="group" aria-label="Airway stops">
@@ -105,7 +105,7 @@ export function SignalingPathway({model, poster}) {
     <div className="albuterol-activity-grid">
       <GuidedModel asset={model} poster={poster} view={step === 0 ? receptorLandmarkView : receptorOverview} diagram={<PathwayDiagram step={step}/>}>
         <span>β₂ receptor in the membrane</span>
-        <Link className="rs-link" href="/learn/anatomy?model=beta2-adrenergic-receptor">Open in Anatomy Studio</Link>
+        <Link className="rs-link" href="/institute/3d-studio?model=beta2-adrenergic-receptor">Open in Anatomy Studio</Link>
       </GuidedModel>
       <div>
         <ol className="albuterol-signal-steps" aria-label="Signaling steps">

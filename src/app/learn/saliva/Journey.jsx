@@ -21,8 +21,8 @@ const moduleConfig = {
   reviewTitle: "Saliva in review.",
   footer: "Saliva module",
   resources: [
-    ["Parotid acinus and duct in Anatomy Studio", "/learn/anatomy?model=parotid-acinus-and-duct-cutaway"],
-    ["Taste bud in Anatomy Studio", "/learn/anatomy?model=taste-bud-cutaway"],
+    ["Parotid acinus and duct in Anatomy Studio", "/institute/3d-studio?model=parotid-acinus-and-duct-cutaway"],
+    ["Taste bud in Anatomy Studio", "/institute/3d-studio?model=taste-bud-cutaway"],
   ],
 };
 

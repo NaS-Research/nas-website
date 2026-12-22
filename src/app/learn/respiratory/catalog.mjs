@@ -1,7 +1,7 @@
 import {levelNames} from "../../../lib/learningLevels.mjs";
 
 export {levelNames};
-export const PATH = "/learn/respiratory";
+export const PATH = "/institute/respiratory";
 export const TITLE = "Where Your Next Breath Goes";
 export const sections = ["airways", "ventilation", "exchange", "case"];
 export const sectionTitles = ["Airways", "Ventilation", "Gas exchange", "Applied case"];

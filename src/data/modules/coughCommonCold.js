@@ -164,7 +164,7 @@ export const coughCommonColdModule = {
     {label:"MotherToBaby Dextromethorphan, July2026",href:"https://mothertobaby.org/fact-sheets/dextromethorphan/"},
     {label:"MotherToBaby Guaifenesin, December2024",href:"https://mothertobaby.org/fact-sheets/guaifenesin/"},
     {label:"NHS SPS Allergic Rhinitis During Pregnancy",href:"https://sps.nhs.uk/articles/hayfever-or-allergic-rhinitis-treatment-during-pregnancy/"},
-    {label:"NaS Pregnancy and Lactation Pharmacotherapy",href:"/learn/pharmacy/modules/pregnancy-lactation-pharmacotherapy"},
+    {label:"NaS Pregnancy and Lactation Pharmacotherapy",href:"/institute/pharmacy/modules/pregnancy-lactation-pharmacotherapy"},
     {label:"CDC Manage Common Cold",href:"https://www.cdc.gov/common-cold/treatment/index.html"},
     {label:"FDA Cough and Cold Medicines in Children",href:"https://www.fda.gov/consumers/consumer-updates/should-you-give-kids-medicine-coughs-and-colds"},
     {label:"FDA Proposed Oral Phenylephrine Order",href:"https://www.fda.gov/news-events/press-announcements/fda-proposes-ending-use-oral-phenylephrine-otc-monograph-nasal-decongestant-active-ingredient-after"},

@@ -298,7 +298,7 @@ export default async function ResearchPublicationPage({ params }) {
 
           {isStudioAnnouncement && (
             <div className="studio-announcement-cta">
-              <Link href="/learn/anatomy" className="studio-announcement-cta__link" aria-describedby="studio-access-note">
+              <Link href="/institute/3d-studio" className="studio-announcement-cta__link" aria-describedby="studio-access-note">
                 Explore 3D Studio <span aria-hidden="true">→</span>
               </Link>
               <p id="studio-access-note" className="studio-announcement-cta__note">

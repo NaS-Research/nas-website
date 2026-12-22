@@ -29,9 +29,9 @@ lesson(['lungs'],respiratory,'airways','Airways · Lung illustration');
 
 feature(['generic-capped-inhaler'],'resource',albuterol.title,'Module cover',albuterol.href);
 feature(['atorvastatin-tablet','generic-capped-inhaler'],'resource','Featured drug profiles','Drug Library cover','/institute#workspace-drug-library-heading');
-feature(['kidneys'],'resource','Learning resources','Interactive kidney model','/learn/resources#anatomy-studio');
+feature(['kidneys'],'resource','Learning resources','Interactive kidney model','/institute/resources#anatomy-studio');
 feature(['generic-capped-inhaler','perrigo-8-5-g-carton'],'drug','Albuterol in 3D',
- 'Inhaler and packaging','/learn/pharmacy/drugs/albuterol#albuterol-3d');
+ 'Inhaler and packaging','/institute/drug-library/albuterol#albuterol-3d');
 
 video('saturn','What Are Saturn’s Rings Made Of?','9ATdg3OL-G0');
 video('intestine','The Journey Through Your Intestines: From Small Intestine to Rectum','zpXm6_4ZRQw');

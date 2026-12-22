@@ -16,10 +16,10 @@ function ModelCard({ model }) {
           <h2 id="home-model-title">{model.title}</h2>
           <p className="home-model-description">{model.description}</p>
           <div className="home-model-actions">
-            <Link className="home-model-open" href={`/learn/anatomy?model=${encodeURIComponent(model.id)}`}>
+            <Link className="home-model-open" href={`/institute/3d-studio?model=${encodeURIComponent(model.id)}`}>
               Open in 3D Studio
             </Link>
-            <Link className="home-model-library" href="/learn/anatomy">Browse the full library</Link>
+            <Link className="home-model-library" href="/institute/3d-studio">Browse the full library</Link>
           </div>
         </div>
         <InlineModelPreview className="home-model-art" asset={model.asset} poster={poster} />

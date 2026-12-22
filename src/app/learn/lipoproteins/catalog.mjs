@@ -1,4 +1,4 @@
-export const PATH="/learn/lipoproteins";
+export const PATH="/institute/lipoproteins";
 export const STORAGE_KEY="nas.learn.lipoproteins.v1";
 export const sections=["structure","intestine","liver","uptake","families","measurement"];
 export const entry={

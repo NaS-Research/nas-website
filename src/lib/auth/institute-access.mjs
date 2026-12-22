@@ -1,18 +1,16 @@
-const institutePages = new Set([
-  '/learn/albuterol', '/learn/anatomy', '/learn/library', '/learn/resources', '/learn/respiratory', '/learn/saliva', '/learn/saturn-rings', '/learn/lipoproteins', '/learn/insulin', '/learn/withdrawal-reflex', '/learn/milliequivalents', '/learn/watch', '/nicole',
-]);
+import routes from './institute-routes.cjs';
+import {guestDrugSlug} from './guest-drug-library.mjs';
 
+const {institutePages, canonicalInstitutePath, within, drugLibraryPath, studioPath} = routes;
+const protectedPages = new Set([...institutePages, ...institutePages.map(path => '/learn' + path.slice('/institute'.length)), '/learn/anatomy', '/nicole']);
 export const instituteReturnCookie = 'nas-institute-return';
-
-function within(path, root) {
-  return path === root || path.startsWith(root + '/');
-}
 
 export function instituteToolPath(pathname) {
   if (typeof pathname !== 'string') return false;
   const path = pathname.replace(/\/+$/, '');
-  if (institutePages.has(path)) return true;
+  if (protectedPages.has(path)) return true;
   if (within(path, '/learn/body-atlas') || within(path, '/learn/interactive')) return true;
+  if (within(path, '/institute/pharmacy')) return true;
   // The public article embeds the same published pharmacy GLBs as 3D Studio.
   return within(path, '/learn/pharmacy') && !within(path, '/learn/pharmacy/models');
 }
@@ -28,8 +26,11 @@ export function instituteReturnPath(value) {
   if (rawPath.includes('%') || rawPath.includes('//') || /(?:^|\/)\.{1,2}(?:\/|$)/.test(rawPath)) return null;
   const url = new URL(value, 'https://nasresearch.bio');
   if (url.origin !== 'https://nasresearch.bio') return null;
-  const path = url.pathname.replace(/\/+$/, '');
-  if (path !== '/account' && path !== '/institute' && !instituteToolPath(path)) return null;
+  const original = url.pathname.replace(/\/+$/, '');
+  const path = canonicalInstitutePath(original);
+  if (path !== '/institute' && path !== studioPath && path !== drugLibraryPath &&
+      !guestDrugSlug(path) && !instituteToolPath(path)) return null;
+  url.pathname = path;
   url.searchParams.delete('_rsc');
   return url.pathname + url.search + url.hash;
 }

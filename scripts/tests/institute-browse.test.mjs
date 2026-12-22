@@ -9,9 +9,9 @@ const {coreDrugs}=await import('../../src/data/drugLibrary.js');
 const {profileCovers}=await import('../../src/data/drugProfileCovers.mjs');
 const a=await import('../../src/app/learn/albuterol/progress.mjs');
 
-const item=module=>({href:'/learn/'+module,type:'Module'});
-const pool=['one','two','three','four'].map(item);
-const row=({href},completed=3)=>({module:href.slice(7),completed,total:3});
+const item=module=>({href:'/institute/'+module,type:'Module'});
+const pool=['saliva','respiratory','saturn-rings','lipoproteins'].map(item);
+const row=({href},completed=3)=>({module:href.slice('/institute/'.length),completed,total:3});
 const done=pool.map(m=>row(m));
 test('Every published module can appear in either position without replacement',()=>{
  const all=new Set(publicLearningModules.map(m=>m.href));
@@ -33,7 +33,7 @@ test('Prefer unfinished and unstarted. Fill only vacant places with finished mod
  assert.deepEqual(browsePair(pool,done.slice(0,3)),[w,x]);
  assert.deepEqual(browsePair(pool,done),[x,y]);
  assert.deepEqual(browsePair(pool,[{...done[0],hidden:true},done[1],done[2]]),[w,y]);
- assert.deepEqual(browsePair([x,x,y],[{module:'one',hidden:true}]),[y]);
+ assert.deepEqual(browsePair([x,x,y],[{module:'saliva',hidden:true}]),[y]);
  assert.deepEqual(browsePair([]),[]);
  assert.deepEqual(browsePair([x,x,y]),[x,y]);
 });
@@ -51,7 +51,7 @@ test('One read under verified account, actual normalized quiz state, no snapshot
  const client={from(name){assert.equal(name,'learning_progress');return {select(fields){
   assert.equal(fields,'module,snapshot,hidden');
   return {eq(field,value){requests++; assert.equal(field,'user_id');assert.equal(value,'test-user');
-    return {data:[{module:'albuterol',snapshot:state},{module:'one',hidden:true}]} }};
+    return {data:[{module:'albuterol',snapshot:state},{module:'saliva',hidden:true}]} }};
  }}}};
  assert.deepEqual(await memberBrowsePair(catalog,client,{id:'test-user'}),pool.slice(1,3));
  assert.deepEqual(await memberBrowsePair(catalog,client,{id:'guest',is_anonymous:true}),catalog.slice(0,2));

@@ -5,11 +5,11 @@ import Link from "next/link";
 import "./home-learn.css";
 
 const learningPaths = [
-  { number: "01", title: "Learning Library", description: "Lessons across the life sciences.", href: "/learn/library", detail: "Browse the library" },
-  { number: "02", title: "3D Studio", description: "Explore anatomy, medicines, and devices in 3D.", href: "/learn/anatomy", detail: "Open 3D Studio" },
-  { number: "03", title: "Drug Library", description: "Mechanisms, uses, and safety.", href: "/learn/pharmacy/drugs", detail: "Browse medications" },
+  { number: "01", title: "Learning Library", description: "Lessons across the life sciences.", href: "/institute/library", detail: "Browse the library" },
+  { number: "02", title: "3D Studio", description: "Explore anatomy, medicines, and devices in 3D.", href: "/institute/3d-studio", detail: "Open 3D Studio" },
+  { number: "03", title: "Drug Library", description: "Mechanisms, uses, and safety.", href: "/institute/drug-library", detail: "Browse medications" },
 ];
-const review = { number: "04", title: "Knowledge Review", description: "Questions that build understanding.", href: "/learn/pharmacy/review", detail: "Start a review", showArrow: true };
+const review = { number: "04", title: "Knowledge Review", description: "Questions that build understanding.", href: "/institute/pharmacy/review", detail: "Start a review", showArrow: true };
 
 export default function HomeLearnFeature() {
   // Keep the public review available while the dictionary requires an owner preview link.

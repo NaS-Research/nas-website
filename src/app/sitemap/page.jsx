@@ -23,7 +23,7 @@ export const metadata = completePageMetadata({
 const link = (label, href, keywords = "") => ({ label, href, keywords });
 const byName = (a, b) => a.label.localeCompare(b.label, "en");
 const medications = coreDrugs.filter(publicRecord).map(drug => link(
-  drug.generic[0].toUpperCase() + drug.generic.slice(1), "/learn/pharmacy/drugs/" + drug.slug,
+  drug.generic[0].toUpperCase() + drug.generic.slice(1), "/institute/drug-library/" + drug.slug,
   [drug.brand, drug.className, drug.therapeuticClass].filter(Boolean).join(" ")
 )).sort(byName);
 
@@ -42,11 +42,11 @@ export default function SitemapPage() {
     {
       title: "Institute",
       links: [
-        link("NaS Institute", "/institute"), link("Learning Library", "/learn/library"),
-        link("3D Studio", PUBLIC_STUDIO_PATH), link("Drug Library", "/learn/pharmacy/drugs"),
+        link("NaS Institute", "/institute"), link("Learning Library", "/institute/library"),
+        link("3D Studio", PUBLIC_STUDIO_PATH), link("Drug Library", "/institute/drug-library"),
         link("Clinical Signs", directoryPath), link("Conditions Library", libraryPath),
-        link("Learning resources", "/learn/resources"), link("Knowledge Review", "/learn/pharmacy/review"),
-        link("Watch", "/learn/watch", "YouTube films videos"),
+        link("Learning resources", "/institute/resources"), link("Knowledge Review", "/institute/pharmacy/review"),
+        link("Watch", "/institute/watch", "YouTube films videos"),
       ],
       groups: [
         { title: "Learning modules", links: publicLearningModules.map(m => link(m.title, m.href)).sort(byName) },
@@ -56,7 +56,7 @@ export default function SitemapPage() {
           ...conditions.map(c => link(c.name, conditionHref(c.slug), c.aliases.join(" "))),
         ].sort(byName) },
         { title: "Pharmacy lessons", links: pharmacyLessons.filter(publicRecord).map(l =>
-          link(l.title, "/learn/pharmacy/" + l.slug, l.collection)) },
+          link(l.title, "/institute/pharmacy/" + l.slug, l.collection)) },
         { title: "Medications", links: medications, alphabetical: true },
       ],
     },

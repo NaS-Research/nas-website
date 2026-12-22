@@ -13,7 +13,7 @@ export const metadata = completePageMetadata({ title: "Workspace | NaS Research"
 function Arrow() { return <span aria-hidden="true">↗</span>; }
 const paths = [
   { name: "Investigate", text: "Follow a question through evidence, methods, and published research.", href: "/research", link: "Explore the research" },
-  { name: "Learn", text: "Build understanding. Connect what you study to what happens in the body.", href: "/learn", link: "Find a place to learn" },
+  { name: "Learn", text: "Build understanding. Connect what you study to what happens in the body.", href: "/institute", link: "Find a place to learn" },
   { name: "Build", text: "Explore the systems we’re developing and help shape what comes next.", href: "/products", link: "See what we’re building" },
 ];
 export default function WorkspacePage() {
@@ -26,7 +26,7 @@ export default function WorkspacePage() {
         <p className="workspace-label">The NaS workspace</p>
         <h1>A place for<br />scientific<br /><span>work.</span></h1>
         <p className="workspace-opening-description">Tools, knowledge, and room<br />to pursue your next question.</p>
-        <div className="workspace-actions">{accountsEnabled && <Link className="workspace-light-button" href="/account">Open your workspace <Arrow /></Link>}<a className="workspace-light-button" href="#overview">Explore the workspace <span aria-hidden="true">↓</span></a><a className="workspace-text-link" href="#nicole">Meet Nicole <Arrow /></a></div>
+        <div className="workspace-actions">{accountsEnabled && <Link className="workspace-light-button" href="/institute">Open your workspace <Arrow /></Link>}<a className="workspace-light-button" href="#overview">Explore the workspace <span aria-hidden="true">↓</span></a><a className="workspace-text-link" href="#nicole">Meet Nicole <Arrow /></a></div>
       </div></div>
       <p className="workspace-opening-footnote">For researchers, clinicians, and the people learning alongside them.</p>
     </header>
@@ -42,11 +42,11 @@ export default function WorkspacePage() {
     <section className="workspace-demonstrations workspace-width" id="tools" aria-labelledby="tools-title">
       <div className="workspace-section-intro"><p className="workspace-label">Inside the workspace</p><h2 id="tools-title">See what you can do.</h2><p>Start with something you can explore right now.</p></div>
       <article className="workspace-demo">
-        <div className="workspace-demo-copy"><p className="workspace-label">Human Atlas</p><h3>Change your<br />perspective.</h3><p>Turn a structure in your hands. See how its parts fit together. Explore the body beyond the flat page.</p><Link className="workspace-text-link" href="/learn/pharmacy/atlas">Open the Human Atlas <Arrow /></Link></div>
+        <div className="workspace-demo-copy"><p className="workspace-label">Human Atlas</p><h3>Change your<br />perspective.</h3><p>Turn a structure in your hands. See how its parts fit together. Explore the body beyond the flat page.</p><Link className="workspace-text-link" href="/institute/pharmacy/atlas">Open the Human Atlas <Arrow /></Link></div>
         <AnatomyPreview />
       </article>
       <article className="workspace-demo workspace-demo-reverse">
-        <div className="workspace-demo-copy"><p className="workspace-label">Medicine & mechanisms</p><h3>Follow the<br />connection.</h3><p>Go from the name of a medicine to the signals it changes. Work through a mechanism, then keep exploring.</p><Link className="workspace-text-link" href="/learn/pharmacy/atlas?drug=albuterol">Explore the mechanism <Arrow /></Link></div>
+        <div className="workspace-demo-copy"><p className="workspace-label">Medicine & mechanisms</p><h3>Follow the<br />connection.</h3><p>Go from the name of a medicine to the signals it changes. Work through a mechanism, then keep exploring.</p><Link className="workspace-text-link" href="/institute/pharmacy/atlas?drug=albuterol">Explore the mechanism <Arrow /></Link></div>
         <MechanismPreview steps={medicine.mechanism} source={medicine.source} />
       </article>
       <article className="workspace-demo">
@@ -63,7 +63,7 @@ export default function WorkspacePage() {
 
     <section className="workspace-start workspace-width" id="start" aria-labelledby="start-title">
       <p className="workspace-label">A place to begin</p><h2 id="start-title">What are you<br /><span>working on?</span></h2>
-      <div className="workspace-start-links"><Link href="/learn/pharmacy/atlas"><span>Explore a tool</span><Arrow /></Link><Link href="/learn"><span>Find something to learn</span><Arrow /></Link><Link href="/research"><span>Follow the research</span><Arrow /></Link></div>
+      <div className="workspace-start-links"><Link href="/institute/pharmacy/atlas"><span>Explore a tool</span><Arrow /></Link><Link href="/institute"><span>Find something to learn</span><Arrow /></Link><Link href="/research"><span>Follow the research</span><Arrow /></Link></div>
       <p>Have something else in mind? <Link href="/support">Build with NaS <Arrow /></Link></p>
     </section>
   </div><Footer /></div>;

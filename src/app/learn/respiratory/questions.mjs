@@ -17,7 +17,7 @@ function fromBank(source, id, order, why, context = "") {
   return {
     id, question: q.question, choices: order.map(i => q.choices[i]), answer: order.indexOf(q.answer),
     rationale: q.rationale, why: order.map(i => why[i]), context, origin: origin + " practice",
-    reviewHref: "/learn/pharmacy/modules/" + source.slug + q.reviewHref,
+    reviewHref: "/institute/pharmacy/modules/" + source.slug + q.reviewHref,
   };
 }
 

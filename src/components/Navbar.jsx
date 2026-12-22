@@ -11,9 +11,9 @@ import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
 
 const quickLinks = [
-  { label: "3D Studio", href: "/learn/anatomy" },
-  { label: "Learning Library", href: "/learn/library" },
-  { label: "Drug Library", href: "/learn/pharmacy/drugs" },
+  { label: "3D Studio", href: "/institute/3d-studio" },
+  { label: "Learning Library", href: "/institute/library" },
+  { label: "Drug Library", href: "/institute/drug-library" },
   { label: "Research areas", href: "/research/areas" },
   { label: "Publications", href: "/research?type=Publications" },
   { label: "Work with NaS", href: "/support" },
@@ -34,15 +34,12 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const member = useMember();
   const signedIn = authEnabled && member?.authenticated === true;
   const showLogin = !authEnabled || member?.status === "guest";
-  const instituteHref = signedIn ? "/account" : "/institute";
   const navigation = [
     { label: "Research", href: "/research" },
-    { label: "Institute", href: instituteHref, institute: true },
+    { label: "Institute", href: "/institute", institute: true },
     { label: "Products", href: "/products" },
   ];
-  const instituteActive = ["/institute", "/learn", "/workspace", "/account"].some(
-    root => pathname === root || pathname.startsWith(root + "/")
-  );
+  const instituteActive = isActivePath(pathname, "/institute");
   function currentPage(item) {
     if (pathname === item.href) return "page";
     return (item.institute ? instituteActive : isActivePath(pathname, item.href)) ? "location" : undefined;
@@ -54,9 +51,8 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
   const isHome = pathname === "/";
   const isResearch = isActivePath(pathname, "/research");
   const isProducts = isActivePath(pathname, "/products");
-  // Signed-in Institute home is /account. Its learning tools live under /learn.
-  const isInstitute = isActivePath(pathname, "/institute") || isActivePath(pathname, "/learn") || pathname === "/account";
-  const isStudio = isActivePath(pathname, "/institute/3d-studio") || isActivePath(pathname, "/learn/anatomy");
+  const isInstitute = instituteActive;
+  const isStudio = isActivePath(pathname, "/institute/3d-studio");
   const brandLabel = isStudio ? "3D Studio" : isInstitute ? "Institute" : isResearch ? "Research" : "";
   const sectionHeroSelector = isResearch
     ? ".research-index-header, .publication-hero"

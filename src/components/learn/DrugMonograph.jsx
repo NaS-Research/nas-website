@@ -36,7 +36,7 @@ export default function DrugMonograph({ monograph, modelGallery }) {
   return <div className={`nas-page ${styles.page}`}>
     <div data-page-main>
       <header className={styles.hero}>
-        <Link href="/learn/pharmacy/drugs" className={styles.back}>← Drug library</Link>
+        <Link href="/institute/drug-library" className={styles.back}>← Drug library</Link>
         <div className={styles.eyebrow}><span>Drug reference</span></div>
         <h1>{monograph.name}</h1>
         <p className={styles.synonym}>{monograph.synonym}</p>

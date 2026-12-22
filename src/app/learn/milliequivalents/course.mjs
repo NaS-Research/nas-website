@@ -37,8 +37,8 @@ export const sources=[
 ];
 export const resources=[
  ["How to Calculate Milliequivalents (mEq) | Part 1: mg, mmol and Ion Charge","https://www.youtube.com/watch?v=YWI4twwpsCE"],
- ["Sodium salts · Sodium bicarbonate","/learn/pharmacy/drugs/sodium-salts"],
- ["Calcium · Elemental calcium and salt mass","/learn/pharmacy/drugs/calcium"]
+ ["Sodium salts · Sodium bicarbonate","/institute/drug-library/sodium-salts"],
+ ["Calcium · Elemental calcium and salt mass","/institute/drug-library/calcium"]
 ];
 
 const amount=["Millimole (mmol)","One thousandth of a mole. Name what you count, such as formula units of a salt or ions of one element."];

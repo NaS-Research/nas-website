@@ -45,11 +45,11 @@ export default function PharmacyToolMenu({embedded=false,detailsRef,onOpen}) {
           {embedded?<><Squares2X2Icon aria-hidden="true"/><ChevronDownIcon className="pharmacy-tools-chevron" aria-hidden="true"/></>:<><span>Learn</span><strong>Open tools</strong><i aria-hidden="true">+</i></>}
         </summary>
         <nav aria-label="Learning tools">
-          <Link href="/learn/pharmacy/drugs">Drug library</Link>
-          <Link href="/learn/pharmacy/atlas">Human Atlas</Link>
-          <Link href="/learn/pharmacy/review">Knowledge review</Link>
-          <Link href="/learn/library">Learning library</Link>
-          <Link href="/learn">NaS Learn</Link>
+          <Link href="/institute/drug-library">Drug library</Link>
+          <Link href="/institute/pharmacy/atlas">Human Atlas</Link>
+          <Link href="/institute/pharmacy/review">Knowledge review</Link>
+          <Link href="/institute/library">Learning library</Link>
+          <Link href="/institute">NaS Institute</Link>
         </nav>
       </details>
   );

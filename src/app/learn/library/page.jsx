@@ -7,8 +7,8 @@ import "./library.css";
 export const metadata = {
   title: "Learning Library | NaS Institute",
   description: "Explore public learning modules from NaS Institute.",
-  alternates: { canonical: "/learn/library" },
-  openGraph: { url: "/learn/library", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
+  alternates: { canonical: "/institute/library" },
+  openGraph: { url: "/institute/library", siteName: "NaS Research", type: "website", images: [{ url: "/nas-logo-share-v1.png", width: 1200, height: 630, alt: "NaS Research" }] },
 };
 
 export default function LearningLibraryPage() {
