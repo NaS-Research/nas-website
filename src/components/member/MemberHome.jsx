@@ -28,7 +28,7 @@ function Artwork({path, type, cover, film, sizes='(max-width: 650px) 90vw, 350px
    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 32h50M25 68h50"/>{type==='module'&&<path d="m45 42 14 8-14 8z" fill="currentColor" stroke="none"/>}</svg>}
  </div>;
 }
-export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,browseModules,drugProfiles,readingIndex={},researchHighlights=[],watchSection,anatomyPreview,showMedicalTerminology=false}) {
+export default function MemberHome({displayName='',accountName=displayName,accountControls,learningModules,browseModules,drugProfiles,readingIndex={},researchHighlights=[],conditionsIndex,watchSection,anatomyPreview,showMedicalTerminology=false}) {
  const member = useMember();
  const lists = workspaceLists(member.items);
  return <div className="member-home member-home--personal">
@@ -38,7 +38,7 @@ export default function MemberHome({displayName='',accountName=displayName,accou
    <NicoleEntry workspace/>
   </div>
   <WorkspacePersonalLibrary member={member} lists={lists} readingIndex={readingIndex} learningModules={learningModules} browseModules={browseModules} drugProfiles={drugProfiles}
-   watchSection={watchSection} anatomyPreview={anatomyPreview} showMedicalTerminology={showMedicalTerminology}/>
+   conditionsIndex={conditionsIndex} watchSection={watchSection} anatomyPreview={anatomyPreview} showMedicalTerminology={showMedicalTerminology}/>
   <WorkspaceRecommendations cards={researchHighlights}/>
  </div>;
 }
@@ -49,7 +49,7 @@ const featuredReading = [
  '/research/clinvar-conflict-atlas',
 ];
 
-export function InstituteGuestHome({learningModules, drugProfiles, reading, watchSection, anatomyPreview}) {
+export function InstituteGuestHome({learningModules, drugProfiles, reading, conditionsIndex, watchSection, anatomyPreview}) {
  return <div className="member-home member-home--personal">
   <InstituteAccessCard title="NaS Institute" next="/institute">
    Explore how living systems and medicines work through lessons, films, and interactive models.
@@ -63,6 +63,7 @@ export function InstituteGuestHome({learningModules, drugProfiles, reading, watc
    {anatomyPreview}
    <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
    <WorkspaceClinicalSigns/>
+   {conditionsIndex}
    {watchSection}
   </div>
  </div>;
@@ -102,7 +103,7 @@ function ReadingRows({id, title, browse, browseLabel, rows, stillOnly = false}) 
  </section>;
 }
 
-function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, browseModules, drugProfiles, watchSection, anatomyPreview, showMedicalTerminology}) {
+function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules, browseModules, drugProfiles, conditionsIndex, watchSection, anatomyPreview, showMedicalTerminology}) {
  const savedReading = lists.saved.filter(row => Object.hasOwn(readingIndex, row.path));
  const readingPaths = savedReading.length ? savedReading.map(row => row.path) : featuredReading;
  const reading = readingPaths.flatMap(path =>
@@ -119,6 +120,7 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
    {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
    <WorkspaceClinicalSigns/>
   </div>
+  {conditionsIndex}
   {ready && watchSection}
  </div>;
 }
