@@ -10,6 +10,12 @@ export const profileCovers = {
     src: "/learn/atorvastatin-10mg-85337cd334e92b99.jpg",
     form: "Tablet", strength: "10 mg", alt: "Opposite faces of a tablet marked A 53 and 10",
   },
+  "potassium-chloride": {
+    category: "Electrolytes", description: "A potassium replacement for low blood potassium.",
+    artworkNote: "Pictured: Klor-Con 10", src: "/learn/klor-con-10-cover-d1fcd59e74edc0992.webp",
+    form: "Klor-Con 10 tablet", strength: "10 mEq (750 mg)",
+    alt: "Two views of a round yellow tablet marked KC 10 beside a bottle of Klor-Con 10 extended-release potassium chloride.",
+  },
   metformin: {
     category: "Diabetes", description: "An oral biguanide for type 2 diabetes.",
     src: "https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/metformin/0f10be10058370d34a15ac1f44cbd8e7a378d357d38133003673b04b0ea5c970/cover.jpg",

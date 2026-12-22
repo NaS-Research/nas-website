@@ -2,6 +2,8 @@
 .models h2 { margin:0; font-size:1.65rem; font-weight:500; letter-spacing:-.03em; }
 .models p { color:var(--muted); font-size:.92rem; line-height:1.6; margin:10px 0 16px; }
 .models p a { color:var(--gold); text-underline-offset:.2em; }
+.cover { width:min(100%,34rem); margin:0 0 18px; overflow:hidden; border-radius:16px; }
+.cover img { display:block; width:100%; height:auto; }
 .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,2vw,18px); }
 .pair a { background:#000; color:var(--gold); text-decoration:none; text-align:center; border-radius:16px; border:1px solid #ffffff29; overflow:hidden; }
 .pair a:hover { border-color:var(--gold); }
