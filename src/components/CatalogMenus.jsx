@@ -10,19 +10,14 @@ export const catalogSortOptions = [
   ['title-desc', 'Alphabetical (Z–A)'],
 ];
 
-export default function CatalogMenus({
-  filterLabel, allLabel, filterOptions, filter, onFilter,
-  filterPanel, filterActive = filter !== allLabel,
-  sort, onSort, sortOptions = catalogSortOptions,
-}) {
-  const id = useId();
+export function useCatalogMenuDismiss() {
   const menus = useRef(null);
 
   useEffect(() => {
     function dismiss(event) {
-      if (event.type === 'keydown' ? event.key !== 'Escape' || event.isComposing : menus.current?.contains(event.target)) return;
+      if (event.type === 'keydown' && (event.key !== 'Escape' || event.isComposing)) return;
       const openMenu = menus.current?.querySelector('details[open]');
-      if (!openMenu) return;
+      if (!openMenu || (event.type === 'pointerdown' && openMenu.contains(event.target))) return;
       openMenu.open = false;
       if (event.type === 'keydown' && openMenu.contains(event.target)) {
         event.preventDefault();
@@ -37,6 +32,16 @@ export default function CatalogMenus({
       document.removeEventListener('keydown', dismiss);
     };
   }, []);
+  return menus;
+}
+
+export default function CatalogMenus({
+  filterLabel, allLabel, filterOptions, filter, onFilter,
+  filterPanel, filterActive = filter !== allLabel,
+  sort, onSort, sortOptions = catalogSortOptions,
+}) {
+  const id = useId();
+  const menus = useCatalogMenuDismiss();
 
   return (
     <div className="catalog-menu-actions" ref={menus}>
