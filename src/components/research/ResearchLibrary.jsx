@@ -7,11 +7,11 @@ import CatalogMenus from "@/components/CatalogMenus";
 import CatalogLayoutSwitcher, { catalogPageSizes } from "@/components/CatalogLayoutSwitcher";
 import { useEffect, useMemo, useState } from "react";
 
-import { matchesResearchArea, matchesResearchType, researchTypeGroup, researchAreaGroup } from "@/data/researchTaxonomy.mjs";
+import { matchesResearchArea, matchesResearchType, researchTypeGroup, researchAreaGroup, researchAreaGroupsForArticle } from "@/data/researchTaxonomy.mjs";
 
 export default function ResearchLibrary({ items, types, initialArea = "All areas", initialType = "All" }) {
   const validType = value => types.includes(researchTypeGroup(value)) ? researchTypeGroup(value) : "All";
-  const areas = [...new Set(items.map(item => researchAreaGroup(item.area)))].sort();
+  const areas = [...new Set(items.flatMap(researchAreaGroupsForArticle))].sort();
   const validArea = value => {
     const group = researchAreaGroup(value);
     return areas.includes(group) ? group : "All areas";

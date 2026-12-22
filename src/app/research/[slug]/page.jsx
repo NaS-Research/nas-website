@@ -9,6 +9,7 @@ import ArticleToolbar, {ArticleByline} from "@/components/research/ArticleToolba
 import {getArticleCitation} from "@/lib/articleTools.mjs";
 import {researchPresentationHistory} from '@/data/researchPresentationHistory.mjs';
 import PublicationContents from "@/components/research/PublicationContents";
+import { articleHeaderDate } from "@/lib/articleHeaderDate.mjs";
 import PublicationDate from "@/components/research/PublicationDate";
 import RelatedResearch from "@/components/research/RelatedResearch";
 import { getRelatedResearch } from "@/lib/relatedResearch.mjs";
@@ -36,7 +37,7 @@ import PublicationFigureGallery from "@/components/research/PublicationFigureGal
 import PublicationSourceGroups from "@/components/research/PublicationSourceGroups";
 import { Fragment } from "react";
 import { getResearchItem, researchItems, researchDrafts } from "@/data/researchLibrary";
-import { getResearchPdfUrl, getResearchOpeningLabel } from "@/data/researchTaxonomy.mjs";
+import { getResearchPdfUrl, getResearchOpeningLabel, scientificAreaForArticle } from "@/data/researchTaxonomy.mjs";
 
 function SourceReferences({ references = [], inDisclosure }) {
   if (!references.length) return null;
@@ -129,6 +130,8 @@ export default async function ResearchPublicationPage({ params }) {
     return <>{breadcrumbs}<AnatomyStudioReleasePreview published articleToolbar={articleToolbar}/></>;
   }
 
+  const visibleDate = articleHeaderDate(item);
+  const scientificArea = scientificAreaForArticle(item);
   const isHeartDataNote = item.slug === "heart-disease-deaths-and-age-adjusted-rates";
   const hasCollapsibleSourceNote = isHeartDataNote || (item.sourcesPresentation === "disclosure" && item.sources?.length === 1);
   const isResearchPublication = ["Publications", "Research Notes"].includes(item.type) || Boolean(item.citable);
@@ -211,12 +214,17 @@ export default async function ResearchPublicationPage({ params }) {
         <div className="nas-shell publication-hero__inner">
           <Link href="/research" className="publication-back">← Research library</Link>
           {isPaperArticle && !hasImmersiveHero && <Image className="publication-paper-mark" src="/assets/images/NaSLogo-transparent-hd.png" alt="NaS gold emblem" width={76} height={76} priority />}
-          <div className="publication-meta-line">
-
-            <Link href={`/research?area=${encodeURIComponent(item.area)}`}>{item.area}</Link>
-            <PublicationDate item={item} />
-            <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
-          </div>
+          {visibleDate ? (
+            <div className="publication-meta-line publication-meta-line--dated">
+              <PublicationDate item={item} />
+              {scientificArea && <Link href={`/research?area=${encodeURIComponent(scientificArea)}`}>{scientificArea}</Link>}
+            </div>
+          ) : item.dateISO < "2026-12-01" ? (
+            <div className="publication-meta-line">
+              <Link href={`/research?area=${encodeURIComponent(item.area)}`}>{item.area}</Link>
+              <Link href={`/research?type=${encodeURIComponent(item.type)}`}>{item.type}</Link>
+            </div>
+          ) : null}
           <h1>
             {titleAccent && item.title.endsWith(titleAccent)
               ? <>{item.title.slice(0, -titleAccent.length)}<span className="studio-announcement-title-accent">{titleAccent}</span></>

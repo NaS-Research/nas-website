@@ -4,6 +4,7 @@ export const illinoisPartDResearchNote = {
   "shortTitle": "Diabetes drug listings in Illinois Medicare Part D plans",
   "type": "Research Notes",
   "area": "Healthcare Operations",
+  "scientificArea": "Infectious Disease & Epidemiology",
   "variant": "paper",
   "theme": "dark",
   "date": "December 22, 2026",

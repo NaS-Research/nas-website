@@ -15,14 +15,18 @@ for (const { name, catalogArea } of scientificResearchAreas) {
   if (catalogArea) areaAliases.set(name, catalogArea);
 }
 export const researchAreaGroup = area => areaAliases.get(area) ?? area;
+export const scientificAreaForArticle = item =>
+  scientificResearchAreas.find(({name}) => researchAreaGroup(name) === researchAreaGroup(item.scientificArea ?? item.area))?.name;
+export const researchAreaGroupsForArticle = item =>
+  [...new Set([item.area, scientificAreaForArticle(item)].filter(Boolean).map(researchAreaGroup))];
 export const matchesResearchArea = (item, area) =>
-  area === "All areas" || researchAreaGroup(item.area) === researchAreaGroup(area);
+  area === "All areas" || researchAreaGroupsForArticle(item).includes(researchAreaGroup(area));
 export const matchesResearchType = (item, group) => group === "All" || researchTypeGroup(item.type) === researchTypeGroup(group);
 export const getResearchPdfUrl = item => ["Publications", "Research Notes"].includes(researchTypeGroup(item.type)) ? item.pdfUrl || null : null;
 export const availableResearchTypes = items => ["All", ...Object.keys(researchTypeGroups).filter(group => items.some(item => matchesResearchType(item, group)))];
 export function validateResearchTaxonomy(items) {
   for (const item of items) {
-    if (!Object.hasOwn(researchTypeGroups, item.type) || !researchAreas.includes(item.area)) throw new Error(`Unreviewed research classification: ${item.slug} (${item.type}, ${item.area})`);
+    if (!Object.hasOwn(researchTypeGroups, item.type) || !researchAreas.includes(item.area) || (item.scientificArea && !scientificAreaForArticle(item))) throw new Error(`Unreviewed research classification: ${item.slug} (${item.type}, ${item.area})`);
   }
 }
 

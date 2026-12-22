@@ -2,8 +2,8 @@ import {instituteSquareCovers, instituteSquareFilms, publicationArtwork} from ".
 
 // Only send fields used by ResearchLibrary across the server/client boundary.
 export function researchSummaries(items) {
-  return items.map(({ slug, title, abstract, area, type, date, dateISO }) => ({
-    slug, title, abstract, area, type, date, dateISO,
+  return items.map(({ slug, title, abstract, area, scientificArea, type, date, dateISO }) => ({
+    slug, title, abstract, area, scientificArea, type, date, dateISO,
   }));
 }
 
