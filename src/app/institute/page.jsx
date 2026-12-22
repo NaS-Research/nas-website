@@ -15,16 +15,9 @@ import {redirect} from 'next/navigation';
 import InstituteWatchSection from '@/components/member/InstituteWatchSection';
 import InstituteAnatomyPreview from '@/components/member/InstituteAnatomyPreview';
 import ConditionsIndex from '@/components/member/ConditionsIndex';
-import {conditions, conditionHref, libraryPath} from './conditions-library/catalog.mjs';
-import {conditionCover} from './conditions-library/artwork.mjs';
+import {libraryPath} from './conditions-library/catalog.mjs';
+import {conditionPreviews} from '@/lib/member/condition-previews.mjs';
 import Footer from '@/components/Footer';
-
-// Keep full clinical records on the server. The catalog already applies publication rules.
-const illustratedConditions = conditions.flatMap(({slug, name, category, summary}) => {
-  const href = conditionHref(slug);
-  const cover = conditionCover(slug);
-  return href && cover ? [{slug, name, category, summary, href, cover}] : [];
-});
 
 export const metadata = completePageMetadata({
   title: "NaS Institute | Life Science Lessons and Interactive 3D Models",
@@ -36,7 +29,7 @@ export const dynamic = 'force-dynamic';
 export default async function InstitutePage({searchParams}) {
   const session = await instituteMemberSession();
   const learningModules = shuffledLearningModules();
-  const conditionsIndex = <ConditionsIndex key="conditions-library" items={illustratedConditions} libraryHref={libraryPath}/>;
+  const conditionsIndex = <ConditionsIndex key="conditions-library" items={conditionPreviews()} libraryHref={libraryPath}/>;
   if (session) {
     const {client,user} = session;
     const {tab,kind} = await searchParams;

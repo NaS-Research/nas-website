@@ -5,9 +5,11 @@ import Link from 'next/link';
 import {useEffect, useRef, useState} from 'react';
 import styles from './ConditionsIndex.module.css';
 
-export default function ConditionsIndex({items, libraryHref}) {
+export default function ConditionsIndex({items:initialItems, libraryHref}) {
+  // Preserve this page's order if another part of the workspace refreshes.
+  const [items] = useState(initialItems);
   const [view, setView] = useState(() => ({
-    current:items.find(item=>item.slug==='heart-failure')?.slug ?? items[0]?.slug,
+    current:items[0]?.slug,
     previous:null
   }));
   const wanted = useRef(view.current);
