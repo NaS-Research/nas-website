@@ -46,7 +46,14 @@ function useBlink(paused) {
   return paused ? 0 : closure;
 }
 
-function GazePreview() {
+function PreviewLink({sign, stage, children}) {
+  return <Link className={styles.preview} href={sign.href} prefetch={false} ref={stage}
+    aria-label={'View ' + sign.title + ' in Clinical Signs'}>
+    {children}
+  </Link>;
+}
+
+function GazePreview({sign}) {
   const stage = useRef(null);
   const [reducedMotion, setReducedMotion] = useState(true);
   const blink = useBlink(reducedMotion);
@@ -76,9 +83,9 @@ function GazePreview() {
     return () => animations.forEach(animation => animation.cancel());
   }, [reducedMotion]);
 
-  return <div className={styles.preview} ref={stage}>
+  return <PreviewLink sign={sign} stage={stage}>
     <Eyes displacement={0} blink={blink}/>
-  </div>;
+  </PreviewLink>;
 }
 
 function HivesPreview({sign}) {
@@ -106,20 +113,20 @@ function HivesPreview({sign}) {
       still();
     };
   }, [sign.motion]);
-  return <div className={styles.preview}>
+  return <PreviewLink sign={sign}>
     <div className={styles.whealSurface} role="img" aria-label={sign.alt}>
-      <video ref={motion} muted playsInline loop preload="none" poster={sign.poster} aria-hidden="true" disablePictureInPicture tabIndex={-1}/>
+      <video ref={motion} muted playsInline loop preload="none" poster={sign.poster} aria-hidden="true" disablePictureInPicture/>
     </div>
-  </div>;
+  </PreviewLink>;
 }
 
-function AnklePreview({views}) {
-  const [typical, edema] = views;
+function AnklePreview({sign}) {
+  const [typical, edema] = sign.views;
   const [failed, setFailed] = useState(null);
   const [ready, setReady] = useState({});
   const moving = !failed && ready.typical && ready.edema;
   const fallback = failed === 'edema' ? typical : edema;
-  return <div className={styles.preview}>
+  return <PreviewLink sign={sign}>
     <div className={moving ? styles.plate+' '+styles.moving : styles.plate} role="img" aria-label={moving
       ? 'Two views of the same ankle. Swelling softens the ankle outline and obscures the tendons on top of the foot.'
       : fallback.alt}>
@@ -132,10 +139,10 @@ function AnklePreview({views}) {
         <div className={styles.b}>{edema.label}</div>
       </>}
     </div>
-  </div>;
+  </PreviewLink>;
 }
 
-// Clear a previous directory filter before opening a new example.
+// Open the full catalog even after a previous search.
 function openAllSigns() {
   try { window.sessionStorage.removeItem(directorySearchKey); } catch {}
 }
@@ -166,12 +173,12 @@ export default function WorkspaceClinicalSigns() {
         <h2 id="workspace-signs-heading">Clinical Signs</h2>
         <p>{sign?.description ?? 'Compare examples of clinical signs and learn what to look for.'}</p>
       </div>
-      {sign?.renderer === 'gaze' ? <GazePreview/>
+      {sign?.renderer === 'gaze' ? <GazePreview sign={sign}/>
         : sign?.renderer === 'macro' ? <HivesPreview sign={sign}/>
-        : sign?.renderer === 'ankle' ? <AnklePreview views={sign.views}/>
+        : sign?.renderer === 'ankle' ? <AnklePreview sign={sign}/>
         : <div className={styles.preview} aria-hidden="true"/>}
-      <Link className="workspace-studio-entry__link" href={sign?.href ?? directoryPath} prefetch={false} onNavigate={openAllSigns}>
-        {sign ? 'Explore ' + sign.title : 'Explore Clinical Signs'}
+      <Link className={styles.action + ' workspace-studio-entry__link'} href={directoryPath} prefetch={false} onNavigate={openAllSigns}>
+        Explore Clinical Signs
       </Link>
     </section>
   );

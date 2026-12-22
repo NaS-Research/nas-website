@@ -34,7 +34,7 @@
   line-height: 1.4;
 }
 
-.card > a {
+.action {
   grid-area: action;
   justify-self: start;
 }
@@ -46,6 +46,13 @@
   align-self: stretch;
   display: grid;
   align-items: center;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--nas-gold, #ddb778);
+  outline-offset: 3px;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 6px #17120ed9;
 }
 
 .preview > svg {
@@ -82,8 +89,6 @@
 .whealSurface::after{content:"";position:absolute;inset:0;
  background:linear-gradient(98deg,#0b0a09ed 1%,#0e0c0bd7 27%,#130d0ac4 38%,#1d100b93 46%,#210d0724 56%,transparent 69%),
             linear-gradient(to top,#1b090834,transparent 42%,#240e0905 80%,#210f0c15)}
-.card[data-preview="urticaria"] > a::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.card[data-preview="urticaria"]:focus-within{outline:2px solid #ddb778;outline-offset:4px}
 @media(max-width:690px){
  .whealSurface video{object-position:81% 50%}
  .whealSurface::after{background:linear-gradient(173deg,#0e0b0aee 1%,#120d0add 16%,#170e0ad2 25%,#21120b51 36%,#240c0804 44%,transparent 57%),

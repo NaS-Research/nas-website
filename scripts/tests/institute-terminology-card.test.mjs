@@ -38,12 +38,13 @@ const {default:featuredComponent}=fixture(readFileSync(featureFile,'utf8'),{
   'next/link':link,'@/lib/featured-terminology.mjs':preview,
 });
 const signsFile=new URL('../../src/components/member/WorkspaceClinicalSigns.jsx',import.meta.url);
-const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),{
+const signsFixtures={
   'next/link':link,'next/image':empty,'@/lib/member/clinical-previews.mjs':clinical,
   '@/app/institute/clinical-signs/Eyes':empty,
   '@/app/institute/clinical-signs/public-study/motion.mjs':{},
   '@/app/institute/clinical-signs/public-study/directory.mjs':directory,
-});
+};
+const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),signsFixtures);
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
   './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/institute',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
@@ -85,6 +86,23 @@ test('Clinical Signs opens the full directory without a separate playback contro
     assert.match(teaser,/Explore Clinical Signs/);
     assert.doesNotMatch(teaser,/<button|role="button"|tabindex=/i);
     assert.doesNotMatch(html,/href="\/institute\/clinical-signs\?case=/);
+  }
+});
+test('each selected sign links its artwork separately from the unfiltered catalog action',()=>{
+  for(const sign of clinical.signPreviews()){
+    // Simulate the selection made on mount. The initial render has no selected sign.
+    const {default:Card}=fixture(readFileSync(signsFile,'utf8'),{
+      ...signsFixtures,
+      react:{...React,useState:initial=>React.useState(initial===null ? sign : initial)},
+      'next/link':({href,children,'aria-label':label})=>React.createElement('a',{href,'aria-label':label},children),
+    });
+    const html=render(Card);
+    const links=[...html.matchAll(/<a [^>]*>.*?<\/a>/gs)].map(m=>m[0]);
+    assert.equal(links.length,2);
+    assert.ok(links.includes('<a href="'+directory.directoryPath+'">Explore Clinical Signs</a>'));
+    const artwork=links.find(a=>a.includes('href="'+directory.directoryHref({},sign.id)+'"'));
+    assert.ok(artwork?.includes('aria-label="View '+sign.title+' in Clinical Signs"'));
+    assert.doesNotMatch(artwork.slice(3),/<a |<button|<h2|<p>|tabindex=/i);
   }
 });
 test('guests and ordinary members get no terminology card or private link',()=>{
