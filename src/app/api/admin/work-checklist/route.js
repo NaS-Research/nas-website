@@ -31,29 +31,60 @@ function sameOriginJson(request) {
     request.headers.get('content-type')?.split(';')[0] === 'application/json';
 }
 
+async function readAssignments(client, owner) {
+  const items = [];
+  const pageSize = 500;
+  let cursor;
+  for (;;) {
+    let query = client.from('nas_owner_work_items').select(fields)
+      .eq('owner_id', owner).order('id').limit(pageSize);
+    if (cursor) query = query.gt('id', cursor);
+    const {data, error} = await query;
+    if (error) throw error;
+    items.push(...data);
+    if (data.length < pageSize) return items;
+    cursor = data.at(-1).id;
+  }
+}
+
+async function readSlots(client, owner) {
+  const slots = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const {data, error} = await client.from('nas_owner_work_slots').select('day,priority')
+      .eq('owner_id', owner).order('day').order('priority').range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    slots.push(...data);
+    if (data.length < pageSize) return slots;
+  }
+}
+
 export function GET() {
   return withOwner(async ({client, user}) => {
-    const items = [];
-    const pageSize = 500;
-    let cursor;
-    for (;;) {
-      let query = client.from('nas_owner_work_items').select(fields)
-        .eq('owner_id', user.id).order('id').limit(pageSize);
-      if (cursor) query = query.gt('id', cursor);
-      const {data, error} = await query;
-      if (error) return reply({error: 'Work history is temporarily unavailable.'}, 503);
-      items.push(...data);
-      if (data.length < pageSize) return reply({items});
-      cursor = data.at(-1).id;
-    }
+    const [items, slots] = await Promise.all([
+      readAssignments(client, user.id), readSlots(client, user.id)
+    ]);
+    return reply({items, slots});
   });
 }
 
 export function POST(request) {
   return withOwner(async ({client, user}) => {
     if (!sameOriginJson(request)) return reply({error: 'Invalid assignment request.'}, 400);
-    const values = readAssignment(await request.json().catch(() => null), chicagoDay(Date.now()));
+    const body = await request.json().catch(() => null);
+    if (body?.action === 'sync-quota') {
+      const {error} = await client.rpc('ensure_nas_owner_work_slots');
+      if (error) return reply({error: 'Daily quota planning is temporarily unavailable.'}, 503);
+      return reply({synced: true});
+    }
+    const values = readAssignment(body);
     if (!values) return reply({error: 'Enter a work date, category and title.'}, 400);
+    if (values.day < chicagoDay(Date.now())) {
+      const {data, error} = await client.from('nas_owner_work_slots').select('day')
+        .eq('owner_id', user.id).eq('day', values.day).eq('priority', values.priority).maybeSingle();
+      if (error) return reply({error: 'The daily quota could not be checked.'}, 503);
+      if (!data) return reply({error: 'Choose an existing quota slot or a current work date.'}, 400);
+    }
     const {data, error} = await client.from('nas_owner_work_items')
       .insert({...values, id: randomUUID(), owner_id: user.id}).select(fields).single();
     if (error?.code === '23505') {

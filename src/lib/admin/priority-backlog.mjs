@@ -13,9 +13,9 @@ export function nextWorkDay(day) {
   return new Date(Date.parse(day) + dayLength).toISOString().slice(0, 10);
 }
 
-export function readAssignment(input, today) {
+export function readAssignment(input, minimumDay) {
   const {day, priority, title} = input ?? {};
-  if (!validDay(day) || day < today || !Number.isInteger(priority) ||
+  if (!validDay(day) || (minimumDay && day < minimumDay) || !Number.isInteger(priority) ||
       priority < 1 || priority > priorities.length || typeof title !== 'string' ||
       /[\u0000-\u001f]/.test(title)) return null;
   const name = title.trim().replace(/\s+/g, ' ');
@@ -49,23 +49,42 @@ function groupDays(items, firstDay) {
   return [...dates.values()];
 }
 
-export function priorityBacklog(rows, clock) {
+const slotKey = ({day, priority}) => day + ':' + priority;
+
+function unassignedSlots(slots, assigned, today, tomorrow, due) {
+  return slots.filter(slot => !assigned.has(slotKey(slot)) &&
+    (slot.day <= today || (!due && slot.day === tomorrow))).map(slot => ({
+    ...slot,
+    id: 'quota:' + slotKey(slot),
+    title: 'Needs assignment',
+    status: 'planned',
+    created_at: '',
+    completed_at: null,
+    quota: true
+  }));
+}
+
+export function priorityBacklog(rows, clock, slots = []) {
   const today = chicagoDay(clock);
   const tomorrow = nextWorkDay(today);
   const items = mergeWorkItems([], rows);
-  const firstDay = items.reduce((first, item) => item.day < first ? item.day : first, today);
+  const firstDay = [...items, ...slots].reduce((first, item) => item.day < first ? item.day : first, today);
   const active = items.filter(item => !item.completed_at);
   const completed = items.filter(item => item.completed_at);
-  const due = active.some(item => item.day <= today);
-  const nextDayAssigned = items.some(item => item.day === tomorrow);
+  const assigned = new Set(items.map(slotKey));
+  const due = active.some(item => item.day <= today) ||
+    slots.some(slot => slot.day <= today && !assigned.has(slotKey(slot)));
+  const placeholders = unassignedSlots(slots, assigned, today, tomorrow, due);
+  const hasNextDay = items.some(item => item.day === tomorrow) || slots.some(slot => slot.day === tomorrow);
+  const open = [...active, ...placeholders];
   return {
     today,
     tomorrow,
     nextDayNumber: (Date.parse(tomorrow) - Date.parse(firstDay)) / dayLength + 1,
-    needsNextDayAssignments: !due && !nextDayAssigned,
-    active: groupDays(active, firstDay),
+    needsNextDayAssignments: !due && !hasNextDay,
+    active: groupDays(open, firstDay),
     completed: groupDays(completed, firstDay),
-    activeCount: active.length,
+    activeCount: open.length,
     completedCount: completed.length
   };
 }

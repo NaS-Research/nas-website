@@ -141,3 +141,66 @@ test('completing an assignment again reads the original completion', async () =>
   assert.deepEqual((await response.json()).item, saved);
   assert.equal(writes, 1);
 });
+
+const slotsFor = day => priorities.map((_, index) => ({day, priority: index + 1}));
+
+test('Dec. 23 shows all nine unfinished categories with five needs-assignment slots', () => {
+  const rows = [
+    item('pgx', dec22, 1), item('illinois', dec22, 5),
+    item('heart-post', dec23, 4), item('heart-quiz', dec23, 4),
+    item('norvasc', dec23, 7), item('cirrhosis', dec23, 8), item('ascites', dec23, 9),
+    item('terminology', dec23, 10, '2026-12-23T15:16:35Z')
+  ];
+  const view = priorityBacklog(rows, Date.parse('2026-12-23T16:00:00Z'), [...slotsFor(dec23), ...slotsFor(dec24)]);
+  assert.deepEqual(view.active.map(day => day.day), [dec22, dec23]);
+  assert.deepEqual(view.active[0].items.map(i => i.id), ['pgx', 'illinois']);
+  const today = view.active[1].items;
+  assert.equal(today.length, 10);
+  assert.deepEqual([...new Set(today.map(i => i.priority))], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(today.filter(i => i.quota).map(i => i.priority), [1, 2, 3, 5, 6]);
+  assert.equal(view.completed[0].items[0].id, 'terminology');
+});
+
+test('assigning a dated slot replaces its plan, while completing one sub-item leaves its sibling', () => {
+  const post = item('post', dec23, 4, stamp);
+  const quiz = item('quiz', dec23, 4);
+  const due = [item('due-today', dec23, 1), post, quiz];
+  const view = priorityBacklog(due, midnight, slotsFor(dec23));
+  assert.deepEqual(view.active[0].items.filter(i => i.priority === 1).map(i => i.id), ['due-today']);
+  assert.deepEqual(view.active[0].items.filter(i => i.priority === 4).map(i => i.id), ['quiz']);
+  assert.equal(view.completed[0].items[0].id, 'post');
+});
+
+test('after today is complete, tomorrow’s persisted slots become the next queue', () => {
+  const done = slotsFor(dec23).map(slot => item('done-' + slot.priority, dec23, slot.priority, stamp));
+  const view = priorityBacklog(
+    [...done, item('next-article', dec24, 5)],
+    midnight,
+    [...slotsFor(dec23), ...slotsFor(dec24)]
+  );
+  assert.equal(view.active[0].day, dec24);
+  assert.equal(view.active[0].items.length, 10);
+  assert.equal(view.active[0].items[4].id, 'next-article');
+  assert.equal(view.active[0].items.filter(i => i.quota).length, 9);
+
+  const late = priorityBacklog([item('old', dec22, 5)], Date.parse('2026-12-25T06:00:00Z'),
+    [...slotsFor(dec23), ...slotsFor(dec24), ...slotsFor('2026-12-25')]);
+  assert.deepEqual(late.active.map(day => day.day), [dec22, dec23, dec24, '2026-12-25']);
+  assert.equal(late.active[1].items.length, 10);
+});
+
+test('quota accrual is reached only with a same-origin owner write', async () => {
+  let called = 0;
+  globalThis.testWorkSession = {user: {id: 'owner'}, isAdmin: true, client: {
+    rpc(fn) {
+      called++;
+      assert.equal(fn, 'ensure_nas_owner_work_slots');
+      return {error: null};
+    }
+  }};
+  assert.equal((await POST(request('POST', {action:'sync-quota'}, 'https://another.example'))).status, 400);
+  const synced = await POST(request('POST', {action:'sync-quota'}));
+  assert.equal(synced.status, 200);
+  assert.deepEqual(await synced.json(), {synced: true});
+  assert.equal(called, 1);
+});

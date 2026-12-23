@@ -17,7 +17,7 @@ function DayHeading({day, label}) {
   </h3>;
 }
 
-function Assignment({item, completed, pending, onComplete}) {
+function Assignment({item, completed, pending, onComplete, onAssign}) {
   return <li className={styles.item}>
     <span className={styles.priority} aria-label={'Priority ' + item.priority}>{item.priority}</span>
     <div className={styles.copy}>
@@ -27,7 +27,10 @@ function Assignment({item, completed, pending, onComplete}) {
       {completed && <small>Completed <time dateTime={item.completed_at}>{formatWorkTime(item.completed_at)}</time></small>}
       {!completed && item.status !== 'planned' && <small>{workStatuses[item.status]}</small>}
     </div>
-    {!completed && <button type="button" className={styles.complete} disabled={pending}
+    {item.quota && <button type="button" className={styles.complete}
+      aria-label={'Assign ' + priorities[item.priority - 1] + ' for ' + dateLabel.format(new Date(item.day))}
+      onClick={() => onAssign(item)}>Assign</button>}
+    {!completed && !item.quota && <button type="button" className={styles.complete} disabled={pending}
       aria-label={'Mark ' + item.title + ' complete'} onClick={() => onComplete(item)}>
       {pending ? 'Saving…' : 'Mark complete'}
     </button>}
@@ -41,19 +44,41 @@ export default function WorkChecklist({now, initialNow}) {
   const [pending, setPending] = useState(null);
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
+  const [slots, setSlots] = useState([]);
+  const [target, setTarget] = useState(null);
+  const [syncVersion, requestQuotaSync] = useState(0);
+  const assignmentDetails = useRef(null);
+  const titleField = useRef(null);
+  useEffect(() => {
+    if (target) titleField.current?.focus();
+  }, [target]);
   const heading = useRef(null);
   const clock = now ?? initialNow;
-  const view = priorityBacklog(items, clock);
+  const view = priorityBacklog(items, clock, slots);
 
   useEffect(() => {
     const controller = new AbortController();
+    let needsSync = true;
 
     async function refresh() {
       try {
-        const response = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
+        let response;
+        if (needsSync) {
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'sync-quota'}),
+            signal: controller.signal
+          });
+          if (response.ok) needsSync = false;
+        }
+        if (!response || response.ok) {
+          response = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
+        }
         if (response.status === 401 || response.status === 403) {
           if (!controller.signal.aborted) {
             setItems([]);
+          setSlots([]);
             setAccess('denied');
           }
           return;
@@ -62,6 +87,7 @@ export default function WorkChecklist({now, initialNow}) {
         const result = await response.json();
         if (!controller.signal.aborted) {
           setItems(current => mergeWorkItems(current, result.items));
+          setSlots(result.slots);
           setAccess('ready');
         }
       } catch {
@@ -75,7 +101,7 @@ export default function WorkChecklist({now, initialNow}) {
       controller.abort();
       clearInterval(timer);
     };
-  }, [view.today]);
+  }, [view.today, syncVersion]);
 
   async function save(method, values, label, onSaved) {
     if (pending) return;
@@ -89,6 +115,7 @@ export default function WorkChecklist({now, initialNow}) {
       const result = await response.json();
       if (response.status === 401 || response.status === 403) {
         setItems([]);
+        setSlots([]);
         setAccess('denied');
         return;
       }
@@ -112,14 +139,21 @@ export default function WorkChecklist({now, initialNow}) {
     });
   }
 
+  function chooseSlot(slot) {
+    if (assignmentDetails.current) assignmentDetails.current.open = true;
+    setTarget(slot);
+  }
+
   function assign(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
     return save('POST', {
-      day: values.get('day'), priority: Number(values.get('priority')), title: values.get('title')
+      day: target?.day ?? values.get('day'), priority: target?.priority ?? Number(values.get('priority')), title: values.get('title')
     }, 'new', saved => {
       form.reset();
+      setTarget(null);
+      requestQuotaSync(value => value + 1);
       setShowHistory(false);
       heading.current?.focus();
       setMessage(saved.title + ' was added to the priority backlog.');
@@ -155,23 +189,28 @@ export default function WorkChecklist({now, initialNow}) {
     {nextDayHelp}
     {access !== 'denied' && days.map(group => <section key={group.day} className={styles.day}>
       <DayHeading {...group} label={!showHistory && group.day < view.today ? 'Overdue' :
-        !showHistory && group.day > view.today ? 'Upcoming' : null}/>
+        !showHistory && group.day > view.today
+          ? (group.items.every(item => item.quota) ? 'Plan · needs assignment' : 'Upcoming') : null}/>
       <ul className={styles.list} role="list">
         {group.items.map(item => <Assignment key={item.id} item={item} completed={showHistory}
-          pending={pending === item.id} onComplete={markComplete}/>)}
+          pending={pending === item.id} onComplete={markComplete} onAssign={chooseSlot}/>)}
       </ul>
     </section>)}
     {access === 'ready' && !days.length && !plannedDay &&
       <p className={styles.empty}>{showHistory ? 'No completed work yet.' : 'All assigned work is complete.'}</p>}
-    {access === 'ready' && <details className={styles.add}>
+    {access === 'ready' && <details ref={assignmentDetails} className={styles.add}>
       <summary>Add assignment</summary>
-      <form onSubmit={assign} className={styles.form} key={view.today}>
-        <label>Work date <input name="day" type="date" min={view.today}
-          defaultValue={plannedDay ? view.tomorrow : view.today} required/></label>
-        <label>Priority <select name="priority" defaultValue="1">
+      {target && <p className={styles.empty}>
+        Assign {priorities[target.priority - 1]} for {dateLabel.format(new Date(target.day))}{' '}
+        <button type="button" onClick={() => setTarget(null)}>Clear selection</button>
+      </p>}
+      <form onSubmit={assign} className={styles.form} key={target?.id ?? view.today}>
+        <label>Work date <input name="day" type="date" min={target?.day ?? view.today}
+          defaultValue={target?.day ?? (plannedDay ? view.tomorrow : view.today)} readOnly={Boolean(target)} required/></label>
+        <label>Priority <select name="priority" defaultValue={target?.priority ?? 1} disabled={Boolean(target)}>
           {priorities.map((label, index) => <option key={label} value={index + 1}>{index + 1}. {label}</option>)}
         </select></label>
-        <label className={styles.titleField}>Assignment <input name="title" maxLength={150} required/></label>
+        <label className={styles.titleField}>Assignment <input ref={titleField} name="title" maxLength={150} required/></label>
         <button type="submit" disabled={pending !== null}>{pending === 'new' ? 'Saving…' : 'Save assignment'}</button>
       </form>
     </details>}
