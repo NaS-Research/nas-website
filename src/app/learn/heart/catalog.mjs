@@ -7,7 +7,7 @@ export function plate(phase="filling"){
 export const entry = {
   title:"The Heart: Two Pumps, One Loop", href:PATH, subject:"Cardiovascular Physiology",
   type:"Module", detail:"4 lessons", updatedAt:"2026-12-23",
-  description:"Trace one drop of blood from your wrist through the heart and lungs, then back to your hand.",
+  description:"Trace one drop of blood from your wrist through all four heart chambers and back to your hand.",
   cover:{...plate(),guestSrc:"/favicon.svg"},
   topics:["Heart","Pulse","Circulation","Cardiac anatomy","Artery","Vein","Oxygenation","Atrium","Ventricle","Septum","Heart valves","Aorta","Vena cava","Pulmonary circulation"],
   recommendationTags:["cardiovascular-system","heart-anatomy","pulmonary-circulation","gas-exchange","oxygen-transport","blood-flow","physiology"]
