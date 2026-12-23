@@ -31,6 +31,14 @@
 .mw-note {font-size:.88rem;max-width:75ch;padding-top:1rem}
 .mw-packs {padding:5rem 0}
 .mw-packs>p {max-width:64ch;margin:1rem 0 2rem}
+.mw-download-options {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mw-download-options th,.mw-download-options td {padding:1rem clamp(.375rem,2vw,1.25rem);border-bottom:1px solid #33312e;text-align:right;vertical-align:top}
+.mw-download-options th:first-child {padding-left:0;text-align:left}
+.mw-download-options th:last-child,.mw-download-options td:last-child {padding-right:0}
+.mw-download-options thead {color:var(--nas-gold-light)}
+.mw-download-options tbody th {font-weight:400}
+.mw-download-options strong,.mw-download-options span {display:block}
+.mw-download-options span {margin-top:.3rem;color:#babab5;line-height:1.45}
 @media(max-width:960px){.mw-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:740px){
  .mw-hero {grid-template-columns:1fr;padding:6.5rem 0 1rem}
@@ -43,5 +51,4 @@
  .mw-filters {gap:0 1.1rem}
  .mw-filters button {font-size:.84rem;padding:.5rem 0}
  .mw-packs {padding:3rem 0}
- .mw-packs .collection-packs {grid-template-columns:1fr}
 }

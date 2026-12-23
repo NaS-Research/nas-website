@@ -36,8 +36,8 @@ export default function MilkyWayCollection() {
       <Gallery models={collectionModels} />
       <p className="mw-note">Select a model to open it in 3D Studio. Objects are shown at different scales. The galaxy and active comet are illustrations.</p>
       <section className="mw-packs" aria-labelledby="packs-title">
-        <h2 id="packs-title">Collection packs</h2>
-        <p>We’re preparing two downloadable packs. The final selection of models and files will be listed here before purchase.</p>
+        <h2 id="packs-title">Model editions and packs</h2>
+        <p id="pack-availability">Planned prices in USD. Downloads and checkout are currently unavailable.</p>
         <Packs />
       </section>
     </div>
