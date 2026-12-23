@@ -38,7 +38,6 @@ module.exports = {
       { source: "/research/nas-brca-002/reproducibility.zip", destination: "/research/nas-brca-002/reproducibility-v1.0.1.zip", permanent: true },
       { source: "/research/programs", destination: "/products", permanent: true },
       { source: "/contact", destination: "/support", permanent: true },
-      { source: "/account", destination: "/institute", permanent: false },
       ...legacyRoutes.map(([source, destination]) => ({source, destination, permanent: true})),
       { source: "/workspace", destination: "/institute", permanent: false },
     ];

@@ -36,7 +36,7 @@ function within(path, root) {
 }
 
 function canonicalInstitutePath(path) {
-  if (path === '/account' || path === '/learn') return '/institute';
+  if (path === '/learn') return '/institute';
   if (path === '/learn/anatomy') return studioPath;
   if (typeof path !== 'string') return path;
   if (path === legacyDrugLibraryPath) return drugLibraryPath;

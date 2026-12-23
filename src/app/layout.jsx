@@ -11,7 +11,7 @@ import "./globals.css";
 import "./accessibility.css";
 import "./publication-logo.css";
 import Navbar from "@/components/Navbar";
-import { authReady, emailEnabled } from "@/lib/auth/config.mjs";
+import { authReady } from "@/lib/auth/config.mjs";
 import PageNavigationMotion from "@/components/PageNavigationMotion";
 
 const siteDescription =
@@ -124,7 +124,7 @@ export default function RootLayout({ children }) {
       <body className="bg-red-500 min-h-screen antialiased">
         <script id="computing-reveal-boot" dangerouslySetInnerHTML={{__html:computingRevealBoot}}/>
         <a className="nas-skip-link" href="#main-content">Skip to content</a>
-        <MemberProvider><ArticleDockVisibility><NicoleProvider><WorkspaceAccountProvider><Navbar authEnabled={authReady()} passwordResetEnabled={emailEnabled()} />
+        <MemberProvider><ArticleDockVisibility><NicoleProvider><WorkspaceAccountProvider><Navbar authEnabled={authReady()} />
         <ArticleVisitNavigation paths={researchItems.map(item => `/research/${item.slug}`)} />
         <PageNavigationMotion />
         <main id="main-content" tabIndex={-1}>

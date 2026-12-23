@@ -305,7 +305,7 @@ function Sidebar(){
 function Profile({profile,signedIn}){
  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[profile?.avatar]);
  const name=profile?.name||(signedIn?'Your account':'Sign in');const initials=name.split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('');
- return <Link href={signedIn?'/institute':'/login?next=%2Fnicole'} className="nicole-profile"><span className="nicole-avatar">{profile?.avatar&&!failed?<img src={profile.avatar} alt="" width="36" height="36" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<span aria-hidden="true">{initials}</span>}</span><span><strong>{name}</strong></span></Link>;
+ return <Link href={signedIn?'/account':'/login?next=%2Fnicole'} className="nicole-profile"><span className="nicole-avatar">{profile?.avatar&&!failed?<img src={profile.avatar} alt="" width="36" height="36" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<span aria-hidden="true">{initials}</span>}</span><span><strong>{name}</strong></span></Link>;
 }
 export function NicolePage(){const chat=useContext(Context);return <div className={`nicole-page${chat.collapsed?' nicole-page--collapsed':''}`} inert={chat.showBlackScreen}><Sidebar/>{chat.sidebar&&<button className="nicole-sidebar-backdrop" aria-label="Close conversation sidebar" onClick={()=>chat.setSidebar(false)}/>}<div className="nicole-chat-main" inert={chat.sidebar?true:undefined}><NicoleSidebarToggle/><CurrentConversationOptions key={chat.current?.id||'empty'}/><Conversation/><Composer/></div></div>;}
 

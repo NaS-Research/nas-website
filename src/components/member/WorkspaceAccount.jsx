@@ -18,7 +18,7 @@ export function WorkspaceAccountSlot() {
   return hosts ? <div ref={hosts.setHost} className="workspace-account-slot" /> : null;
 }
 
-export function AccountDisclosure({ initials, menuOpen, children }) {
+export function AccountDisclosure({ initials, open, onOpenChange, children }) {
   const disclosure = useRef(null);
   const trigger = useRef(null);
 
@@ -44,11 +44,11 @@ export function AccountDisclosure({ initials, menuOpen, children }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (menuOpen && disclosure.current) disclosure.current.open = false;
-  }, [menuOpen]);
-
-  return <details ref={disclosure} className="workspace-account">
+  return <details ref={disclosure} className="workspace-account" open={open}
+    onToggle={event=>onOpenChange?.(event.currentTarget.open)}
+    onClick={event=>{
+      if (event.target.closest('a[href]')) disclosure.current.open=false;
+    }}>
     <summary ref={trigger} aria-label="Account">
       <span aria-hidden="true">{initials || <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="12" cy="8" r="3" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" />

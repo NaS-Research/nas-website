@@ -29,7 +29,7 @@ export default function Navbar(props) {
   return pathname === "/nicole" ? null : <SiteNavbar {...props}/>;
 }
 
-function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
+function SiteNavbar({ authEnabled = false }) {
   const pathname = usePathname();
   const member = useMember();
   const signedIn = authEnabled && member?.authenticated === true;
@@ -59,6 +59,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
     : isProducts ? ".products-opening"
     : isInstitute ? ".institute-access, .workspace-nicole-hero"
     : null;
+  const [accountOpen,setAccountOpen] = useState(false);
   const isAccountPreview = pathname === "/account/preview";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHome);
   const [show, setShow] = useState(true);
@@ -139,9 +140,19 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
   useEffect(() => {
     setMenuOpen(false);
+    setAccountOpen(false);
     setSearchOpen(false);
     setShow(true);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!signedIn || !menuOpen) return undefined;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeAtDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', closeAtDesktop);
+    closeAtDesktop();
+    return () => desktop.removeEventListener('change', closeAtDesktop);
+  }, [signedIn,menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -169,7 +180,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
   return (
     <header ref={headerRef}
-      className={`nas-navbar ${show || menuOpen || searchOpen ? "nas-navbar--visible" : "nas-navbar--hidden"} ${
+      className={`nas-navbar ${signedIn ? "nas-navbar--signed-in" : ""} ${show || menuOpen || searchOpen || accountOpen ? "nas-navbar--visible" : "nas-navbar--hidden"} ${
         scrolled ? "nas-navbar--scrolled" : ""
       } ${menuOpen ? "nas-navbar--open" : ""}`}
     >
@@ -215,26 +226,27 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
 
         <button ref={searchTriggerRef} type="button" className="nas-nav-search" aria-label="Search NaS"
           aria-expanded={searchOpen} aria-haspopup="dialog" aria-controls="nas-site-search"
-          onClick={() => {setMenuOpen(false);setSearchOpen(true);setShow(true);}}>
+          onClick={() => {setMenuOpen(false);setAccountOpen(false);setSearchOpen(true);setShow(true);}}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
         </button>
         <div className="nas-navbar__actions">
           {signedIn && member.role === "admin" && <Link href="/account/admin" className="nas-nav-admin">Admin</Link>}
           {showLogin && !isAccountPreview && <Link href="/login" className="nas-nav-login">Log in</Link>}
           {isAccountPreview ? <WorkspaceAccountSlot /> : signedIn && (
-            <AccountDisclosure initials={member.accountInitials} menuOpen={menuOpen}>
-              {member.role === "admin" && <>
-                <Link href="/account/admin">Admin activity ↗</Link>
-                <Link href="/account/admin/modules">Module archive</Link>
-              </>}
-              {passwordResetEnabled && <Link href="/login?mode=reset">Reset password</Link>}
-              <form action={signOut}><button type="submit">Log out</button></form>
+            <AccountDisclosure initials={member.accountInitials} open={accountOpen} onOpenChange={open => {
+              setAccountOpen(open);
+              if (open) { setMenuOpen(false); setSearchOpen(false); setShow(true); }
+            }}>
+              <Link href="/account" prefetch={false}>Account</Link>
+              <Link href="/account#saved-items" prefetch={false}>Saved Items</Link>
+              <Link href="/account#settings" prefetch={false}>Settings</Link>
+              <form className="workspace-account__sign-out" action={signOut}><button type="submit">Sign out</button></form>
             </AccountDisclosure>
           )}
           <button ref={triggerRef} type="button" className="nas-nav-toggle"
             aria-label="Menu"
             aria-expanded={menuOpen} aria-controls="nas-navigation-panel"
-            onClick={() => { setMenuOpen(open => !open); setShow(true); }}>
+            onClick={() => { setAccountOpen(false); setSearchOpen(false); setMenuOpen(open => !open); setShow(true); }}>
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3">
               <path d={menuOpen ? "M3.5 3.5l9 9m0-9-9 9" : "M1.5 3.5h13m-13 4.5h13m-13 4.5h13"} />
             </svg>
@@ -255,7 +267,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
                 </li>
               ))}
             </ul>
-            <ul className="nas-menu-links">
+            {!signedIn && <ul className="nas-menu-links">
               {quickLinks.map(({ label, href, secondary }) => (
                 <li key={href} className={secondary ? "nas-menu-links__secondary" : undefined}>
                   <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
@@ -263,7 +275,7 @@ function SiteNavbar({ authEnabled = false, passwordResetEnabled = false }) {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </nav>
         </div>
       </>}

@@ -28,7 +28,7 @@ export function instituteReturnPath(value) {
   if (url.origin !== 'https://nasresearch.bio') return null;
   const original = url.pathname.replace(/\/+$/, '');
   const path = canonicalInstitutePath(original);
-  if (path !== '/institute' && path !== studioPath && path !== drugLibraryPath &&
+  if (path !== '/account' && path !== '/institute' && path !== studioPath && path !== drugLibraryPath &&
       !guestDrugSlug(path) && !instituteToolPath(path)) return null;
   url.pathname = path;
   url.searchParams.delete('_rsc');

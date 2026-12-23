@@ -63,7 +63,9 @@ test('keeps the requested model and lesson destination across sign-in and signup
   assert.equal(login.searchParams.get('mode'), 'signup');
   assert.equal(login.searchParams.get('next'), '/institute/3d-studio?model=whole-tongue#viewer');
   assert.equal(instituteReturnPath('/learn/respiratory?_rsc=abc#gas-exchange'), '/institute/respiratory#gas-exchange');
-  assert.equal(instituteReturnPath('/account'), '/institute');
+  assert.equal(instituteReturnPath('/account'), '/account');
+  assert.equal(instituteReturnPath('/account#saved-items'), '/account#saved-items');
+  assert.equal(instituteReturnPath('/account#settings'), '/account#settings');
   assert.equal(instituteReturnWithAnchor('/learn/saliva', '#duct-modification'), '/institute/saliva#duct-modification');
 });
 

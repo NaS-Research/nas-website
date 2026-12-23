@@ -1,0 +1,16 @@
+.page{max-width:850px;padding-block:clamp(96px,14vw,146px) 96px;color:#f2eee7}
+.header{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.header h1{font-size:clamp(40px,7vw,66px);font-weight:550;letter-spacing:-.05em;line-height:1.1;margin:0}
+.header nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.page section{scroll-margin-top:85px;border-top:1px solid #f0e0cb26;margin-top:32px;padding-top:22px}
+.page h2{margin:0 0 16px;font-size:25px;font-weight:520}
+.page p,.page dt{color:#b6b3ac}
+.page :is(a,button){color:#e2c397}
+.page :is(a,button):focus-visible{outline:2px solid #c7a069;outline-offset:3px}
+.actions button{background:none;border:0;font:inherit;padding:0;cursor:pointer}
+.actions :is(a,button),.header nav a{display:inline-flex;align-items:center;min-height:44px}
+.items{list-style:none;margin:0;padding:0}
+.items li{border-bottom:1px solid #f0e0cb1c}
+.items a{display:flex;align-items:center;min-height:44px;color:inherit}
+.page dl div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:10px;padding:6px 0}
+.page dd{margin:0;overflow-wrap:anywhere}

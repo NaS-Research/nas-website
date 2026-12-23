@@ -85,3 +85,10 @@
 @media (max-width: 359px) {
   .nas-navbar .nas-navbar__brand.nas-navbar__brand--labeled { width: 6.375rem; }
 }
+
+@media(min-width:768px) {
+  .nas-navbar--signed-in .nas-navbar__actions .nas-nav-toggle,
+  .nas-navbar--signed-in .nas-nav-panel,
+  .nas-navbar--signed-in .nas-nav-backdrop { display:none; }
+}
+.nas-navbar--signed-in .nas-menu-links--mobile-sections { margin-bottom:0; padding-bottom:0; border:0; }
