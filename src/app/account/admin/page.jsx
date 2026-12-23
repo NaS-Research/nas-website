@@ -10,5 +10,5 @@ export default async function AdminPage(){
   const session=await adminSession();
   if(!session.user)redirect('/login');
   if(!session.isAdmin||!isTerminologyOwner(session.user))notFound();
-  return <ActivityConsole/>;
+  return <ActivityConsole initialNow={Date.now()} checklistReports={[]}/>;
 }

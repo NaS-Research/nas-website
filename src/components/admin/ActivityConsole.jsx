@@ -5,6 +5,7 @@ import {startActivityPolling} from '@/lib/admin/activity-poller.mjs';
 import {dailyWork,taskGroups} from '@/lib/admin/daily-work.mjs';
 import {sourceFresh} from '@/lib/admin/agent-tree.mjs';
 import LibraryWork from '@/app/account/admin/clinical-entries/Queue';
+import WorkChecklist from './WorkChecklist';
 import s from '@/app/account/admin/clinical-entries/queue.module.css';
 
 const time=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -46,7 +47,7 @@ function Today({data,connected,now}) {
   </section>;
 }
 
-export default function ActivityConsole(){
+export default function ActivityConsole({initialNow,checklistReports}){
   const [data,setData]=useState(null),[now,setNow]=useState(null),[retry,setRetry]=useState(0);
   const [connection,setConnection]=useState({state:'connecting',message:''});
   const [visible,display]=useState(true);
@@ -82,6 +83,7 @@ export default function ActivityConsole(){
     <header className={s.top}><div><a href="/institute">NaS Admin</a><h1>Dashboard</h1></div>
       <a href="/account/admin/modules">Module archive</a>
     </header>
+    <WorkChecklist initialNow={initialNow} now={now} reports={checklistReports} snapshots={data?.sources}/>
     <Today data={data} now={now} connected={connection.state==='connected'}/>
     <LibraryWork key={retry} refreshActivity={refresh}/>
   </div>;
