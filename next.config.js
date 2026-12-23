@@ -21,6 +21,7 @@ const csp = [
 module.exports = {
   // This server-only audit is read at request time after the owner check.
   outputFileTracingIncludes: {
+    "/learn/heart/art/**": ["./src/app/learn/heart/plates/*.webp"],
     "/learn/pharmacy-practice/media/**": ["./src/app/learn/pharmacy-practice/_assets/*"],
     "/api/admin/clinical-entries": ["./docs/drug-library/completion-audit.json"],
   },

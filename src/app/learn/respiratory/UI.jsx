@@ -20,7 +20,7 @@ export function Icon({name = "arrow", size = 20}) {
     rotate: <path d="M3 11a9 9 0 1 1 3 8m-3-8 5-1m-5 1V6"/>,
     book: <path d="M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2zM12 6v15"/>,
   };
-  return <svg width={size} height={size} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75">{paths[name]}</svg>;
+  return <svg data-icon={name} width={size} height={size} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75">{paths[name]}</svg>;
 }
 export function Away({href, children, className = "", showIcon = true}) {
   return <a className={"rs-away " + className} href={href} rel="noopener noreferrer" target="_blank">

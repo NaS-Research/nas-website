@@ -3,6 +3,7 @@ import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
 import {entry as salivaEntry} from '../app/learn/saliva/catalog.mjs';
 import {entry as saturnEntry} from '../app/learn/saturn-rings/catalog.mjs';
 import {entry as reflexEntry, libraryCover as reflexCover} from '../app/learn/withdrawal-reflex/catalog.mjs';
+import {entry as heartEntry} from '../app/learn/heart/catalog.mjs';
 import {entry as insulinEntry} from '../app/learn/insulin/catalog.mjs';
 import {entry as milliequivalentsEntry} from '../app/learn/milliequivalents/catalog.mjs';
 import {entry as pharmacyPracticeEntry} from '../app/learn/pharmacy-practice/catalog.mjs';
@@ -23,6 +24,7 @@ export const publicLearningModules = [
   {...reflexEntry, cover: reflexCover},
   milliequivalentsEntry,
   pharmacyPracticeEntry,
+  heartEntry,
 ].filter(isPublicModule);
 
 export function shuffledLearningModules() {

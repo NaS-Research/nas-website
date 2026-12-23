@@ -9,7 +9,7 @@ const Context=createContext({active:false,visible:true});
 export const useArticleDockVisibility=()=>useContext(Context);
 export default function ArticleDockVisibility({children}){
  const path=usePathname();
- const pending=path.startsWith('/research/')||path===respiratoryPath||path===albuterolPath||path==="/institute/withdrawal-reflex"||path.startsWith('/institute/pharmacy/');
+ const pending=path.startsWith('/research/')||path==="/institute/heart"||path===respiratoryPath||path===albuterolPath||path==="/institute/withdrawal-reflex"||path.startsWith('/institute/pharmacy/');
  const [state,setState]=useState({path,active:pending,visible:!pending});
  useEffect(()=>{
   if(!pending){setState({path,active:false,visible:true});return;}
