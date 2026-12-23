@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import ContextualText,{contextualParts} from "@/components/clinical-library/ContextualText";
 import DrugMonographContents from "./DrugMonographContents";
 import styles from "./DrugMonograph.module.css";
 
@@ -14,14 +15,14 @@ function ReferenceLinks({ ids, sources }) {
   })}</div>;
 }
 
-function Detail({ block, sources }) {
+function Detail({ block, sources, paragraphs, items }) {
   return <details className={`${styles.detail} ${block.tone === "warning" ? styles.warning : ""}`}>
     <summary><h3>{block.title}</h3><span className={styles.toggle} aria-hidden="true" /></summary>
     <div className={styles.detailBody}>
       {block.badge && <span className={styles.badge}>{block.badge}</span>}
-      {block.paragraphs?.map(text => <p key={text}>{text}</p>)}
+      {paragraphs?.map((parts,index) => <p key={block.paragraphs[index]}><ContextualText parts={parts}/></p>)}
       {block.table && <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={`${block.title} table`}><table><thead><tr>{block.table.headers.map(title => <th scope="col" key={title}>{title}</th>)}</tr></thead><tbody>{block.table.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={index}>{cell}</th> : <td key={index}>{cell}</td>)}</tr>)}</tbody></table></div>}
-      {block.items && <ul>{block.items.map(text => <li key={text}>{text}</li>)}</ul>}
+      {items && <ul>{items.map((parts,index) => <li key={block.items[index]}><ContextualText parts={parts}/></li>)}</ul>}
       {block.facts && <Facts entries={block.facts} />}
       {block.links && <div className={styles.links}>{block.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.title} <span aria-hidden="true">↗</span></a>)}</div>}
       <ReferenceLinks ids={block.sources} sources={sources} />
@@ -31,6 +32,7 @@ function Detail({ block, sources }) {
 
 export default function DrugMonograph({ monograph, modelGallery }) {
   const checkedDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${monograph.checked}T00:00:00Z`));
+  const linkedTerms = new Set();
   const contents = monograph.sections.map(({ id, title, takeaway }) => ({ id, title, takeaway }));
   contents.push({ id: "references", title: "References", takeaway: "Follow the original sources for current product-specific information." });
   return <div className={`nas-page ${styles.page}`}>
@@ -50,7 +52,12 @@ export default function DrugMonograph({ monograph, modelGallery }) {
           {modelGallery}
           {monograph.sections.map((section, index) => <section key={section.id} id={section.id} data-monograph-section className={styles.section} aria-labelledby={`${section.id}-title`}>
             <header className={styles.sectionHeader}><span className={styles.sectionNumber}>{String(index + 1).padStart(2, "0")}</span><div><h2 id={`${section.id}-title`}>{section.title}</h2><p>{section.summary}</p></div></header>
-            <div className={styles.details}>{section.blocks.map(block => <Detail key={block.title} block={block} sources={monograph.sources} />)}</div>
+            <div className={styles.details}>{section.blocks.map(block => {
+              const passage = 'drug:'+monograph.slug+':'+section.id;
+              const parts = text => contextualParts(text,passage,linkedTerms);
+              return <Detail key={block.title} block={block} sources={monograph.sources}
+                paragraphs={block.paragraphs?.map(parts)} items={block.items?.map(parts)}/>;
+            })}</div>
           </section>)}
           <section id="references" data-monograph-section className={styles.section} aria-labelledby="references-title">
             <header className={styles.sectionHeader}><span className={styles.sectionNumber}>{String(contents.length).padStart(2, "0")}</span><div><h2 id="references-title">References</h2><p>Original sources for the clinical and product information.</p></div></header>

@@ -5,6 +5,7 @@ import {authReady} from '@/lib/auth/config.mjs';
 import {isTerminologyOwner,loadOwnerTerminology} from '@/lib/ownerTerminology.mjs';
 import {queueAccess} from './publication.mjs';
 import {libraryRelations} from './library.mjs';
+import {ownerAuditReferences} from './owner-audit-references.mjs';
 export {libraryRelations,lessonWords,exampleKind,signTarget} from './library.mjs';
 
 export const mayViewQueue = session => queueAccess(session,isTerminologyOwner);
@@ -34,7 +35,9 @@ export async function readQueue() {
   const rows=libraryRelations(terms).queue()
     .filter(row=>row.status!=='Check dictionary')
     .map(row=>({...row,detail:actions[row.status]}));
-  return {rows,verified:Boolean(data),...await libraryWork(terms)};
+  const current=await libraryWork(terms);
+  rows.push(...ownerAuditReferences(terms,[...rows,...current.updates]));
+  return {rows,verified:Boolean(data),...current};
 }
 
 // Only offer the reverse path to a Learn module if this request is signed in.

@@ -11,7 +11,7 @@ test("Each pharmacy lesson has six topics, three questions per topic and a fresh
   const second = restartQuiz(first);
   assert.equal(lessons.length,6);
   for (const [i, id] of sections.entries()) {
-    assert.ok(teaching[id].before.length && teaching[id].after.length && lessons[i].sources.length && lessons[i].resources.length);
+    assert.ok(teaching[id].before.length && teaching[id].after.length && lessons[i].sources.length);
     assert.equal(questions[id].length,18);
     for(const q of questions[id]){
       assert.ok(!seen.has(q.id));
@@ -28,6 +28,13 @@ test("Each pharmacy lesson has six topics, three questions per topic and a fresh
     assert.ok(first.sets[id].every(q=>!second.sets[id].includes(q)));
   }
   assert.equal(seen.size,108);
+});
+
+test("Explore further only exposes exact existing resources and keeps every lesson's citations", () => {
+  assert.deepEqual(lessons.map(lesson=>lesson.resources.map(([,href])=>href)),[
+    ['/institute/drug-library/acetaminophen'],[],[],['/institute/albuterol'],[],['/institute/drug-library/acetaminophen']
+  ]);
+  assert.deepEqual(lessons.map(lesson=>lesson.sources.length),[2,2,2,3,3,3]);
 });
 
 test("Pharmacy review requires complete answers and 90 percent after storage round trip", () => {

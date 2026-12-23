@@ -5,6 +5,7 @@ import lessons from "@/app/learn/withdrawal-reflex/lessons.json";
 import { PATH, glossaryPath } from "@/app/learn/withdrawal-reflex/catalog.mjs";
 import styles from "../terminology.module.css";
 import css from "./glossary.module.css";
+import {glossaryMatches} from "./search.mjs";
 export const metadata = {
   title: "Medical Terminology | NaS Institute",
   alternates: {
@@ -22,9 +23,7 @@ export default async function Glossary({
 }) {
   const query = (await searchParams)?.q;
   const q = typeof query === "string" ? query.trim().slice(0, 100) : "";
-  const needle = q.toLowerCase();
-  const exact = glossary.find(t => t.term.toLowerCase() === needle);
-  const results = exact ? [exact] : glossary.filter(t => (t.term + " " + t.definition).toLowerCase().includes(needle));
+  const results = glossaryMatches(glossary,q);
   return <><div className={styles.page}>
   <header className={styles.intro}>
     <Link href="/institute" className={styles.back}>‹ NaS Institute</Link>

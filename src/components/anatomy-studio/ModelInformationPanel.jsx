@@ -1,5 +1,6 @@
 
 import Link from 'next/link';
+import ContextualText,{contextualParts} from '../clinical-library/ContextualText';
 import {modelAppearances} from '../../lib/anatomy-studio/model-appearances.mjs';
 import styles from './model-information.module.css';
 
@@ -49,7 +50,7 @@ export default function ModelInformationPanel({record,modelId,title,category,hea
    </div>
    <div className={styles.cue}>
     <p className={styles.eyebrow}>What to look for</p>
-    <p>{record.watchFor}</p>
+    <p><ContextualText parts={contextualParts(record.watchFor,'studio:'+modelId+':watchFor')}/></p>
    </div>
   </div>
   <details className={styles.section} data-model-facts open>
@@ -66,8 +67,8 @@ export default function ModelInformationPanel({record,modelId,title,category,hea
   <details className={styles.section} data-model-notes>
    <summary>Model notes and sources</summary>
    <div className={styles.notes}>
-    <p><strong>Observed:</strong> {record.observed}</p>
-    <p><strong>Illustrated:</strong> {record.illustrated}</p>
+    <p><strong>Observed:</strong> {record.observed && <ContextualText parts={contextualParts(record.observed,'studio:'+modelId+':observed')}/>}</p>
+    <p><strong>Illustrated:</strong> <ContextualText parts={contextualParts(record.illustrated,'studio:'+modelId+':illustrated')}/></p>
     {viewNote&&<p><strong>Viewer:</strong> {viewNote}</p>}
     {rotationNote&&<p className={styles.viewerNote}>{rotationNote}</p>}
     <nav className={styles.sources} aria-label={`Sources for ${title}`}>

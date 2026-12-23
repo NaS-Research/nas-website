@@ -1,0 +1,8 @@
+a.contextual-reference {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--nas-gold,#c7a069);
+  text-underline-offset: .16em;
+}
+a.contextual-reference:hover {text-decoration-thickness: .12em;}
+a.contextual-reference:focus-visible {outline: 2px solid var(--nas-gold,#c7a069);outline-offset: 2px;}

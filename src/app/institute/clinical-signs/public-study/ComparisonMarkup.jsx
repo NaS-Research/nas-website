@@ -84,7 +84,7 @@ export default function ComparisonMarkup({example, backHref}) {
       </figure>
       <section className="hives-notes" aria-labelledby="hives-look">
         <h2 id="hives-look">What to look for</h2>
-        <p>{example.whatToNotice}</p>
+        <p>{annotate(example.whatToNotice,'edema-observation')}</p>
         <p>{annotate(example.color,'pressure')}</p>
         <h3>{example.contextHeading ?? 'Medication context'}</h3>
         <p>{annotate(example.context,'urgent')}</p>

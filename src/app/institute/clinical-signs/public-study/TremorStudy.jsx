@@ -2,6 +2,7 @@
 
 import {useEffect,useId,useRef,useState} from 'react';
 import ClinicalText from '@/components/clinical-library/ClinicalText';
+import ContextualText,{contextualParts} from '@/components/clinical-library/ContextualText';
 import CaseAssociations from './CaseAssociations';
 import styles from './TremorStudy.module.css';
 
@@ -96,7 +97,7 @@ export default function TremorStudy({example,backHref}) {
       <Hand media={example.media}/>
       <section className="hives-notes">
         <h2>What to look for</h2><p>{example.whatToNotice}</p>
-        <h3>What can bring it out?</h3><p>{example.context}</p><p>{example.distinction}</p>
+        <h3>What can bring it out?</h3><p><ContextualText parts={contextualParts(example.context,'sign:'+example.id+':context')}/></p><p>{example.distinction}</p>
       </section>
     </div>
     <CaseAssociations associatedConditions={example.associatedConditions} medicationTriggers={example.medicationTriggers}/>

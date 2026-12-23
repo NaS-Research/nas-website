@@ -6,8 +6,11 @@ import PharmacyIsotonicityVisual from "@/components/learn/PharmacyIsotonicityVis
 import PharmacyMolesMillimolesVisual from "@/components/learn/PharmacyMolesMillimolesVisual";
 import PharmacyMilliequivalentVisual from "@/components/learn/PharmacyMilliequivalentVisual";
 import ModuleContents from "@/components/learn/ModuleContents";
+import ContextualText,{contextualParts} from "@/components/clinical-library/ContextualText";
+import {archivedPharmacyPassages} from "@/lib/clinical-relations/archived-pharmacy-passages.mjs";
 import AutoimmuneFoundationsVisual from "@/components/learn/AutoimmuneFoundationsVisual";
 import Link from "next/link";
+import {coreDrugs} from "@/data/drugLibrary";
 import { notFound } from "next/navigation";
 import { adminSession } from "@/lib/auth/admin";
 import Footer from "@/components/Footer";
@@ -647,7 +650,8 @@ export default async function PharmacyModulePage({ params }) {
               {submodule.lesson && <div className="pharmacy-submodule__lesson">
                 {submodule.lesson.map((section) => <section key={section.heading}>
                   <h3>{section.heading}</h3>
-                  <p>{section.body}</p>
+                  <p><ContextualText parts={contextualParts(section.body,
+                    'archived-pharmacy:'+module.slug+':'+submodule.slug+':'+section.heading,undefined,coreDrugs,archivedPharmacyPassages)}/></p>
                 </section>)}
                 {submodule.keyPoints && <aside>
                   <span>Decision points</span>

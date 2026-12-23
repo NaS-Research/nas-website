@@ -1,5 +1,7 @@
 import SearchBreadcrumbs from "@/components/SearchBreadcrumbs";
 import { listedResearch } from "@/lib/latestPublicResearch.mjs";
+import ContextualText,{contextualParts} from '@/components/clinical-library/ContextualText';
+import {coreDrugs} from '@/data/drugLibrary';
 import StudioAnnouncementHero from "@/components/research/studio-announcement/StudioAnnouncementHero";
 import StudioAnnouncementGallery from "@/components/research/studio-announcement/StudioAnnouncementGallery";
 import { studioAnnouncement, studioAnnouncementOpening } from "@/data/studioAnnouncement.mjs";
@@ -48,18 +50,18 @@ function SourceReferences({ references = [], inDisclosure }) {
   </sup>;
 }
 
-function PublicationBlock({ block, sourceRefs, inDisclosure }) {
-  if (!block.includes("●")) return <p>{block.replaceAll("*", "")}<SourceReferences inDisclosure={inDisclosure} references={sourceRefs} /></p>;
+function PublicationBlock({ block, resolveParts, sourceRefs, inDisclosure }) {
+  if (!block.includes("●")) return <p><ContextualText parts={resolveParts(block)}/><SourceReferences inDisclosure={inDisclosure} references={sourceRefs} /></p>;
 
   const [intro, ...items] = block.split("●").map((part) => part.trim()).filter(Boolean);
   const hasIntro = !block.trimStart().startsWith("●");
 
   return (
     <>
-      {hasIntro && <p>{intro.replaceAll("*", "")}</p>}
+      {hasIntro && <p><ContextualText parts={resolveParts(intro)}/></p>}
       <ul className="publication-list">
         {(hasIntro ? items : [intro, ...items]).map((item) => (
-          <li key={item}>{item.replaceAll("*", "")}</li>
+          <li key={item}><ContextualText parts={resolveParts(item)}/></li>
         ))}
       </ul>
     </>
@@ -168,6 +170,7 @@ export default async function ResearchPublicationPage({ params }) {
     publisher: { "@id": "https://nasresearch.bio/#organization", "@type": "Organization", name: "NaS Research", url: "https://nasresearch.bio" },
   };
   const related = getRelatedResearch(item, researchItems);
+  const linkedTerms = new Set();
 
   const publicationDetails = (<>
           <ArticleByline item={item}/>
@@ -281,7 +284,8 @@ export default async function ResearchPublicationPage({ params }) {
               {section.level === 2 ? <h3>{publicationSectionTitle(section.title)}</h3> : <h2>{publicationSectionTitle(section.title)}</h2>}
               {(section.blocks ?? section.paragraphs).map((block, index) => (
                 <Fragment key={`${section.id}-${index}`}>
-                  <PublicationBlock inDisclosure={isHeartDataNote} block={block} sourceRefs={section.citationsByParagraph?.[index]} />
+                  <PublicationBlock inDisclosure={isHeartDataNote} block={block} sourceRefs={section.citationsByParagraph?.[index]}
+                    resolveParts={text=>contextualParts(text.replaceAll('*',''),'research:'+item.slug+':'+section.id,linkedTerms,coreDrugs)} />
                   {section.figures?.filter((figure) => figure.afterParagraph === index).map((figure) => <PublicationFigure inDisclosure={isHeartDataNote} figure={figure} key={figure.src} />)}
                 </Fragment>
               ))}

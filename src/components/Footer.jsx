@@ -23,9 +23,10 @@ const groups = [
     links: [
       ["3D Studio", "/institute/3d-studio", true],
       ["Conditions Library", "/institute/conditions-library"],
+      ["Clinical Signs", "/institute/clinical-signs"],
       ["Drug Library", "/institute/drug-library"],
       ["Learning Library", "/institute/library"],
-      ["Medical Terminology", "/institute/medical-terminology", true],
+      ["Medical Terminology", "/institute/medical-terminology/glossary"],
       ["YouTube", "/institute/watch"],
     ],
   },
@@ -65,7 +66,7 @@ export default function Footer() {
               const visibleLinks = title === "Institute" && previewLinks.length
                 ? [...links, ...previewLinks
                     .filter(preview => !links.some(([, url]) => url === preview.href))
-                    .map(({ label, href }) => [label, href, true])]
+                    .map(({ label, href }) => [href === "/institute/medical-terminology" ? label+" · Owner preview" : label, href, true])]
                     .sort(([a], [b]) => a.localeCompare(b, "en"))
                 : links;
               return (

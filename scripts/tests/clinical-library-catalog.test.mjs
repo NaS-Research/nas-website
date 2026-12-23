@@ -9,6 +9,7 @@ import {trousseau} from '../../src/app/institute/clinical-signs/public-study/tro
 import {edemaCase as edema} from '../../src/app/institute/clinical-signs/public-study/peripheral-edema.mjs';
 import {clinicalSegments,definitions,dictionaryLink,studioLinks} from '../../src/components/clinical-library/clinicalTerms.mjs';
 import {publicStudioSearchRecords} from '../../src/lib/anatomy-studio/public-model-discovery.mjs';
+import {getCondition} from '../../src/app/institute/conditions-library/catalog.mjs';
 import {terminologyVisit} from '../../src/lib/terminologyVisit.mjs';
 
 test('filter and category intersections use actual sign associations and condition aliases',()=>{
@@ -55,6 +56,8 @@ test('reviewed links annotate first mentions with exact text and available publi
   check('furosemide',hf.medications[0].context,['diuretic','kidneys']);
   check('swelling',edema.definition,['peripheral','tissue']);
   check('pressure',edema.color,['pitting']);
+  check('edema-observation',edema.whatToNotice,['tendon']);
+  check('thyroid-underactive',getCondition('autoimmune-thyroid-disease').comparison[0].body,['hypothyroidism']);
   check('urgent',edema.context,['dyspnea','chest']);
   check('circulation',edema.associatedConditions[0].detail,['vein']);
   check('amlodipine',edema.medicationTriggers.items[0].detail,['trial']);
@@ -88,6 +91,10 @@ test('dictionary links require the current verified owner navigation grant and a
     'Chest pain',
     'Clinical trial',
     'Postherpetic neuralgia',
+    'Milliequivalent',
+    'Millimole',
+    'Hypothyroidism',
+    'Tendon',
   ];
   const known=titles.map(term=>({term,id:term.toLowerCase().replaceAll(' ','-')}));
   const routed=new Set();
@@ -113,6 +120,6 @@ test('serum calcium intervals use age-specific Mayo values and converted units',
     ['Ionized calcium','3–23 years','4.83–5.52'],['Ionized calcium','24–97 years','4.57–5.43']]);
   for(const {mg,mmol} of calcium.intervals)
     assert.equal(mg.split('–').map(v=>(Number(v)*10/40.078).toFixed(2)).join('–'),mmol);
-  assert.equal(calcium.signs[0].href,undefined);
+  assert.equal(calcium.signs[0].href,'/institute/clinical-signs?case=trousseau-sign-of-latent-tetany');
   assert.deepEqual(calcium.sources.slice(0,2).map(s=>s.href.split('/').at(-1)),['601514','8378']);
 });

@@ -5,6 +5,7 @@ import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ModuleCover from "./ModuleCover";
+import ContextualText,{contextualParts} from "@/components/clinical-library/ContextualText";
 import {BookmarkIcon} from "@heroicons/react/24/outline";
 import {BookmarkIcon as SavedBookmarkIcon} from "@heroicons/react/24/solid";
 import ArticleAudioPlayer from "@/components/research/anatomy-release-preview/ArticleAudioPlayer";
@@ -14,11 +15,13 @@ import {Away, Icon, LessonNumber} from "@/app/learn/respiratory/UI";
 import {masteryPercent} from "@/lib/learning/module-progress.mjs";
 import "./guided-module.css";
 
-function TeachingSections({blocks}) {
+function TeachingSections({blocks,modulePath,lessonId,contextualDrugs}) {
+  const linkedTerms = new Set();
   return <div className="guided-teaching">
     {blocks.map(([heading, paragraphs, explanation]) => <section className="guided-teaching-block" key={heading}>
       <h2>{heading}</h2>
-      {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {paragraphs.map(paragraph => <p key={paragraph}><ContextualText parts={contextualParts(paragraph,
+        'learn:'+modulePath.split('/').at(-1)+':'+lessonId+':'+heading,linkedTerms,contextualDrugs)}/></p>)}
       {explanation && <details className="rs-details">
         <summary>Check your explanation</summary>
         <div><p>{explanation}</p></div>
@@ -104,6 +107,7 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
   const {sections, lessons, entry, teaching, narration, film, course, resources, sources} = module;
   const index = sections.indexOf(id);
   const lesson = lessons[index];
+  const lessonResources = lesson.resources ?? resources;
   const isCase = index === lessons.length - 1;
   const checked = set.filter(question => progress.practices[question.id]?.submitted);
   const correct = checked.filter(question => progress.practices[question.id].answers[question.id] === question.answer).length;
@@ -131,9 +135,9 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
       {narration?.[id] && <ArticleAudioPlayer src={narration[id]} title={lesson.title} cover={entry.cover.thumbnail ?? entry.cover.src} contentType="lesson"/>}
     </header>
     <div data-module-reading aria-hidden="true"/>
-    <TeachingSections blocks={teaching[id].before}/>
+    <TeachingSections blocks={teaching[id].before} modulePath={entry.href} lessonId={id} contextualDrugs={module.contextualDrugs}/>
     {renderActivity(id)}
-    <TeachingSections blocks={teaching[id].after}/>
+    <TeachingSections blocks={teaching[id].after} modulePath={entry.href} lessonId={id} contextualDrugs={module.contextualDrugs}/>
     <Practice questions={set} track={progress} answer={answer} isCase={isCase && lesson.caseStudy !== false} debrief={course.debrief} allowRetry={false}
       summary={<p className="rs-small">{set.length} questions · {masteryPercent}% {sections.length === 1 ? "on this quiz" : `across all ${sections.length} quizzes`} to master the module</p>}/>
     {finished && <div className="rs-inline guided-quiz-result">
@@ -142,12 +146,12 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
       <button type="button" className="rs-link" onClick={() => go("review")}>Module results <Icon size={16}/></button>
     </div>}
     {index === 0 && film && <CompanionFilm film={film} cover={film.cover ?? entry.cover} id="guided-module-film"/>}
-    <section aria-labelledby="guided-resources">
+    {lessonResources?.length > 0 && <section aria-labelledby="guided-resources">
       <h2 id="guided-resources">Explore further</h2>
       <div className="guided-resources">
-        {(lesson.resources ?? resources).map(([label, href]) => <Link key={href} className="rs-link" href={href}>{label}</Link>)}
+        {lessonResources.map(([label, href]) => <Link key={href} className="rs-link" href={href}>{label}</Link>)}
       </div>
-    </section>
+    </section>}
     <details className="rs-details rs-sources"><summary>Sources and further reading</summary>
       <div><ul>{(lesson.sources ?? sources).map(([title, href]) => <li key={href}><Away href={href}>{title}</Away></li>)}</ul></div>
     </details>

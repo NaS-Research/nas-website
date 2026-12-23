@@ -1,9 +1,10 @@
 import { researchTopics } from "../data/researchTopics.mjs";
+import { listedResearch } from "./latestPublicResearch.mjs";
 
 // Deterministic editorial matching: specific shared topics, then research area.
 // New articles without topic metadata still receive category/date fallbacks.
-export function getRelatedResearch(item, items, limit = 3) {
-  const publicItems=items.filter(article=>!article.noindex&&!article.private&&!article.unlisted&&article.publicationStatus!=='draft');
+export function getRelatedResearch(item, items, limit = 3, now = new Date()) {
+  const publicItems=listedResearch(items,now);
   const topicsFor = article => [...new Set(article.topics ?? researchTopics[article.slug] ?? [])];
   const topics = new Set(topicsFor(item));
   const frequency = new Map();

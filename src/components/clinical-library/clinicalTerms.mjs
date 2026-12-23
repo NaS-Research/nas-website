@@ -126,6 +126,18 @@ export const definitions = {
     source: 'https://medlineplus.gov/ency/patientinstructions/000555.htm',
     readMore: 'Postherpetic neuralgia',
   },
+  hypothyroidism: {
+    name: 'Hypothyroidism',
+    explanation: 'The thyroid gland makes less thyroid hormone than the body needs.',
+    source: 'https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism',
+    readMore: 'Hypothyroidism',
+  },
+  tendon: {
+    name: 'Tendon',
+    explanation: 'A strong band of tissue that carries a muscle’s pull to a bone or another structure.',
+    source: 'https://www.cancer.gov/publications/dictionaries/cancer-terms/def/tendon',
+    readMore: 'Tendon',
+  },
   placebo: {
     name: 'Placebo',
     explanation: 'An inactive treatment made to resemble the treatment being studied. It gives researchers a comparison group.',
@@ -148,6 +160,8 @@ const passages = {
   ],
   furosemide: [['diuretic','diuretic'],['kidneys','kidneys']],
   swelling: [['Peripheral edema','peripheral'],['tissues','tissue']],
+  'thyroid-underactive': [['hypothyroidism','hypothyroidism']],
+  'edema-observation': [['tendons','tendon']],
   pressure: [['pitting edema','pitting']],
   urgent: [['shortness of breath','dyspnea'],['chest pain','chest']],
   circulation: [['veins','vein']],

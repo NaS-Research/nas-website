@@ -3,6 +3,8 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import tracks from './posture-tracks.json';
 import ClinicalText from '@/components/clinical-library/ClinicalText';
+import {contextualParts} from '@/components/clinical-library/ContextualText';
+import Link from 'next/link';
 import CaseAssociations from './CaseAssociations';
 
 // Coordinates are in the matched v05 detail camera, 1024 × 576.
@@ -195,7 +197,9 @@ export default function HandStudy({example,backHref}) {
         <h2 id="hand-look">What to look for</h2>
         <p id="hand-description">{example.whatToNotice}</p>
         <h3>What else can explain it?</h3>
-        <p><ClinicalText text={example.context} passage="trousseau-context"/></p>
+        <p>{contextualParts(example.context,'sign:'+example.id+':context').map((part,index)=>part.href
+          ? <Link key={index} className="contextual-reference" href={part.href} prefetch={false}>{part.text}</Link>
+          : <ClinicalText key={index} text={part.text} passage="trousseau-context"/>)}</p>
         <p>{example.distinction}</p>
       </section>
     </div>

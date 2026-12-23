@@ -29,10 +29,10 @@ function Transcript({text}){
   </details>;
 }
 
-export default function Journey({transcripts={}}){
+export default function Journey({transcripts={},contextualDrugs}){
   const narration=Object.fromEntries(sections.filter(id=>transcripts[id])
     .map(id=>[id,MEDIA_ROOT+"/narration/"+id]));
-  return <GuidedLearningModule module={{...config,narration}} className="rx-practice" progressApi={progressApi}
+  return <GuidedLearningModule module={{...config,narration,contextualDrugs}} className="rx-practice" progressApi={progressApi}
     renderActivity={id=><>
       {narration[id] && <Transcript key={id+"-text"} text={transcripts[id]}/>}
       <Activity id={id} key={id}/>

@@ -1,4 +1,4 @@
-import {calciumAliases, calciumReports, calcitriol, sources} from '../../../data/calciumStudy.mjs';
+import {calciumAliases, calciumReports, calcitriol, signId, sources} from '../../../data/calciumStudy.mjs';
 
 export const hypocalcemia = {
   slug:'hypocalcemia',name:'Hypocalcemia',category:'Electrolyte disorders',
@@ -21,7 +21,7 @@ export const hypocalcemia = {
     {heading:'How clinicians interpret a result',body:'Clinicians consider symptoms, how fast the level changed and the albumin level. A higher blood pH increases calcium binding to proteins and can lower ionized calcium. Measuring ionized calcium directly can clarify a low total result. Other tests may include magnesium, phosphate, kidney function, parathyroid hormone and vitamin D. Severe hypocalcemia can cause seizures or disturb the heart rhythm.'},
     {heading:'Why the units matter',body:'A millimole measures an amount of a substance. A milliequivalent reflects its charge. Each calcium ion (Ca²⁺) carries two positive charges, so 1 mmol of Ca²⁺ equals 2 mEq. This conversion alone says nothing about whether a blood level is low.'},
   ],
-  signs:[{title:'Trousseau sign of latent tetany',context:'During an exam, a clinician may use a blood pressure cuff to bring out a characteristic spasm of the hand. Other changes in blood chemistry can produce it too.'}],
+  signs:[{title:'Trousseau sign of latent tetany',href:'/institute/clinical-signs?case='+signId,context:'During an exam, a clinician may use a blood pressure cuff to bring out a characteristic spasm of the hand. Other changes in blood chemistry can produce it too.'}],
   medications:[...calciumReports,calcitriol].map(({name:title,href,detail:context})=>({title,href,context})),
   sources:[sources.total,sources.free,sources.test,sources.manual,sources.position,sources.observation,sources.units,
     ...calciumReports.map(item=>item.source),calcitriol.source,

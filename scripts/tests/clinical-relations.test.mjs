@@ -7,6 +7,7 @@ import {released,publicPath,queueAccess} from '../../src/lib/clinical-relations/
 import {getCondition,conditions} from '../../src/app/institute/conditions-library/catalog.mjs';
 import {getClinicalExample,findClinicalExamples} from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
 import {publicLearningModules} from '../../src/lib/publicLearningModules.mjs';
+import {lessons as pharmacyLessons,teaching as pharmacyTeaching} from '../../src/app/learn/pharmacy-practice/course.mjs';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
 
 const source={kind:'module',id:'example',name:'Lesson'};
@@ -99,7 +100,10 @@ test('real catalog edges are reciprocal, unique and point to native routes',()=>
   }
   for(const module of publicLearningModules){
     assert.match(read('app/institute/(learning)/'+module.href.split('/').at(-1)+'/page.jsx'),/app\/learn/);
-    assert.match(read('app/learn/'+module.href.split('/').at(-1)+'/page.jsx'),/PublishedReferences/);
+    const from='module:'+module.href.split('/').at(-1);
+    if (g.related(from,{member:true}).length) {
+      assert.match(read('app/learn/'+module.href.split('/').at(-1)+'/page.jsx'),/PublishedReferences/,from);
+    }
   }
   const rows=g.queue();
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
@@ -118,4 +122,15 @@ test('no placeholder cards, unprotected queue fetches or raw term records crossi
   assert.match(read('app/api/admin/clinical-entries/route.js'),/private, no-store/);
   assert.match(read('app/api/admin/clinical-entries/route.js'),/if \(!result\).*404/);
   assert.match(read('lib/clinical-relations/server.js'),/import 'server-only'/);
+});
+
+test('Practice of Pharmacy gates the worksheet and uses authored release resources',()=>{
+  const route=read('app/learn/pharmacy-practice/page.jsx');
+  assert.match(route,/const client=await memberClient\(\);\s*if\(!client\) notFound\(\);\s*return <Worksheet transcripts=\{await releasedNarration\(client\)\}/);
+  const resources=pharmacyLessons.flatMap(row=>row.resources??[]);
+  assert.deepEqual(resources.map(([,href])=>href),[
+    '/institute/drug-library/acetaminophen','/institute/albuterol','/institute/drug-library/acetaminophen',
+  ]);
+  assert.ok(pharmacyLessons.every(row=>row.sources?.length));
+  assert.ok(pharmacyTeaching.pickup.after[0][1][0].includes('Acetaminophen'));
 });

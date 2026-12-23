@@ -2,6 +2,7 @@ import PublishedReferences from '@/components/clinical-library/PublishedReferenc
 import {libraryRelations,signTarget} from '@/lib/clinical-relations/server';
 import '../condition-artwork.css';
 import ClinicalText from '@/components/clinical-library/ClinicalText';
+import {contextualParts} from '@/components/clinical-library/ContextualText';
 import {studioLinks} from '@/components/clinical-library/clinicalTerms.mjs';
 import Image from 'next/image';
 import MoreConditions from '../MoreConditions';
@@ -25,7 +26,13 @@ export default async function ConditionPage({params}) {
  const target=sign=>graph.href(from,sign.kind ?? 'sign',signTarget(sign));
  const association=item.association && target(item.association);
  const current=[...item.signs.map(target),association].filter(Boolean);
- const annotate=(text,passage)=>['heart-failure','hypocalcemia','hypoglycemia'].includes(item.slug) && passage ? <ClinicalText text={text} passage={passage}/> : text;
+ const annotate=(text,passage)=>{
+   if (!passage) return text;
+   const showDefinitions=passage==='thyroid-underactive' || ['heart-failure','hypocalcemia','hypoglycemia'].includes(item.slug);
+   return contextualParts(text,from+':'+passage).map((part,index)=>part.href
+     ? <Link key={index} className="contextual-reference" href={part.href} prefetch={false}>{part.text}</Link>
+     : showDefinitions ? <ClinicalText key={index} text={part.text} passage={passage}/> : part.text);
+ };
  return <>
  <article className="nas-conditions__detail" data-condition={item.slug}>
    <Link href={libraryPath}>Conditions Library</Link>

@@ -28,7 +28,7 @@ export const conditions = [
     aliases:['thyroid autoimmunity','thyroid antibodies','hashimoto','graves','chronic hives'],
     overview:'The thyroid is a small gland in the neck. Its hormones help control how the body uses energy. When the immune system targets the thyroid, the gland can make too little hormone or too much.',
     comparison:[
-      {name:'Hashimoto’s disease',pattern:'Usually underactive',body:'Immune cells gradually damage the thyroid. Over time, it may make too little thyroid hormone (hypothyroidism).'},
+      {name:'Hashimoto’s disease',pattern:'Usually underactive',passage:'thyroid-underactive',body:'Immune cells gradually damage the thyroid. Over time, it may make too little thyroid hormone (hypothyroidism).'},
       {name:'Graves’ disease',pattern:'Usually overactive',body:'Antibodies stimulate the thyroid, causing it to make too much thyroid hormone (hyperthyroidism).'},
     ],
     sections:[{

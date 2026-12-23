@@ -7,7 +7,7 @@ import CatalogMenus from "@/components/CatalogMenus";
 import CatalogLayoutSwitcher, { catalogPageSizes } from "@/components/CatalogLayoutSwitcher";
 import { useEffect, useMemo, useState } from "react";
 
-import { matchesResearchArea, matchesResearchType, researchTypeGroup, researchAreaGroup, researchAreaGroupsForArticle } from "@/data/researchTaxonomy.mjs";
+import { matchesResearchArea, matchesResearchType, researchTypeGroup, researchAreaGroup, researchAreaGroupsForArticle, scientificAreaForArticle } from "@/data/researchTaxonomy.mjs";
 
 export default function ResearchLibrary({ items, types, initialArea = "All areas", initialType = "All" }) {
   const validType = value => types.includes(researchTypeGroup(value)) ? researchTypeGroup(value) : "All";
@@ -108,7 +108,7 @@ export default function ResearchLibrary({ items, types, initialArea = "All areas
             <Link href={`/research/${item.slug}`} className="research-result" key={item.slug}>
               <PublicationArtwork slug={item.slug} />
               <div className="research-result__meta">
-                <span>{item.area}</span>
+                <span>{scientificAreaForArticle(item) ?? item.area}</span>
               </div>
               <div className="research-result__content">
                 <p className="research-result__type">{item.type}</p>
