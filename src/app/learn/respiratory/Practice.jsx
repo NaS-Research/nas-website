@@ -1,3 +1,5 @@
+import ContextualText, {contextualParts} from "@/components/clinical-library/ContextualText";
+import {feedbackLinks} from "@/lib/clinical-relations/study-links.mjs";
 import {landmarks, references} from "./course.mjs";
 import {useRef, useState} from "react";
 import {recallMatches} from "./on-site-questions.mjs";
@@ -11,7 +13,7 @@ const acinusQuestionMarkers = {
   "identify-alveolus": landmarks[4],
 };
 
-function Check({question: q, number, track, answer, acinus, allowRetry}) {
+function Check({question: q, feedbackParts, number, track, answer, acinus, allowRetry}) {
   const snapshot = track.practices[q.id];
   const choice = snapshot?.answers[q.id], submitted = snapshot?.submitted;
   const right = choice === q.answer;
@@ -78,7 +80,7 @@ function Check({question: q, number, track, answer, acinus, allowRetry}) {
         {!right && q.why[choice] && <p>{q.why[choice]}</p>}
         {recall && <p><strong>Answer</strong> {q.accepted[0]}</p>}
         {sequence && <ol className="rs-plain-route">{q.correct.map(index => <li key={index}>{q.steps[index]}</li>)}</ol>}
-        <p>{q.rationale}</p>
+        <p>{feedbackParts ? <ContextualText parts={feedbackParts}/> : q.rationale}</p>
         {q.id === "asthma-004" && <p>Relaxing airway smooth muscle can widen the lumen quickly. Inflammation involves the airway wall and can persist even while the person feels relief.</p>}
         {(allowRetry || q.reviewHref) && <div className="rs-inline">
           {allowRetry && <button className="rs-link" onClick={retry} type="button"><Icon name="rotate" size={15}/>Try again</button>}
@@ -88,12 +90,17 @@ function Check({question: q, number, track, answer, acinus, allowRetry}) {
   </form>;
 }
 
-export function Practice({questions, track, answer, isCase, debrief, acinus, allowRetry = true, summary}) {
+export function Practice({modulePath, questions, track, answer, isCase, debrief, acinus, allowRetry = true, summary}) {
+  const used = new Set();
   return <section className="rs-practice" id="rs-practice" tabIndex={-1} aria-labelledby="rs-check-title">
     <h2 id="rs-check-title">{isCase ? "Work through the case." : "Check your understanding."}</h2>
     {isCase && <p className="rs-small">A fictional situation for learning. These questions don’t give individual medical advice.</p>}
     {summary}
-    {questions.map((question,i) => <Check key={question.id} question={question} number={i+1} track={track} answer={answer} acinus={acinus} allowRetry={allowRetry}/>)}
+    {questions.map((question,i) => {
+      const links = feedbackLinks(modulePath, question.id, track.practices[question.id]?.submitted);
+      const parts = links && contextualParts(question.rationale, "explanation", used, undefined, links);
+      return <Check key={question.id} question={question} feedbackParts={parts} number={i+1} track={track} answer={answer} acinus={acinus} allowRetry={allowRetry}/>;
+    })}
     {isCase && questions.every(q => track.practices[q.id]?.submitted) && <aside className="rs-note" aria-label="Case explanation">
       <h3>{debrief[0]}</h3><p>{debrief[1]}</p>
     </aside>}

@@ -1,3 +1,6 @@
+import ContextualText, {contextualParts} from "@/components/clinical-library/ContextualText";
+import {studyLinks} from "@/lib/clinical-relations/study-links.mjs";
+
 export const perioperativeAntimicrobialProphylaxisVisualTypes = ["prevention-model", "procedure-pathogens", "timing-exposure", "dose-redose", "cefazolin-firstline", "allergy-assessment", "mrsa-decolonization", "colorectal-special", "duration-stewardship", "implementation-monitoring"].map((type) => `perioperative-${type}`);
 
 const diagrams = {
@@ -17,5 +20,7 @@ export default function PerioperativeAntimicrobialProphylaxisVisual({ type }) {
   const diagram = diagrams[type.replace("perioperative-", "")];
   if (!diagram) return null;
   const [eyebrow, title, ...nodes] = diagram;
-  return <figure className="chol-visual perioperative-antimicrobial-visual" aria-label={title}><figcaption><span>{eyebrow}</span><strong>{title}</strong></figcaption><div className="chol-visual__grid">{nodes.map(([verb, focus, detail], index) => <div key={`${verb}-${focus}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{verb}</strong><em>{focus}</em><p>{detail}</p></div>)}</div></figure>;
+  return <figure className="chol-visual perioperative-antimicrobial-visual" aria-label={title}><figcaption><span>{eyebrow}</span><strong>{title}</strong></figcaption><div className="chol-visual__grid">{nodes.map(([verb, focus, detail], index) => <div key={`${verb}-${focus}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{verb}</strong><em>{focus}</em><p><ContextualText parts={contextualParts(
+    detail, type + ":" + focus, undefined, undefined, studyLinks
+  )}/></p></div>)}</div></figure>;
 }

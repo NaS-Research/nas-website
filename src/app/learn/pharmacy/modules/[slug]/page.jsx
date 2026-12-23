@@ -6,6 +6,7 @@ import PharmacyIsotonicityVisual from "@/components/learn/PharmacyIsotonicityVis
 import PharmacyMolesMillimolesVisual from "@/components/learn/PharmacyMolesMillimolesVisual";
 import PharmacyMilliequivalentVisual from "@/components/learn/PharmacyMilliequivalentVisual";
 import ModuleContents from "@/components/learn/ModuleContents";
+import {studyLinks} from "@/lib/clinical-relations/study-links.mjs";
 import ContextualText,{contextualParts} from "@/components/clinical-library/ContextualText";
 import {archivedPharmacyPassages} from "@/lib/clinical-relations/archived-pharmacy-passages.mjs";
 import AutoimmuneFoundationsVisual from "@/components/learn/AutoimmuneFoundationsVisual";
@@ -664,7 +665,9 @@ export default async function PharmacyModulePage({ params }) {
                   <p>{study.sourceTopics.join(" · ")}</p>
                 </div>
                 <div className="pharmacy-submodule__study-grid">
-                  {study.mustKnow.map((point, pointIndex) => <article key={point}><span>{String(pointIndex + 1).padStart(2, "0")}</span><p>{point}</p></article>)}
+                  {study.mustKnow.map((point, pointIndex) => <article key={point}><span>{String(pointIndex + 1).padStart(2, "0")}</span><p><ContextualText parts={contextualParts(
+                    point, [module.slug, submodule.slug, pointIndex + 1].join(":"), undefined, undefined, studyLinks
+                  )}/></p></article>)}
                 </div>
                 <aside className="pharmacy-submodule__exam-focus">
                   <span>NAPLEX focus</span>

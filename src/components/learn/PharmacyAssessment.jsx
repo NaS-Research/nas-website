@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import ContextualText, {contextualParts} from "@/components/clinical-library/ContextualText";
+import {feedbackLinks} from "@/lib/clinical-relations/study-links.mjs";
 import { useMember } from "@/components/member/MemberProvider";
 import { snapshotPractice, restorePractice } from "@/lib/member/practice.mjs";
 
@@ -92,6 +94,7 @@ export default function PharmacyAssessment({ questions, compact = false, moduleI
 
   const displayQuestions = useMemo(() => attempt, [attempt]);
 
+  const used = new Set();
   const answered = Object.keys(answers).length;
 
   function beginAttempt() {
@@ -131,6 +134,8 @@ export default function PharmacyAssessment({ questions, compact = false, moduleI
         {displayQuestions.map((question, index) => {
           const selected = answers[question.id];
           const isCorrect = selected === question.answer;
+          const links = feedbackLinks(moduleId, question.id, submitted);
+          const explanation = question.explanation || question.rationale;
           return (
             <fieldset className="pharmacy-question" key={question.id}>
               <legend><span>{String(index + 1).padStart(2, "0")}</span>{question.question || question.prompt}</legend>
@@ -144,7 +149,9 @@ export default function PharmacyAssessment({ questions, compact = false, moduleI
                   </label>
                 ))}
               </div>
-              {submitted && <div className={`pharmacy-question__feedback ${isCorrect ? "is-correct" : ""}`}><strong>{isCorrect ? "Correct" : "Review this concept"}</strong><p>{question.explanation || question.rationale}</p>{question.reviewHref && <a href={question.reviewHref}>Review the lesson section</a>}</div>}
+              {submitted && <div className={`pharmacy-question__feedback ${isCorrect ? "is-correct" : ""}`}><strong>{isCorrect ? "Correct" : "Review this concept"}</strong><p>{links ? <ContextualText parts={contextualParts(
+                explanation, "explanation", used, undefined, links
+              )}/> : explanation}</p>{question.reviewHref && <a href={question.reviewHref}>Review the lesson section</a>}</div>}
             </fieldset>
           );
         })}

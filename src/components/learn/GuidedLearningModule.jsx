@@ -138,7 +138,7 @@ function Lesson({id, progress, go, answer, set, retake, module, renderActivity})
     <TeachingSections blocks={teaching[id].before} modulePath={entry.href} lessonId={id} contextualDrugs={module.contextualDrugs}/>
     {renderActivity(id)}
     <TeachingSections blocks={teaching[id].after} modulePath={entry.href} lessonId={id} contextualDrugs={module.contextualDrugs}/>
-    <Practice questions={set} track={progress} answer={answer} isCase={isCase && lesson.caseStudy !== false} debrief={course.debrief} allowRetry={false}
+    <Practice modulePath={entry.href} questions={set} track={progress} answer={answer} isCase={isCase && lesson.caseStudy !== false} debrief={course.debrief} allowRetry={false}
       summary={<p className="rs-small">{set.length} questions · {masteryPercent}% {sections.length === 1 ? "on this quiz" : `across all ${sections.length} quizzes`} to master the module</p>}/>
     {finished && <div className="rs-inline guided-quiz-result">
       <p role="status">{correct} of {set.length} correct</p>

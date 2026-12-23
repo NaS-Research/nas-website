@@ -1,6 +1,8 @@
 "use client";
 
 import {useState} from "react";
+import ContextualText, {contextualParts} from "@/components/clinical-library/ContextualText";
+import {studyLinks} from "@/lib/clinical-relations/study-links.mjs";
 import Link from "next/link";
 import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
 import {Icon} from "../respiratory/UI";
@@ -101,7 +103,7 @@ export function SignalingPathway({model, poster}) {
   const [step, setStep] = useState(0);
   return <section className="rs-feature" aria-labelledby="albuterol-pathway-title">
     <h2 id="albuterol-pathway-title">From receptor to relaxation</h2>
-    <p>The 3D model shows the β₂ receptor in the membrane. Select a stage to highlight it in the diagram below.</p>
+    <p>The 3D model shows the β₂ receptor in the <ContextualText parts={contextualParts("membrane", "albuterol:signaling", undefined, undefined, studyLinks)}/>. Select a stage to highlight it in the diagram below.</p>
     <div className="albuterol-activity-grid">
       <GuidedModel asset={model} poster={poster} view={step === 0 ? receptorLandmarkView : receptorOverview} diagram={<PathwayDiagram step={step}/>}>
         <span>β₂ receptor in the membrane</span>
