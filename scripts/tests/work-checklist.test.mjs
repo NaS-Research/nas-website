@@ -61,7 +61,7 @@ test('private dashboard and storage endpoint use the existing owner and admin ch
   assert.match(api,/private, no-store/);
   const authorization=api.indexOf('!session.isAdmin || !isTerminologyOwner(session.user)');
   assert.match(api,/if \(!session\.user\).*401/);
-  assert.ok(authorization>=0 && authorization<api.indexOf("from('nas_owner_work_days')"));
+  assert.ok(authorization>=0 && authorization<api.indexOf("from('nas_owner_work_items')"));
   const consolePage=load('src/components/admin/ActivityConsole.jsx');
   const checklist=consolePage.indexOf('<WorkChecklist ');
   assert.ok(checklist>=0 && checklist<consolePage.indexOf('<LibraryWork '));

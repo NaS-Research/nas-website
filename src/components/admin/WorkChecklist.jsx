@@ -1,90 +1,179 @@
 'use client';
 
-import {useEffect,useState} from 'react';
-import {chicagoDay,checklistForDay,formatWorkTime,releaseLabels,statusLabels,validDay} from '@/lib/admin/work-checklist.mjs';
+import {useEffect, useRef, useState} from 'react';
+import {formatWorkTime} from '@/lib/admin/work-checklist.mjs';
+import {mergeWorkItems, priorities, priorityBacklog, workStatuses} from '@/lib/admin/priority-backlog.mjs';
 import styles from './work-checklist.module.css';
 
-const metrics = [
-  ['done','Done'],['working','In progress'],['blocked','Blocked'],['remaining','Remaining'],['unknown','Awaiting verification']
-];
+const endpoint = '/api/admin/work-checklist';
+const dateLabel = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
+});
 
-function WorkItem({item}) {
-  return <details className={styles.item}>
-    <summary className={styles.itemSummary}>
-      <span>
-        <strong>{item.title}</strong>
-        {item.project && <small>{item.project}</small>}
-      </span>
-      <span className={styles.badges}>
-        {item.release && <span>{releaseLabels[item.release]}</span>}
-        <span className={styles.status} data-status={item.status}>{statusLabels[item.status]}</span>
-      </span>
-    </summary>
-    <div className={styles.evidence}>
-      <p>{item.evidence || 'No verified report for this target.'}</p>
-      {item.source && <small>{item.source} · <time dateTime={item.at}>{formatWorkTime(item.at)}</time></small>}
-      {item.href && <a href={item.href}>View evidence</a>}
-    </div>
-  </details>;
+function DayHeading({day, number, label}) {
+  return <h3 className={styles.dateHeading}>
+    Day {number} <time dateTime={day}>{dateLabel.format(new Date(day))}</time>
+    {label && <span>{label}</span>}
+  </h3>;
 }
 
-export default function WorkChecklist({now, initialNow, reports, snapshots}) {
-  const [selected,setSelected] = useState(null);
+function Assignment({item, completed, pending, onComplete}) {
+  return <li className={styles.item}>
+    <span className={styles.priority} aria-label={'Priority ' + item.priority}>{item.priority}</span>
+    <div className={styles.copy}>
+      <span className={styles.category}>{priorities[item.priority - 1]}</span>
+      <strong>{item.title}</strong>
+      {item.detail && <p>{item.detail}</p>}
+      {completed && <small>Completed <time dateTime={item.completed_at}>{formatWorkTime(item.completed_at)}</time></small>}
+      {!completed && item.status !== 'planned' && <small>{workStatuses[item.status]}</small>}
+    </div>
+    {!completed && <button type="button" className={styles.complete} disabled={pending}
+      aria-label={'Mark ' + item.title + ' complete'} onClick={() => onComplete(item)}>
+      {pending ? 'Saving…' : 'Mark complete'}
+    </button>}
+  </li>;
+}
+
+export default function WorkChecklist({now, initialNow}) {
+  const [items, setItems] = useState([]);
+  const [access, setAccess] = useState('loading');
+  const [showHistory, setShowHistory] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [message, setMessage] = useState('');
+  const [problem, setProblem] = useState('');
+  const heading = useRef(null);
   const clock = now ?? initialNow;
-  const today = chicagoDay(clock);
-  const day = selected ?? today;
-  const [archive,setArchive] = useState(null);
-  useEffect(()=>{
+  const view = priorityBacklog(items, clock);
+
+  useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/admin/work-checklist?date='+encodeURIComponent(day),{cache:'no-store',signal:controller.signal})
-      .then(async response=>{
-        if (!response.ok) return {date:day,records:[],dates:[],unavailable:true};
-        return response.json();
-      })
-      .then(result=>{if (!controller.signal.aborted) setArchive(result);})
-      .catch(()=>{if (!controller.signal.aborted) setArchive({date:day,records:[],dates:[],unavailable:true});});
-    return ()=>controller.abort();
-  },[day]);
-  const dated = archive?.date===day ? archive : null;
-  const summary = checklistForDay(day,today,snapshots,[...reports,...(dated?.records??[])],clock);
-  const dates = [...new Set([...summary.dates,...(archive?.dates??[])])].sort().reverse();
+
+    async function refresh() {
+      try {
+        const response = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
+        if (response.status === 401 || response.status === 403) {
+          if (!controller.signal.aborted) {
+            setItems([]);
+            setAccess('denied');
+          }
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (!controller.signal.aborted) {
+          setItems(current => mergeWorkItems(current, result.items));
+          setAccess('ready');
+        }
+      } catch {
+        if (!controller.signal.aborted) setAccess('unavailable');
+      }
+    }
+
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [view.today]);
+
+  async function save(method, values, label, onSaved) {
+    if (pending) return;
+    setPending(label);
+    setProblem('');
+    setMessage('');
+    try {
+      const response = await fetch(endpoint, {
+        method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(values)
+      });
+      const result = await response.json();
+      if (response.status === 401 || response.status === 403) {
+        setItems([]);
+        setAccess('denied');
+        return;
+      }
+      if (!response.ok) {
+        setProblem(result.error || 'The change could not be saved.');
+        return;
+      }
+      setItems(current => mergeWorkItems(current, [result.item]));
+      onSaved(result.item);
+    } catch {
+      setProblem('The change could not be confirmed. The list will refresh automatically.');
+    } finally {
+      setPending(null);
+    }
+  }
+
+  function markComplete(item) {
+    return save('PATCH', {id: item.id}, item.id, saved => {
+      heading.current?.focus();
+      setMessage(saved.title + ' moved to completed work.');
+    });
+  }
+
+  function assign(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    return save('POST', {
+      day: values.get('day'), priority: Number(values.get('priority')), title: values.get('title')
+    }, 'new', saved => {
+      form.reset();
+      setShowHistory(false);
+      heading.current?.focus();
+      setMessage(saved.title + ' was added to the priority backlog.');
+    });
+  }
+
+  const days = showHistory ? view.completed : view.active;
+  const plannedDay = access === 'ready' && !showHistory && view.needsNextDayAssignments;
+  const nextDayHelp = plannedDay && <section className={styles.day}>
+    <DayHeading day={view.tomorrow} number={view.nextDayNumber} label="Plan · needs assignment"/>
+    <ol className={styles.plan}>
+      {priorities.map(label => <li key={label}>{label}</li>)}
+    </ol>
+  </section>;
+
   return <section aria-labelledby="work-checklist-heading" className={styles.panel}>
     <header className={styles.header}>
-      <div><h2 id="work-checklist-heading">Today’s work</h2><p>Daily checklist · America/Chicago</p></div>
-      <div className={styles.dateControls}>
-        <label htmlFor="work-checklist-date">Work date</label>
-        <input id="work-checklist-date" type="date" value={day} max={today} onChange={event => {
-          const next = event.target.value;
-          if (validDay(next) && next<=today) setSelected(next===today ? null : next);
-        }}/>
-        {selected && <button type="button" onClick={()=>setSelected(null)}>Today</button>}
-      </div>
+      <h2 ref={heading} id="work-checklist-heading" tabIndex={-1}>Daily Progress Dashboard</h2>
+      {access !== 'denied' && <div className={styles.filters} role="group" aria-label="Filter work">
+        <button type="button" aria-pressed={!showHistory} onClick={() => setShowHistory(false)}>
+          Active{access === 'ready' ? ' (' + view.activeCount + ')' : ''}
+        </button>
+        <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(true)}>
+          Completed{access === 'ready' ? ' (' + view.completedCount + ')' : ''}
+        </button>
+      </div>}
     </header>
-    {summary.total ? <>
-      <div className={styles.progress}>
-        <span><strong>{summary.done}</strong> of {summary.total} complete</span>
-        <progress value={summary.done} max={summary.total} aria-label="Daily checklist progress"/>
-        {summary.groups.some(group=>group.id==='video') && <small>{summary.builds} verified video {summary.builds===1?'build':'builds'} on this date</small>}
-      </div>
-      <dl className={styles.metrics}>
-        {metrics.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{summary[key]}</dd></div>)}
-      </dl>
-      <div className={styles.groups} key={day}>
-        {summary.groups.map(group=><details className={styles.group} key={group.id}>
-          <summary className={styles.groupSummary}>
-            <span>{group.label}</span>
-            <small>{group.items.filter(item=>item.status==='done').length}/{group.items.length} complete</small>
-          </summary>
-          {group.items.map(item=><WorkItem key={item.id} item={item}/>)}
-        </details>)}
-      </div>
-    </> : <p className={styles.empty}>{!dated ? 'Checking the work history…' : dated.unavailable ? 'Work history is temporarily unavailable.' : 'No verified work was recorded for this date.'}</p>}
-    {dated?.unavailable && summary.total>0 && <p className={styles.empty}>Saved history is unavailable. Showing verified reports currently on hand.</p>}
-    {dates.some(date=>date!==today) && <details className={styles.history}>
-      <summary>Recorded dates</summary>
-      <ul>{dates.map(date=><li key={date}>
-        <button type="button" aria-pressed={date===day} onClick={()=>setSelected(date===today ? null : date)}>{date}</button>
-      </li>)}</ul>
+    <div role="status" className={styles.feedback}>{message}</div>
+    {problem && <p role="alert" className={styles.error}>{problem}</p>}
+    {access === 'loading' && <p className={styles.empty}>Checking saved work…</p>}
+    {access === 'denied' && <p className={styles.empty}>Owner access is unavailable. <a href="/login">Sign in</a></p>}
+    {access === 'unavailable' && <p className={styles.empty}>Saved work is temporarily unavailable.</p>}
+    {nextDayHelp}
+    {access !== 'denied' && days.map(group => <section key={group.day} className={styles.day}>
+      <DayHeading {...group} label={!showHistory && group.day < view.today ? 'Overdue' :
+        !showHistory && group.day > view.today ? 'Upcoming' : null}/>
+      <ul className={styles.list} role="list">
+        {group.items.map(item => <Assignment key={item.id} item={item} completed={showHistory}
+          pending={pending === item.id} onComplete={markComplete}/>)}
+      </ul>
+    </section>)}
+    {access === 'ready' && !days.length && !plannedDay &&
+      <p className={styles.empty}>{showHistory ? 'No completed work yet.' : 'All assigned work is complete.'}</p>}
+    {access === 'ready' && <details className={styles.add}>
+      <summary>Add assignment</summary>
+      <form onSubmit={assign} className={styles.form} key={view.today}>
+        <label>Work date <input name="day" type="date" min={view.today}
+          defaultValue={plannedDay ? view.tomorrow : view.today} required/></label>
+        <label>Priority <select name="priority" defaultValue="1">
+          {priorities.map((label, index) => <option key={label} value={index + 1}>{index + 1}. {label}</option>)}
+        </select></label>
+        <label className={styles.titleField}>Assignment <input name="title" maxLength={150} required/></label>
+        <button type="submit" disabled={pending !== null}>{pending === 'new' ? 'Saving…' : 'Save assignment'}</button>
+      </form>
     </details>}
   </section>;
 }

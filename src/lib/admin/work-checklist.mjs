@@ -45,11 +45,9 @@ const trackedTargets = [
   ['community-post','community','Verify Community posts'],
   ['community-quiz','community','Verify Community quizzes'],
   ['release-metadata','release','Verify release links and metadata'],
-  ['audit-review','audit','Verify public pages and routes'],
   ['audit-contextual-links','audit','Review and link terms in body copy'],
   ['audit-signed-in-qa','audit','Verify member and owner behavior'],
-  ['audit-deployment','audit','Verify approved audit fixes in production'],
-  ['website-task','website','Verify a website change']
+  ['audit-deployment','audit','Verify approved audit fixes in production']
 ].map(([id,group,title]) => ({id,group,title}));
 
 const text = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !/[\u0000-\u001f]/.test(v);

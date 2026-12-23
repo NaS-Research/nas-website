@@ -1,20 +1,83 @@
+import {randomUUID} from 'node:crypto';
 import {NextResponse} from 'next/server';
 import {adminSession} from '@/lib/auth/admin';
 import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';
-import {chicagoDay,validDay} from '@/lib/admin/work-checklist.mjs';
-export const dynamic = 'force-dynamic';
-const reply = (body,status=200) => NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+import {chicagoDay} from '@/lib/admin/work-checklist.mjs';
+import {readAssignment, validWorkId} from '@/lib/admin/priority-backlog.mjs';
 
-export async function GET(request) {
-  const session = await adminSession();
-  if (!session.user) return reply({error:'Sign in to continue.'},401);
-  if (!session.isAdmin || !isTerminologyOwner(session.user)) return reply({error:'Administrator access required.'},403);
-  const day = new URL(request.url).searchParams.get('date');
-  if (!validDay(day) || day > chicagoDay(Date.now())) return reply({error:'Invalid work date.'},400);
-  const [report,history] = await Promise.all([
-    session.client.from('nas_owner_work_days').select('records').eq('day',day).maybeSingle(),
-    session.client.from('nas_owner_work_days').select('day').order('day',{ascending:false}).limit(90)
-  ]);
-  if (report.error || history.error) return reply({error:'Work history is temporarily unavailable.'},503);
-  return reply({date:day,records:Object.values(report.data?.records ?? {}),dates:history.data.map(row=>row.day)});
+export const dynamic = 'force-dynamic';
+
+const fields = 'id,day,priority,title,detail,status,created_at,completed_at';
+const reply = (body, status = 200) => NextResponse.json(body, {
+  status,
+  headers: {'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow'}
+});
+
+async function withOwner(action) {
+  try {
+    const session = await adminSession();
+    if (!session.user) return reply({error: 'Sign in to continue.'}, 401);
+    if (!session.isAdmin || !isTerminologyOwner(session.user)) {
+      return reply({error: 'Administrator access required.'}, 403);
+    }
+    return await action(session);
+  } catch {
+    return reply({error: 'Work history is temporarily unavailable.'}, 503);
+  }
+}
+
+function sameOriginJson(request) {
+  return request.headers.get('origin') === new URL(request.url).origin &&
+    request.headers.get('content-type')?.split(';')[0] === 'application/json';
+}
+
+export function GET() {
+  return withOwner(async ({client, user}) => {
+    const items = [];
+    const pageSize = 500;
+    let cursor;
+    for (;;) {
+      let query = client.from('nas_owner_work_items').select(fields)
+        .eq('owner_id', user.id).order('id').limit(pageSize);
+      if (cursor) query = query.gt('id', cursor);
+      const {data, error} = await query;
+      if (error) return reply({error: 'Work history is temporarily unavailable.'}, 503);
+      items.push(...data);
+      if (data.length < pageSize) return reply({items});
+      cursor = data.at(-1).id;
+    }
+  });
+}
+
+export function POST(request) {
+  return withOwner(async ({client, user}) => {
+    if (!sameOriginJson(request)) return reply({error: 'Invalid assignment request.'}, 400);
+    const values = readAssignment(await request.json().catch(() => null), chicagoDay(Date.now()));
+    if (!values) return reply({error: 'Enter a work date, category and title.'}, 400);
+    const {data, error} = await client.from('nas_owner_work_items')
+      .insert({...values, id: randomUUID(), owner_id: user.id}).select(fields).single();
+    if (error?.code === '23505') {
+      return reply({error: 'An unfinished assignment already has this title in this category.'}, 409);
+    }
+    if (error) return reply({error: 'The assignment could not be saved.'}, 503);
+    return reply({item: data}, 201);
+  });
+}
+
+export function PATCH(request) {
+  return withOwner(async ({client, user}) => {
+    if (!sameOriginJson(request)) return reply({error: 'Invalid completion request.'}, 400);
+    const body = await request.json().catch(() => null);
+    if (!validWorkId(body?.id)) return reply({error: 'Invalid assignment.'}, 400);
+    const table = () => client.from('nas_owner_work_items');
+    const saved = await table().update({completed_at: new Date().toISOString()})
+      .eq('owner_id', user.id).eq('id', body.id).is('completed_at', null).select(fields).maybeSingle();
+    if (saved.error) return reply({error: 'Completion could not be saved.'}, 503);
+    if (saved.data) return reply({item: saved.data});
+
+    const existing = await table().select(fields).eq('owner_id', user.id).eq('id', body.id).maybeSingle();
+    if (existing.error) return reply({error: 'Completion could not be checked.'}, 503);
+    if (existing.data?.completed_at) return reply({item: existing.data});
+    return reply({error: 'Assignment unavailable.'}, 404);
+  });
 }
