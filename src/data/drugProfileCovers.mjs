@@ -5,6 +5,12 @@ export const profileCovers = {
     src: "/learn/albuterol-drug-library-902689b418561e9e.webp",
     form: "Inhaler", strength: "90 mcg per actuation", alt: "Blue albuterol inhaler",
   },
+  amlodipine: {
+    category: "Cardiovascular", description: "A calcium channel blocker for high blood pressure and certain types of angina.",
+    artworkNote: "Pictured: Norvasc 5 mg", src: "/learn/norvasc-5mg-96bf08a9a9d85722.png",
+    form: "Norvasc tablet", strength: "5 mg",
+    alt: "White tablets beside a 90-tablet bottle of Norvasc 5 mg. The front tablet is marked NORVASC and 5.",
+  },
   atorvastatin: {
     category: "Cardiovascular", description: "A statin that lowers LDL cholesterol.", artworkNote: "Generic 10 mg shown",
     src: "/learn/atorvastatin-10mg-85337cd334e92b99.jpg",
