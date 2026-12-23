@@ -47,6 +47,7 @@ export default function WorkChecklist({now, initialNow}) {
   const [slots, setSlots] = useState([]);
   const [target, setTarget] = useState(null);
   const [syncVersion, requestQuotaSync] = useState(0);
+  const [quotaPending, setQuotaPending] = useState(false);
   const assignmentDetails = useRef(null);
   const titleField = useRef(null);
   useEffect(() => {
@@ -62,19 +63,20 @@ export default function WorkChecklist({now, initialNow}) {
 
     async function refresh() {
       try {
-        let response;
         if (needsSync) {
-          response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({action: 'sync-quota'}),
-            signal: controller.signal
-          });
-          if (response.ok) needsSync = false;
+          try {
+            const sync = await fetch(endpoint, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({action: 'sync-quota'}),
+              signal: controller.signal
+            });
+            if (sync.ok) needsSync = false;
+          } catch {
+            if (controller.signal.aborted) return;
+          }
         }
-        if (!response || response.ok) {
-          response = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
-        }
+        const response = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
         if (response.status === 401 || response.status === 403) {
           if (!controller.signal.aborted) {
             setItems([]);
@@ -88,6 +90,7 @@ export default function WorkChecklist({now, initialNow}) {
         if (!controller.signal.aborted) {
           setItems(current => mergeWorkItems(current, result.items));
           setSlots(result.slots);
+          setQuotaPending(needsSync);
           setAccess('ready');
         }
       } catch {
@@ -186,6 +189,7 @@ export default function WorkChecklist({now, initialNow}) {
     {access === 'loading' && <p className={styles.empty}>Checking saved work…</p>}
     {access === 'denied' && <p className={styles.empty}>Owner access is unavailable. <a href="/login">Sign in</a></p>}
     {access === 'unavailable' && <p className={styles.empty}>Saved work is temporarily unavailable.</p>}
+    {access === 'ready' && quotaPending && <p className={styles.empty}>Showing saved work. Daily quota sync will retry.</p>}
     {nextDayHelp}
     {access !== 'denied' && days.map(group => <section key={group.day} className={styles.day}>
       <DayHeading {...group} label={!showHistory && group.day < view.today ? 'Overdue' :

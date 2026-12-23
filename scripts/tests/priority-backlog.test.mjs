@@ -199,7 +199,12 @@ test('quota accrual is reached only with a same-origin owner write', async () =>
     }
   }};
   assert.equal((await POST(request('POST', {action:'sync-quota'}, 'https://another.example'))).status, 400);
-  const synced = await POST(request('POST', {action:'sync-quota'}));
+  const forwarded = new Request('https://internal-netlify.example/api/admin/work-checklist', {
+    method: 'POST',
+    headers: {origin, 'content-type': 'application/json'},
+    body: JSON.stringify({action: 'sync-quota'})
+  });
+  const synced = await POST(forwarded);
   assert.equal(synced.status, 200);
   assert.deepEqual(await synced.json(), {synced: true});
   assert.equal(called, 1);

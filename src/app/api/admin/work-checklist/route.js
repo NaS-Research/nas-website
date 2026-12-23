@@ -27,8 +27,13 @@ async function withOwner(action) {
 }
 
 function sameOriginJson(request) {
-  return request.headers.get('origin') === new URL(request.url).origin &&
-    request.headers.get('content-type')?.split(';')[0] === 'application/json';
+  const origin = request.headers.get('origin');
+  // Netlify can supply an internal origin on request.url behind its proxy.
+  const allowed = origin === 'https://nasresearch.bio' ||
+    (process.env.NODE_ENV === 'development' &&
+      /^http:\/\/(?:localhost|127[.]0[.]0[.]1):[0-9]+$/.test(origin ?? '') &&
+      origin === new URL(request.url).origin);
+  return allowed && request.headers.get('content-type')?.split(';')[0] === 'application/json';
 }
 
 async function readAssignments(client, owner) {
