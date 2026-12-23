@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {mergeWorkItems, nextWorkDay, priorities, priorityBacklog, readAssignment} from '../../src/lib/admin/priority-backlog.mjs';
+import {mergeWorkItems, nextWorkDay, priorities, priorityBacklog, readAssignment, reelId, reelReceipt} from '../../src/lib/admin/priority-backlog.mjs';
 
 const dec22 = '2026-12-22';
 const dec23 = '2026-12-23';
@@ -155,7 +155,7 @@ test('Dec. 23 shows all nine unfinished categories with five needs-assignment sl
   assert.deepEqual(view.active.map(day => day.day), [dec22, dec23]);
   assert.deepEqual(view.active[0].items.map(i => i.id), ['pgx', 'illinois']);
   const today = view.active[1].items;
-  assert.equal(today.length, 10);
+  assert.equal(today.length, 11);
   assert.deepEqual([...new Set(today.map(i => i.priority))], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(today.filter(i => i.quota).map(i => i.priority), [1, 2, 3, 5, 6]);
   assert.equal(view.completed[0].items[0].id, 'terminology');
@@ -173,20 +173,21 @@ test('assigning a dated slot replaces its plan, while completing one sub-item le
 
 test('after today is complete, tomorrow’s persisted slots become the next queue', () => {
   const done = slotsFor(dec23).map(slot => item('done-' + slot.priority, dec23, slot.priority, stamp));
+  done.push({...item(reelId(dec23), dec23, 2, stamp), title:'https://www.instagram.com/nas.institute/reel/Abcd_123/'});
   const view = priorityBacklog(
     [...done, item('next-article', dec24, 5)],
     midnight,
     [...slotsFor(dec23), ...slotsFor(dec24)]
   );
   assert.equal(view.active[0].day, dec24);
-  assert.equal(view.active[0].items.length, 10);
-  assert.equal(view.active[0].items[4].id, 'next-article');
+  assert.equal(view.active[0].items.length, 11);
+  assert.equal(view.active[0].items.find(i => i.priority === 5).id, 'next-article');
   assert.equal(view.active[0].items.filter(i => i.quota).length, 9);
 
   const late = priorityBacklog([item('old', dec22, 5)], Date.parse('2026-12-25T06:00:00Z'),
     [...slotsFor(dec23), ...slotsFor(dec24), ...slotsFor('2026-12-25')]);
   assert.deepEqual(late.active.map(day => day.day), [dec22, dec23, dec24, '2026-12-25']);
-  assert.equal(late.active[1].items.length, 10);
+  assert.equal(late.active[1].items.length, 11);
 });
 
 test('quota accrual is reached only with a same-origin owner write', async () => {
@@ -208,4 +209,98 @@ test('quota accrual is reached only with a same-origin owner write', async () =>
   assert.equal(synced.status, 200);
   assert.deepEqual(await synced.json(), {synced: true});
   assert.equal(called, 1);
+});
+
+test('Instagram distribution belongs to priority two once per Chicago day, never to older work', () => {
+  const slots = [...slotsFor(dec23), ...slotsFor(dec24)];
+  const yesterday = item('old-short', dec22, 2, stamp);
+  const short = item('short', dec23, 2);
+  const view = priorityBacklog([yesterday, short], midnight, slots);
+  const today = view.active[0].items.filter(row => row.priority === 2);
+  assert.deepEqual(today.map(row => row.id), ['short', 'instagram-reel-2026-12-23']);
+  assert.equal(view.completed[0].items.length, 1);
+  assert.equal(view.active.length, 1);
+  const finished = {...short, completed_at: stamp};
+  const next = priorityBacklog([yesterday, finished], midnight, slots);
+  assert.deepEqual(next.active[0].items.filter(row => row.priority === 2).map(row => row.id), [reelId(dec23)]);
+  const receipt = {...item(reelId(dec23), dec23, 2, stamp), title:'https://www.instagram.com/nas.institute/reel/Abc_-123/'};
+  const onlyReel = priorityBacklog([receipt,receipt], midnight, slots);
+  assert.equal(onlyReel.completedCount, 1);
+  assert.equal(onlyReel.completed[0].items[0].link,receipt.title);
+  assert.equal(onlyReel.active[0].items.find(row => row.priority === 2).quota, true);
+  const late = priorityBacklog([short,receipt], Date.parse('2026-12-24T06:00:00Z'), slots);
+  assert.deepEqual(late.active.flatMap(day => day.items.filter(row => row.reel).map(row => row.day)),[dec24]);
+  assert.equal(late.active[0].items.filter(row => row.priority === 2).length,1);
+});
+
+test('only a reviewed, confirmed, due publication accepts a canonical Instagram Reel URL', () => {
+  const receipt = {day:dec23, id:reelId(dec23), link:'https://instagram.com/reel/Abc_-123', reviewed:true, published:true};
+  assert.equal(reelReceipt(receipt, dec23).title, 'https://www.instagram.com/nas.institute/reel/Abc_-123/');
+  for(const link of ['http://instagram.com/reel/Abc_-123/', 'https://instagram.com.evil.example/reel/Abc_-123/',
+    'https://instagram.com/reel/Abc_-123/?token=secret', 'https://instagram.com/p/Abc_-123/', 'javascript:alert(1)']) {
+    assert.equal(reelReceipt({...receipt, link}, dec23), null);
+  }
+  for(const fields of [{published:false}, {reviewed:false}, {id:'another'}, {day:dec22,id:reelId(dec22)}]) {
+    assert.equal(reelReceipt({...receipt,...fields}, dec23), null);
+  }
+  assert.equal(reelReceipt(receipt, dec22), null);
+});
+
+test('a private Reel receipt survives retries without completing the YouTube assignment', async () => {
+  const id = reelId(dec23), url = 'https://www.instagram.com/nas.institute/reel/ABC123xyz/';
+  const payload = {id, day:dec23, reviewed:true, published:true, link:url};
+  let row = null, writes = 0;
+  function from(table) {
+    const filters = {};
+    let patch;
+    return {
+      select(){return this;}, limit(){return this;},
+      eq(name,value){filters[name]=value;return this;},
+      is(name,value){filters[name]=value;return this;},
+      update(change){patch=change;return this;},
+      insert(data) {
+        assert.equal(table,'nas_owner_work_items');
+        if(row) return {error:{code:'23505'}};
+        assert.deepEqual(data, {id, day:dec23, priority:2, title:url, owner_id:'owner'});
+        row={...data, completed_at:null};
+        return {error:null};
+      },
+      maybeSingle() {
+        assert.equal(filters.owner_id,'owner');
+        if(table==='nas_owner_work_slots') {
+          assert.equal(filters.day,dec23);
+          assert.equal(filters.priority,2);
+          return {data:{day:dec23}};
+        }
+        if (filters.title) return {data:row && row.title===filters.title ? row : null};
+        assert.equal(filters.id,id);
+        if(patch) {
+          assert.equal(filters.completed_at,null);
+          assert.deepEqual(Object.keys(patch),['completed_at']);
+          writes++;
+          row={...row,...patch};
+        }
+        return {data:row};
+      }
+    };
+  }
+  globalThis.testWorkSession={user:{id:'owner'},isAdmin:true,client:{from}};
+  const originalClock=Date.now;
+  Date.now=()=>Date.parse('2026-12-23T18:00:00Z');
+  try {
+    assert.equal((await PATCH(request('PATCH',{id}))).status,400);
+    assert.equal((await PATCH(request('PATCH',{...payload,published:false}))).status,400);
+    assert.equal(row,null);
+    for(let i=0;i<2;i++){
+      const result=await PATCH(request('PATCH',payload));
+      assert.equal(result.status,200);
+      assert.equal((await result.json()).item.title,url);
+    }
+    assert.equal(writes,1);
+    assert.equal((await PATCH(request('PATCH',{...payload,link:url.replace('ABC','DEF')}))).status,409);
+    assert.equal(row.title,url);
+    row = {...row, id: reelId(dec24), day: dec24};
+    assert.equal((await PATCH(request('PATCH',payload))).status,409);
+    assert.equal(writes,1);
+  } finally {Date.now=originalClock;}
 });

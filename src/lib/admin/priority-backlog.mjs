@@ -35,7 +35,7 @@ export function mergeWorkItems(current, incoming) {
 function groupDays(items, firstDay) {
   const dates = new Map();
   const sorted = [...items].sort((a, b) => a.day.localeCompare(b.day) ||
-    a.priority - b.priority || a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+    a.priority - b.priority || Number(Boolean(a.reel)) - Number(Boolean(b.reel)) || a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   for (const item of sorted) {
     if (!dates.has(item.day)) {
       dates.set(item.day, {
@@ -69,14 +69,23 @@ export function priorityBacklog(rows, clock, slots = []) {
   const tomorrow = nextWorkDay(today);
   const items = mergeWorkItems([], rows);
   const firstDay = [...items, ...slots].reduce((first, item) => item.day < first ? item.day : first, today);
-  const active = items.filter(item => !item.completed_at);
-  const completed = items.filter(item => item.completed_at);
-  const assigned = new Set(items.map(slotKey));
-  const due = active.some(item => item.day <= today) ||
+  const saved = items.map(item => isReel(item) ? withReelDetails(item) : item);
+  const active = saved.filter(item => !item.completed_at);
+  const completed = saved.filter(item => item.completed_at);
+  const assigned = new Set(items.filter(item => !isReel(item)).map(slotKey));
+  const registered = new Set(items.filter(isReel).map(item => item.day));
+  const reelDays = [...new Set(slots.filter(slot => slot.priority === 2 &&
+    slot.day >= reelStartDay && !registered.has(slot.day)).map(slot => slot.day))];
+  const due = active.some(item => item.day <= today) || reelDays.some(day => day <= today) ||
     slots.some(slot => slot.day <= today && !assigned.has(slotKey(slot)));
   const placeholders = unassignedSlots(slots, assigned, today, tomorrow, due);
+  const reels = reelDays.filter(day => day <= today || (!due && day === tomorrow) ||
+    assigned.has(day + ':2')).map(day => ({
+      day, priority: 2, id: reelId(day), reel: true, title: reelTitle,
+      status: 'planned', created_at: '', completed_at: null
+    }));
   const hasNextDay = items.some(item => item.day === tomorrow) || slots.some(slot => slot.day === tomorrow);
-  const open = [...active, ...placeholders];
+  const open = [...active, ...placeholders, ...reels];
   return {
     today,
     tomorrow,
@@ -87,4 +96,32 @@ export function priorityBacklog(rows, clock, slots = []) {
     activeCount: open.length,
     completedCount: completed.length
   };
+}
+
+// Each saved Chicago Short slot owns one distribution step from the rollout
+// date forward. The English Short and its distribution finish independently.
+export const reelStartDay = '2026-12-23';
+export const reelId = day => 'instagram-reel-' + day;
+export const reelTitle = 'Instagram Reel distribution';
+export const reelInstructions = 'Select and review an approved, high-quality English Short made for vertical viewing. Reuse the original export without a new render. Verify playback, caption and cover on @nas.institute.';
+export function reelPermalink(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^https:\/\/(?:www\.)?instagram\.com\/(?:nas\.institute\/)?reel\/([A-Za-z0-9_-]{5,40})\/?$/.exec(value.trim());
+  return match ? 'https://www.instagram.com/nas.institute/reel/' + match[1] + '/' : null;
+}
+
+export function reelReceipt(input, today) {
+  const {day, id, reviewed, published, link} = input ?? {};
+  const url = reelPermalink(link);
+  if (!validDay(day) || day < reelStartDay || day > today || id !== reelId(day) ||
+      reviewed !== true || published !== true || !url) return null;
+  return {id, day, priority: 2, title: url};
+}
+
+function isReel(item) {
+  return item.priority === 2 && item.day >= reelStartDay && item.id === reelId(item.day);
+}
+
+function withReelDetails(item) {
+  return {...item, reel: true, title: reelTitle, link: reelPermalink(item.title)};
 }

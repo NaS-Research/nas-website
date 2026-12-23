@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {formatWorkTime} from '@/lib/admin/work-checklist.mjs';
-import {mergeWorkItems, priorities, priorityBacklog, workStatuses} from '@/lib/admin/priority-backlog.mjs';
+import {mergeWorkItems, priorities, priorityBacklog, workStatuses, reelInstructions, reelStartDay} from '@/lib/admin/priority-backlog.mjs';
 import styles from './work-checklist.module.css';
 
 const endpoint = '/api/admin/work-checklist';
@@ -15,6 +15,38 @@ function DayHeading({day, label}) {
     <time dateTime={day}>{dateLabel.format(new Date(day))}</time>
     {label && <span>{label}</span>}
   </h3>;
+}
+
+function ReelStep({item, completed, pending, onVerify, today}) {
+  return <li className={styles.item}>
+    <span className={styles.priority} aria-label="Priority 2">2</span>
+    <div className={styles.copy}>
+      <span className={styles.category}>Short video · Instagram</span>
+      <strong>{item.title}</strong>
+      {completed ? <small>Verified <time dateTime={item.completed_at}>{formatWorkTime(item.completed_at)}</time></small> :
+        <><small>{item.day > today ? 'Planned' : 'Awaiting publication verification'}</small>
+          <p>{reelInstructions}</p></>}
+      {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer">View published Reel</a>}
+      {!completed && item.day <= today && <details className={styles.reel}>
+        <summary>Record verified publication</summary>
+        <form onSubmit={event => {
+          event.preventDefault();
+          const values = new FormData(event.currentTarget);
+          onVerify(item, {
+            link: values.get('link'), reviewed: values.has('reviewed'), published: values.has('published')
+          });
+        }}>
+          <label>Instagram Reel link
+            <input type="url" name="link" required defaultValue={item.link || ''} readOnly={Boolean(item.link)}
+              placeholder="https://www.instagram.com/reel/…/" />
+          </label>
+          <label><input type="checkbox" name="reviewed" required /> Reviewed the approved English vertical Short.</label>
+          <label><input type="checkbox" name="published" required /> Verified playback, caption and cover on @nas.institute.</label>
+          <button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save verification'}</button>
+        </form>
+      </details>}
+    </div>
+  </li>;
 }
 
 function Assignment({item, completed, pending, onComplete, onAssign}) {
@@ -142,6 +174,13 @@ export default function WorkChecklist({now, initialNow}) {
     });
   }
 
+  function verifyReel(item, verification) {
+    return save('PATCH', {id: item.id, day: item.day, ...verification}, item.id, () => {
+      heading.current?.focus();
+      setMessage('Instagram Reel saved in completed work.');
+    });
+  }
+
   function chooseSlot(slot) {
     if (assignmentDetails.current) assignmentDetails.current.open = true;
     setTarget(slot);
@@ -168,7 +207,9 @@ export default function WorkChecklist({now, initialNow}) {
   const nextDayHelp = plannedDay && <section className={styles.day}>
     <DayHeading day={view.tomorrow} label="Plan · needs assignment"/>
     <ol className={styles.plan}>
-      {priorities.map(label => <li key={label}>{label}</li>)}
+      {priorities.map((label, i) => <li key={label}>{label}
+          {i === 1 && view.tomorrow >= reelStartDay && <p>Instagram Reel distribution · {reelInstructions}</p>}
+        </li>)}
     </ol>
   </section>;
 
@@ -194,9 +235,12 @@ export default function WorkChecklist({now, initialNow}) {
     {access !== 'denied' && days.map(group => <section key={group.day} className={styles.day}>
       <DayHeading {...group} label={!showHistory && group.day < view.today ? 'Overdue' :
         !showHistory && group.day > view.today
-          ? (group.items.every(item => item.quota) ? 'Plan · needs assignment' : 'Upcoming') : null}/>
+          ? (group.items.every(item => item.quota || item.reel) ? 'Plan · needs assignment' : 'Upcoming') : null}/>
       <ul className={styles.list} role="list">
-        {group.items.map(item => <Assignment key={item.id} item={item} completed={showHistory}
+        {group.items.map(item => item.reel ?
+          <ReelStep key={item.id} item={item} today={view.today} completed={showHistory}
+            pending={pending !== null} onVerify={verifyReel}/> :
+          <Assignment key={item.id} item={item} completed={showHistory}
           pending={pending === item.id} onComplete={markComplete} onAssign={chooseSlot}/>)}
       </ul>
     </section>)}
