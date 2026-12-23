@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {mergeWorkItems, nextWorkDay, priorities, priorityBacklog, readAssignment, reelId, reelReceipt} from '../../src/lib/admin/priority-backlog.mjs';
+import {mergeWorkItems, nextWorkDay, priorities, priorityBacklog, readAssignment, reelId, reelReceipt, firstResearchRelease, researchDue} from '../../src/lib/admin/priority-backlog.mjs';
 
 const dec22 = '2026-12-22';
 const dec23 = '2026-12-23';
@@ -144,7 +144,7 @@ test('completing an assignment again reads the original completion', async () =>
 
 const slotsFor = day => priorities.map((_, index) => ({day, priority: index + 1}));
 
-test('Dec. 23 shows all nine unfinished categories with five needs-assignment slots', () => {
+test('Dec. 23 omits non-due Research without renumbering other unfinished categories', () => {
   const rows = [
     item('pgx', dec22, 1), item('illinois', dec22, 5),
     item('heart-post', dec23, 4), item('heart-quiz', dec23, 4),
@@ -155,9 +155,9 @@ test('Dec. 23 shows all nine unfinished categories with five needs-assignment sl
   assert.deepEqual(view.active.map(day => day.day), [dec22, dec23]);
   assert.deepEqual(view.active[0].items.map(i => i.id), ['pgx', 'illinois']);
   const today = view.active[1].items;
-  assert.equal(today.length, 11);
-  assert.deepEqual([...new Set(today.map(i => i.priority))], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.deepEqual(today.filter(i => i.quota).map(i => i.priority), [1, 2, 3, 5, 6]);
+  assert.equal(today.length, 10);
+  assert.deepEqual([...new Set(today.map(i => i.priority))], [1, 2, 3, 4, 6, 7, 8, 9]);
+  assert.deepEqual(today.filter(i => i.quota).map(i => i.priority), [1, 2, 3, 6]);
   assert.equal(view.completed[0].items[0].id, 'terminology');
 });
 
@@ -187,7 +187,7 @@ test('after today is complete, tomorrow’s persisted slots become the next queu
   const late = priorityBacklog([item('old', dec22, 5)], Date.parse('2026-12-25T06:00:00Z'),
     [...slotsFor(dec23), ...slotsFor(dec24), ...slotsFor('2026-12-25')]);
   assert.deepEqual(late.active.map(day => day.day), [dec22, dec23, dec24, '2026-12-25']);
-  assert.equal(late.active[1].items.length, 11);
+  assert.equal(late.active[1].items.length, 10);
 });
 
 test('quota accrual is reached only with a same-origin owner write', async () => {
@@ -303,4 +303,47 @@ test('a private Reel receipt survives retries without completing the YouTube ass
     assert.equal((await PATCH(request('PATCH',payload))).status,409);
     assert.equal(writes,1);
   } finally {Date.now=originalClock;}
+});
+
+test('only an approved publication receipt starts Research cadence, preserving all prior work', () => {
+  const backlog = [item('prior-preview', dec22, 5), item('prior-audio', dec22, 5)];
+  const slots = [...slotsFor(dec23), ...slotsFor(dec24)];
+  const today = priorityBacklog(backlog, midnight, slots);
+  assert.deepEqual(today.active[0].items.map(i => i.id), ['prior-audio', 'prior-preview']);
+  assert.deepEqual(today.active[1].items.filter(i => i.quota).map(i => i.priority), [1,2,3,4,6,7,8,9,10]);
+  assert.equal(today.completedCount, 0);
+  assert.equal(today.firstRelease, null);
+  assert.equal(firstResearchRelease([{...item('review',dec24,5,'2026-12-24T17:00:00Z'),title:'Preview approved'}],dec24),null);
+  const publication = {...item('released',dec24,5,'2026-12-24T18:15:00Z'),
+    title:'Published computational research · https://nasresearch.bio/research/example-data-note'};
+  for (const fields of [{completed_at:null},{completed_at:'invalid'},{priority:4},{title:'Published computational research · https://other.example/research/paper'},
+    {completed_at:'2026-12-24T05:59:59Z'}]) {
+    assert.equal(firstResearchRelease([{...publication,...fields}],dec24),null);
+  }
+  assert.equal(firstResearchRelease([publication],dec23),null);
+  const days = Array.from({length:9}, (_,i) => '2026-12-' + (23+i));
+  const throughMonth = days.flatMap(slotsFor);
+  const dates = rows => priorityBacklog(rows,Date.parse('2026-12-31T20:00:00Z'),throughMonth)
+    .active.flatMap(g => g.items.filter(i => i.priority === 5 && i.quota).map(i => i.day));
+  assert.deepEqual(dates(backlog), []);
+  assert.deepEqual(dates([...backlog, publication]), ['2026-12-27','2026-12-30']);
+  const delayed = {...publication, day:'2026-12-25', completed_at:'2026-12-25T18:00:00Z'};
+  assert.deepEqual(dates([delayed]), ['2026-12-28','2026-12-31']);
+  assert.equal(researchDue('2027-01-02',dec24),true);
+  assert.equal(researchDue('2027-03-16','2027-03-13'),true);
+  assert.equal(researchDue('2027-11-09','2027-11-06'),true);
+});
+
+test('a non-due Research slot cannot block the next day, and real Research assignments remain', () => {
+  const done = slotsFor(dec23).filter(s => s.priority !== 5)
+    .map(s => item('done-'+s.priority,dec23,s.priority,stamp));
+  done.push({...item(reelId(dec23),dec23,2,stamp),title:'https://www.instagram.com/nas.institute/reel/Abcd_123/'});
+  const slots = [...slotsFor(dec23), ...slotsFor(dec24)];
+  const view = priorityBacklog(done,midnight,slots);
+  assert.deepEqual(view.active.map(group => group.day), [dec24]);
+  assert.equal(view.active[0].items.filter(i => i.priority === 5).length,0);
+  assert.equal(view.completedCount,done.length);
+  assert.equal(view.researchTomorrow,false);
+  const saved = priorityBacklog([...done,item('existing',dec23,5)],midnight,slots);
+  assert.deepEqual(saved.active[0].items.map(i => i.id),['existing']);
 });

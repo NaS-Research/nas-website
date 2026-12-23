@@ -207,7 +207,7 @@ export default function WorkChecklist({now, initialNow}) {
   const nextDayHelp = plannedDay && <section className={styles.day}>
     <DayHeading day={view.tomorrow} label="Plan · needs assignment"/>
     <ol className={styles.plan}>
-      {priorities.map((label, i) => <li key={label}>{label}
+      {priorities.map((label, i) => i === 4 && !view.researchTomorrow ? null : <li key={label} value={i + 1}>{label}
           {i === 1 && view.tomorrow >= reelStartDay && <p>Instagram Reel distribution · {reelInstructions}</p>}
         </li>)}
     </ol>
@@ -231,6 +231,11 @@ export default function WorkChecklist({now, initialNow}) {
     {access === 'denied' && <p className={styles.empty}>Owner access is unavailable. <a href="/login">Sign in</a></p>}
     {access === 'unavailable' && <p className={styles.empty}>Saved work is temporarily unavailable.</p>}
     {access === 'ready' && quotaPending && <p className={styles.empty}>Showing saved work. Daily quota sync will retry.</p>}
+    {access === 'ready' && !showHistory && !view.firstRelease && <p className={styles.empty}>
+      Research · {view.today <= '2026-12-24' && 'Dec 24 at noon Chicago time is tentative. '}
+      Owner review of the private preview and explicit publication approval are required.
+      The three-day schedule starts on the actual release date.
+    </p>}
     {nextDayHelp}
     {access !== 'denied' && days.map(group => <section key={group.day} className={styles.day}>
       <DayHeading {...group} label={!showHistory && group.day < view.today ? 'Overdue' :
@@ -248,6 +253,10 @@ export default function WorkChecklist({now, initialNow}) {
       <p className={styles.empty}>{showHistory ? 'No completed work yet.' : 'All assigned work is complete.'}</p>}
     {access === 'ready' && <details ref={assignmentDetails} className={styles.add}>
       <summary>Add assignment</summary>
+      {!view.firstRelease && <p className={styles.empty}>
+        After verifying the approved release is live, use its Chicago date and priority 5.
+        Enter “Published computational research · ” followed by the full public NaS article URL, then mark it complete.
+      </p>}
       {target && <p className={styles.empty}>
         Assign {priorities[target.priority - 1]} for {dateLabel.format(new Date(target.day))}{' '}
         <button type="button" onClick={() => setTarget(null)}>Clear selection</button>

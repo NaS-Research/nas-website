@@ -51,6 +51,26 @@ function groupDays(items, firstDay) {
 
 const slotKey = ({day, priority}) => day + ':' + priority;
 
+// The tentative first release is not evidence. Only a completed, dated
+// owner's publication receipt starts the three-calendar-day schedule.
+const cadenceChange = '2026-12-23';
+const earliestRelease = '2026-12-24';
+const releaseTitle = /^Published computational research · https:\/\/nasresearch\.bio\/research\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/;
+
+export function firstResearchRelease(items, today) {
+  const receipts = items.filter(item => item.priority === 5 && item.completed_at &&
+    validDay(item.day) && item.day >= earliestRelease && item.day <= today &&
+    releaseTitle.test(item.title) && Number.isFinite(Date.parse(item.completed_at)) &&
+    item.day <= chicagoDay(Date.parse(item.completed_at)));
+  return receipts.map(item => item.day).sort()[0] ?? null;
+}
+
+export function researchDue(day, firstRelease) {
+  if (day < cadenceChange) return true;
+  return Boolean(firstRelease && day >= firstRelease &&
+    (Date.parse(day) - Date.parse(firstRelease)) % (3 * dayLength) === 0);
+}
+
 function unassignedSlots(slots, assigned, today, tomorrow, due) {
   return slots.filter(slot => !assigned.has(slotKey(slot)) &&
     (slot.day <= today || (!due && slot.day === tomorrow))).map(slot => ({
@@ -76,19 +96,25 @@ export function priorityBacklog(rows, clock, slots = []) {
   const registered = new Set(items.filter(isReel).map(item => item.day));
   const reelDays = [...new Set(slots.filter(slot => slot.priority === 2 &&
     slot.day >= reelStartDay && !registered.has(slot.day)).map(slot => slot.day))];
+  const firstRelease = firstResearchRelease(items, today);
+  // Quota storage retains the ten numbered slots. Only filter empty plans,
+  // never assignments, prior receipts, or the other nine categories.
+  const plannedSlots = slots.filter(slot => slot.priority !== 5 || researchDue(slot.day, firstRelease));
   const due = active.some(item => item.day <= today) || reelDays.some(day => day <= today) ||
-    slots.some(slot => slot.day <= today && !assigned.has(slotKey(slot)));
-  const placeholders = unassignedSlots(slots, assigned, today, tomorrow, due);
+    plannedSlots.some(slot => slot.day <= today && !assigned.has(slotKey(slot)));
+  const placeholders = unassignedSlots(plannedSlots, assigned, today, tomorrow, due);
   const reels = reelDays.filter(day => day <= today || (!due && day === tomorrow) ||
     assigned.has(day + ':2')).map(day => ({
       day, priority: 2, id: reelId(day), reel: true, title: reelTitle,
       status: 'planned', created_at: '', completed_at: null
     }));
-  const hasNextDay = items.some(item => item.day === tomorrow) || slots.some(slot => slot.day === tomorrow);
+  const hasNextDay = items.some(item => item.day === tomorrow) || plannedSlots.some(slot => slot.day === tomorrow);
   const open = [...active, ...placeholders, ...reels];
   return {
     today,
     tomorrow,
+    firstRelease,
+    researchTomorrow: researchDue(tomorrow, firstRelease),
     nextDayNumber: (Date.parse(tomorrow) - Date.parse(firstDay)) / dayLength + 1,
     needsNextDayAssignments: !due && !hasNextDay,
     active: groupDays(open, firstDay),
