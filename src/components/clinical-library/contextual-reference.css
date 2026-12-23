@@ -6,3 +6,14 @@ a.contextual-reference {
 }
 a.contextual-reference:hover {text-decoration-thickness: .12em;}
 a.contextual-reference:focus-visible {outline: 2px solid var(--nas-gold,#c7a069);outline-offset: 2px;}
+
+/* At high zoom the normal module dock overlaps the keyboard focus landing zone. */
+@media (max-height: 360px) {
+  .pharmacy-module-page a.contextual-reference {
+    scroll-margin-block: min(68px, 28vh);
+  }
+  body:has(.pharmacy-module-page a.contextual-reference:focus-visible)
+    :is(aside[data-module-dock], button.nicole-launcher) {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+}
