@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {register} from 'node:module';
 import assert from 'node:assert/strict';
 import terms from '../../src/app/learn/withdrawal-reflex/entries.json' with {type:'json'};
 import {conditions} from '../../src/app/institute/conditions-library/catalog.mjs';
@@ -33,12 +34,6 @@ import {lansoprazole} from '../../src/data/drugMonographs/lansoprazole.js';
 import {magnesium_salts} from '../../src/data/drugMonographs/magnesium-salts.js';
 import {omeprazole} from '../../src/data/drugMonographs/omeprazole.js';
 import {pantoprazole} from '../../src/data/drugMonographs/pantoprazole.js';
-import {insulinTherapyModule} from '../../src/data/modules/insulinTherapy.js';
-import {heartFailurePathophysiologyModule} from '../../src/data/modules/heartFailurePathophysiology.js';
-import {calciumPhosphorusHomeostasisModule} from '../../src/data/modules/calciumPhosphorusHomeostasis.js';
-import {cholinergicAgonistsInhibitorsModule} from '../../src/data/modules/cholinergicAgonistsInhibitors.js';
-import {chronicHeartFailureModule} from '../../src/data/modules/chronicHeartFailure.js';
-import {acuteDecompensatedHeartFailureModule} from '../../src/data/modules/acuteDecompensatedHeartFailure.js';
 import modelInformation from '../../src/lib/anatomy-studio/model-information-records.mjs';
 import {coreDrugs} from '../../src/data/drugLibrary.js';
 import {cortexPaperSections} from '../../src/data/cortexPaper.js';
@@ -51,6 +46,8 @@ import {dictionaryLink} from '../../src/components/clinical-library/clinicalTerm
 import {terminologyVisit} from '../../src/lib/terminologyVisit.mjs';
 import {ownerAuditReferences} from '../../src/lib/clinical-relations/owner-audit-references.mjs';
 
+register('../learning-catalog-loader.mjs',import.meta.url);
+const {pharmacyModules}=await import('../../src/data/pharmacyModules.js');
 const signs=findClinicalExamples('',{});
 const registry={conditions,signs,terms,drugs:coreDrugs};
 const resolve=(kind,id)=>contextualHref(kind,id,registry);
@@ -70,10 +67,7 @@ for (const slug of drugSlugs) {
   monographs[slug]=Object.values(file).find(row=>row?.slug===slug);
 }
 
-const archivedModules=Object.fromEntries([
-  insulinTherapyModule, heartFailurePathophysiologyModule, calciumPhosphorusHomeostasisModule, cholinergicAgonistsInhibitorsModule,
-  chronicHeartFailureModule, acuteDecompensatedHeartFailureModule
-].map(row=>[row.slug,row]));
+const archivedModules=Object.fromEntries(pharmacyModules.map(row=>[row.slug,row]));
 
 function prose(key){
   const [type,slug,id,heading]=key.split(':');
@@ -98,6 +92,7 @@ function prose(key){
 test('each reviewed occurrence exists in real prose and has one exact published destination',()=>{
   const destinations=new Set();
   const passages={...contextualPassages,...archivedPharmacyPassages};
+  assert.equal(Object.values(passages).flat().length,391);
   for(const key of Object.keys(passages)){
     const used=new Set();
     const parts=prose(key).flatMap(text=>{
@@ -117,9 +112,32 @@ test('each reviewed occurrence exists in real prose and has one exact published 
       }
     }
   }
-  assert.equal(Object.keys(contextualPassages).length,132);
-  assert.equal(Object.keys(archivedPharmacyPassages).length,20);
-  assert.equal(destinations.size,34);
+  assert.equal(Object.keys(contextualPassages).length,217);
+  assert.equal(Object.keys(archivedPharmacyPassages).length,143);
+  assert.equal(destinations.size,49);
+});
+
+test('first eligible body mentions stay scoped even when names or senses overlap',()=>{
+  for(const [passage,label,kind,id] of [
+    ['drug:hydralazine:indications','HFrEF','condition','heart-failure'],
+    ['drug:ibuprofen:safety','urticaria','sign','urticaria'],
+    ['drug:levalbuterol:pharmacology','receptor','term','receptor'],
+    ['learn:saliva:glands-and-signals:Why the mouth can water before tasting','nerves','term','nerve'],
+    ['studio:human-wrist-cutaway:observed','median nerve','term','median-nerve'],
+    ['archived-pharmacy:bipolar-disorder:lithium-toxicity:Differentiate common effects from toxicity','tremor','sign','tremor'],
+  ]) {
+    const map=passage.startsWith('archived-pharmacy:') ? archivedPharmacyPassages : contextualPassages;
+    const text=prose(passage).join(' ');
+    const links=contextualSegments(text,passage,resolve,new Set(),map).filter(p=>p.href===resolve(kind,id));
+    assert.deepEqual(links,[{text:label,href:resolve(kind,id)}]);
+    assert.deepEqual(contextualSegments(text,passage,()=>null,new Set(),map),[{text}]);
+  }
+  for(const key of ['studio:eyeball:watchFor','drug:gabapentin:safety']){
+    const text=prose(key).join(' ');
+    assert.match(text,key.startsWith('studio:') ? /optic nerve/i : /nystagmus/i);
+    const links=contextualSegments(text,key,resolve).filter(p=>p.href);
+    assert.ok(!links.some(p=>[resolve('term','nerve'),resolve('sign','horizontal-jerk-nystagmus')].includes(p.href)));
+  }
 });
 
 test('the Cortex paper links only the first stimulus and synapses mentions to their public definitions',()=>{

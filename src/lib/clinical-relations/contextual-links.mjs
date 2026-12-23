@@ -46,6 +46,43 @@ for (const [text,kind,id,entries] of [
   ['hypoglycemia','condition','hypoglycemia',hypoglycemiaDrugSections],
   ['heart failure','condition','heart-failure',heartFailureDrugSections],
   ['tremor','sign','tremor',tremorDrugSections],
+  ['hives','sign','urticaria',{
+    safety:[
+      'linaclotide'
+    ],
+  }],
+  ['receptor','term','receptor',{
+    pharmacology:[
+      'doxazosin','dulaglutide','levalbuterol','meclizine',
+      'memantine','mirabegron','montelukast','olanzapine',
+      'rimegepant','ropinirole','ubrogepant','zolpidem'
+    ],
+  }],
+  ['receptors','term','receptor',{
+    pharmacology:[
+      'adalimumab','albuterol-ipratropium','alprazolam','aripiprazole',
+      'budesonide','budesonide-formoterol','carvedilol','cetirizine',
+      'clopidogrel','dextromethorphan-promethazine','diazepam','estradiol',
+      'fluticasone-salmeterol','fluticasone-umeclidinium-vilanterol','fluticasone-vilanterol','hydrochlorothiazide-losartan',
+      'irbesartan','levothyroxine','loratadine','loratadine-pseudoephedrine',
+      'losartan','morphine','nebivolol','olmesartan',
+      'olopatadine','ondansetron','oxycodone','pramipexole',
+      'rizatriptan','solifenacin','sumatriptan','tamsulosin',
+      'tiotropium','tirzepatide','trazodone','valsartan'
+    ],
+  }],
+  ['urticaria','sign','urticaria',{
+    indications:[
+      'cyproheptadine','dupilumab','levocetirizine','promethazine'
+    ],
+    safety:[
+      'anastrozole','aripiprazole','dexlansoprazole','diclofenac',
+      'ezetimibe','ibuprofen','indomethacin','ketorolac',
+      'lamotrigine','nabumetone','naproxen','nystatin',
+      'omega-3-acid-ethyl-esters','penicillin-v','ropinirole','sulfamethoxazole-trimethoprim',
+      'terbinafine','thiamine','tretinoin'
+    ],
+  }],
 ]) {
   for (const [section,slugs] of Object.entries(entries)) {
     for (const slug of slugs) {
@@ -58,6 +95,60 @@ for (const [text,kind,id,entries] of [
 // string search URL, determines whether a destination may be published.
 export const contextualPassages = {
   ...drugPassages,
+  'drug:amiodarone:pharmacology':[
+    ['action potential','term','action-potential']
+  ],
+  'drug:bisoprolol:indications':[
+    ['HFrEF','condition','heart-failure']
+  ],
+  'drug:cyanocobalamin:pharmacology':[
+    ['myelin','term','myelin']
+  ],
+  'drug:hydralazine:indications':[
+    ['HFrEF','condition','heart-failure']
+  ],
+  'drug:hydrocodone-acetaminophen:pharmacology':[
+    ['brainstem','term','brainstem']
+  ],
+  'drug:isosorbide:indications':[
+    ['HFrEF','condition','heart-failure']
+  ],
+  'drug:lithium:pharmacology':[
+    ['neurotransmitter','term','neurotransmitter']
+  ],
+  'drug:magnesium-salts:pharmacology':[
+    ['acetylcholine','term','acetylcholine']
+  ],
+  'drug:oxcarbazepine:pharmacology':[
+    ['membranes','term','membrane']
+  ],
+  'drug:pregabalin:indications':[
+    ['spinal cord','term','spinal-cord']
+  ],
+  'drug:sodium-fluoride:dosage':[
+    ['ion','term','ion']
+  ],
+  'drug:sodium-salts:pharmacology':[
+    ['ions','term','ion']
+  ],
+  'drug:tizanidine:indications':[
+    ['spinal cord','term','spinal-cord']
+  ],
+  'drug:tizanidine:pharmacology':[
+    ['motor neurons','term','motor-neuron']
+  ],
+  'learn:saliva:glands-and-signals:Why the mouth can water before tasting':[
+    ['nerves','term','nerve']
+  ],
+  'studio:beta2-adrenergic-receptor:watchFor':[
+    ['membrane','term','membrane']
+  ],
+  'studio:human-wrist-cutaway:observed':[
+    ['median nerve','term','median-nerve']
+  ],
+  'studio:insulin-receptor-6pxv:watchFor':[
+    ['receptor','term','receptor']
+  ],
   'studio:calcium-ion:watchFor':[
     ['calcium ion','term','ion']
   ],
@@ -147,6 +238,7 @@ export const contextualPassages = {
     ['peripheral edema','sign','peripheral-edema']
   ],
   'drug:celecoxib:safety':[
+    ['urticaria','sign','urticaria'],
     ['peripheral edema','sign','peripheral-edema']
   ],
   'drug:diltiazem:safety':[
