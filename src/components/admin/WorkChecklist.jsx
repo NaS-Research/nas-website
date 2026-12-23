@@ -7,12 +7,12 @@ import styles from './work-checklist.module.css';
 
 const endpoint = '/api/admin/work-checklist';
 const dateLabel = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
+  timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
 });
 
-function DayHeading({day, number, label}) {
+function DayHeading({day, label}) {
   return <h3 className={styles.dateHeading}>
-    Day {number} <time dateTime={day}>{dateLabel.format(new Date(day))}</time>
+    <time dateTime={day}>{dateLabel.format(new Date(day))}</time>
     {label && <span>{label}</span>}
   </h3>;
 }
@@ -129,7 +129,7 @@ export default function WorkChecklist({now, initialNow}) {
   const days = showHistory ? view.completed : view.active;
   const plannedDay = access === 'ready' && !showHistory && view.needsNextDayAssignments;
   const nextDayHelp = plannedDay && <section className={styles.day}>
-    <DayHeading day={view.tomorrow} number={view.nextDayNumber} label="Plan · needs assignment"/>
+    <DayHeading day={view.tomorrow} label="Plan · needs assignment"/>
     <ol className={styles.plan}>
       {priorities.map(label => <li key={label}>{label}</li>)}
     </ol>
