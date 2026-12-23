@@ -60,15 +60,16 @@ const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   '@/lib/auth/guest-drug-library.mjs':{drugLibraryPath:'/institute/drug-library',guestDrugLibraryPath:'/institute/drug-library'},
 });
 const watchSection=React.createElement('section',{id:'test-watch-fixture'},'Watch');
-const render=(Component,properties={})=>renderToStaticMarkup(React.createElement(Component,{watchSection,...properties}));
+const conditionsIndex=React.createElement('section',{id:'test-conditions-fixture'},'Conditions Library');
+const render=(Component,properties={})=>renderToStaticMarkup(React.createElement(Component,{conditionsIndex,watchSection,...properties}));
 const path='/institute/medical-terminology';
 
-test('Institute owner gets an accessible Medical Terminology entry immediately after the drug cards',()=>{
+test('Institute owner gets an accessible Medical Terminology entry in Clinical Features',()=>{
   const html=render(MemberHome,{showMedicalTerminology:true});
   const drugs=html.indexOf('Featured drug profiles');
   const terms=html.indexOf('href="'+path+'"');
-  const watch=html.indexOf('test-watch-fixture');
-  assert.ok(drugs>=0 && drugs<terms && terms<watch);
+  const signs=html.indexOf('workspace-signs-heading');
+  assert.ok(terms>=0 && terms<signs && signs<drugs);
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
   assert.match(html,/Open dictionary/);
@@ -78,9 +79,11 @@ test('Institute owner gets an accessible Medical Terminology entry immediately a
 });
 test('Clinical Signs opens the full directory without a separate playback control for guests, members and owners',()=>{
   for(const html of [render(InstituteGuestHome,{reading:[]}),render(MemberHome),render(MemberHome,{showMedicalTerminology:true})]) {
-    const before=html.includes(path)?path:'Featured drug profiles';
     const signs=html.indexOf('href="/institute/clinical-signs"');
-    assert.ok(html.indexOf(before)>=0 && html.indexOf(before)<signs && signs<html.indexOf('test-watch-fixture'));
+    const drugs=html.indexOf('href="/institute/drug-library"');
+    const conditions=html.indexOf('test-conditions-fixture');
+    const watch=html.indexOf('test-watch-fixture');
+    assert.ok(signs>=0 && signs<drugs && drugs<conditions && conditions<watch);
     assert.equal(html.split('Explore Clinical Signs').length,2);
     const teaser=html.slice(html.indexOf('aria-labelledby="workspace-signs-heading"'),html.indexOf('</section>',signs));
     assert.match(teaser,/Explore Clinical Signs/);

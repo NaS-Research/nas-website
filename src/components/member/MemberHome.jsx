@@ -61,8 +61,8 @@ export function InstituteGuestHome({learningModules, drugProfiles, reading, cond
     <InstituteModulesPreview modules={learningModules} guestPreview/>
    </section>
    {anatomyPreview}
-   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
    <WorkspaceClinicalSigns/>
+   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
    {conditionsIndex}
    {watchSection}
   </div>
@@ -115,11 +115,11 @@ function WorkspacePersonalLibrary({member, lists, readingIndex, learningModules,
     rows={reading}/>}
   <SavedLearning rows={ready ? lists.saved : []} learningModules={learningModules} browseModules={browseModules}/>
   {ready && anatomyPreview}
-  <WorkspaceDrugLibrary profiles={drugProfiles}/>
   <div className="workspace-clinical-features">
    {showMedicalTerminology && <WorkspaceMedicalTerminology member={member}/>}
    <WorkspaceClinicalSigns/>
   </div>
+  <WorkspaceDrugLibrary profiles={drugProfiles}/>
   {conditionsIndex}
   {ready && watchSection}
  </div>;
