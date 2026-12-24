@@ -13,7 +13,7 @@ export const medicalTerminologyRelease = {
   "dateISO": "2026-12-18",
   "publishedAt": "2026-12-18T17:00:00Z",
   "readTime": "2 min read",
-  "narrationSrc": "/research/introducing-medical-terminology/narration-mark-v1.mp3",
+  "narrationSrc": "https://d2jscton1nmbq9.cloudfront.net/public-media/f4e894991de96b98aac940f789fc0acc918c8e503198992083a55a63b92cef69/web.mp3",
   "summary": "In a lecture, a chart, or a paper, an unfamiliar word can stop you mid-sentence. A definition gets you through that sentence. Knowing how the word was built can help with the next one. We built Medical Terminology at NaS Institute for both moments.",
   "sections": [
     {

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-const nativeOrbit = "/research/3d-studio/octopus-orbit-native-5k-v2.mp4";
-const compatibleOrbit = "/research/3d-studio/octopus-orbit-4k-v1.mp4";
+const nativeOrbit = "https://d2jscton1nmbq9.cloudfront.net/public-media/5e643cb146e12b20d49d2ea348f1ea737ef7ac27c99beb730ff1f2818db09e9f/web.mp4";
+const compatibleOrbit = "https://d2jscton1nmbq9.cloudfront.net/public-media/b334b08cd0bf318b4354b42be8432878742fc690f886e8c4c86e14e083654a1f/web.mp4";
 
 export default function StudioAnnouncementHero({ poster }) {
   const videoRef = useRef(null);

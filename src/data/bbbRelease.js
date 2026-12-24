@@ -1,6 +1,6 @@
 export const bbbRelease = {
   "slug": "blood-brain-barrier-prediction-audit",
-  "narrationSrc": "/research/bbb-audit/bbb-article-mark-v4.mp3",
+  "narrationSrc": "https://d2jscton1nmbq9.cloudfront.net/public-media/e8bb6c6467c2f41d061ce98b131b876ecbcdbf47b5b4729a18a1c6828be6a597/web.mp3",
   "title": "Testing the limits of blood-brain barrier prediction",
   "homeHero": {
     "eyebrow": "NAS-BBB-001 · Drug discovery",

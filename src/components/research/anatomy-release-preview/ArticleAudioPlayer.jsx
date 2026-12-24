@@ -254,7 +254,8 @@ export default function ArticleAudioPlayer({src, title, cover, actions = null, c
   );
   return (
     <section ref={inline} className={styles.audio} data-article-audio data-integrated={actions ? true : undefined} aria-label={contentLabel + ' narration'}>
-      <audio ref={media} src={src} preload="metadata"
+      {/* Web Audio requires a CORS-enabled source for cross-origin public narration. */}
+      <audio ref={media} crossOrigin={src?.startsWith("https://d2jscton1nmbq9.cloudfront.net/public-media/") ? "anonymous" : undefined} src={src} preload="metadata"
         onLoadedMetadata={syncTime} onDurationChange={syncTime} onTimeUpdate={syncTime}
         onPlay={() => setPaused(false)}
         onPlaying={() => {setStarted(true); setPlaying(true);}}

@@ -43,7 +43,7 @@ export default function HomeComputingFilm() {
     setPaused(next); setBlocked(false); controller.current?.setPaused(next);
   }
   return <div className={styles.media} data-home-computing-film>
-    <Image className={styles.poster} src={computingHeroFilm.poster} alt={computingHeroFilm.description}
+    <Image className={styles.poster} src={computingHeroFilm.poster} unoptimized alt={computingHeroFilm.description}
       width={2560} height={1440} sizes="(max-width: 928px) calc(100vw - 32px), 896px" />
     <video ref={video} id="home-computing-loop" className={styles.video} data-ready={ready && !reduced && !failed}
       width={2560} height={1440} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback

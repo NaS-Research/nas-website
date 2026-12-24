@@ -5,8 +5,8 @@ export const computingMilestoneArticle = {
   "category": "Scientific Infrastructure",
   "format": "Research Note",
   "byline": "NaS Research",
-  "narrationSrc": "/research/building-the-next-stage-of-nas-computing/narration-v1/computing-foundation-monika-v4-take-2.mp3",
-  "narrationCover": "/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/mac-starlight-twinkle-poster-4k.png",
+  "narrationSrc": "https://d2jscton1nmbq9.cloudfront.net/public-media/80f01925d3125c591d8cad251054ad05054eca20bcc29d9c7ff8ea5d1b63e601/web.mp3",
+  "narrationCover": "https://d2jscton1nmbq9.cloudfront.net/public-media/4b8846a9d36808cc942687865c6438fc8b62d2a642ef647e0e73383921133d17/web.png",
   "intro": [
     "NaS Research is investing in a new computational foundation: a Mac Studio powered by Apple’s M5 Ultra, with 96 GB of unified memory and 2 TB of internal storage. It will expand the local computing capacity available for model development, scientific analysis, research software, and the growing NaS workspace.",
     "This investment reflects a larger direction. We are building NaS as a life-sciences institution where research, intelligent systems, education, and experimental infrastructure reinforce one another. Computing is a shared foundation for that work: a place to develop methods, examine evidence, and turn ideas into systems that can be tested."

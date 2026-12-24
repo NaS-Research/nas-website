@@ -7,7 +7,7 @@ export const profileCovers = {
   },
   amlodipine: {
     category: "Cardiovascular", description: "A calcium channel blocker for high blood pressure and certain types of angina.",
-    artworkNote: "Pictured: Norvasc 5 mg", src: "/learn/norvasc-5mg-96bf08a9a9d85722.png",
+    artworkNote: "Pictured: Norvasc 5 mg", src: "https://d2jscton1nmbq9.cloudfront.net/drug-library/cover-art/amlodipine/96bf08a9a9d85722dd3b9cb0bedc08c298e9d10368d3cf004d1de6457313717f/cover.png",
     form: "Norvasc tablet", strength: "5 mg",
     alt: "White tablets beside a 90-tablet bottle of Norvasc 5 mg. The front tablet is marked NORVASC and 5.",
   },

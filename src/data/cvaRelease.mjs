@@ -24,7 +24,7 @@ const figure = (name, alt, caption, afterParagraph) => ({
 });
 export const cvaRelease = {
   slug: "clinvar-conflict-atlas",
-  narrationSrc: "/research/nas-cva-001/clinvar-conflict-atlas-ellen-v4.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/d3b09e180d0e5747e6b602c62d4c8d92490b535204a7e3534a5ada0018d5ad8f/web.mp3",
   title: "The ClinVar Conflict Atlas",
   homeHero: {
     eyebrow: "NAS-CVA-001 · Genomics",

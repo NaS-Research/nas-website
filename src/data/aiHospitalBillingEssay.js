@@ -2,7 +2,7 @@ import { aiHospitalBillingCohortTable } from "./aiHospitalBillingEvidence.js";
 
 export const aiHospitalBillingEssay = {
   slug: "ai-hospital-billing-evidence",
-  narrationSrc: "/research/ai-hospital-billing/hospital-billing-narration.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/3ef804781aac57eaf8533cb7bf4634f18e3a037bcfb7cff15a11e916069b3e1f/web.mp3",
   title: "AI, Hospital Billing, and the Standard of Evidence",
   shortTitle: "AI and hospital billing",
   type: "Essays",

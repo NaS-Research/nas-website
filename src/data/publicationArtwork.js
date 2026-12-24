@@ -1,18 +1,18 @@
 // Original NaS artwork; conceptual images do not represent measured outcomes.
 export const publicationArtwork = {
   "illinois-part-d-diabetes-formularies": {
-    src: "/research/illinois-part-d/cover-cobalt-landscape.png",
+    src: "https://d2jscton1nmbq9.cloudfront.net/public-media/b197709b0ba6842bc4291ec72014b3a16040cc9961c2b459dabe2160ef39da48/web.png",
     width: 1600,
     height: 900,
     alt: "34 of 80 matched Cook County Medicare Part D plan options stopped listing Farxiga, set against a cobalt and sea-glass color field.",
     contain: true,
   },
   "the-milky-way-collection": {
-    src: "/research/the-milky-way-collection/release-assets/milky-way-cover-c8b365562f461a55.webp",
+    src: "https://d2jscton1nmbq9.cloudfront.net/public-media/c8b365562f461a556432f10ca34474b8012e97c10a92ca434f324040dc64eded/web.webp",
     width: 1920, height: 1080,
     alt: "The tilted Milky Way, with a luminous central bar and spiral arms against black",
-    coverFilm: "/research/the-milky-way-collection/release-assets/milky-way-cover-f58284448a059557.mp4",
-    coverPoster: "/research/the-milky-way-collection/release-assets/milky-way-cover-c8b365562f461a55.webp",
+    coverFilm: "https://d2jscton1nmbq9.cloudfront.net/public-media/f58284448a05955701e436777ff5cdc19721cd915d65ea95caf656602d1f4ed7/web.mp4",
+    coverPoster: "https://d2jscton1nmbq9.cloudfront.net/public-media/c8b365562f461a556432f10ca34474b8012e97c10a92ca434f324040dc64eded/web.webp",
     coverContain: true,
     adaptiveCoverFilm: true,
   },
@@ -33,23 +33,23 @@ export const publicationArtwork = {
     width: 1600,
     height: 1000,
     alt: "Octopus arm cutaway with rows of suckers and exposed muscle",
-    coverFilm: "/research/3d-studio/octopus-orbit-cover-1080-v2.mp4",
+    coverFilm: "https://d2jscton1nmbq9.cloudfront.net/public-media/2445ca82cbf231c7d5ff005f0b03c57dc97f2ac3d8d363d8dd5cdc59f2782f3e/web.mp4",
     coverPoster: "/research/3d-studio/octopus-cover-poster-v2.jpg",
     coverContain: true,
   },
-  "building-the-next-stage-of-nas-computing": {src:"/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/mac-starlight-twinkle-poster-4k.png",width:3840,height:2160,coverFilm:"/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/mac-starlight-loop-twinkle-4k.mp4",coverPoster:"/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/mac-starlight-twinkle-poster-4k.png", homePoster:"/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/home-poster.webp",alt:"White and warm gold starlight outlining a Mac Studio against black",contain:true,coverContain:true},
+  "building-the-next-stage-of-nas-computing": {src:"https://d2jscton1nmbq9.cloudfront.net/public-media/4b8846a9d36808cc942687865c6438fc8b62d2a642ef647e0e73383921133d17/web.png",width:3840,height:2160,coverFilm:"https://d2jscton1nmbq9.cloudfront.net/public-media/5dec8766411cb1bf687057cc64582c37fff61bdf7fcb38d55542336eadecabf7/web.mp4",coverPoster:"https://d2jscton1nmbq9.cloudfront.net/public-media/4b8846a9d36808cc942687865c6438fc8b62d2a642ef647e0e73383921133d17/web.png", homePoster:"/research/building-the-next-stage-of-nas-computing/starlight-twinkle-v4/home-poster.webp",alt:"White and warm gold starlight outlining a Mac Studio against black",contain:true,coverContain:true},
   "introducing-anatomy-studio": { src: "/research/anatomy-studio/cover-v2-landscape.png", homePoster: "/research/anatomy-studio/home-cover-v2.webp", width: 1672, height: 941, alt: "Pencil studies of a heart, neuron, cell, insect wing, microbe and flower on an ivory background", contain: true },
   "clinvar-conflict-atlas": { src: "/research/nas-cva-001/artwork/cva-refined-cover-poster.webp", alt: "A folded network of blue molecular nodes with gold and red clusters against black", contain: true },
   "ai-hospital-billing-evidence": {
     src: "/research/ai-hospital-billing/cover-v2/poster-960.webp",
     heroSrc: "/research/ai-hospital-billing/cover-v2/poster-1280.webp",
-    film: "/research/ai-hospital-billing/cover-v2/loop-1280.mp4",
-    previewFilm: "/research/ai-hospital-billing/cover-v2/loop-1280.mp4",
+    film: "https://d2jscton1nmbq9.cloudfront.net/public-media/fe030efc4a041542fb73767e72e8288cbba66986d140025ca6b44b3c3027fbc3/web.mp4",
+    previewFilm: "https://d2jscton1nmbq9.cloudfront.net/public-media/fe030efc4a041542fb73767e72e8288cbba66986d140025ca6b44b3c3027fbc3/web.mp4",
     alt: "White particles form a slim computer display with a highlighted evidence-review row against black",
     contain: true,
     showControl: true,
   },
-  "introducing-nas-workspace": { workspaceFilm: true, src: "/workspace/particles-v2/poster-1920.webp", alt: "White and gold particles forming a flowing loop against black, the NaS workspace visual" },
+  "introducing-nas-workspace": { workspaceFilm: true, src: "https://d2jscton1nmbq9.cloudfront.net/public-media/89e8872cbc086dd259db50b79698237126198f724d327c5f1cceba92b04918b5/web.webp", alt: "White and gold particles forming a flowing loop against black, the NaS workspace visual" },
   "blood-brain-barrier-prediction-audit": {
     src: "/research/bbb-audit/cover-v2.webp",
     alt: "Violet-toned cerebral capillary with surrounding cellular structures",
@@ -69,13 +69,13 @@ export const publicationArtwork = {
     src: "/research/cortex/visuals/cortex-brain-v2.webp",
     alt: "Illustration of the cerebral cortex with natural folds and fine surface vessels",
     creditUrl: "/research/cortex/visuals/brain-attribution-v2.txt",
-    coverFilm: "/research/cortex/cover-v4/loop-720p60.mp4",
+    coverFilm: "https://d2jscton1nmbq9.cloudfront.net/public-media/c2db6313025fe3034b2679a99a88f88c0aa08d77c652178c55c157a82ecb9cfc/web.mp4",
     coverPoster: "/research/cortex/cover-v3/poster-1280.webp",
     coverCreditUrl: "/research/cortex/cover-v3/license.txt",
     coverContain: true,
   },
-  "chicago-our-chosen-home": { video: "/assets/videos/ChicagoOne.mp4", src: "/research/covers/chicago.webp", alt: "Chicago cityscape" },
-  "why-hyde-park": { video: "/assets/videos/ChicagoThree-trimmed-v2.mp4", src: "/research/covers/hyde-park.webp", alt: "Chicago, home to NaS Research" },
+  "chicago-our-chosen-home": { video: "https://d2jscton1nmbq9.cloudfront.net/public-media/31fe28deec46a12ac532778e35807469d30e56ea8bfe6a51051d2c11cc68f91e/web.mp4", src: "https://d2jscton1nmbq9.cloudfront.net/public-media/2ea8e6720ea449d3b575c2ecd8d3ddb9de404267eb93e8c53255b9fd022d685c/web.webp", alt: "Chicago cityscape" },
+  "why-hyde-park": { video: "https://d2jscton1nmbq9.cloudfront.net/public-media/3e6222521a1095bb02398f9f2b687e67886ff1c61aef15d2121a0390726b18e7/web.mp4", src: "https://d2jscton1nmbq9.cloudfront.net/public-media/3b1f37747c0d53da005ea7cbadefab385c8819bc44cfb8bc439bbc5ac2446e37/web.webp", alt: "Chicago, home to NaS Research" },
   "why-nas-exists": { src: "/assets/images/NaSLogo-transparent-hd.png", alt: "The NaS gold emblem", mark: true },
 };
 
@@ -100,7 +100,7 @@ export const instituteSquareCovers = {
 };
 
 export const instituteSquareFilms = {
-  "ai-hospital-billing-evidence": "/research/institute-covers/ai-hospital-billing-evidence.mp4",
-  "building-the-next-stage-of-nas-computing": "/research/institute-covers/building-the-next-stage-of-nas-computing.mp4",
-  "clinvar-conflict-atlas": "/research/institute-covers/clinvar-conflict-atlas.mp4",
+  "ai-hospital-billing-evidence": "https://d2jscton1nmbq9.cloudfront.net/public-media/5693945b3fcf4fdf4cb7c73a0309640081981255b2bffc95071c4656cb3bfce3/web.mp4",
+  "building-the-next-stage-of-nas-computing": "https://d2jscton1nmbq9.cloudfront.net/public-media/2131d1e31e8193705b05e5370472a2ee84d56144b50779da37aecbbaf80a904a/web.mp4",
+  "clinvar-conflict-atlas": "https://d2jscton1nmbq9.cloudfront.net/public-media/b46645e33d54e5a7be6cc0f3d6d87a5b17cd60361038d5e3d33e0997e9374f4a/web.mp4",
 };

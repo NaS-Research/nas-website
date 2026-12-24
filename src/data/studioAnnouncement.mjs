@@ -16,7 +16,7 @@ export const studioAnnouncement = {
   "date": "December 15, 2026",
   "dateISO": "2026-12-15",
   "readTime": "2 min read",
-  "narrationSrc": "/research/3d-studio/3d-studio-mark-v4.mp3",
+  "narrationSrc": "https://d2jscton1nmbq9.cloudfront.net/public-media/41cd038f2f8ee20c0d858e08a5a7a287d7a74cd134a08bd5cb7752f3fc819663/web.mp3",
   "summary": "We launched Anatomy Studio with models of organs and cells. The collection has since grown to include medication packaging and medical devices. We’re calling it 3D Studio to reflect what you can explore today and make room for what comes next.",
   "sections": [
     {

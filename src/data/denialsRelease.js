@@ -1,6 +1,6 @@
 export const denialsRelease = {
   slug: "introducing-nas-denials",
-  narrationSrc: "/research/denials/nas-denials-ellen-v4.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/6e09ee4175557ddcc19677dd560bd5a5072abfd2ed9fac648bd77ce3aa3f6de8/web.mp3",
   title: "Introducing NaS Denials",
   shortTitle: "NaS Denials",
   type: "Releases",

@@ -1,6 +1,6 @@
 export const brcaRepeatabilityRelease = {
   slug: "pam50-technical-repeatability",
-  narrationSrc: "/research/nas-brca-002/pam50-ellen-v4.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/8c5651627ab376cc7f58243e48973c8b396849c6e5a980f230f676a19cc65434/web.mp3",
   title: "Technical-repeat sensitivity of fixed-reference PAM50 subtyping",
   shortTitle: "PAM50 technical repeatability",
   type: "Publications",

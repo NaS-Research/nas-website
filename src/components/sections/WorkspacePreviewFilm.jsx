@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import "./workspace-preview-film.css";
 
-const root = "/workspace/particles-v2";
+const compactFilm = "https://d2jscton1nmbq9.cloudfront.net/public-media/a87d9dd2853499e0c810502c6b57cd64bd43019f6f6ef6b422083bd0523702a9/web.mp4";
+const fullFilm = "https://d2jscton1nmbq9.cloudfront.net/public-media/fa98ecd58f4713fe053ed9dccf404b1843d27649900ece8b0bb343e599907dc9/web.mp4";
 
 export default function WorkspacePreviewFilm({ className = "home-workspace__film", compact = false, paused = false, src, poster }) {
   const frame = useRef(null);
@@ -20,7 +21,7 @@ export default function WorkspacePreviewFilm({ className = "home-workspace__film
     element.setAttribute("muted", "");
     element.setAttribute("playsinline", "");
     const load = () => {
-      const source = src || `${root}/NaS-particle-${compact || innerWidth <= 700 ? 960 : 1920}.mp4`;
+      const source = src || (compact || innerWidth <= 700 ? compactFilm : fullFilm);
       if (element.getAttribute("src") !== source) {
         element.src = source;
         element.load();
@@ -64,8 +65,8 @@ export default function WorkspacePreviewFilm({ className = "home-workspace__film
   }, [compact, paused, src]);
   return <div ref={frame} className={className} aria-hidden="true">
     <picture>
-      {!poster && <source media="(max-width:700px)" srcSet={`${root}/poster-960.webp`} />}
-      <img src={poster || `${root}/poster-1920.webp`} alt="" width="1920" height="1080" loading="lazy" />
+      {!poster && <source media="(max-width:700px)" srcSet={"https://d2jscton1nmbq9.cloudfront.net/public-media/1f7487e346cb7da2be763036bcb78f7e0636da247460e19a2c3eff9f3f9c3cf0/web.webp"} />}
+      <img src={poster || "https://d2jscton1nmbq9.cloudfront.net/public-media/89e8872cbc086dd259db50b79698237126198f724d327c5f1cceba92b04918b5/web.webp"} alt="" width="1920" height="1080" loading="lazy" />
     </picture>
     <video ref={video} className="nas-background-film" autoPlay loop muted playsInline
       controls={false} disablePictureInPicture disableRemotePlayback tabIndex={-1}

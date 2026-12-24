@@ -61,7 +61,7 @@ export default function HeroSection({slides}) {
             {slide.cover && <div className="home-carousel__visual">
               <figure className={`home-carousel__cover${slide.cover.contain ? ' home-carousel__cover--contain' : ''}`}>
                 <Image src={slide.cover.poster} alt={slide.cover.alt} fill
-                  sizes="(max-width: 767px) 92vw, 52vw" unoptimized={slide.cover.optimized} preload />
+                  sizes="(max-width: 767px) 92vw, 52vw" unoptimized={slide.cover.optimized || slide.cover.poster?.startsWith("https://d2jscton1nmbq9.cloudfront.net/public-media/")} preload />
                 {shown && slides.length > 1 && motionAllowed && !paused && slide.cover.film &&
                   <ArtworkFilm src={slide.cover.film} poster={slide.cover.poster} alt="" />}
               </figure>

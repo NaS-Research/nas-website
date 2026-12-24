@@ -153,7 +153,7 @@ export const anatomyStudioReleasePreview = {
 
 export const anatomyStudioReleasePublic = {
  ...anatomyStudioReleasePreview,
- narrationSrc:'/research/anatomy-studio/anatomy-studio-narration.mp3',
+ narrationSrc:'https://d2jscton1nmbq9.cloudfront.net/public-media/4915797c5cad0d8b5ab51cc43b1d44613491bdb47b4d5207486796c12333b809/web.mp3',
  version:'1.0.2', publicationStatus:'published', noindex:false,
  date:'November 7, 2026',dateISO:'2026-11-07',
  revisionHistory:[

@@ -1,6 +1,6 @@
 export const atlasRelease = {
   "slug": "alphagenome-atlas-rnu4-2",
-  narrationSrc: "/research/atlas-rnu42/alphagenome-atlas-rnu4-2-edward-v4.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/9df8ab5295443da4dd0e49d0890d84d6f7560c31af242d05aa82da71f6d19f1f/web.mp3",
   "title": "AlphaGenome Atlas in RNU4-2: a focused computational benchmark",
   "shortTitle": "AlphaGenome Atlas in RNU4-2",
   "type": "Research Notes",

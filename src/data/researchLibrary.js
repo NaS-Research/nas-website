@@ -49,7 +49,7 @@ const researchCatalog = [
     "NaS Research"
   ],
   "readTime": "3 min read",
-  narrationSrc: "/research/workspace/nas-workspace-mark-v4.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/762cdc96bd00c7b9b8a59a3286a7dce601dafc1b9095652995733fe09bd64987/web.mp3",
   "version": "1.0.2",
   updatedDate: "November 10, 2026",
   updatedDateISO: "2026-11-10",
@@ -213,7 +213,7 @@ const researchCatalog = [
   },
   {
     slug: "chicago-our-chosen-home",
-    narrationSrc: "/research/chicago-our-chosen-home/chicago-our-chosen-home-article-audio.mp3",
+    narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/6eb3a2a83a7bb2b950f09ec81678fd085b71555fc7fe2a0d2619e2b706500764/web.mp3",
     title: "Chicago: Our Chosen Home",
     shortTitle: "Chicago: Our Chosen Home",
     type: "Essays",
@@ -229,7 +229,7 @@ const researchCatalog = [
     readTime: "18 min read",
     pdfUrl: null,
     pdfStatus: "none",
-    heroVideo: "/assets/videos/ChicagoThree-trimmed-v2.mp4",
+    heroVideo: "https://d2jscton1nmbq9.cloudfront.net/public-media/3e6222521a1095bb02398f9f2b687e67886ff1c61aef15d2121a0390726b18e7/web.mp4",
     abstract:
       "Why NaS Research chose Chicago: a life-science, medical, manufacturing, educational, and global city with the depth required to build a durable scientific institution.",
     summary:
@@ -379,7 +379,7 @@ const researchCatalog = [
   },
   {
     slug: "why-nas-exists",
-    narrationSrc: "/research/why-nas-exists/why-nas-exists-monika-v4.mp3",
+    narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/c5ed4da56e6020754dfec38c3f86707f3efd525eac8cb3472847d4be6a47e1d1/web.mp3",
     title: "Why NaS Exists",
     shortTitle: "Why NaS Exists",
     type: "Essays",
@@ -477,7 +477,7 @@ const researchCatalog = [
   },
   {
     slug: "why-hyde-park",
-    narrationSrc: "/research/hyde-park/why-hyde-park-mark-v4.mp3",
+    narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/9bd153aa8cdd38704bff121b84bdcf4d71282fc5ce5e4970e8c1410312bbaec6/web.mp3",
     title: "Why Hyde Park",
     shortTitle: "Why Hyde Park",
     type: "Essays",
@@ -493,7 +493,7 @@ const researchCatalog = [
     readTime: "5 min read",
     pdfUrl: null,
     pdfStatus: "none",
-    heroVideo: "/assets/videos/ChicagoThree-trimmed-v2.mp4",
+    heroVideo: "https://d2jscton1nmbq9.cloudfront.net/public-media/3e6222521a1095bb02398f9f2b687e67886ff1c61aef15d2121a0390726b18e7/web.mp4",
     abstract:
       "Why NaS is being built in Hyde Park: a place our founder calls home, a community shaped by inquiry and creativity, and a responsibility to serve Chicago’s South Side.",
     summary:

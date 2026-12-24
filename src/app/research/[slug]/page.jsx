@@ -186,7 +186,7 @@ export default async function ResearchPublicationPage({ params }) {
         {isStudioAnnouncement && <StudioAnnouncementHero poster={publicationArtwork[item.slug].src} />}
         {hasImmersiveHero && !isStudioAnnouncement && <>
           <div className="publication-immersive-image">
-            <Image src={publicationArtwork[item.slug].src} alt={publicationArtwork[item.slug].alt} fill sizes="100vw" priority />
+            <Image src={publicationArtwork[item.slug].src} unoptimized={(publicationArtwork[item.slug].src)?.startsWith("https://d2jscton1nmbq9.cloudfront.net/public-media/")} alt={publicationArtwork[item.slug].alt} fill sizes="100vw" priority />
           </div>
           <div className="publication-immersive-shade" aria-hidden="true" />
         </>}

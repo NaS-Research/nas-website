@@ -35,7 +35,7 @@ const item = {
   ...release,
   introParagraphs: editorial.opening, sections: [...editorial.sections, {title:"", paragraphs:[`About ${galacticDistance.number} ${galacticDistance.unit}`,galacticDistance.text]}],
 };
-const image = "https://nasresearch.bio" + articleCoverPoster;
+const image = articleCoverPoster;
 export const metadata = {
   title: editorial.title + " | NaS Research", description: editorial.abstract,
   authors: [{name:"NaS Research"}], alternates:{canonical},

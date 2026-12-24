@@ -41,7 +41,7 @@ test('only the optimized loop is loaded, and only when visible', async () => {
   const p = player(); p.controller.setEnvironment({...active, visible: false}); await tick();
   assert.equal(p.video.src, ''); assert.equal(p.video.calls, 0);
   p.controller.setEnvironment(active); await tick();
-  assert.equal(p.video.src, computingHeroFilm.loopSrc); assert.match(p.video.src, /loop-twinkle-1440p/);
+  assert.equal(p.video.src, computingHeroFilm.loopSrc); assert.equal(p.video.src, "https://d2jscton1nmbq9.cloudfront.net/public-media/2340ca9612b398c8cc98461565fb164aaa1b42ab63e26ced98e7e3e017d84f98/web.mp4");
   assert.equal(p.video.paused, false); p.controller.destroy();
 });
 test('reduced-motion visits never load motion and preference updates pause/resume', async () => {

@@ -20,7 +20,7 @@ export const heartDiseaseDataNote = {
   version: "1.0",
   theme: "dark",
   showArticleArtwork: false,
-  narrationSrc: base + "/heart-disease-deaths-en.mp3",
+  narrationSrc: "https://d2jscton1nmbq9.cloudfront.net/public-media/0deb3dcf6cfb97343c2bbfa331b1a27f33e6b3068ad5d6e7a508b9aa00d784ba/web.mp3",
   narrationType: "summary",
   narrationTranscript: [
     "How can more people die of heart disease while the death rate falls?",
