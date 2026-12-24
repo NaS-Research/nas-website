@@ -1,6 +1,6 @@
 // Exact approved delivery assets; no runtime filesystem or signed links.
 export const articleModelDelivery=Object.freeze({
-  "galaxy": "/research/the-milky-way-collection/release-assets/galaxy-article-eefab1377828fa0f.glb",
+  "galaxy": "https://d2jscton1nmbq9.cloudfront.net/models/milky-way/eefab1377828fa0f274ee6b87645a2978a83ca12a7f13d4006259bf6b4ee4dd1/web.glb",
   "sagittarius": "https://d2jscton1nmbq9.cloudfront.net/models/sagittarius-a/598c9041fa4e2a7c79691f9e4a6e31cbad1a5ca1d11f5626339e24cda16d4f70/web.glb",
   "earth/globe": "https://d2jscton1nmbq9.cloudfront.net/models/earth/d1e0541535f910b1142e2de4386288f3f5640d4bb4287521e42ec03798d79ca0/web.glb",
   "earth/clouds": "https://d2jscton1nmbq9.cloudfront.net/models/earth/daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793/clouds.jpg",
