@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import {useEffect, useId, useRef, useState} from 'react';
 import {watchDailyModel} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
@@ -47,7 +46,7 @@ function ModelExplorer({model: {asset, description, category, regions, image, al
         <div className="workspace-studio-feature__region" id={detailsId} aria-live="polite" aria-atomic="true">
           <h3>{region?.label ?? asset.label}</h3>
           <p>{region?.description ?? description}</p>
-          {!region && <Link href={href} prefetch={false}>Open in 3D Studio</Link>}
+          {!region && <a href={href}>Open in 3D Studio</a>}
           {region && <a href={region.sourceURL} target="_blank" rel="noreferrer">
             {region.sourceLabel} <span aria-hidden="true">↗</span>
           </a>}

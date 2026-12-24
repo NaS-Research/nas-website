@@ -16,9 +16,9 @@ function ModelCard({ model }) {
           <h2 id="home-model-title">{model.title}</h2>
           <p className="home-model-description">{model.description}</p>
           <div className="home-model-actions">
-            <Link className="home-model-open" href={model.href}>
+            <a className="home-model-open" href={model.href}>
               Open in 3D Studio
-            </Link>
+            </a>
             <Link className="home-model-library" href="/institute/3d-studio">Browse the full library</Link>
           </div>
         </div>
