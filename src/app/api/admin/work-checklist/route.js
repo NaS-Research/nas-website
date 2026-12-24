@@ -1,3 +1,4 @@
+import {reconcileReleases} from '@/lib/admin/release-completions.mjs';
 import {randomUUID} from 'node:crypto';
 import {NextResponse} from 'next/server';
 import {adminSession} from '@/lib/auth/admin';
@@ -36,13 +37,14 @@ function sameOriginJson(request) {
   return allowed && request.headers.get('content-type')?.split(';')[0] === 'application/json';
 }
 
-async function readAssignments(client, owner) {
+async function readAssignments(client, owner, openOnly = false) {
   const items = [];
   const pageSize = 500;
   let cursor;
   for (;;) {
     let query = client.from('nas_owner_work_items').select(fields)
       .eq('owner_id', owner).order('id').limit(pageSize);
+    if (openOnly) query = query.is('completed_at', null);
     if (cursor) query = query.gt('id', cursor);
     const {data, error} = await query;
     if (error) throw error;
@@ -80,6 +82,9 @@ export function POST(request) {
     if (body?.action === 'sync-quota') {
       const {error} = await client.rpc('ensure_nas_owner_work_slots');
       if (error) return reply({error: 'Daily quota planning is temporarily unavailable.'}, 503);
+      if (process.env.NAS_PRODUCTION_WORK_SYNC === 'true' && request.headers.get('origin') === 'https://nasresearch.bio') {
+        await reconcileReleases(client, user.id, await readAssignments(client, user.id, true));
+      }
       return reply({synced: true});
     }
     const values = readAssignment(body);

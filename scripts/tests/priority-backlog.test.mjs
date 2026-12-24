@@ -95,6 +95,7 @@ const route = readFileSync(routeUrl, 'utf8')
   .replace("import {NextResponse} from 'next/server';", 'const NextResponse = Response;')
   .replace("import {adminSession} from '@/lib/auth/admin';", 'const adminSession = async () => globalThis.testWorkSession;')
   .replace("import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';", 'const isTerminologyOwner = user => user.id === "owner";')
+  .replace('@/lib/admin/release-completions.mjs', new URL('../../src/lib/admin/release-completions.mjs', import.meta.url).href)
   .replace('@/lib/admin/work-checklist.mjs', workUrl.href)
   .replace('@/lib/admin/priority-backlog.mjs', backlogUrl.href);
 const {GET, POST, PATCH} = await import('data:text/javascript;base64,' + Buffer.from(route).toString('base64'));
@@ -346,4 +347,42 @@ test('a non-due Research slot cannot block the next day, and real Research assig
   assert.equal(view.researchTomorrow,false);
   const saved = priorityBacklog([...done,item('existing',dec23,5)],midnight,slots);
   assert.deepEqual(saved.active[0].items.map(i => i.id),['existing']);
+});
+
+test('only production owner sync uses the server list, never client-supplied evidence', async () => {
+  const prior = process.env.NAS_PRODUCTION_WORK_SYNC;
+  const body = {action:'sync-quota', releases:[{assignment:'test',path:'/learn/forged.png'}]};
+  let reads = 0;
+  const client = {
+    rpc: async () => ({error:null}),
+    from(name) {
+      assert.equal(name,'nas_owner_work_items');
+      reads++;
+      return {
+        select(){return this;},
+        eq(key,value){assert.equal(key,'owner_id');assert.equal(value,'owner');return this;},
+        is(key,value){assert.equal(key,'completed_at');assert.equal(value,null);return this;},
+        order(){return this;}, limit(){return this;},
+        then(resolve){resolve({data:[item('unmatched',dec23,7)]});}
+      };
+    }
+  };
+  try {
+    process.env.NAS_PRODUCTION_WORK_SYNC='true';
+    for(const [user,isAdmin,status] of [[null,false,401],[{id:'admin'},true,403],[{id:'owner'},false,403]]) {
+      globalThis.testWorkSession = {user,isAdmin,client};
+      assert.equal((await POST(request('POST',body))).status,status);
+    }
+    globalThis.testWorkSession = {user:{id:'owner'},isAdmin:true,client};
+    assert.equal((await POST(request('POST',body,'https://preview.example'))).status,400);
+    process.env.NAS_PRODUCTION_WORK_SYNC='false';
+    assert.equal((await POST(request('POST',body))).status,200);
+    assert.equal(reads,0);
+    process.env.NAS_PRODUCTION_WORK_SYNC='true';
+    assert.equal((await POST(request('POST',body))).status,200);
+    assert.equal(reads,1);
+  } finally {
+    if (prior===undefined) delete process.env.NAS_PRODUCTION_WORK_SYNC;
+    else process.env.NAS_PRODUCTION_WORK_SYNC=prior;
+  }
 });

@@ -26,7 +26,9 @@ module.exports = {
     "/api/admin/clinical-entries": ["./docs/drug-library/completion-audit.json"],
   },
   // Sample-only design review is available on deploy previews, never production.
-  env: { NAS_WORKSPACE_DESIGN_PREVIEW: process.env.CONTEXT === 'deploy-preview' ? 'true' : 'false', NAS_WORKSPACE_PREVIEW_ORIGIN: process.env.CONTEXT === 'deploy-preview' ? (process.env.DEPLOY_PRIME_URL || '') : '' },
+  env: {
+    NAS_PRODUCTION_WORK_SYNC: process.env.CONTEXT === 'production' && process.env.BRANCH === 'main' && process.env.NETLIFY === 'true' ? 'true' : 'false',
+    NAS_WORKSPACE_DESIGN_PREVIEW: process.env.CONTEXT === 'deploy-preview' ? 'true' : 'false', NAS_WORKSPACE_PREVIEW_ORIGIN: process.env.CONTEXT === 'deploy-preview' ? (process.env.DEPLOY_PRIME_URL || '') : '' },
   experimental: {cpus:1, webpackMemoryOptimizations:true},
   poweredByHeader: false,
   async redirects() {
