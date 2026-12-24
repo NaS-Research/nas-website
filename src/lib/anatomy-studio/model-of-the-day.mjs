@@ -60,3 +60,38 @@ export function watchChicagoDay(onDay) {
     document.removeEventListener("visibilitychange", update);
   };
 }
+// Keep only public IDs locally. An insertion joins the unfinished cycle instead
+// of shifting yesterday's pick into today's position. Never trust stored assets.
+export function dailySelection(models, now, previous) {
+  if (!models.length) return {model:null, state:null};
+  const day = getChicagoDayOrdinal(now);
+  const byId = new Map(models.map(model => [model.id, model]));
+  const ids = [...byId.keys()];
+  const offset = Math.max(0, day - launchDay / millisecondsPerDay);
+  let order = ids;
+  let index = offset % ids.length;
+  if (Array.isArray(previous?.order) && Number.isSafeInteger(previous.day) && previous.day <= day &&
+      Number.isSafeInteger(previous.index) && previous.index >= 0 && previous.index < previous.order.length &&
+      new Set(previous.order).size === previous.order.length) {
+    const elapsed = previous.index + day - previous.day;
+    // Keep the served prefix and remove retired models from the pending queue.
+    const known = new Set(previous.order);
+    const additions = ids.filter(id => !known.has(id));
+    const served = previous.order.slice(0, elapsed).filter(id => byId.has(id));
+    const pending = previous.order.slice(elapsed).filter(id => byId.has(id));
+    order = [...served, ...pending, ...additions];
+    index = (served.length + Math.max(0, elapsed - previous.order.length)) % order.length;
+  }
+  return {model:byId.get(order[index]), state:{day, order, index}};
+}
+
+export function watchDailyModel(models, placement, update) {
+  const key = 'nas:studio:daily:v1:' + placement;
+  return watchChicagoDay(now => {
+    let previous;
+    try { previous = JSON.parse(window.localStorage.getItem(key)); } catch {}
+    const {model, state} = dailySelection(models, now, previous);
+    try { if (state) window.localStorage.setItem(key, JSON.stringify(state)); } catch {}
+    update(model);
+  });
+}

@@ -1,18 +1,20 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import {useEffect, useId, useRef, useState} from 'react';
-import {getModelOfTheDay, watchChicagoDay} from '@/lib/anatomy-studio/model-of-the-day.mjs';
+import {watchDailyModel} from '@/lib/anatomy-studio/model-of-the-day.mjs';
 import InlineModelPreview from '@/components/anatomy-studio/InlineModelPreview';
 
 export default function InstituteModelExplorer({models, initialModel}) {
   const [model, setModel] = useState(initialModel);
 
-  useEffect(() => watchChicagoDay(now => setModel(getModelOfTheDay(models, now))), [models]);
+  useEffect(() => watchDailyModel(models, 'institute', setModel), [models]);
 
   return model && <ModelExplorer key={model.id} model={model}/>;
 }
 
-function ModelExplorer({model: {asset, description, category, regions}}) {
+function ModelExplorer({model: {asset, description, category, regions, image, alt, href}}) {
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [isRotating, setIsRotating] = useState(false);
   const idleTimer = useRef(null);
@@ -36,6 +38,7 @@ function ModelExplorer({model: {asset, description, category, regions}}) {
     <div className="workspace-studio-feature__explorer" data-model={asset.id}>
       <figure className="workspace-studio-feature__figure" onPointerMoveCapture={trackRotation}>
         <InlineModelPreview className="workspace-studio-feature__art" asset={asset}
+          poster={<Image src={image} alt={alt} fill sizes="(max-width: 740px) 100vw, 60vw" style={{objectFit:'contain'}} unoptimized/>}
           exploration={{regions, selectedRegion, onSelectRegion: toggleRegion}}/>
         <figcaption className="workspace-studio-feature__hint" data-rotating={isRotating}>Drag to rotate{regions.length > 0 && ' · Select a marker to explore'}</figcaption>
       </figure>
@@ -44,6 +47,7 @@ function ModelExplorer({model: {asset, description, category, regions}}) {
         <div className="workspace-studio-feature__region" id={detailsId} aria-live="polite" aria-atomic="true">
           <h3>{region?.label ?? asset.label}</h3>
           <p>{region?.description ?? description}</p>
+          {!region && <Link href={href} prefetch={false}>Open in 3D Studio</Link>}
           {region && <a href={region.sourceURL} target="_blank" rel="noreferrer">
             {region.sourceLabel} <span aria-hidden="true">↗</span>
           </a>}

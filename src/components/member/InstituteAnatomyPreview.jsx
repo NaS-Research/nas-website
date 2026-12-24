@@ -18,7 +18,7 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
       {guestPreview ? <div className="workspace-studio-feature__explorer" data-model={initialModel.id}>
         <figure className="workspace-studio-feature__figure">
           <div className="workspace-studio-feature__art">
-            {initialModel.image && <Image src={initialModel.image} alt="" fill sizes="(max-width: 740px) 100vw, 60vw" style={{objectFit:'contain'}}/>}
+            {initialModel.image && <Image src={initialModel.image} alt={initialModel.alt} unoptimized fill sizes="(max-width: 740px) 100vw, 60vw" style={{objectFit:'contain'}}/>}
           </div>
         </figure>
         <div className="workspace-studio-feature__details">
@@ -26,6 +26,7 @@ export default function InstituteAnatomyPreview({guestPreview = false} = {}) {
           <div className="workspace-studio-feature__region">
             <h3>{initialModel.asset.label}</h3>
             <p>{initialModel.description}</p>
+            <Link href={initialModel.href} prefetch={false}>Open in 3D Studio</Link>
           </div>
         </div>
       </div> : <InstituteModelExplorer models={INSTITUTE_MODEL_ROSTER} initialModel={initialModel}/>}

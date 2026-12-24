@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import InlineModelPreview from "@/components/anatomy-studio/InlineModelPreview";
-import { getModelOfTheDay, watchChicagoDay } from "@/lib/anatomy-studio/model-of-the-day.mjs";
+import { watchDailyModel } from "@/lib/anatomy-studio/model-of-the-day.mjs";
 
 function ModelCard({ model }) {
   const poster = <Image src={model.image} alt={model.alt} fill sizes="(max-width: 760px) 90vw, 55vw" unoptimized />;
@@ -16,7 +16,7 @@ function ModelCard({ model }) {
           <h2 id="home-model-title">{model.title}</h2>
           <p className="home-model-description">{model.description}</p>
           <div className="home-model-actions">
-            <Link className="home-model-open" href={`/institute/3d-studio?model=${encodeURIComponent(model.id)}`}>
+            <Link className="home-model-open" href={model.href}>
               Open in 3D Studio
             </Link>
             <Link className="home-model-library" href="/institute/3d-studio">Browse the full library</Link>
@@ -31,7 +31,7 @@ function ModelCard({ model }) {
 export default function HomeModelOfDay({ models, initialModel }) {
   const [model, setModel] = useState(initialModel);
 
-  useEffect(() => watchChicagoDay(now => setModel(getModelOfTheDay(models, now))), [models]);
+  useEffect(() => watchDailyModel(models, 'home', setModel), [models]);
 
   return model && <ModelCard key={model.id} model={model} />;
 }

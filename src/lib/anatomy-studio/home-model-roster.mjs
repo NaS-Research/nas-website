@@ -1,26 +1,50 @@
-import { PUBLIC_STUDIO_ORGANS } from "./public-registry.mjs";
+import {editorialStills} from '../anatomy-release-preview/editorial-media.mjs';
+import {PUBLIC_STUDIO_MODELS} from './public-registry.mjs';
+import {studioPublicLibraryModels} from './hand-forearm-views.mjs';
+import {STUDIO_LIBRARY_THUMBNAILS, STUDIO_DISCOVERY_PREVIEWS} from './studio-library-thumbnails.mjs';
 
-const stills = [
-  ["alveolar-acinus", null, "Cutaway of alveolar air sacs, their airway, and surrounding blood vessels"],
-  ["normal-rbc", "/anatomy-release-preview/model-stills/normal-rbc-native-1920-ab8bc6a3da9f550b.webp", "Red blood cell showing its dimpled center"],
-  ["platelet-activated", null, "Activated platelet with extensions projecting from its surface"],
-  ["internal-heart-cutaway", "/anatomy-release-preview/model-stills/internal-heart-cutaway-native-1920-9cdb0f92662fc5dd.webp", "Heart cutaway showing the chambers"],
-  ["eosinophil", null, "Three-dimensional model of an eosinophil"],
-  ["lymphocyte", "/anatomy-release-preview/model-stills/lymphocyte-no-corner-ui-0275205435e6da10.svg", "Three-dimensional model of a lymphocyte"],
-  ["platelet-resting", null, "Three-dimensional model of a resting platelet"],
-];
+const localImage = /^\/(?:studio\/anatomy|learn|anatomy-release-preview)\/[\w/-]+\.(?:webp|jpe?g|png|svg|avif)$/;
+const publicPoster = /^https:\/\/d2jscton1nmbq9\.cloudfront\.net\/models\/[a-z0-9-]+\/[a-f0-9]{64}\/poster\.(?:png|jpg|webp)$/;
 
-export const HOME_MODEL_ROSTER = stills.flatMap(([id, image, alt]) => {
-  const model = PUBLIC_STUDIO_ORGANS.find((entry) => entry.id === id);
-  const still = image ?? model?.thumbnailURL;
-  if (!model?.publicationApproved || !still) return [];
+// Mix the daily order independently of the alphabetical Studio shelves.
+function rank(id) {
+  let value = 2166136261;
+  for (const ch of id) value = Math.imul(value ^ ch.charCodeAt(0), 16777619);
+  return value >>> 0;
+}
 
-  const { label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
-    byteBudget, structures, preserveMaterials, viewProfile, rights } = model;
-  const asset = {
-    id, label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
-    byteBudget, structures, preserveMaterials, viewProfile,
-    rights: { publicWebsiteUseAuthorized: rights.publicWebsiteUseAuthorized },
-  };
-  return [{ id, title: label, description: model.studioInfo.description, image: still, alt, asset }];
-});
+export function dailyStudioModels(catalog) {
+  const seen = new Set();
+  const eligible = catalog.flatMap(model => {
+    const {id, label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
+      byteBudget, structures, preserveMaterials, viewProfile, lighting, studioInfo, rights} = model;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id ?? '') || seen.has(id) ||
+        deliveryScope !== 'nas-public-website' || deliveryApproved !== true || publicationApproved !== true ||
+        rights?.publicWebsiteUseAuthorized !== true || model.hidden || model.broken || model.scheduled ||
+        !/^[a-f0-9]{64}$/.test(sourceSHA256) || !Number.isSafeInteger(byteBudget) || byteBudget <= 0 ||
+        !/^\/(?:studio\/anatomy|learn\/pharmacy\/models)\/[\w/-]+\.glb$/.test(deliveryURL) ||
+        !Array.isArray(structures) || !label?.trim() || !studioInfo?.description?.trim()) return [];
+
+    const editorial = editorialStills.find(still => still.id === id && still.sourceModelSHA256 === sourceSHA256);
+    const preview = STUDIO_DISCOVERY_PREVIEWS[id];
+    const image = [editorial?.src, preview && preview+'-640.webp', model.thumbnailURL, STUDIO_LIBRARY_THUMBNAILS[id]]
+      .find(path => (localImage.test(path) || publicPoster.test(path)) && !/placeholder|missing|default|draft/i.test(path));
+    if (!image) return [];
+    seen.add(id);
+    return [{
+      id, title:label, description:studioInfo.description, image, href:'/institute/3d-studio?model='+id,
+      alt:editorial?.alt || '3D model of '+label,
+      category:studioInfo.system || studioInfo.subtitle || '3D Studio',
+      asset: {
+        id, label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
+        byteBudget, structures, preserveMaterials, viewProfile, lighting,
+        taxonomy:{scale:model.taxonomy?.scale},
+        astronomy:model.taxonomy?.collection === 'astronomy', fallbackPoster:image,
+        rights:{publicWebsiteUseAuthorized:true},
+      },
+    }];
+  });
+  return studioPublicLibraryModels(eligible).sort((a,b) => rank(a.id)-rank(b.id) || a.id.localeCompare(b.id,'en'));
+}
+
+export const HOME_MODEL_ROSTER = dailyStudioModels(PUBLIC_STUDIO_MODELS);

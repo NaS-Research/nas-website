@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import StudioViewport from "@/components/anatomy-studio/StudioViewport";
 import { createOrganLoader } from "@/lib/anatomy-studio/loader.mjs";
 import { disposeModel, parseModel } from "@/lib/anatomy-studio/model-scene.mjs";
+import { molecularViews } from "@/lib/anatomy-studio/molecular-views.mjs";
 import { initialSelection } from "@/lib/anatomy-studio/selection.mjs";
 
 const selection = initialSelection();
@@ -15,7 +16,15 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const loader = useMemo(() => createOrganLoader({ parse: parseModel, dispose: disposeModel, notify: setLoad }), []);
+  const loader = useMemo(() => createOrganLoader({ parse: async (bytes, entry) => {
+    const model = await parseModel(bytes, entry);
+    try {
+      const modes = molecularViews(entry, model);
+      const initial = modes?.find(view => view.id === entry.viewProfile.molecularViews.initial) ?? modes?.[0];
+      if (initial) model.userData.inlineHidden = initial.hidden;
+      return model;
+    } catch (error) { disposeModel(model); throw error; }
+  }, dispose: disposeModel, notify: setLoad }), []);
   const orbitOptions = useMemo(() => ({ ...asset.viewProfile, enableZoom, enablePan: false }), [asset, enableZoom]);
 
   useEffect(() => {
@@ -67,6 +76,9 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
         orbitOptions={orbitOptions}
         guidedView={guidedView}
         interactionMode={enableZoom ? "standard" : "rotation-only"}
+        astronomy={asset.astronomy}
+        fallbackPoster={asset.fallbackPoster}
+        hiddenLayerNames={load.model.userData.inlineHidden ?? asset.viewProfile?.proteinContext?.layerNames}
         lighting={asset.lighting}
         reducedMotion={reducedMotion}
         command={command}
