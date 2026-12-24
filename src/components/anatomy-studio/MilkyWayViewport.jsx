@@ -54,7 +54,7 @@ export default function MilkyWayViewport({model,command,autoRotate,motionSpeed,h
  },[command]);
  // Before Drei updates its frame-based OrbitControls at priority -1.
  useFrame((_,delta)=>{
-  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed()*60*Math.min(.05,delta);
+  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed(camera,controls.current,orbitOptions.openingDirection,delta)*60*Math.min(.05,delta);
  },-2);
  useFrame((_,delta)=>{
   const orbit=controls.current;if(!orbit)return;

@@ -30,7 +30,7 @@ function fixture() {
   });
   const dispose = watchFeaturedMotion(element, fn => { speed = fn; }, host);
   return {
-    host, doc, element, intersect, gain: () => speed?.() ?? 0,
+    host, doc, element, intersect, gain: (...args) => speed?.(...args) ?? 0,
     tick(ms) {
       const end = now + ms;
       if (timer && timer.at <= end) {
@@ -128,6 +128,60 @@ for (const [page,models] of [['home',HOME_MODEL_ROSTER],['institute',INSTITUTE_M
         assert.equal(Math.sign(step.bodyRadians), expected ? (p.spinDirection??1) : Math.sign(0*(p.spinDirection??1)));
         f.tick(300);
       }
+      f.dispose();
+    }
+  });
+}
+
+for (const models of [HOME_MODEL_ROSTER, INSTITUTE_MODEL_ROSTER]) {
+  const name = models === HOME_MODEL_ROSTER ? 'home' : 'institute';
+  test(name+' eases from a repeated drag to the exact authored opening before restarting', () => {
+    for (const {asset} of models.filter(m => m.asset.astronomy && m.asset.viewProfile.openingDirection)) {
+      const f = fixture(), p = asset.viewProfile;
+      const camera = new PerspectiveCamera(), orbit = {target:new Vector3(1,-1,2)};
+      if (p.openingFrame) camera.up.fromArray(p.openingFrame.up);
+      const direction = new Vector3(...p.openingDirection).normalize();
+      const sample = () => f.gain(camera,orbit,p.openingDirection,1/60);
+      const offset = () => camera.position.clone().sub(orbit.target);
+      f.intersect(true);
+      f.tick(1950);
+      assert.equal(sample(),1);
+      for (const pointer of [1,2]) {
+        f.element.fire('pointerdown',pointer);
+        camera.position.copy(orbit.target).add(new Vector3(pointer,-2,-3).setLength(6));
+        const dragged = camera.position.clone();
+        f.tick(6000);
+        assert.equal(sample(),0);
+        f.host.fire('pointerup',pointer);
+        f.tick(449);
+        assert.equal(sample(),0);
+        assert.ok(camera.position.equals(dragged));
+        f.tick(1);
+        for(let i=0;i<15;i++) {
+          assert.equal(sample(),0);
+          f.tick(1000/60);
+        }
+        assert.ok(camera.position.distanceTo(dragged)>1e-6);
+      }
+      f.intersect(false);
+      const frozen = camera.position.clone();
+      f.tick(60000);
+      assert.equal(sample(),0);
+      assert.ok(camera.position.equals(frozen));
+      f.intersect(true);
+      f.tick(450);
+      let gain=0;
+      for (let i=0;i<230 && !gain;i++) {
+        const last=offset();
+        gain=sample();
+        assert.ok(last.angleTo(offset())<.045,asset.id);
+        assert.ok(Math.abs(offset().length()-6)<1e-10);
+        f.tick(1000/60);
+      }
+      assert.ok(gain>0 && gain<.01);
+      assert.ok(offset().normalize().distanceTo(direction)<1e-9,asset.id);
+      f.tick(1200);
+      assert.equal(sample(),1);
       f.dispose();
     }
   });

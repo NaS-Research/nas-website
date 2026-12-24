@@ -93,11 +93,13 @@ function frameDimensions(){const a=Math.max(1,host.clientWidth)/Math.max(1,host.
  camera.updateProjectionMatrix();
  u.stepMax.value=edition==='hd-v05'?(host.clientWidth<700?60:100):(host.clientWidth<700?44:56);
 }
+let opening;
 function aim(which,angled=false){
  mode=which;controls.target.copy(which==='telescope'?V(10,2.75,0):V(0,0,0));
  if(which==='telescope'){camera.position.copy(controls.target).add(angled?V(-31,35,50):V(0,0,65));camera.zoom=1;controls.minZoom=.74;controls.maxZoom=2.5;}
  else{camera.position.copy(controls.target).add(angled?V(.25,6.65,7):V(8.5,2.4,4.7));camera.zoom=1;controls.minZoom=.72;controls.maxZoom=2.7;}
- frameDimensions();controls.update();camera.updateMatrixWorld();needs=true;
+ frameDimensions();opening=camera.position.clone().sub(controls.target).toArray();
+ controls.update();camera.updateMatrixWorld();needs=true;
 }
  rock.traverse(o=>{if(!o.isMesh)return;const mat=o.material;mat.onBeforeCompile=shader=>{
  shader.vertexShader='varying vec3 vRegolith;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRegolith=position;');
@@ -128,7 +130,7 @@ function aim(which,angled=false){
    if(prev&&ms-prev<32){requestFrame();return;}
    const elapsed=Math.min((ms-(prev||ms))/1000,.06);
    prev=ms;
-   orbit(.19*elapsed*(motionSpeed?.()??1),0);
+   orbit(.19*elapsed*(motionSpeed?.(camera,controls,opening,elapsed)??1),0);
   } else prev=0;
   if(needs && host.clientWidth && host.clientHeight) {
    needs=false;

@@ -64,7 +64,7 @@ export default function SagittariusViewport({model,command,autoRotate,motionSpee
  },[camera,command,invalidate,offset,rebuild,spherical]);
  // Before Drei updates its frame-based OrbitControls at priority -1.
  useFrame((_,delta)=>{
-  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed()*60*Math.min(.05,delta);
+  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed(camera,controls.current,SAGITTARIUS_OPENING_POSITION,delta)*60*Math.min(.05,delta);
  },-2);
  useFrame((_,delta)=>{
   const orbit=controls.current;

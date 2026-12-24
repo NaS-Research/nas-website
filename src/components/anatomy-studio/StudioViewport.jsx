@@ -327,8 +327,8 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  useFrame((_,delta)=>{
   if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
   const direction=orbitOptions.spinDirection??1;
-  const gain=motionSpeed?.()??1;
-  if(!gain)return;
+  const gain=motionSpeed?.(camera,controls.current,orbitOptions.openingDirection,delta)??1;
+  if(!gain){controls.current?.update();return;}
   const step=solarRotating?solarMotionDelta(solarHours,direction,delta,gain):null;
   const bodyRadians=step?.bodyRadians??.0628*Math.min(delta,.05)*direction;
   // Neptune's dedicated cloud pivot leaves the illustrative ring arcs fixed.
