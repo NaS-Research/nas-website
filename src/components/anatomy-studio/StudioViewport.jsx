@@ -258,7 +258,7 @@ function GuidedLandmark({callout}) {
  </Html>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
+function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const guidedModel=useRef(null);
  const astronomyFitSize=astronomy?model.userData.astronomyFitSize:null;
@@ -327,7 +327,9 @@ function Scene({model, structures, selection, reducedMotion, command, onSelect, 
  useFrame((_,delta)=>{
   if(!astronomy||!autoRotate||reducedMotion||heldRotation||!subject.current)return;
   const direction=orbitOptions.spinDirection??1;
-  const step=solarRotating?solarMotionDelta(solarHours,direction,delta):null;
+  const gain=motionSpeed?.()??1;
+  if(!gain)return;
+  const step=solarRotating?solarMotionDelta(solarHours,direction,delta,gain):null;
   const bodyRadians=step?.bodyRadians??.0628*Math.min(delta,.05)*direction;
   // Neptune's dedicated cloud pivot leaves the illustrative ring arcs fixed.
   if(spinTarget&&targetAxis) spinTarget.rotateOnAxis(targetAxis,bodyRadians);

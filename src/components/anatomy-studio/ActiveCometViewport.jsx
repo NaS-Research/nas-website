@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import styles from './active-comet.module.css';
 import {mountActiveComet} from '@/lib/anatomy-studio/active-comet-renderer.mjs';
 
-export default function ActiveCometViewport({model,command,autoRotate,heldRotation,reducedMotion,fallbackPoster,onError,onContextLost,onViewState}){
+export default function ActiveCometViewport({model,command,autoRotate,motionSpeed,heldRotation,reducedMotion,fallbackPoster,onError,onContextLost,onViewState}){
  const host=useRef(null),engine=useRef(null);
  const callbacks=useRef(null);
  callbacks.current={onError,onContextLost,onViewState};
@@ -15,7 +15,7 @@ export default function ActiveCometViewport({model,command,autoRotate,heldRotati
    setStatus('loading');
    engine.current=mountActiveComet(host.current,model,{
     onStatus:setStatus,onContextLost:()=>callbacks.current.onContextLost(),
-    onView:view=>callbacks.current.onViewState(view),
+    onView:view=>callbacks.current.onViewState?.(view),
    });
   }catch(error) {
    if(process.env.NODE_ENV!=='production')console.error('Active Comet setup',error);
@@ -24,7 +24,7 @@ export default function ActiveCometViewport({model,command,autoRotate,heldRotati
   return ()=>{engine.current?.dispose();engine.current=null;};
  },[model]);
  useEffect(()=>{engine.current?.setMode(mode);},[mode]);
- useEffect(()=>{engine.current?.motion(autoRotate&&!reducedMotion,heldRotation&&!reducedMotion);},[autoRotate,heldRotation,reducedMotion]);
+ useEffect(()=>{engine.current?.motion(autoRotate&&!reducedMotion,heldRotation&&!reducedMotion,motionSpeed);},[autoRotate,heldRotation,reducedMotion,motionSpeed,model]);
  useEffect(()=>{if(command)engine.current?.command(command.type);},[command]);
  const waiting=mode==='telescope'&&status!=='ready';
  return <div className={styles.viewer} data-active-comet-view={mode} data-active-comet-status={status}>

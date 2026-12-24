@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { hasFeaturedMotion, watchFeaturedMotion } from "@/lib/anatomy-studio/featured-motion.mjs";
 import StudioViewport from "@/components/anatomy-studio/StudioViewport";
 import { createOrganLoader } from "@/lib/anatomy-studio/loader.mjs";
 import { disposeModel, parseModel } from "@/lib/anatomy-studio/model-scene.mjs";
@@ -12,7 +13,7 @@ const noRegions = [];
 const ignoreSelection = () => {};
 const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
-export default function InlineModelViewport({ asset, poster, exploration, guidedView, enableZoom }) {
+export default function InlineModelViewport({ asset, poster, exploration, guidedView, enableZoom, featuredMotion }) {
   const [load, setLoad] = useState({ status: "idle" });
   const [command, setCommand] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -40,6 +41,16 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
     return () => preference.removeEventListener("change", update);
   }, []);
 
+  const viewport = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [motionSpeed, setMotionSpeed] = useState(null);
+  const automatic = featuredMotion && !guidedView && !reducedMotion && hasFeaturedMotion(asset);
+  const enabled = automatic && !paused && load.status === "ready";
+
+  useEffect(() => {
+    if (enabled) return watchFeaturedMotion(viewport.current, speed => setMotionSpeed(() => speed));
+  }, [enabled, asset]);
+
   if (load.status !== "ready") {
     const failed = ["error", "context-lost", "blocked"].includes(load.status);
     return <>
@@ -58,6 +69,7 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
 
   return (
     <div
+      ref={viewport}
       className={guidedView ? "inline-studio-viewport inline-studio-viewport--guided" : "inline-studio-viewport"}
       tabIndex={guidedView ? undefined : 0}
       role="group"
@@ -77,6 +89,8 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
         guidedView={guidedView}
         interactionMode={enableZoom ? "standard" : "rotation-only"}
         astronomy={asset.astronomy}
+        autoRotate={Boolean(enabled && motionSpeed)}
+        motionSpeed={motionSpeed}
         fallbackPoster={asset.fallbackPoster}
         hiddenLayerNames={load.model.userData.inlineHidden ?? asset.viewProfile?.proteinContext?.layerNames}
         lighting={asset.lighting}
@@ -87,6 +101,13 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
         onContextLost={() => loader.contextLost()}
         onError={message => { loader.reset(); setLoad({ status: "error", message }); }}
       />
+      {automatic && <button type="button" className="inline-motion-toggle"
+        aria-label={paused ? "Resume automatic rotation" : "Pause automatic rotation"}
+        onClick={() => setPaused(value => !value)}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d={paused ? "M3 1v14l11-7z" : "M3 2h4v12H3zM9 2h4v12H9z"}/>
+        </svg>
+      </button>}
     </div>
   );
 }

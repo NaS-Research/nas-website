@@ -22,7 +22,7 @@ function ModelCard({ model }) {
             <Link className="home-model-library" href="/institute/3d-studio">Browse the full library</Link>
           </div>
         </div>
-        <InlineModelPreview className="home-model-art" asset={model.asset} poster={poster} />
+        <InlineModelPreview featuredMotion className="home-model-art" asset={model.asset} poster={poster} />
       </div>
     </section>
   );

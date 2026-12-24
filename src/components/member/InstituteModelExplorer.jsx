@@ -36,7 +36,7 @@ function ModelExplorer({model: {asset, description, category, regions, image, al
   return (
     <div className="workspace-studio-feature__explorer" data-model={asset.id}>
       <figure className="workspace-studio-feature__figure" onPointerMoveCapture={trackRotation}>
-        <InlineModelPreview className="workspace-studio-feature__art" asset={asset}
+        <InlineModelPreview featuredMotion className="workspace-studio-feature__art" asset={asset}
           poster={<Image src={image} alt={alt} fill sizes="(max-width: 740px) 100vw, 60vw" style={{objectFit:'contain'}} unoptimized/>}
           exploration={{regions, selectedRegion, onSelectRegion: toggleRegion}}/>
         <figcaption className="workspace-studio-feature__hint" data-rotating={isRotating}>Drag to rotate{regions.length > 0 && ' · Select a marker to explore'}</figcaption>

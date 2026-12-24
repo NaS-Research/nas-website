@@ -4,7 +4,7 @@ import {OrbitControls} from '@react-three/drei';
 import {useFrame,useThree} from '@react-three/fiber';
 import {Spherical,Vector2,Vector3} from 'three';
 
-export default function MilkyWayViewport({model,command,autoRotate,heldRotation,reducedMotion,orbitOptions,onContextLost,onViewState}) {
+export default function MilkyWayViewport({model,command,autoRotate,motionSpeed,heldRotation,reducedMotion,orbitOptions,onContextLost,onViewState}) {
  const {camera,gl,invalidate,size}=useThree();
  const controls=useRef(null),frame=useRef(0);
  const offset=useMemo(()=>new Vector3(),[]), spherical=useMemo(()=>new Spherical(),[]);
@@ -52,6 +52,10 @@ export default function MilkyWayViewport({model,command,autoRotate,heldRotation,
   camera.position.copy(offset.setFromSpherical(spherical).add(orbit.target));
   orbit.update();invalidate();
  },[command]);
+ // Before Drei updates its frame-based OrbitControls at priority -1.
+ useFrame((_,delta)=>{
+  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed()*60*Math.min(.05,delta);
+ },-2);
  useFrame((_,delta)=>{
   const orbit=controls.current;if(!orbit)return;
   if(heldRotation&&!reducedMotion){
@@ -65,6 +69,6 @@ export default function MilkyWayViewport({model,command,autoRotate,heldRotation,
   <color attach="background" args={['#000000']}/>
   <primitive object={model} dispose={null}/>
   <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={close} maxDistance={far}
-    enableDamping={!reducedMotion} dampingFactor={.12} autoRotate={autoRotate&&!heldRotation&&!reducedMotion} autoRotateSpeed={.41}/>
+    enableDamping={!reducedMotion} dampingFactor={.12} autoRotate={autoRotate&&!heldRotation&&!reducedMotion} autoRotateSpeed={motionSpeed?0:.41}/>
  </>;
 }

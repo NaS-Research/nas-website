@@ -43,7 +43,7 @@ test('Rotate is retrograde with a fixed tilted axis and Recenter restores the un
  assert.deepEqual(subject.quaternion.toArray(),[0,0,0,1]);
  const viewer=readFileSync(new URL('../../src/components/anatomy-studio/StudioViewport.jsx',import.meta.url),'utf8');
  const controls=readFileSync(new URL('../../src/components/anatomy-studio/StudioReview.jsx',import.meta.url),'utf8');
- assert.match(viewer,/subject\.current\.rotateOnAxis\(spinAxis,step/);
+ assert.match(viewer,/subject\.current\.rotateOnAxis\(spinAxis,bodyRadians/);
  assert.match(viewer,/if\(spinAxis\)subject\.current\.quaternion\.identity\(\)/);
- assert.match(controls,/if\(organ\.viewProfile\?\.spinAxis\)setAutoRotate\(false\)/);
+ assert.match(controls,/if\(organ\.viewProfile\?\.spinAxis\)setRotationOverride\(false\)/);
 });

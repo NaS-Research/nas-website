@@ -18,7 +18,7 @@ function toBlender(vector){
  vector.z=y;
 }
 
-export default function SagittariusViewport({model,command,autoRotate,heldRotation,reducedMotion,onContextLost,onViewState}){
+export default function SagittariusViewport({model,command,autoRotate,motionSpeed,heldRotation,reducedMotion,onContextLost,onViewState}){
  const {camera,gl,invalidate,size}=useThree();
  const controls=useRef(null), frame=useRef(0);
  const spherical=useMemo(()=>new Spherical(),[]);
@@ -62,6 +62,10 @@ export default function SagittariusViewport({model,command,autoRotate,heldRotati
   orbit.update();
   invalidate();
  },[camera,command,invalidate,offset,rebuild,spherical]);
+ // Before Drei updates its frame-based OrbitControls at priority -1.
+ useFrame((_,delta)=>{
+  if(motionSpeed&&controls.current)controls.current.autoRotateSpeed=.41*motionSpeed()*60*Math.min(.05,delta);
+ },-2);
  useFrame((_,delta)=>{
   const orbit=controls.current;
   if(!orbit)return;
@@ -92,6 +96,6 @@ export default function SagittariusViewport({model,command,autoRotate,heldRotati
   <primitive object={model} dispose={null}/>
   <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={MIN_RADIUS} maxDistance={MAX_RADIUS}
    minPolarAngle={.03} maxPolarAngle={Math.PI-.03} enableDamping={!reducedMotion} dampingFactor={.12}
-   autoRotate={autoRotate&&!heldRotation&&!reducedMotion} autoRotateSpeed={.41}/>
+   autoRotate={autoRotate&&!heldRotation&&!reducedMotion} autoRotateSpeed={motionSpeed?0:.41}/>
  </>;
 }

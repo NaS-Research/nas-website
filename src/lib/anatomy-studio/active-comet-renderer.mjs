@@ -25,7 +25,7 @@ async function readCometVolume(record,signal) {
 }
 
 export function mountActiveComet(host,rock,{onView,onStatus,onContextLost}) {
- let mode='telescope',tex=null,edition=null,needs=true,frame=0,closed=false,rotating=false,held=false,prev=0;
+ let mode='telescope',tex=null,edition=null,needs=true,frame=0,closed=false,rotating=false,motionSpeed,held=false,prev=0;
  const abort=new AbortController();
 const scene=new T.Scene(), sky=new T.Color('#080a13');scene.background=sky;
 const camera=new T.OrthographicCamera(-17,17,9,-9,.05,190);
@@ -128,7 +128,7 @@ function aim(which,angled=false){
    if(prev&&ms-prev<32){requestFrame();return;}
    const elapsed=Math.min((ms-(prev||ms))/1000,.06);
    prev=ms;
-   orbit(.19*elapsed,0);
+   orbit(.19*elapsed*(motionSpeed?.()??1),0);
   } else prev=0;
   if(needs && host.clientWidth && host.clientHeight) {
    needs=false;
@@ -202,7 +202,7 @@ function aim(which,angled=false){
  return {
   setMode(which){if(mode!==which){aim(which);requestFrame();}},
   command,
-  motion(auto,hold){rotating=auto;held=hold;prev=0;if(auto||hold)requestFrame();},
+  motion(auto,hold,speed){motionSpeed=speed;rotating=auto;held=hold;prev=0;if(auto||hold)requestFrame();},
   dispose(){
    closed=true;abort.abort();cancelAnimationFrame(frame);observer.disconnect();controls.dispose();
    canvas.removeEventListener('keydown',key);canvas.removeEventListener('webglcontextlost',contextLost);
