@@ -79,21 +79,3 @@
   .inline-studio-viewport--guided,
   .inline-studio-landmark { animation: none; }
 }
-
-.inline-studio-viewport .inline-motion-toggle {
-  position: absolute;
-  z-index: 5;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid #f4d2a366;
-  background: #15120fe6;
-  color: #fff3df;
-  cursor: pointer;
-}
-.inline-motion-toggle:focus-visible { outline: 2px solid #f4d2a3; outline-offset: 2px; }

@@ -60,6 +60,12 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
   }
 
   function onKeyDown(event) {
+    if (automatic && event.key === ' ' && event.target === event.currentTarget &&
+        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      if (!event.repeat) setPaused(value => !value);
+      return;
+    }
     const zoomCommand = event.key === '-' ? 'out' : ['+', '='].includes(event.key) ? 'in' : null;
     const type = directions[event.key] ?? (enableZoom ? zoomCommand : null);
     if (!type || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== '+')) return;
@@ -73,6 +79,8 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
       className={guidedView ? "inline-studio-viewport inline-studio-viewport--guided" : "inline-studio-viewport"}
       tabIndex={guidedView ? undefined : 0}
       role="group"
+      aria-keyshortcuts={automatic ? "Space" : undefined}
+      aria-description={automatic ? (paused ? "Press Space to resume automatic rotation." : "Press Space to pause automatic rotation.") : undefined}
       aria-label={guidedView ? `Guided 3D model of ${asset.label}` : `${asset.label}. Drag or use the arrow keys to rotate.${enableZoom ? ' Scroll to zoom or press plus and minus.' : ''}`}
       onKeyDown={guidedView ? undefined : onKeyDown}
     >
@@ -101,13 +109,6 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
         onContextLost={() => loader.contextLost()}
         onError={message => { loader.reset(); setLoad({ status: "error", message }); }}
       />
-      {automatic && <button type="button" className="inline-motion-toggle"
-        aria-label={paused ? "Resume automatic rotation" : "Pause automatic rotation"}
-        onClick={() => setPaused(value => !value)}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-          <path d={paused ? "M3 1v14l11-7z" : "M3 2h4v12H3zM9 2h4v12H9z"}/>
-        </svg>
-      </button>}
     </div>
   );
 }
