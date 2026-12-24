@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import {advanceFeaturedRotation, FEATURED_TERM_INTERVAL, FEATURED_TERM_RECHECK, startFeaturedRotation} from '@/lib/featured-terminology.mjs';
 
@@ -66,28 +66,43 @@ function useTermTimer(sample, enabled, setSnapshot) {
 
 function useFeaturedDictionary(canRequest, visible) {
  const [snapshot,setSnapshot] = useState(emptyState);
+ const freshUntil=useRef(0);
  useEffect(() => {
-  if (!canRequest) {setSnapshot(emptyState); return;}
-  if (!visible) return;
-  let active=true, inflight, retry, failures=0;
+  if (!canRequest) {freshUntil.current=0; setSnapshot(emptyState); return;}
+  if (!visible) {setSnapshot(previous=>({...previous,status:'loading'})); return;}
+  let active=true, inflight, retry, renewal, failures=0;
   async function refresh() {
-   if (inflight) return;
+   if (inflight || !active || document.hidden) return;
    const controller=new AbortController();
    inflight=controller;
    const deadline=window.setTimeout(()=>controller.abort(),10000);
    try {
-    const response = await fetch('/api/member/terminology-featured',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
+    // A returning tab must reauthorize before showing any cached owner data.
+    // Next routes HEAD through the same owner-checked GET without sending the body.
+    const authorizeOnly=Date.now()<freshUntil.current;
+    const response = await fetch('/api/member/terminology-featured',{
+     method:authorizeOnly?'HEAD':'GET', credentials:'same-origin',cache:'no-store',signal:controller.signal
+    });
     if (!active) return;
     if ([401,403,404].includes(response.status)) {
+     freshUntil.current=0;
      setSnapshot({...emptyState,status:'denied'});
      return;
     }
     if (!response.ok) throw new Error('Preview unavailable');
+    if (authorizeOnly) {
+     failures=0;
+     setSnapshot(previous=>({...previous,status:'ready'}));
+     renewal=window.setTimeout(refresh,Math.max(0,freshUntil.current-Date.now()));
+     return;
+    }
     const result=await response.json();
     if (!active) return;
     const terms=Array.isArray(result.terms)?result.terms:[];
     if (!terms.length) throw new Error('No terms available');
     failures=0;
+    freshUntil.current=Date.now()+FEATURED_TERM_RECHECK;
+    renewal=window.setTimeout(refresh,FEATURED_TERM_RECHECK);
     const signature=JSON.stringify(terms);
     setSnapshot(previous=>previous.signature===signature
      ? {...previous,status:'ready'}
@@ -95,14 +110,13 @@ function useFeaturedDictionary(canRequest, visible) {
    } catch {
     if (!active) return;
     if (++failures<=2) retry=window.setTimeout(refresh,1500*failures);
-    else setSnapshot({...emptyState,status:'unavailable'});
+    else {freshUntil.current=0; setSnapshot({...emptyState,status:'unavailable'});}
    } finally {window.clearTimeout(deadline);inflight=undefined;}
   }
   // On a resumed tab, stop showing old terms until Auth confirms the session again.
   setSnapshot(previous=>({...previous,status:'loading'}));
   void refresh();
-  const renewal=window.setInterval(refresh,FEATURED_TERM_RECHECK);
-  return () => {active=false;window.clearTimeout(retry);window.clearInterval(renewal);inflight?.abort();};
+  return () => {active=false;window.clearTimeout(retry);window.clearTimeout(renewal);inflight?.abort();};
  },[canRequest,visible]);
  return [snapshot,setSnapshot];
 }
@@ -136,7 +150,7 @@ export default function WorkspaceMedicalTerminology({member}) {
  const canRequest=member.status==='loading' || Boolean(entitled);
  const [snapshot,setSnapshot]=useFeaturedDictionary(canRequest,visible);
  const loading=canRequest && (!entitled || snapshot.status==='loading');
- const ready=Boolean(entitled) && snapshot.status==='ready';
+ const ready=visible && Boolean(entitled) && snapshot.status==='ready';
  const term=ready ? snapshot.terms[snapshot.rotation.current] : undefined;
  const previousTerm=ready && !reduced ? snapshot.terms[snapshot.previousIndex] : undefined;
  const canAdvance=ready && snapshot.terms.length>1;

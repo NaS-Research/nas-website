@@ -92,8 +92,11 @@ export default function WorkChecklist({now, initialNow}) {
   useEffect(() => {
     const controller = new AbortController();
     let needsSync = true;
+    let reading = false;
 
     async function refresh() {
+      if (reading || document.hidden || controller.signal.aborted) return;
+      reading = true;
       try {
         if (needsSync) {
           try {
@@ -127,11 +130,14 @@ export default function WorkChecklist({now, initialNow}) {
         }
       } catch {
         if (!controller.signal.aborted) setAccess('unavailable');
+      } finally {
+        reading = false;
       }
     }
 
     refresh();
-    const timer = setInterval(refresh, 15000);
+    // ActivityConsole unmounts the dashboard while hidden and remounts on return.
+    const timer = setInterval(refresh, 180_000);
     return () => {
       controller.abort();
       clearInterval(timer);
@@ -160,6 +166,7 @@ export default function WorkChecklist({now, initialNow}) {
       }
       setItems(current => mergeWorkItems(current, [result.item]));
       onSaved(result.item);
+      requestQuotaSync(value => value + 1);
     } catch {
       setProblem('The change could not be confirmed. The list will refresh automatically.');
     } finally {
@@ -195,7 +202,6 @@ export default function WorkChecklist({now, initialNow}) {
     }, 'new', saved => {
       form.reset();
       setTarget(null);
-      requestQuotaSync(value => value + 1);
       setShowHistory(false);
       heading.current?.focus();
       setMessage(saved.title + ' was added to the priority backlog.');
@@ -223,6 +229,8 @@ export default function WorkChecklist({now, initialNow}) {
         <button type="button" aria-pressed={showHistory} onClick={() => setShowHistory(true)}>
           Completed{access === 'ready' ? ' (' + view.completedCount + ')' : ''}
         </button>
+        <button type="button" disabled={pending !== null}
+          onClick={() => requestQuotaSync(value => value + 1)}>Refresh</button>
       </div>}
     </header>
     <div role="status" className={styles.feedback}>{message}</div>

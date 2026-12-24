@@ -49,4 +49,4 @@ export function advanceFeaturedRotation(previous, count, random = Math.random) {
 }
 
 export const FEATURED_TERM_INTERVAL = 6000;
-export const FEATURED_TERM_RECHECK = 60000;
+export const FEATURED_TERM_RECHECK = 86_400_000;
