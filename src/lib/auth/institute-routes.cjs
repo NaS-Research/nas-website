@@ -1,5 +1,6 @@
 const institutePages = [
   '/institute/albuterol',
+  '/institute/pharmacogenomics',
   '/institute/heart',
   '/institute/insulin',
   '/institute/library',

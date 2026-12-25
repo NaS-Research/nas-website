@@ -25,10 +25,15 @@ import {lessons as meqLessons} from '../../app/learn/milliequivalents/course.mjs
 import * as rx from '../../app/learn/pharmacy-practice/progress.mjs';
 import {sections as rxSections} from '../../app/learn/pharmacy-practice/catalog.mjs';
 import {lessons as rxLessons} from '../../app/learn/pharmacy-practice/course.mjs';
+import * as pgx from '../../app/learn/pharmacogenomics/progress.mjs';
+import {sections as pgxSections} from '../../app/learn/pharmacogenomics/catalog.mjs';
+import {lessons as pgxLessons} from '../../app/learn/pharmacogenomics/course.mjs';
+import {film as pgxFilm} from '../../app/learn/pharmacogenomics/film.mjs';
 import * as heart from '../../app/learn/heart/progress.mjs';
 import {sections as heartSections} from '../../app/learn/heart/catalog.mjs';
 import {lessons as heartLessons} from '../../app/learn/heart/course.mjs';
 const guided = new Map([
+  ...(pgxFilm ? [['pharmacogenomics', [pgx, pgxSections, pgxLessons]]] : []),
   ['heart', [heart, heartSections, heartLessons]],
   ['pharmacy-practice', [rx, rxSections, rxLessons]],
   ['milliequivalents', [meq, meqSections, meqLessons]],

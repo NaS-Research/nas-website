@@ -3,6 +3,8 @@ import {entry as albuterolEntry} from '../app/learn/albuterol/catalog.mjs';
 import {entry as salivaEntry} from '../app/learn/saliva/catalog.mjs';
 import {entry as saturnEntry} from '../app/learn/saturn-rings/catalog.mjs';
 import {entry as reflexEntry, libraryCover as reflexCover} from '../app/learn/withdrawal-reflex/catalog.mjs';
+import {entry as pgxEntry} from '../app/learn/pharmacogenomics/catalog.mjs';
+import {film as pgxFilm} from '../app/learn/pharmacogenomics/film.mjs';
 import {entry as heartEntry} from '../app/learn/heart/catalog.mjs';
 import {entry as insulinEntry} from '../app/learn/insulin/catalog.mjs';
 import {entry as milliequivalentsEntry} from '../app/learn/milliequivalents/catalog.mjs';
@@ -24,6 +26,7 @@ export const publicLearningModules = [
   {...reflexEntry, cover: reflexCover},
   milliequivalentsEntry,
   pharmacyPracticeEntry,
+  ...(pgxFilm ? [pgxEntry] : []),
   heartEntry,
 ].filter(isPublicModule);
 
