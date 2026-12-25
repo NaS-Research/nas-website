@@ -20,7 +20,7 @@ function hydrogenOne(receipt) {
     layers:{
      rho:{label:'Electron Cloud',names:['samples'],note:'Brightness shows projected 1s density. The 48,000 dots sample possible positions of the same electron. The cloud has no sharp edge.'},
      iso90:{label:'Probability Surface',names:['boundary','section176','section240'],note:'A sphere of radius 140.82 pm encloses 90% of the probability. The other 10% lies outside. This cutaway shares the cloud’s scale. Yellow shows higher density, purple lower.'},
-     bohr:{label:'Bohr Model',names:['schematicProton','electron'],note:'Historical schematic. Sizes, motion and timing are illustrative. The electron has no defined classical path.'},
+     bohr:{label:'Bohr Model',names:['schematicProton','electron'],note:'The orbit illustrates Bohr’s model. A real electron has no fixed path around the proton. Sizes and timing are illustrative.'},
      nucleus:{label:'Nucleus',names:['proton'],note:'Hydrogen-1 has one proton and no neutrons. The proton is enlarged separately. Its size and color are illustrative.'}
     }
    }}

@@ -1,6 +1,4 @@
-import {studioModelTaxonomy} from './library-taxonomy.mjs';
-import {getChicagoDayOrdinal} from './model-of-the-day.mjs';
-import {STUDIO_DISCOVERY_PREVIEWS, STUDIO_LIBRARY_THUMBNAILS} from './studio-library-thumbnails.mjs';
+import {collectionShelves} from './library-shelves.mjs';
 
 const shelves = [
  ['galaxies', 'Galaxies', ['Galaxy'], ['milky-way']],
@@ -22,15 +20,5 @@ export function astronomyMoonParent(model) {
 }
 
 export function studioAstronomyShelves(models, now) {
- const ordinal = getChicagoDayOrdinal(now);
- return shelves.flatMap(([id,label,types,order])=>{
-  const rank = new Map(order.map((modelId,index)=>[modelId,index]));
-  const entries = models.filter(model=>types.includes(studioModelTaxonomy(model).subcollection))
-   .sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity) ||
-    a.label.localeCompare(b.label,'en') || a.id.localeCompare(b.id,'en'));
-  if (!entries.length) return [];
-  const covers = entries.filter(model=>STUDIO_LIBRARY_THUMBNAILS[model.id] || STUDIO_DISCOVERY_PREVIEWS[model.id]);
-  const cover = covers.length ? covers[((ordinal % covers.length) + covers.length) % covers.length] : null;
-  return [{id,label,entries,cover}];
- });
+ return collectionShelves(models, now, 'astronomy', shelves);
 }

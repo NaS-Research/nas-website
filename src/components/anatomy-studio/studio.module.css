@@ -438,15 +438,15 @@
 
 .fallbackPreview{max-width:100%;max-height:65%;object-fit:contain;border-radius:8px}
 
-/* Lead the Earth & Space shelves with their widest scale. */
-.galaxyShelf{margin-block:0.2rem 0.45rem}
-.galaxyShelf>.shelfRow{
+/* Emphasize Galaxies and Atoms at the start of their respective collections. */
+.featuredShelf{margin-block:0.2rem 0.45rem}
+.featuredShelf>.shelfRow{
  min-height:72px;
  padding-inline:0.65rem;
  border-radius:0.65rem;
  background:#13110f;
 }
-.galaxyShelf>.shelfRow .shelfRowName{align-items:center;font-weight:600}
+.featuredShelf>.shelfRow .shelfRowName{align-items:center;font-weight:600}
 
 /* The public overview is the approved standalone card below the full viewer. */
 .editorialStudio .details.publicOverview {
@@ -515,38 +515,15 @@
   .stage[data-molecular-view] .viewport { box-sizing:border-box; padding-inline-start:44px; }
 }
 
-.studio .representationPanel[data-atomic] { width:min(20rem,100%); }
-.studio .representationPanel[data-atomic] > .molecularModes {
-  grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1rem;
-  --column:var(--view-col); --row:var(--view-row);
+/* Leave room for “Probability Surface” in the standard representation selector. */
+@media (min-width:561px) {
+ .studio .representationPanel[data-atomic] { width:min(100%,32rem); }
 }
-.studio .representationPanel[data-atomic] .molecularModes::before {
-  width:calc(50% - 3px); height:calc(50% - 3px); border-radius:.875rem;
-}
-.studio .representationPanel[data-atomic] button {
-  min-height:44px; white-space:normal; line-height:1.2; overflow-wrap:anywhere;
-}
+.studio .representationPanel[data-atomic] button { white-space:normal; line-height:1.2; }
 .isotope { font-size:.91rem; line-height:1.55; margin-block:1rem; }
 .isotope span { font-size:.78rem; padding:.18rem .55rem; border:1px solid currentColor; border-radius:1rem; }
 .isotope p { margin-block:.65rem; }
-.atomCaption {
- position:absolute; bottom:10px; right:12px; left:78px; z-index:2;
- display:flex; align-items:center; justify-content:flex-end; gap:.5rem;
- pointer-events:none; font-size:.8125rem; line-height:1.35; text-align:right;
-}
-.atomCaption span,.motionToggle {
- color:#f5ede0; background:#12110ff2; border-radius:.65rem; padding:.4rem .625rem;
-}
-.motionToggle {
- pointer-events:auto; min-height:44px; border:1px solid var(--gold); cursor:pointer; font:inherit;
-}
-.motionToggle:focus-visible,.elementDefault:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-.studio .representationPanel[data-atomic] > .molecularModes { grid-auto-rows:1fr; }
-@media(max-width:400px) {
- .atomCaption { left:64px; right:8px; bottom:6px; gap:.25rem; font-size:.75rem; }
-}
-.atomShelf>.shelfRow { min-height:56px; }
-.atomShelf>.shelfRow>.shelfCount { white-space:normal; text-align:end; line-height:1.4; }
+.elementDefault:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
 .atomGrid {
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -568,9 +545,6 @@ button.elementDefault:hover { color:#fff; }
  .atomGrid { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:430px) {
- .atomShelf>.shelfRow { grid-template-columns:minmax(0,1fr) auto; row-gap:.125rem; }
- .atomShelf>.shelfRow>.shelfCount { grid-column:1; text-align:start; }
- .atomShelf>.shelfRow>svg { grid-column:2; grid-row:1 / 3; }
  .atomGrid .shelfModelButton { gap:.5rem; padding-inline:.25rem; }
 }
 
