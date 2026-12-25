@@ -74,8 +74,7 @@ export default function MolecularViews({control, views, selected, current, onCha
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={finish}
         className={styles.lightingModes+' '+styles.molecularModes}
-        style={{'--view-count':views.length, '--view-rows':Math.ceil(views.length/2),
-          '--view-index':index, '--view-col':index%2, '--view-row':Math.floor(index/2)}}>
+        style={{'--view-count':views.length, '--view-index':index}}>
         {views.map((view, i) => <button key={view.id} type="button" role="radio"
           aria-checked={selected.id === view.id} tabIndex={selected.id === view.id ? 0 : -1}
           onClick={event=>choose(event.currentTarget.parentElement,i)}>{view.label}</button>)}

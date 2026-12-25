@@ -480,31 +480,30 @@
 .studio .representationPanel { inset-inline-end:0; width:min(100%,28rem); padding:.42rem; box-sizing:border-box; }
 .studio .representationPanel > .molecularModes {
   touch-action:none; user-select:none; grid-template-columns:repeat(var(--view-count),minmax(0,1fr));
-  margin:0; --column:var(--view-index); --row:0;
+  margin:0;
 }
 .studio .molecularModes::before {
   width:calc((100% - 6px) / var(--view-count)); height:calc(100% - 6px);
-  transform:translate(calc(var(--column) * 100%),calc(var(--row) * 100%));
+  transform:translateX(calc(var(--view-index) * 100%));
 }
-.studio .molecularModes button { padding-inline:.125rem; border-radius:inherit; font-size:.8125rem; }
+.studio .molecularModes button { padding-inline:.125rem; border-radius:inherit; font-size:.8125rem; white-space:normal; line-height:1.2; min-width:0; }
 .studio .molecularModes button[aria-checked=true] { color:#ffebc9; }
 .pendingView { display:block; padding:.45rem .6rem .12rem; font-size:.8rem; color:#dfd9d0; }
 @media (max-width:560px) {
   .studio .stage[data-molecular-view] .lightingControl { position:static; }
   .studio .stage[data-molecular-view] .lightingPanel { inset-inline-end:0; max-width:calc(100% - 62px); box-sizing:border-box; }
-  .studio .representationPanel { width:18rem; padding:.25rem; }
-  .studio .representationPanel > .molecularModes {
-    grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1rem;
-    --column:var(--view-col); --row:var(--view-row);
-  }
-  .studio .molecularModes::before { width:calc(50% - 3px); height:calc((100% - 6px) / var(--view-rows)); border-radius:.875rem; }
+  /* One horizontal tray for every representation. Keep the left rail usable below it. */
+  .studio .stage[data-molecular-view] .representationPanel { width:100%; max-width:none; padding:.25rem; }
+  .editorialStudio .stage[data-molecular-view]:not(:fullscreen) { min-height:448px; }
+  .studio .stage[data-molecular-view] .toolRail { top:max(132px, calc(50% - 144px)); transform:none; max-height:calc(100% - 138px); overflow-y:auto; }
+  .studio .molecularModes button { font-size:.75rem; overflow-wrap:anywhere; }
   .studio .stage[data-molecular-view] .lightingButton { min-height:44px; }
 }
 @media (max-width:370px) {
   .stage[data-molecular-view] .stageTop { left:8px; right:8px; gap:4px; }
   .stage[data-molecular-view] .lightingButton { padding-inline:.45rem; }
   .stage[data-molecular-view] .lightingButton svg { display:none; }
-  .studio .molecularModes button { font-size:.75rem; }
+  .studio .molecularModes button { padding-inline:0; }
 }
 @media (forced-colors:active) {
   .studio .molecularModes button[aria-checked=true] { outline:2px solid Highlight; }
@@ -519,7 +518,6 @@
 @media (min-width:561px) {
  .studio .representationPanel[data-atomic] { width:min(100%,32rem); }
 }
-.studio .representationPanel[data-atomic] button { white-space:normal; line-height:1.2; }
 .isotope { font-size:.91rem; line-height:1.55; margin-block:1rem; }
 .isotope span { font-size:.78rem; padding:.18rem .55rem; border:1px solid currentColor; border-radius:1rem; }
 .isotope p { margin-block:.65rem; }

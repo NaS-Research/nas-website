@@ -1,10 +1,10 @@
 "use client";
 import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {schematicMotion} from '@/lib/anatomy-studio/atomic-views.mjs';
+import {atomicOrbit} from '@/lib/anatomy-studio/atomic-orbit.mjs';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
 import {guardCroppedSurfaceOrbit} from '@/lib/anatomy-studio/cropped-surface-orbit.mjs';
-import {AgXToneMapping, BackSide, Box3, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
+import {AgXToneMapping, BackSide, Box3, Quaternion, RepeatWrapping, Spherical, TextureLoader, Vector3} from 'three';
 import StudioHotspots from './StudioHotspots';
 import SagittariusViewport, {SAGITTARIUS_OPENING_POSITION} from './SagittariusViewport';
 import MilkyWayViewport from './MilkyWayViewport';
@@ -266,18 +266,14 @@ function GuidedLandmark({callout}) {
  </Html>;
 }
 
-function Scene({model, motionPaused, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
+function Scene({model, atomicView, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
- useEffect(()=>{
-  if(!orbitOptions.atomicViews||motionPaused||reducedMotion)return;
-  const resume=()=>{if(!document.hidden)invalidate();};
-  resume();
-  document.addEventListener('visibilitychange',resume);
-  return ()=>document.removeEventListener('visibilitychange',resume);
- },[motionPaused,orbitOptions,reducedMotion,invalidate]);
  const guidedModel=useRef(null);
- const step=useMemo(()=>orbitOptions.atomicViews?schematicMotion(model):null,[model,orbitOptions.atomicViews]);
- useFrame((_,dt)=>{if(step&&!motionPaused&&!reducedMotion&&!document.hidden&&step(Math.min(.1,dt)))invalidate();});
+ const atom=useMemo(()=>atomicView?atomicOrbit(model,atomicView):null,[model,atomicView]);
+ useFrame((_,delta)=>{
+  if(atom&&autoRotate&&motionSpeed&&!reducedMotion&&!heldRotation&&!document.hidden&&controls.current)
+   atom.advance(camera,controls.current,motionSpeed,delta);
+ },-.5);
  const astronomyFitSize=astronomy?model.userData.astronomyFitSize:null;
 
  useLayoutEffect(() => {
@@ -316,7 +312,11 @@ function Scene({model, motionPaused, structures, selection, reducedMotion, comma
    : bounds.refresh(new Box3().setFromCenterAndSize(new Vector3(),new Vector3(...astronomyFitSize))).clip().getSize().distance;
   const damp=orbit.enableDamping;orbit.enableDamping=false;orbit.update();
   orbit.target.set(0,0,0);
-  camera.position.set(...orbitOptions.openingDirection).normalize().multiplyScalar(distance);
+  if(atom) {
+   atom.reset();
+   camera.up.copy(atom.up);
+   camera.position.copy(atom.front).multiplyScalar(distance);
+  } else camera.position.set(...orbitOptions.openingDirection).normalize().multiplyScalar(distance);
   if(orbitOptions.cropCameraMinimumY!==undefined) {
    // Reset the controls’ pan state as well as the camera at this known safe pose.
    orbit.maxPolarAngle=Math.PI;
@@ -324,7 +324,7 @@ function Scene({model, motionPaused, structures, selection, reducedMotion, comma
   } else orbit.update();
   orbit.enableDamping=damp;
   invalidate();
- },[astronomyFitSize,bounds,camera,invalidate,orbitOptions,size.width,size.height]);
+ },[atom,astronomyFitSize,bounds,camera,invalidate,orbitOptions,size.width,size.height]);
  // File-backed views share the same coordinate frame and camera.
  const openingIdentity=orbitOptions.molecularFiles??model;
  useLayoutEffect(()=>{resetOpening();},[openingIdentity,resetOpening]);
@@ -409,8 +409,11 @@ function Scene({model, motionPaused, structures, selection, reducedMotion, comma
   canvas.addEventListener('webglcontextlost',lost);
   return () => canvas.removeEventListener('webglcontextlost',lost);
  }, [gl, onContextLost]);
+ const lastCommand=useRef(null);
  useEffect(() => {
   const orbit = controls.current; if (!orbit || !command) return;
+  if(atom&&lastCommand.current===command)return;
+  lastCommand.current=command;
   if(interactionMode==='rotation-only'&&!['left','right','up','down','reset'].includes(command.type))return;
   if (command.type==='reset') {
    if(spinTarget&&targetHome){spinTarget.quaternion.copy(targetHome);spinTarget.updateMatrixWorld(true);}
@@ -428,21 +431,27 @@ function Scene({model, motionPaused, structures, selection, reducedMotion, comma
   }
   // Match a real pointer interaction so Bounds cancels any pending initial fit.
   orbit.dispatchEvent({type:'start'});
-  const offset = camera.position.clone().sub(orbit.target), spherical=new Spherical().setFromVector3(offset);
+  const offset = camera.position.clone().sub(orbit.target);
+  const align=atom?new Quaternion().setFromUnitVectors(camera.up,new Vector3(0,1,0)):null;
+  if(align)offset.applyQuaternion(align);
+  const spherical=new Spherical().setFromVector3(offset);
   if (command.type==='left') spherical.theta-=.15;
   if (command.type==='right') spherical.theta+=.15;
   if (command.type==='up') spherical.phi=Math.max(.08,spherical.phi-.15);
   if (command.type==='down') spherical.phi=Math.min(Math.PI-.08,spherical.phi+.15);
   if (command.type==='in') spherical.radius*=.85;
   if (command.type==='out') spherical.radius/=.85;
-  const limited=clampFrontOrbit(spherical,frontWindow);spherical.theta=limited.theta;spherical.phi=limited.phi;camera.position.copy(new Vector3().setFromSpherical(spherical).add(orbit.target));
+  const limited=clampFrontOrbit(spherical,frontWindow);spherical.theta=limited.theta;spherical.phi=limited.phi;
+  offset.setFromSpherical(spherical);
+  if(align)offset.applyQuaternion(align.invert());
+  camera.position.copy(offset.add(orbit.target));
   if (command.type.startsWith('pan-')) {
    const right=new Vector3().setFromMatrixColumn(camera.matrix,0).multiplyScalar(spherical.radius*.06*(command.type==='pan-left'?-1:1));
    camera.position.add(right);orbit.target.add(right);
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
- }, [command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
- return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart hiddenLayerNames={hiddenLayerNames} lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
+ }, [atom,command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
+ return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart hiddenLayerNames={hiddenLayerNames} lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && !atom && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
 export function GraphicsFallback(){return <p role="alert">3D graphics are unavailable in this browser.</p>;}

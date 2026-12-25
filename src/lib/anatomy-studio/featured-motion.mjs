@@ -36,17 +36,18 @@ export function returnToOpening(camera, orbit, direction) {
 }
 
 // Use the existing render loop as the clock. No idle frames or polling.
-export function watchFeaturedMotion(element, change, host = window) {
+export function watchFeaturedMotion(element, change, host = window, {recoverOnStart = false} = {}) {
   const doc = element.ownerDocument;
   const pointers = new Set();
   let visible = !host.IntersectionObserver;
   let timer, start, disposed = false;
-  let manipulated = false, recover;
-  const speed = (camera, orbit, direction, seconds) => {
+  let manipulated = recoverOnStart, recover;
+  const speed = (camera, orbit, direction, seconds, onReturn) => {
     if (start == null) return 0;
     if (manipulated && camera && orbit && direction) {
       if (!recover) recover = returnToOpening(camera, orbit, direction);
       if (recover(seconds)) {
+        onReturn?.();
         manipulated = false;
         recover = null;
         start = host.performance.now();
@@ -76,7 +77,7 @@ export function watchFeaturedMotion(element, change, host = window) {
     resume();
   }
   function down(event) {
-    if (event.target?.closest?.('button')) return;
+    if (event.target?.closest?.('button,summary,input')) return;
     pointers.add(event.pointerId);
     manipulated = true;
     recover = null;
@@ -90,6 +91,7 @@ export function watchFeaturedMotion(element, change, host = window) {
     resume();
   }
   function key(event) {
+    if (event.target?.closest?.('button,summary,input')) return;
     if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(event.key)) manipulate();
   }
   const observer = host.IntersectionObserver && new host.IntersectionObserver(entries => {
