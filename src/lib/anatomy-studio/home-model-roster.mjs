@@ -38,7 +38,7 @@ export function dailyStudioModels(catalog) {
       asset: {
         id, label, deliveryURL, deliveryApproved, deliveryScope, publicationApproved, sourceSHA256,
         byteBudget, structures, preserveMaterials, viewProfile, lighting,
-        taxonomy:{scale:model.taxonomy?.scale},
+        taxonomy:{scale:model.taxonomy?.scale,...(viewProfile?.atomicViews?{collection:model.taxonomy.collection}:{})},
         astronomy:model.taxonomy?.collection === 'astronomy', fallbackPoster:image,
         rights:{publicWebsiteUseAuthorized:true},
       },

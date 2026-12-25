@@ -1,5 +1,6 @@
 "use client";
 import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {schematicMotion} from '@/lib/anatomy-studio/atomic-views.mjs';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
 import {guardCroppedSurfaceOrbit} from '@/lib/anatomy-studio/cropped-surface-orbit.mjs';
@@ -26,7 +27,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
  const pointer = useRef(null);
  const hiddenLayerMeshes = useMemo(() => {
   const meshes=new Set();
-  for(const name of hiddenLayerNames??[])model.getObjectByName(name)?.traverse(node=>{if(node.isMesh)meshes.add(node);});
+  for(const name of hiddenLayerNames??[])model.getObjectByName(name)?.traverse(node=>{if(node.isMesh||node.isPoints)meshes.add(node);});
   return meshes;
  }, [model,hiddenLayerNames]);
  useLayoutEffect(() => {
@@ -68,8 +69,15 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
  }, [model,preserveMaterials,highDetail,lighting,sunlightBlend,earthLayers,naturalSunPosition,gl,invalidate]);
  useEffect(() => {
   model.traverse(node => {
+   if(node.isPoints&&model.userData.studioMolecularViews){
+    const state=appearance(model.name,selection);
+    node.visible=state.visible&&!hiddenLayerMeshes.has(node);
+    node.material.opacity=.32*state.opacity;
+    return;
+   }
    if (!node.isMesh) return;
    const state = appearance(index.resolve(node), selection); node.visible = state.visible&&!hiddenLayerMeshes.has(node);
+   if(node.name==='density1s'&&node.material?.isShaderMaterial)return;
    if (!preserveMaterials || state.opacity!==1 || state.selected) for (const material of [node.material].flat()) {
     material.transparent = state.opacity < 1; material.opacity = state.opacity;
     material.depthWrite = state.opacity >= 1;
@@ -258,9 +266,18 @@ function GuidedLandmark({callout}) {
  </Html>;
 }
 
-function Scene({model, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
+function Scene({model, motionPaused, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
+ useEffect(()=>{
+  if(!orbitOptions.atomicViews||motionPaused||reducedMotion)return;
+  const resume=()=>{if(!document.hidden)invalidate();};
+  resume();
+  document.addEventListener('visibilitychange',resume);
+  return ()=>document.removeEventListener('visibilitychange',resume);
+ },[motionPaused,orbitOptions,reducedMotion,invalidate]);
  const guidedModel=useRef(null);
+ const step=useMemo(()=>orbitOptions.atomicViews?schematicMotion(model):null,[model,orbitOptions.atomicViews]);
+ useFrame((_,dt)=>{if(step&&!motionPaused&&!reducedMotion&&!document.hidden&&step(Math.min(.1,dt)))invalidate();});
  const astronomyFitSize=astronomy?model.userData.astronomyFitSize:null;
 
  useLayoutEffect(() => {

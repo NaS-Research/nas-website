@@ -1,0 +1,101 @@
+import {installHydrogenDensity} from './hydrogen-density.mjs';
+
+// The default belongs to the element's evaluated composition, never to the current sort or available subset.
+export function isotopeSummary(atom) {
+ const {element, mass, status, composition} = atom;
+ const validSource=url=>typeof url==='string' && /^https:\/\//.test(url);
+ if(!element || !Number.isInteger(mass) || mass<1 || !['Stable','Radioactive'].includes(status)
+    || !validSource(atom.statusSource) || !validSource(composition?.source)
+    || !Number.isInteger(composition.defaultMass) || composition.defaultMass<1) throw Error('Incomplete isotope evidence');
+ const primary=mass===composition.defaultMass;
+ if(composition.kind==='reference' && composition.reason?.trim() && atom.percent==null)
+   return {primary,badge:primary?'Reference isotope':null,detail:primary?composition.reason:'No characteristic terrestrial abundance.'};
+ if(composition.kind!=='terrestrial' || !Number.isFinite(atom.percent) || atom.percent<=0 || atom.percent>100)
+   throw Error('Missing representative isotope composition');
+ const percent=atom.percent.toLocaleString('en-US',{maximumSignificantDigits:10});
+ const rounded=atom.percent.toFixed(2);
+ const approx=Number(rounded)>0 && Number(rounded)<100 && Number(rounded)!==atom.percent ? '≈'+rounded+'% · ':'';
+ return {primary,badge:primary?'Most abundant isotope':null,detail:approx+percent+'% representative terrestrial abundance by atom count. Natural composition varies.'};
+}
+
+export function elementGroups(entries,{filtered=false}={}) {
+ const groups=new Map(),names=new Map(),ids=new Set();
+ for(const item of entries) {
+  const atom=item.viewProfile?.atomicViews?.atom;
+  if(!atom)continue;
+  const {element,number,symbol,mass,composition}=atom;
+  if(!Number.isSafeInteger(number)||number<1||!Number.isSafeInteger(mass)||mass<number||
+     typeof element!=='string'||!element.trim()||typeof symbol!=='string'||!symbol.trim()||!item.id)
+   throw Error('Invalid atomic identity');
+  const summary=isotopeSummary(atom);
+  const group=groups.get(number)??{element,number,symbol,models:[],masses:new Set(),composition};
+  const normalized=element.toLowerCase();
+  if(group.element!==element||group.symbol!==symbol||(names.has(normalized)&&names.get(normalized)!==number)||
+     group.composition.defaultMass!==composition.defaultMass||group.composition.kind!==composition.kind)
+   throw Error('Inconsistent element identity or default');
+  if(group.masses.has(mass)||ids.has(item.id))throw Error('Duplicate isotope');
+  if(summary.primary)group.primary=item;
+  group.masses.add(mass);
+  group.models.push(item);
+  names.set(normalized,number);
+  ids.add(item.id);
+  groups.set(number,group);
+ }
+ return [...groups.values()].sort((a,b)=>a.number-b.number).map(({element,number,symbol,models,primary})=>{
+  if(!primary&&!filtered)throw Error('No unique documented default isotope');
+  models.sort((a,b)=>a.viewProfile.atomicViews.atom.mass-b.viewProfile.atomicViews.atom.mass);
+  return {element,number,symbol,models,primary};
+ });
+}
+
+export function atomicViews(asset,scene) {
+ const spec=asset.viewProfile?.atomicViews;
+ if(!spec)return null;
+ function invalid(){throw Error('Atomic representations do not match the reviewed isotope.');}
+ const ids=['rho','iso90','bohr','nucleus'];
+ if(asset.taxonomy?.collection!=='molecules'||asset.taxonomy?.scale!=='atomic'||spec.initial!=='rho'||
+    spec.sourceSHA256!==asset.sourceSHA256||!/^[a-f0-9]{64}$/.test(asset.sourceSHA256)||
+    asset.viewProfile.molecularViews||asset.viewProfile.molecularFiles)invalid();
+ isotopeSummary(spec.atom);
+ const names=new Set(),nodes=new Map();
+ function walk(node,layer){
+  if(ids.includes(node.name)){
+   if(layer || names.has(node.name) || node.userData.key!==spec.atom.key+'.'+node.name+'.'+spec.revision ||
+     !/^[a-f0-9]{64}$/.test(spec.sources[node.userData.key]) || node.userData.source!==spec.sources[node.userData.key])invalid();
+   layer=node.name;names.add(layer);
+  }
+  if(node.name==='density1s'&&node.material?.isShaderMaterial&&layer==='rho')return;
+  if(node.isMesh||node.isPoints||node.isLine){
+   if(!layer||!node.geometry?.attributes.position?.count||nodes.has(node.name)||node.isLine||
+      !spec.layers[layer].names.includes(node.name))invalid();
+   nodes.set(node.name,node);
+  }
+  for(const child of node.children)walk(child,layer);
+ }
+ walk(scene,null);
+ if(names.size!==4 || ids.some(id=>!spec.layers[id].names.every(name=>nodes.has(name))))invalid();
+ const points=nodes.get('samples');
+ if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
+ Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
+ points.material.color.set(0x96e6e1);
+ const centres=scene.getObjectByName('bohr').userData.centres;
+ if(!Array.isArray(centres)||centres.length!==1083||!centres.every(Number.isFinite)||
+    centres.slice(0,3).some((v,i)=>Math.abs(v-centres[1080+i])>1e-9))invalid();
+ if(spec.field==='hydrogen-1s'&&!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
+ return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id)}));
+}
+
+// Interpolate the reviewed 30 Hz samples, with the closing sample excluded from playback.
+export function schematicMotion(scene) {
+ const group=scene.getObjectByName('bohr'),electron=group.getObjectByName('electron');
+ const samples=group.userData.centres;
+ let frame=0;
+ return delta=>{
+  if(!group.visible)return false;
+  frame=(frame+delta*30)%360;
+  const i=Math.floor(frame)*3,t=frame%1;
+  const value=k=>samples[i+k]*(1-t)+samples[i+k+3]*t;
+  electron.position.set(value(0),value(1),value(2));
+  return true;
+ };
+}

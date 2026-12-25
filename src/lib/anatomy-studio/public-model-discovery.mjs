@@ -49,6 +49,7 @@ function approvedImage(model) {
 }
 
 export function publicStudioMetadata(modelId) {
+ if(modelId==='hydrogen')modelId='hydrogen-1';
  const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
  const variant=model?.id===WRIST_CUTAWAY_ID&&modelsById.has(HAND_FOREARM_ID);
  const title=model ? (variant?"Hand and Forearm: Cutaway":model.label)+" | "+studioName : studioName;

@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 import styles from './studio.module.css';
 
-export default function MolecularViews({control, views, selected, current, onChange}) {
+export default function MolecularViews({control, views, selected, current, onChange, atomic=false}) {
   const gesture = useRef(null);
   const [preview, setPreview] = useState(null);
   if (!selected || views.length < 2) return null;
@@ -69,8 +69,8 @@ export default function MolecularViews({control, views, selected, current, onCha
     <summary className={styles.lightingButton}>
       Representation<span className={styles.srOnly}>{', '+current.label}</span>
     </summary>
-    <div className={styles.lightingPanel+' '+styles.representationPanel}>
-      <div role="radiogroup" aria-label="Molecular representation" aria-busy={selected.id !== current.id}
+    <div data-atomic={atomic||undefined} className={styles.lightingPanel+' '+styles.representationPanel}>
+      <div role="radiogroup" aria-label={atomic?"Atomic representation":"Molecular representation"} aria-busy={selected.id !== current.id}
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={finish}
         className={styles.lightingModes+' '+styles.molecularModes}

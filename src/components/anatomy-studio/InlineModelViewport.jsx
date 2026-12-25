@@ -5,6 +5,7 @@ import { hasFeaturedMotion, watchFeaturedMotion } from "@/lib/anatomy-studio/fea
 import StudioViewport from "@/components/anatomy-studio/StudioViewport";
 import { createOrganLoader } from "@/lib/anatomy-studio/loader.mjs";
 import { disposeModel, parseModel } from "@/lib/anatomy-studio/model-scene.mjs";
+import { atomicViews } from "@/lib/anatomy-studio/atomic-views.mjs";
 import { molecularViews } from "@/lib/anatomy-studio/molecular-views.mjs";
 import { initialSelection } from "@/lib/anatomy-studio/selection.mjs";
 
@@ -20,8 +21,8 @@ export default function InlineModelViewport({ asset, poster, exploration, guided
   const loader = useMemo(() => createOrganLoader({ parse: async (bytes, entry) => {
     const model = await parseModel(bytes, entry);
     try {
-      const modes = molecularViews(entry, model);
-      const initial = modes?.find(view => view.id === entry.viewProfile.molecularViews.initial) ?? modes?.[0];
+      const modes = atomicViews(entry, model) ?? molecularViews(entry, model);
+      const initial = modes?.find(view => view.id === (entry.viewProfile.atomicViews ?? entry.viewProfile.molecularViews).initial) ?? modes?.[0];
       if (initial) model.userData.inlineHidden = initial.hidden;
       return model;
     } catch (error) { disposeModel(model); throw error; }

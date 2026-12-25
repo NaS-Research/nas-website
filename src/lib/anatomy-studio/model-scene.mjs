@@ -43,7 +43,11 @@ export async function parseModel(bytes, asset) {
   disposeModel(gltf.scene);
   throw Error('The model is missing its approved cloud rotation pivot.');
  }
- if(asset.viewProfile?.molecularFiles) {
+ if(asset.viewProfile?.atomicViews) {
+  // One shared registered origin. The opening frame spans eight Bohr radii in both density views.
+  gltf.scene.scale.setScalar(.5);
+  root.add(gltf.scene);
+ } else if(asset.viewProfile?.molecularFiles) {
   // Preserve the shared experimental origin and scale across different envelopes.
   gltf.scene.scale.setScalar(.22);
   root.add(gltf.scene);

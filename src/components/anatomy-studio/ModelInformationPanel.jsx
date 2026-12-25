@@ -38,7 +38,7 @@ function FeaturedIn({items}) {
  </details>;
 }
 
-export default function ModelInformationPanel({record,modelId,title,category,headingRef,referenceHref,viewNote,rotationNote}) {
+export default function ModelInformationPanel({record,modelId,title,category,headingRef,referenceHref,viewNote,rotationNote,isotopeDetails}) {
  const items=modelAppearances(modelId);
  const separateReference=referenceHref&&!items.some(item=>item.href===referenceHref);
  return <article className={styles.card} data-model-information={modelId} aria-label={`${title}: model information`}>
@@ -47,6 +47,7 @@ export default function ModelInformationPanel({record,modelId,title,category,hea
     <p className={styles.eyebrow}>{category}</p>
     <h2 ref={headingRef} tabIndex={-1} className={styles.title}>{title}</h2>
     <p className={styles.subtitle}>{record.subtitle}</p>
+    {isotopeDetails}
    </div>
    <div className={styles.cue}>
     <p className={styles.eyebrow}>What to look for</p>
