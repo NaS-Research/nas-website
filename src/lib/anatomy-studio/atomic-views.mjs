@@ -22,6 +22,14 @@ export function isotopeSummary(atom) {
  if(composition.onlyStable&&primary&&status==='Stable'&&atom.percent===100)
    return {primary,badge:'Only stable isotope',detail:'100% representative terrestrial abundance by atom count. Trace radioactive isotopes also occur naturally.'};
  const percent=atom.percent.toLocaleString('en-US',{maximumSignificantDigits:10});
+ if(composition.range){
+  const [low,high]=composition.range;
+  if(composition.range.length!==2||!Number.isFinite(low)||!Number.isFinite(high)||
+     low<0||low>atom.percent||high<atom.percent||high>100||!isSafeStudioSourceHref(composition.rangeSource))
+   throw Error('Invalid terrestrial composition range');
+  return {primary,badge:primary?'Most abundant isotope':null,
+   detail:low+'–'+high+'% of terrestrial '+element.toLowerCase()+' atoms. The NIST representative value is '+percent+'%.'};
+ }
  const rounded=atom.percent.toFixed(2);
  const approx=Number(rounded)>0 && Number(rounded)<100 && Number(rounded)!==atom.percent ? '≈'+rounded+'% · ':'';
  return {primary,badge:primary?'Most abundant isotope':null,detail:approx+percent+'% representative terrestrial abundance by atom count. Natural composition varies.'};
@@ -74,24 +82,26 @@ export function atomicViews(asset,scene) {
     spec.sourceSHA256!==asset.sourceSHA256||!/^[a-f0-9]{64}$/.test(asset.sourceSHA256)||
     asset.viewProfile.molecularViews||asset.viewProfile.molecularFiles)invalid();
  isotopeSummary(spec.atom);
- const lithium=spec.field==='lithium-1s2-2s1';
- const beryllium=spec.field==='beryllium-1s2-2s2';
- const twoShells=lithium||beryllium;
- const hasAssetMetadata=twoShells||spec.field==='helium-1s2';
+ const profile={
+  'helium-1s2':{z:2,element:'helium',masses:[3,4],state:'1s² ¹S₀'},
+  'lithium-1s2-2s1':{z:3,element:'lithium',masses:[6,7],state:'1s² 2s¹ ²S₁/₂'},
+  'beryllium-1s2-2s2':{z:4,element:'beryllium',masses:[9],state:'1s² 2s² ¹S₀'},
+  'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
+ }[spec.field];
+ const twoShells=profile?.z>=3;
+ const hasAssetMetadata=!!profile;
  if(hasAssetMetadata){
-  // The loader verifies the whole GLB digest. This export has four keyed roots
-  // and one asset-level identity, without separate per-layer source digests.
+  // The loader verifies the complete GLB. Check its isotope identity and four keyed roots.
   const source=scene.userData.atomicSource;
   const {atom}=spec;
-  const key=beryllium?{9:'NAS.ATOM.Z004.A009.q0'}[atom.mass]:lithium?{6:'NAS.ATOM.Z003.A006.q0',7:'NAS.ATOM.Z003.A007.q0'}[atom.mass]
-   :{3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
-  if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||
-     asset.id!==(beryllium?'beryllium-':lithium?'lithium-':'helium-')+atom.mass||
+  const key='NAS.ATOM.Z'+String(profile.z).padStart(3,'0')+'.A'+String(atom.mass).padStart(3,'0')+'.q0';
+  if(!profile.masses?.includes(atom.mass)||atom.number!==profile.z||atom.charge!==0||
+     !source||source.isotopeID!==key||source.isotopeID!==atom.key||
+     asset.id!==profile.element+'-'+atom.mass||
      source.defaultIsotope!==(atom.mass===atom.composition.defaultMass)||
      source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
      source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
-     source.groundState!==(beryllium?'1s² 2s² ¹S₀':lithium?'1s² 2s¹ ²S₁/₂':'1s² ¹S₀')||
-     spec.samples!==(beryllium?131072:lithium?98304:65536)||spec.layers.bohr.stationary!==true)invalid();
+     source.groundState!==profile.state||spec.samples!==profile.z*32768||spec.layers.bohr.stationary!==true)invalid();
  }else if(spec.field!=='hydrogen-1s')invalid();
  const names=new Set(),nodes=new Map();
  function walk(node,layer){
@@ -121,12 +131,13 @@ export function atomicViews(asset,scene) {
  if(hasAssetMetadata){
   // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  for(const suffix of beryllium?'ABCD':lithium?'ABC':'AB'){
+  const suffixes='ABCDEF';
+  for(const suffix of suffixes.slice(0,profile.z)){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
   }
   const neutronCount=spec.atom.mass-spec.atom.number;
-  for(const [i,suffix] of [...(beryllium?'ABCDE':lithium?'ABCD':'AB')].entries()){
+  for(const [i,suffix] of [...suffixes].entries()){
    const hasNeutron=i<neutronCount;
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();

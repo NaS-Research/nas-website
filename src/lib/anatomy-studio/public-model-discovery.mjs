@@ -53,6 +53,7 @@ export function publicStudioMetadata(modelId) {
  if(modelId==='helium')modelId='helium-4';
  if(modelId==='lithium')modelId='lithium-7';
  if(modelId==='beryllium')modelId='beryllium-9';
+ if(modelId==='boron')modelId='boron-11';
  const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
  const variant=model?.id===WRIST_CUTAWAY_ID&&modelsById.has(HAND_FOREARM_ID);
  const title=model ? (variant?"Hand and Forearm: Cutaway":model.label)+" | "+studioName : studioName;

@@ -133,7 +133,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [representation,setRepresentation]=useState(null);
  const separate=useMolecularFiles(organ,ready&&organ.viewProfile?.molecularFiles?load.model:null);
  const atomic=organ.viewProfile?.atomicViews;
- const hasOrbitalBands=atomic?.field==='lithium-1s2-2s1'||atomic?.field==='beryllium-1s2-2s2';
+ const hasOrbitalBands=['lithium-1s2-2s1','beryllium-1s2-2s2','boron-1s2-2s2-2p1'].includes(atomic?.field);
+ const orbitalNote=atomic?.orbitalNote??ORBITAL_NOTE;
  const [orbitalBand,setOrbitalBand]=useState('total');
  const ductFrames=organ.viewProfile?.ductFrames;
  const views=ready&&ductFrames?DUCT_VIEWS:separate?.views??(ready&&(atomic||organ.viewProfile?.molecularViews)?load.model.userData.studioMolecularViews:null);
@@ -781,7 +782,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </div>
     {orbitalCloud&&!hidden&&<div className={styles.modelViewModes+' '+styles.orbitalModes} role="group" aria-label="Orbital contribution">
      {ORBITAL_BANDS.map(([id,label])=><button key={id} type="button" data-band={id}
-      aria-pressed={orbitalBand===id} onClick={()=>setOrbitalBand(id)}>{label}</button>)}
+      aria-pressed={orbitalBand===id} onClick={()=>setOrbitalBand(id)}>{id==='outer'?(atomic.valenceLabel??label):label}</button>)}
     </div>}
     {ready&&!hidden&&atomic&&activeView?.id==='bohr'&&<BohrLegend particles={activeView.particles}/>}
     <div className={styles.stageBottom}>
@@ -799,7 +800,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     {overviewInfo?<ModelInformationPanel key={organ.id} record={overviewInfo} viewCue={ductView?.description} modelId={organ.id} title={modelTitle}
      category={MODEL_COLLECTIONS[taxonomy.collection]} headingRef={detailHeading} referenceHref={info.href}
      isotopeDetails={isotopeDetails}
-     viewNote={hasOrbitalBands?ORBITAL_NOTE:rotationOnly?info.view:undefined}
+     viewNote={hasOrbitalBands?orbitalNote:rotationOnly?info.view:undefined}
      rotationNote={solarMotion?`In Rotate mode, one second shows ${SOLAR_DISPLAY_MINUTES_PER_SECOND} minutes of body rotation. The camera slowly circles against a fixed star field.${solarMotion.note?' '+solarMotion.note:''}`:undefined}/>:<>
     <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':MODEL_COLLECTIONS[taxonomy.collection]}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
     <p className={styles.description}>{selectedRegion?.description||ductView?.description||info.description}</p>
@@ -822,7 +823,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      </details>
      <details className={styles.detailDisclosure}>
       <summary><span>{regions.length?'About the markers':'Model notes'}</span><Icon name="arrow" size={16}/></summary>
-      <p className={styles.modelNote}>{hasOrbitalBands?ORBITAL_NOTE:atomic?.field==='helium-1s2'?'The fixed-nucleus Hartree–Fock approximation treats each electron in the average field of the other. The cloud and surface share a scale. The schematic and nucleus use separate magnification.':atomic?'The cloud and surface use the fixed-nucleus 1s approximation. The schematic and nucleus use separate illustrative scales.':regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
+      <p className={styles.modelNote}>{hasOrbitalBands?orbitalNote:atomic?.field==='helium-1s2'?'The fixed-nucleus Hartree–Fock approximation treats each electron in the average field of the other. The cloud and surface share a scale. The schematic and nucleus use separate magnification.':atomic?'The cloud and surface use the fixed-nucleus 1s approximation. The schematic and nucleus use separate illustrative scales.':regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
      </details>
     </div>}
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>

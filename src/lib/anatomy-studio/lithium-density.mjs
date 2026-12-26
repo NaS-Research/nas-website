@@ -4,18 +4,19 @@ const bands=['total','core','outer'];
 // Sample counts and projection weights follow the reviewed orbital occupancies.
 const lithium={name:'lithiumDensity',valence:1};
 const beryllium={name:'berylliumDensity',valence:2};
+const boron={name:'boronDensity',valence:3};
 const profiles=new Map([
  ['NAS.ATOM.Z003.A006.q0',lithium],['NAS.ATOM.Z003.A007.q0',lithium],
- ['NAS.ATOM.Z004.A009.q0',beryllium],
+ ['NAS.ATOM.Z004.A009.q0',beryllium],['NAS.ATOM.Z005.A011.q0',boron],
 ]);
 const width=1024;
 
 // Project the reviewed, independently normalized Roothaan–Hartree–Fock
 // orbitals along the sight line. Rows share one exposure and one radial scale.
 function project({basis_n_zeta_c:terms,rawNorm},valence) {
- const basis=terms.map(([n,z,a,b])=>{
+ const basis=terms.map(([n,z,a,b,p=0])=>{
   const scale=(2*z)**(n+.5)/Math.sqrt([1,2,24,720][n]);
-  return [n,z,a*scale/Math.sqrt(rawNorm[0]),b*scale/Math.sqrt(rawNorm[1])];
+  return [n,z,a*scale/Math.sqrt(rawNorm[0]),b*scale/Math.sqrt(rawNorm[1]),p*scale/Math.sqrt(rawNorm[2]??1)];
  });
  const data=new Float32Array(width*3);
  for(let i=0;i<width;i++){
@@ -23,16 +24,18 @@ function project({basis_n_zeta_c:terms,rawNorm},valence) {
   let core=0,outer=0;
   for(let j=0;j<256;j++){
    const f=(j+.5)/256,r=Math.hypot(radius,24*f*f);
-   let one=0,two=0;
-   for(const [n,z,a,b] of basis){
+   let one=0,two=0,twoP=0;
+   for(const [n,z,a,b,p] of basis){
     const radial=r**(n-1)*Math.exp(-z*r);
     one+=a*radial;
     two+=b*radial;
+    twoP+=p*radial;
    }
    // Both sides of the plane, normalized per electron.
    const weight=96*f/(256*4*(2+valence)*Math.PI);
    core+=2*one*one*weight;
-   outer+=valence*two*two*weight;
+   // For boron, add the orientation-averaged 2p density to the filled 2s subshell.
+   outer+=(Math.min(2,valence)*two*two+twoP*twoP)*weight;
   }
   data[i]=core+outer;
   data[i+width]=core;
@@ -52,8 +55,10 @@ export function setOrbitalBand(model,band){
  if(!field)return false;
  field.material.uniforms.band.value=row;
  const geometry=model.getObjectByName('samples').geometry;
- const range=source.sampleRanges[row-1];
- geometry.setDrawRange(range?.first??0,range?.count??geometry.attributes.position.count);
+ // Valence includes every sample beyond the 1s core, including the 2p range.
+ const coreCount=source.sampleRanges[0].count;
+ const start=band==='outer'?coreCount:0;
+ geometry.setDrawRange(start,band==='core'?coreCount:geometry.attributes.position.count-start);
  return true;
 }
 
@@ -61,11 +66,14 @@ export function installOrbitalDensity(model){
  const source=model.userData.atomicSource;
  const {sampleRanges:ranges,basis_n_zeta_c:terms,rawNorm}=source;
  const profile=profiles.get(source.isotopeID);
- if(!profile||ranges?.length!==2||ranges.some(({orbital,first,count},i)=>
-     orbital!==['1s','2s'][i]||first!==65536*i||count!==(i?32768*profile.valence:65536))||
-    terms?.length!==7||terms.some(row=>row.length!==4||!row.every(Number.isFinite)||
+ const hasP=profile===boron;
+ const orbitals=hasP?['1s','2s','2p']:['1s','2s'];
+ const populations=[2,Math.min(2,profile?.valence),1];
+ if(!profile||ranges?.length!==orbitals.length||ranges.some(({orbital,first,count},i)=>
+     orbital!==orbitals[i]||first!==65536*i||count!==32768*populations[i])||
+    terms?.length!==(hasP?12:7)||terms.some(row=>row.length!==orbitals.length+2||!row.every(Number.isFinite)||
      ![1,2,3].includes(row[0])||row[1]<=0)||
-    rawNorm?.length!==2||rawNorm.some(n=>!Number.isFinite(n)||n<=0))
+    rawNorm?.length!==orbitals.length||rawNorm.some(n=>!Number.isFinite(n)||n<=0))
   throw Error('Unexpected orbital density data.');
  if(model.getObjectByName(profile.name))return;
  const column=project(source,profile.valence);
@@ -127,7 +135,7 @@ export function installOrbitalDensity(model){
    void main(){
     float d=distance(gl_PointCoord,vec2(.5));
     if(d>.5)discard;
-    float fade=${profile===beryllium?'.004+.996*smoothstep(.25,2.3,radius)':'.006+.994*smoothstep(.45,3.1,radius)'};
+    float fade=${profile!==lithium?'.004+.996*smoothstep(.25,2.3,radius)':'.006+.994*smoothstep(.45,3.1,radius)'};
     gl_FragColor=vec4(.52,.95,.93,alpha*fade*(1.-smoothstep(.16,.5,d)));
    }`
  });
@@ -140,7 +148,7 @@ export function installOrbitalDensity(model){
   const zoom=2*camera.projectionMatrix.elements[5]/(Math.min(1,camera.aspect)*depth);
   const uniforms=points.material.uniforms;
   uniforms.size.value=Math.max(1.3,extent*Math.min(2,renderer.getPixelRatio())/265)*Math.sqrt(zoom);
-  uniforms.alpha.value=(profile===beryllium?Math.min(.35,extent/2140):Math.min(.57,extent/1250))*zoom**.45;
+  uniforms.alpha.value=(profile!==lithium?Math.min(.35,extent/2140):Math.min(.57,extent/1250))*zoom**.45;
  };
  setOrbitalBand(model,'total');
 }
