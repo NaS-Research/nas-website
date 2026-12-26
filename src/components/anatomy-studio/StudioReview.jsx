@@ -87,28 +87,6 @@ const guestCatalog=PUBLIC_STUDIO_MODELS.filter(model=>model.deliveryScope==='nas
 const guestModels=new Map(guestCatalog.map(model=>[model.id,model]));
 const guestLibraryModels=new Map(studioPublicLibraryModels(guestCatalog).map(model=>[model.id,model]));
 
-// Use the same structure IDs and selection state for canvas picks and keyboard controls.
-function StructureControls({structures,selection,dispatch}) {
- const {selected,hidden,isolated}=selection;
- const label=id=>structures.find(part=>part.id===id)?.label;
- return <div className={styles.structureControls} role="group" aria-label="Anatomical structures">
-  <select aria-label="Select a structure" value={selected??''}
-   onChange={event=>dispatch(event.target.value?{type:'select',id:event.target.value}:{type:'clear'})}>
-   <option value="" disabled={!!isolated}>Select a structure</option>
-   {structures.map(({id,label})=><option key={id} value={id} disabled={hidden.includes(id)||!!isolated&&id!==isolated}>
-    {label}{hidden.includes(id)?' (hidden)':''}
-   </option>)}
-  </select>
-  <button type="button" disabled={!selected||!!isolated} aria-pressed={!!isolated}
-   onClick={()=>dispatch({type:'isolate'})}>Isolate</button>
-  <button type="button" disabled={!selected||hidden.length===structures.length-1}
-   onClick={()=>dispatch({type:'hide'})}>Hide</button>
-  <button type="button" onClick={()=>dispatch({type:'reset'})}>Restore all</button>
-  <span className={styles.srOnly} role="status">{isolated?'Isolated '+label(isolated):selected?'Selected '+label(selected):
-   hidden.length?'Hidden structures: '+hidden.map(label).join(', '):'All structures visible'}</span>
- </div>;
-}
-
 function readGuestModels(fallback) {
  try {
   const saved=JSON.parse(window.localStorage.getItem(studioGuestStorageKey));
@@ -192,7 +170,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [reducedMotion,setReducedMotion]=useState(true);
  const atomicMotion=ready&&!!atomic&&!reducedMotion;
  const [rotationOverride,setRotationOverride]=useState(null);
- const autoRotate=ready&&!reducedMotion&&(rotationOverride??(!!atomic||taxonomy.collection==='astronomy'));
+ const frontCutaway=organ.viewMode==='front-cutaway-orbit';
+ const rotationOnly=frontCutaway&&organ.viewProfile?.enableZoom!==true;
+ const framedCutaway=frontCutaway&&!!organ.viewProfile?.openingFrame;
+ const autoRotate=ready&&!frontCutaway&&!reducedMotion&&(rotationOverride??(!!atomic||taxonomy.collection==='astronomy'));
  const autoRotateButton = useRef(null);
  const solarMotion=organ.viewProfile?.solarMotion;
  useEffect(() => {
@@ -424,8 +405,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   ['scale','Scale',Object.entries(MODEL_SCALES).filter(([id])=>availableScales.has(id))
    .sort(([,a],[,b])=>a.localeCompare(b,'en'))],
  ];
- const yawOnly=organ.viewMode==='front-cutaway-orbit'&&organ.viewProfile?.verticalHalfAngle===0;
- const structureControls=ready&&organ.viewProfile?.structureControls;
+ const yawOnly=frontCutaway&&organ.viewProfile?.verticalHalfAngle===0;
  const hidden=selection.hidden.includes(organ.id);
  const orbitView=atomic&&activeView?.id;
  const lithiumCloud=isLithium&&orbitView==='rho';
@@ -681,7 +661,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    <div className={styles.stage+(handView?' '+styles.handViewStage:'')} ref={stage} tabIndex={ready?0:-1} role={atomic?'group':undefined}
     aria-label={atomic?[modelTitle,activeView?.label].filter(Boolean).join(' · '):publicAccess?'Selected 3D model':undefined}
     aria-keyshortcuts={atomicMotion?'Space':undefined}
-    aria-description={atomicMotion?(autoRotate?'Press Space to stop motion.':'Press Space to resume motion.'):undefined}
+    aria-description={framedCutaway?'Drag or use the arrow keys to explore the front of the cutaway.':atomicMotion?(autoRotate?'Press Space to stop motion.':'Press Space to resume motion.'):undefined}
     onKeyDownCapture={event=>{if(solarMotion&&autoRotate&&!autoRotateButton.current?.contains(event.target)&&!['Alt','Control','Meta','Shift'].includes(event.key))setRotationOverride(false);}}
     onKeyDown={event=>{if(!ready||event.target!==event.currentTarget)return;
      if(atomicMotion&&event.key===' '&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
@@ -690,7 +670,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       return;
      }
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
-     if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-structure-controls={structureControls||undefined} data-atomic-stage={atomic?true:undefined} data-orbital-cloud={lithiumCloud||undefined} data-studio-model={organ.id} data-molecular-view={activeView?.id} data-protein-view={proteinContext&&!blockedModel?proteinView:undefined} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
+     if(direction&&(!yawOnly||direction==='left'||direction==='right')){event.preventDefault();command(direction);}}} data-framed-cutaway={framedCutaway||undefined} data-atomic-stage={atomic?true:undefined} data-orbital-cloud={lithiumCloud||undefined} data-studio-model={organ.id} data-molecular-view={activeView?.id} data-protein-view={proteinContext&&!blockedModel?proteinView:undefined} data-model-status={ready?'ready':load.status} data-ready-model={ready?load.assetId:undefined}>
     <div className={styles.stageTop}>
      {handView&&!blockedModel&&<div className={styles.modelViewModes} role="group" aria-label="Hand and forearm view">
       {HAND_FOREARM_VIEWS.map(({id,label})=><button key={id} type="button" aria-pressed={handView.id===id}
@@ -718,7 +698,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      {activeView&&views.length>1&&<MolecularViews atomic={Boolean(atomic)} key={organ.id} control={representationControl} current={activeView} views={views} selected={selectedView} onChange={separate?.select??setRepresentation}/>}
      <button className={styles.iconButton} type="button" aria-label="Expand model view" title="Expand view" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.current?.requestFullscreen?.();}}><Icon name="expand" size={17}/></button></div>
     <div className={styles.toolRail} aria-label="Model tools">
-     {organ.viewMode!=='front-cutaway-orbit'&&!reducedMotion?<button
+     {!frontCutaway&&!reducedMotion?<button
       className={styles.rotateButton}
       ref={autoRotateButton}
       type="button"
@@ -763,10 +743,10 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       }}
      ><Icon name="rotate"/><span>Rotate</span></button>}
      {!yawOnly&&<>
-     <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
-     <button type="button" disabled={!ready||organ.viewMode==='front-cutaway-orbit'} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
+     <button type="button" disabled={!ready||rotationOnly} onClick={()=>command('in')} aria-label="Zoom in"><Icon name="zoom"/><span>Zoom in</span></button>
+     <button type="button" disabled={!ready||rotationOnly} onClick={()=>command('out')} aria-label="Zoom out"><Icon name="minus"/><span>Zoom out</span></button>
      </>}
-     {!specializedAstronomy&&!structureControls&&<>
+     {!specializedAstronomy&&!framedCutaway&&<>
      <button type="button" disabled={!regions.length} aria-pressed={showRegions&&regions.length>0} onClick={()=>setShowRegions(value=>!value)} aria-label="Toggle region markers"><Icon name="grid"/><span>Labels</span></button>
      <button type="button" disabled={!ready} aria-pressed={hidden} onClick={()=>{if(hidden)dispatch({type:'reset'});else{dispatch({type:'select',id:organ.id});dispatch({type:'hide'});}}}><Icon name="eye"/><span>{hidden?'Show':'Hide'}</span></button>
      </>}
@@ -791,9 +771,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        <button type="button" onClick={()=>openShelfModel(organ.id)}>Explore {organ.label} <span aria-hidden="true">→</span></button>
        <a href="#studio-library">Browse models</a>
       </div>
-     </div>:ready?<StudioViewport label={activeView?modelTitle+' · '+activeView.label:proteinContext?'Interactive ApoB-100 model':structureControls?organ.label:undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} atomicView={orbitView} lithiumBand={isLithium?lithiumBand:undefined} motionSpeed={atomic?atomicSpeed:undefined} model={separate?.model??load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={activeView?.hidden??(showProteinContext?undefined:proteinContext?.layerNames)} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':structureControls?organ.label:undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={atomic?playAtom&&!!atomicSpeed:autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>{if(!atomic)dispatch({type:'select',id});}} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
+     </div>:ready?<StudioViewport label={activeView?modelTitle+' · '+activeView.label:proteinContext?'Interactive ApoB-100 model':framedCutaway?organ.label:undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={rotationOnly?'rotation-only':'standard'} atomicView={orbitView} lithiumBand={isLithium?lithiumBand:undefined} motionSpeed={atomic?atomicSpeed:undefined} model={separate?.model??load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={activeView?.hidden??(showProteinContext?undefined:proteinContext?.layerNames)} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':framedCutaway?organ.label:undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={atomic?playAtom&&!!atomicSpeed:autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>{if(!atomic)dispatch({type:'select',id});}} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
-    {structureControls&&<StructureControls structures={organ.structures} selection={selection} dispatch={dispatch}/>}
     {lithiumCloud&&!hidden&&<div className={styles.modelViewModes+' '+styles.orbitalModes} role="group" aria-label="Orbital contribution">
      {LITHIUM_BANDS.map(([id,label])=><button key={id} type="button" data-band={id}
       aria-pressed={lithiumBand===id} onClick={()=>setLithiumBand(id)}>{label}</button>)}
@@ -812,7 +791,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     {overviewInfo?<ModelInformationPanel key={organ.id} record={overviewInfo} modelId={organ.id} title={modelTitle}
      category={MODEL_COLLECTIONS[taxonomy.collection]} headingRef={detailHeading} referenceHref={info.href}
      isotopeDetails={isotopeDetails}
-     viewNote={isLithium?LITHIUM_NOTE:organ.viewMode==='front-cutaway-orbit'?info.view:undefined}
+     viewNote={isLithium?LITHIUM_NOTE:rotationOnly?info.view:undefined}
      rotationNote={solarMotion?`In Rotate mode, one second shows ${SOLAR_DISPLAY_MINUTES_PER_SECOND} minutes of body rotation. The camera slowly circles against a fixed star field.${solarMotion.note?' '+solarMotion.note:''}`:undefined}/>:<>
     <div className={styles.detailTitle}>{selectedRegion&&<button className={styles.backToOrgan} type="button" onClick={()=>setRegionId(null)}>← {organ.label} overview</button>}<p className={styles.eyebrow}>{selectedRegion?'Explore a region':MODEL_COLLECTIONS[taxonomy.collection]}</p><h2 ref={detailHeading} tabIndex={-1} className={selectedRegion?styles.regionTitle:undefined}>{selectedRegion?.label||organ.label}</h2><p className={styles.subtitle}>{selectedRegion?.short||info.subtitle}</p></div>
     <p className={styles.description}>{selectedRegion?.description||info.description}</p>
@@ -842,6 +821,6 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
    </aside>
   </div>
   {publicAccess&&<><a className={styles.shelfLink} href="#studio-library" onClick={revealMolecule}>Explore the model library <span aria-hidden="true">↓</span></a>{library}</>}
-  {!publicAccess && <footer className={styles.credit}><span>{organ.viewMode==='front-cutaway-orbit'?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>}
+  {!publicAccess && <footer className={styles.credit}><span>{frontCutaway?'Drag to rotate':'Drag to rotate · Scroll to zoom · Right-drag to pan'}</span></footer>}
  </section>;
 }

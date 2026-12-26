@@ -1069,8 +1069,9 @@ const activeComet=Object.freeze({
  }),
 });
 // Microscopic cutaway, independent of the gross pancreas model.
+const pancreaticFront = Object.freeze([-0.09824158169751132,0.14694627579900177,0.984253719146834]);
 const pancreaticAcinus = Object.freeze({
- id:'pancreatic-acinus-and-duct', label:'Pancreatic Acinus and Duct',
+ id:'pancreatic-acinus-and-duct', label:'Pancreatic Acinus and Duct', viewMode:'front-cutaway-orbit',
  sourceSHA256:'ca4d8a4cc66359539cc3f01151abc7c3f6892c7becc5cbe00a09c065f8b9c8bd', bytes:5477936, byteBudget:6000000,
  deliveryURL:'/studio/anatomy/nas/pancreatic-acinus-and-duct-ca4d8a4cc6635953.glb',
  thumbnailURL:'/studio/anatomy/library-thumbnails/pancreatic-acinus-and-duct-ea62b8b33f231560.webp',
@@ -1084,8 +1085,9 @@ const pancreaticAcinus = Object.freeze({
  ],
  taxonomy:{collection:'cells-tissues',biologicalGroups:['human'],systems:['Digestive'],scale:'microscopic',subcollection:'Exocrine pancreas'},
  viewProfile:{
-  highDetail:true,stillFallback:true,structureControls:true,minDistance:3,maxDistance:35,
-  openingDirection:[-0.09824158169751132,0.14694627579900177,0.984253719146834],
+  highDetail:true,stillFallback:true,enableZoom:true,enablePan:false,minDistance:3,maxDistance:35,
+  kind:'front-cutaway-orbit',frontDirection:pancreaticFront,openingDirection:pancreaticFront,
+  horizontalHalfAngle:Math.PI/6,verticalHalfAngle:Math.PI/18,
   // Frame the reviewed square opening at distance 9.03 and fit its width on phones.
   openingFrame:{width:4.839162415306076,height:4.839162415306076,fov:30,up:[0,1,0]},
  },

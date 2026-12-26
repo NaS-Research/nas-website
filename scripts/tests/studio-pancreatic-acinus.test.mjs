@@ -3,13 +3,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import sharp from 'sharp';
+import {PerspectiveCamera,Spherical,Vector3} from 'three';
+import {OrbitControls} from 'three-stdlib';
+import {clampFrontOrbit,frontOrbitWindow} from '../../src/lib/anatomy-release-preview/orbit-window.mjs';
+import {HOME_MODEL_ROSTER} from '../../src/lib/anatomy-studio/home-model-roster.mjs';
 import {studioModelTaxonomy} from '../../src/lib/anatomy-studio/library-taxonomy.mjs';
 import {approvedCdnEntry} from '../../src/lib/anatomy-studio/model-cdn.mjs';
 import {STUDIO_MODEL_INFORMATION} from '../../src/lib/anatomy-studio/model-information.mjs';
 import {disposeModel,parseModel} from '../../src/lib/anatomy-studio/model-scene.mjs';
 import {publicStudioMetadata,publicStudioSearchRecords} from '../../src/lib/anatomy-studio/public-model-discovery.mjs';
 import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry.mjs';
-import {initialSelection,reduceSelection,appearance,indexScene} from '../../src/lib/anatomy-studio/selection.mjs';
+import {indexScene} from '../../src/lib/anatomy-studio/selection.mjs';
 import {STUDIO_LIBRARY_THUMBNAILS} from '../../src/lib/anatomy-studio/studio-library-thumbnails.mjs';
 
 const id='pancreatic-acinus-and-duct';
@@ -24,7 +28,7 @@ const asset=PUBLIC_STUDIO_MODELS.find(model=>model.id===id);
 const read=file=>readFileSync(new URL('../../public'+file,import.meta.url));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-test('The microscopic pancreatic cutaway has one public registration and four selectable structures',()=>{
+test('The microscopic pancreatic cutaway has one public registration and four mapped structures',()=>{
  assert.equal(PUBLIC_STUDIO_MODELS.filter(model=>model.id===id).length,1);
  assert.equal(asset.label,'Pancreatic Acinus and Duct');
  assert.equal(asset.deliveryScope,'nas-public-website');
@@ -141,21 +145,62 @@ test('Search and sharing distinguish the acini from the unchanged gross pancreas
  assert.equal(publicStudioSearchRecords.filter(row=>row.href==='/institute/3d-studio?model=pancreas').length,1);
 });
 
-test('The pancreatic structure controls isolate, hide and restore every part independently',()=>{
- assert.equal(asset.viewProfile.structureControls,true);
- const {openingFrame:frame}=asset.viewProfile;
+test('Studio and featured cutaways share the approved front window, zoom and opening frame',()=>{
+ const profile=asset.viewProfile;
+ assert.equal(profile.structureControls,undefined);
+ assert.equal(asset.viewMode,'front-cutaway-orbit');
+ assert.equal(profile.kind,'front-cutaway-orbit');
+ assert.deepEqual(profile.frontDirection,profile.openingDirection);
+ assert.equal(profile.horizontalHalfAngle,Math.PI/6);
+ assert.equal(profile.verticalHalfAngle,Math.PI/18);
+ assert.equal(profile.enableZoom,true);
+ assert.equal(profile.enablePan,false);
+ const {openingFrame:frame}=profile;
  assert.equal(frame.fov,30);
  assert.equal(frame.width,frame.height);
  assert.ok(Math.abs(frame.height/(2*Math.tan(Math.PI/12))-9.03)<1e-5);
- const ids=new Set(asset.structures.map(part=>part.id));
- const visible=state=>[...ids].filter(id=>appearance(id,state).visible);
- for(const id of ids){
-  const selected=reduceSelection(initialSelection(),{type:'select',id},ids);
-  const isolated=reduceSelection(selected,{type:'isolate'},ids);
-  assert.deepEqual(visible(isolated),[id]);
-  const hidden=reduceSelection(isolated,{type:'hide'},ids);
-  assert.deepEqual(visible(hidden),[...ids].filter(other=>other!==id));
-  assert.equal(reduceSelection(hidden,{type:'select',id},ids).selected,null);
-  assert.deepEqual(reduceSelection(hidden,{type:'reset'},ids),initialSelection());
+ const featured=HOME_MODEL_ROSTER.find(row=>row.id===id);
+ assert.equal(featured.href,href);
+ assert.deepEqual(featured.asset.viewProfile,profile);
+});
+
+test('Rear and extreme pitch attempts stop at the cutaway limits without restricting the gross pancreas',()=>{
+ const gross=PUBLIC_STUDIO_MODELS.find(model=>model.id==='pancreas');
+ assert.equal(frontOrbitWindow(gross.viewProfile),null);
+ const camera=new PerspectiveCamera(asset.viewProfile.openingFrame.fov,1,.01,100);
+ const controls=new OrbitControls(camera);
+ const front=new Vector3(...asset.viewProfile.openingDirection).normalize();
+ const center=new Spherical().setFromVector3(front);
+ const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-7,actual+' ≠ '+expected);
+ // Reuse the camera across a switch away from the cutaway and back to it.
+ for(const current of [asset,gross,asset]){
+  const limits=frontOrbitWindow(current.viewProfile);
+  controls.minAzimuthAngle=limits?.minTheta??-Infinity;
+  controls.maxAzimuthAngle=limits?.maxTheta??Infinity;
+  controls.minPolarAngle=limits?.minPhi??0;
+  controls.maxPolarAngle=limits?.maxPhi??Math.PI;
+  const rear=new Spherical().setFromVector3(front.clone().multiplyScalar(-9.03));
+  camera.position.setFromSpherical(rear);
+  controls.update();
+  if(current===gross){
+   assert.deepEqual(clampFrontOrbit(rear,limits),rear);
+   close(camera.position.angleTo(front),Math.PI);
+   continue;
+  }
+  assert.ok(limits);
+  close(limits.theta,center.theta);
+  close(limits.phi,center.phi);
+  assert.ok(camera.position.dot(front)>0);
+  for(const side of [-1,1])for(const pitch of [-1,1]){
+   const radius=side<0?4.5:15;
+   const attempt=new Spherical(radius,center.phi+pitch,center.theta+side*2.8);
+   const bounded=clampFrontOrbit(attempt,limits);
+   close(bounded.theta,center.theta+side*Math.PI/6);
+   close(bounded.phi,center.phi+pitch*Math.PI/18);
+   close(bounded.radius,radius);
+   camera.position.setFromSpherical(attempt);
+   controls.update();
+   close(camera.position.distanceTo(new Vector3().setFromSpherical(bounded)),0);
+  }
  }
 });

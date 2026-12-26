@@ -583,25 +583,8 @@
  .studio .stage[data-atomic-stage] .toolRail button { min-height:44px; }
 }
 
-/* Keep structure selection available in fullscreen, clear of the tissue and camera rail. */
-.stage[data-structure-controls] {display:grid;grid-template-rows:minmax(0,1fr) auto;}
-.structureControls {
- display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:.3rem;
- width:min(34rem,calc(100% - 1.25rem));margin:.25rem auto .65rem;
-}
-.structureControls select,.structureControls button {
- min-width:0;min-height:44px;padding:.3rem .65rem;border:1px solid #ffffff29;
- background:#171614;color:#e7dfd3;border-radius:.5rem;font-size:.875rem;
-}
-.structureControls select {color-scheme:dark;}
-.structureControls button:enabled:hover,.structureControls button[aria-pressed=true] {background:#302719;color:#f2d8a8;}
-.structureControls :focus-visible {outline:2px solid var(--gold);outline-offset:1px;}
-.stage[data-structure-controls] .toolRail {top:calc(50% - 2rem);max-height:calc(100% - 5rem);overflow-y:auto;}
+/* Leave the small cutaway clear of the camera tools on narrow screens. */
 @media(max-width:760px) {
- .editorialStudio .stage[data-structure-controls]:not(:fullscreen) {min-height:490px;}
- .stage[data-structure-controls] .toolRail {top:calc(50% - 2.5rem);max-height:calc(100% - 12rem);}
- .stage[data-structure-controls] .viewport {box-sizing:border-box;padding-left:72px;}
- .structureControls {width:min(100% - 1.25rem,23rem);grid-template-columns:1fr 1fr 1.3fr;}
- .structureControls select {grid-column:1/-1;font-size:1rem;}
- .structureControls button {padding-inline:.2rem;}
+ .stage[data-framed-cutaway] .viewport {box-sizing:border-box;padding-left:72px;}
+ .stage[data-framed-cutaway] .toolRail {top:50%;max-height:calc(100% - 1rem);overflow-y:auto;}
 }

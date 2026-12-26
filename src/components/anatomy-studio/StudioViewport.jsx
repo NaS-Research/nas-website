@@ -316,7 +316,12 @@ function Scene({model, atomicView, lithiumBand, structures, selection, reducedMo
 
  const frontWindow=useMemo(()=>frontOrbitWindow(orbitOptions),[orbitOptions]);
  const resetFront=()=>{camera.aspect=size.width/Math.max(1,size.height);camera.updateProjectionMatrix();bounds.refresh(model).clip();const fit=bounds.getSize(),direction=new Vector3(...orbitOptions.frontDirection).normalize();bounds.moveTo(fit.center.clone().addScaledVector(direction,fit.distance)).lookAt({target:fit.center});invalidate();};
- useEffect(()=>{if(frontWindow)resetFront();},[model,frontWindow,bounds,size.width,size.height]);
+ // A framed cutaway already restores its authored camera in resetOpening.
+ // A second Bounds fit would animate it away from that pose on load or resize.
+ useEffect(()=>{
+  if(orbitOptions.openingFrame)return;
+  if(frontWindow)resetFront();
+ },[model,frontWindow,orbitOptions.openingFrame,bounds,size.width,size.height]);
  // Optional artist framing: preserve the model's opening roll and keep a readable
  // globe at narrow widths without fitting to the faintest outer dust.
  const resetOpening=useCallback(()=>{
@@ -464,12 +469,12 @@ function Scene({model, atomicView, lithiumBand, structures, selection, reducedMo
   offset.setFromSpherical(spherical);
   if(align)offset.applyQuaternion(align.invert());
   camera.position.copy(offset.add(orbit.target));
-  if (command.type.startsWith('pan-')) {
+  if (orbitOptions.enablePan!==false&&command.type.startsWith('pan-')) {
    const right=new Vector3().setFromMatrixColumn(camera.matrix,0).multiplyScalar(spherical.radius*.06*(command.type==='pan-left'?-1:1));
    camera.position.add(right);orbit.target.add(right);
   }
   orbit.update();orbit.dispatchEvent({type:'end'});invalidate();
- }, [atom,command,camera,bounds,invalidate,interactionMode,frontWindow,resetOpening]);
+ }, [atom,command,camera,bounds,invalidate,interactionMode,frontWindow,orbitOptions.enablePan,resetOpening]);
  return <><ModelLights lighting={lighting} naturalSunPosition={orbitOptions.naturalSunPosition} lightingMode={lightingMode} sunlightBlend={sunlightBlend} fillLevel={fillLevel} reducedMotion={reducedMotion}/><group rotation={orbitOptions.modelTilt}><group ref={subject}><Heart hiddenLayerNames={hiddenLayerNames} lighting={lighting} earthLayers={orbitOptions.earthLayers} naturalSunPosition={orbitOptions.naturalSunPosition} sunlightBlend={sunlightBlend} preserveMaterials={preserveMaterials} highDetail={orbitOptions.highDetail} model={model} structures={structures} selection={selection} onSelect={onSelect}/><StudioHotspots model={model} regions={regions} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} onClearRegion={onClearRegion} onLearnRegion={onLearnRegion} hidden={!showRegions || selection.hidden.length>0}/></group></group>{guidedView?.callout && <GuidedLandmark key={guidedView.callout.label} callout={guidedView.callout}/>}{!guidedView && <OrbitControls ref={controls} makeDefault enableZoom={interactionMode!=='rotation-only'&&orbitOptions.enableZoom!==false} enableRotate autoRotate={Boolean(!astronomy && !atom && autoRotate && !rotating && !reducedMotion)} autoRotateSpeed={.6} enableDamping={!reducedMotion} dampingFactor={.12} minDistance={orbitOptions.minDistance??0} maxDistance={orbitOptions.maxDistance??Infinity} minAzimuthAngle={frontWindow?.minTheta??-Infinity} maxAzimuthAngle={frontWindow?.maxTheta??Infinity} minPolarAngle={frontWindow?.minPhi??0} maxPolarAngle={frontWindow?.maxPhi??Math.PI} enablePan={interactionMode!=='rotation-only'&&orbitOptions.enablePan!==false}/>}</>;
 }
 // Canvas fallback is mounted as DOM children even when WebGL works. It must stay side-effect free.
