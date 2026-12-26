@@ -5,16 +5,19 @@ const bands=['total','core','outer'];
 const lithium={name:'lithiumDensity',valence:1};
 const beryllium={name:'berylliumDensity',valence:2};
 const boron={name:'boronDensity',valence:3};
+const carbon={name:'carbonDensity',valence:4};
 const profiles=new Map([
  ['NAS.ATOM.Z003.A006.q0',lithium],['NAS.ATOM.Z003.A007.q0',lithium],
  ['NAS.ATOM.Z004.A009.q0',beryllium],
  ['NAS.ATOM.Z005.A010.q0',boron],['NAS.ATOM.Z005.A011.q0',boron],
+ ['NAS.ATOM.Z006.A012.q0',carbon],
 ]);
 const width=1024;
 
 // Project the reviewed, independently normalized Roothaan–Hartree–Fock
 // orbitals along the sight line. Rows share one exposure and one radial scale.
 function project({basis_n_zeta_c:terms,rawNorm},valence) {
+ const sCount=Math.min(2,valence),pCount=valence-sCount;
  const basis=terms.map(([n,z,a,b,p=0])=>{
   const scale=(2*z)**(n+.5)/Math.sqrt([1,2,24,720][n]);
   return [n,z,a*scale/Math.sqrt(rawNorm[0]),b*scale/Math.sqrt(rawNorm[1]),p*scale/Math.sqrt(rawNorm[2]??1)];
@@ -35,8 +38,8 @@ function project({basis_n_zeta_c:terms,rawNorm},valence) {
    // Both sides of the plane, normalized per electron.
    const weight=96*f/(256*4*(2+valence)*Math.PI);
    core+=2*one*one*weight;
-   // For boron, add the orientation-averaged 2p density to the filled 2s subshell.
-   outer+=(Math.min(2,valence)*two*two+twoP*twoP)*weight;
+   // Weight the orientation-averaged 2p contribution by occupancy (one for boron, two for carbon).
+   outer+=(sCount*two*two+pCount*twoP*twoP)*weight;
   }
   data[i]=core+outer;
   data[i+width]=core;
@@ -67,10 +70,11 @@ export function installOrbitalDensity(model){
  const source=model.userData.atomicSource;
  const {sampleRanges:ranges,basis_n_zeta_c:terms,rawNorm}=source;
  const profile=profiles.get(source.isotopeID);
- const hasP=profile===boron;
+ if(!profile)throw Error('Unexpected orbital density data.');
+ const hasP=profile.valence>2;
  const orbitals=hasP?['1s','2s','2p']:['1s','2s'];
- const populations=[2,Math.min(2,profile?.valence),1];
- if(!profile||ranges?.length!==orbitals.length||ranges.some(({orbital,first,count},i)=>
+ const populations=[2,Math.min(2,profile.valence),Math.max(0,profile.valence-2)];
+ if(ranges?.length!==orbitals.length||ranges.some(({orbital,first,count},i)=>
      orbital!==orbitals[i]||first!==65536*i||count!==32768*populations[i])||
     terms?.length!==(hasP?12:7)||terms.some(row=>row.length!==orbitals.length+2||!row.every(Number.isFinite)||
      ![1,2,3].includes(row[0])||row[1]<=0)||

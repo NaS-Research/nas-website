@@ -11,10 +11,10 @@ function direction(node,model,vector) {
 export function atomicOrbit(model,id) {
  const layer=model.getObjectByName(id);
  const front=new Vector3(0,0,1);
- // Helium, lithium, beryllium and boron are authored Y-up with one tilted section through an intact sphere.
+ // Helium, lithium, beryllium, boron and carbon are authored Y-up with one tilted section through an intact sphere.
  // The opening direction shows the slice obliquely throughout the bounded turn.
  const number=model.userData.atomicSource?.atomicNumber;
- const yUp=[2,3,4,5].includes(number);
+ const yUp=[2,3,4,5,6].includes(number);
  const up=direction(layer,model,yUp?new Vector3(0,1,0):new Vector3(0,0,1));
  if(yUp&&number>=3&&id==='nucleus'){
   // Inverse of the reviewed nucleus opening pose (YXZ, yaw −.14, pitch .13).
