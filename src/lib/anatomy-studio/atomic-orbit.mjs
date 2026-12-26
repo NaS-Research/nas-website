@@ -13,7 +13,7 @@ export function atomicOrbit(model,id) {
  const front=new Vector3(0,0,1);
  // Helium is authored Y-up with one tilted section through an intact sphere.
  // The opening direction shows the slice obliquely throughout the bounded turn.
- const helium=model.userData.atomicSource?.isotopeID==='NAS.ATOM.Z002.A004.q0';
+ const helium=model.userData.atomicSource?.atomicNumber===2;
  const up=direction(layer,model,helium?new Vector3(0,1,0):new Vector3(0,0,1));
  const cutaway=id==='iso90';
  if(cutaway&&!helium) {

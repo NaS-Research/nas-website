@@ -76,7 +76,9 @@ export function atomicViews(asset,scene) {
   // and one asset-level identity, without separate per-layer source digests.
   const source=scene.userData.atomicSource;
   const {atom}=spec;
-  if(!source||source.isotopeID!=='NAS.ATOM.Z002.A004.q0'||source.isotopeID!==atom.key||
+  const key={3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
+  if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||asset.id!=='helium-'+atom.mass||
+     source.defaultIsotope!==(atom.mass===atom.composition.defaultMass)||
      source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
      source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
      source.groundState!=='1s² ¹S₀'||spec.samples!==65536||spec.layers.bohr.stationary!==true)invalid();
@@ -108,12 +110,11 @@ export function atomicViews(asset,scene) {
   // markers stay at their initial coordinates while the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
   for(const suffix of ['A','B']){
-   for(const name of ['schematic-proton','schematic-neutron','electron']){
-    if(nodes.get(name+suffix)?.parent!==bohr)invalid();
-   }
-   for(const name of ['proton','neutron']){
-    if(nodes.get(name+suffix)?.parent!==nucleus)invalid();
-   }
+   if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
+      nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
+   const hasNeutron=suffix==='A'||spec.atom.mass===4;
+   if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
+      (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();
   }
  }else{
   const {centres,stationary}=bohr.userData;
