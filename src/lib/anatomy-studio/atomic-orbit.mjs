@@ -11,10 +11,10 @@ function direction(node,model,vector) {
 export function atomicOrbit(model,id) {
  const layer=model.getObjectByName(id);
  const front=new Vector3(0,0,1);
- // The reviewed elements from helium through copper are authored Y-up with one tilted section through an intact sphere.
+ // The reviewed elements from helium through ruthenium are authored Y-up with one tilted section through an intact sphere.
  // The opening direction shows the slice obliquely throughout the bounded turn.
  const number=model.userData.atomicSource?.atomicNumber;
- const yUp=Number.isInteger(number)&&number>=2&&number<=29;
+ const yUp=Number.isInteger(number)&&number>=2&&number<=44;
  const up=direction(layer,model,yUp?new Vector3(0,1,0):new Vector3(0,0,1));
  if(yUp&&number>=3&&id==='nucleus'){
   // Invert the reviewed YXZ pose so the camera moves and the nucleons stay fixed.

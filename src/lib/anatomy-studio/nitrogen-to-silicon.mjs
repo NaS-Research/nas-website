@@ -1,6 +1,8 @@
 import {SILICON_TO_CALCIUM} from './silicon-to-calcium.mjs';
 import {CALCIUM_TO_CHROMIUM} from './calcium-to-chromium.mjs';
 import {CHROMIUM_TO_COPPER} from './chromium-to-copper.mjs';
+import {ZINC_TO_YTTRIUM} from './zinc-to-yttrium.mjs';
+import {ZIRCONIUM_TO_RUTHENIUM} from './zirconium-to-ruthenium.mjs';
 import {markers} from './atomic-markers.mjs';
 
 // Only reviewed neutral isotopes. Each entry pins its web asset, opening frame,
@@ -92,49 +94,71 @@ const watchFor={
  Cobalt:'In the Bohr model, count the two electrons in the fourth shell. The valence view also includes the seven 3d electrons in the third shell.',
  Nickel:'Compare the nickel isotopes in the nucleus view. Each neutral atom has eight 3d electrons and two 4s electrons.',
  Copper:'The outermost shell holds one 4s electron. Here the valence view includes that electron and the ten electrons in the filled 3d subshell. This neutral atom has zero net charge.',
+ Zinc:'The fourth shell has two electrons. In this view the filled 3d subshell joins 4s outside the argon core, giving twelve electrons in the valence filter.',
+ Gallium:'Compare gallium with zinc. The gallium filter places the filled 3d subshell in the core and highlights two 4s electrons and one 4p electron.',
+ Germanium:'The four valence electrons divide evenly between 4s and 4p. Compare the nuclei of the five germanium isotopes.',
+ Arsenic:'The three electrons in 4p occupy separate orbitals. The cloud shows their density averaged over orientations.',
+ Selenium:'Compare the six nuclei. All six neutral selenium isotopes share a filled 4s subshell and four electrons in 4p.',
+ Bromine:'Look for seven electrons in the fourth shell. Five occupy 4p, one short of a filled subshell.',
+ Krypton:'Krypton has filled 4s and 4p subshells. The resulting 36 electrons form the core of rubidium.',
+ Rubidium:'Select Valence to see the single 5s electron beyond the filled krypton core. Compare the two nuclei to find the difference in neutron count.',
+ Strontium:'Compare the two 5s electrons with the compact krypton core. The electron count stays the same across all four strontium isotopes.',
+ Yttrium:'The fourth shell gains a 4d electron. Select Valence to see its density together with that of the two 5s electrons.',
+ Zirconium:'Two electrons occupy 4d and two occupy 5s. Count the fourth and fifth shells in the Bohr model, then compare their combined valence density.',
+ Niobium:'Niobium has one electron in 5s and four in 4d. The valence filter combines both subshells outside the krypton core.',
+ Molybdenum:'Five electrons occupy the half-filled 4d subshell. One more occupies 5s. Compare the nuclei to see how the neutron count changes between isotopes.',
+ Technetium:'All technetium isotopes are radioactive. The neutral atom has five electrons in 4d and two in 5s. Compare those seven valence electrons with the 36 in the krypton core.',
+ Ruthenium:'One electron occupies 5s, while seven occupy 4d. Compare ruthenium-102 with ruthenium-104 to see the two extra neutrons.',
 };
-const sourcesFor=({element,nist,ciaaw,stateSource})=>[
+const nubase='https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt';
+const sourcesFor=({element,nist,ciaaw,stateSource,number})=>[
  {label:'NIST · '+element+' isotopic composition',href:nist},
  {label:'CIAAW · '+element,href:ciaaw},
  {label:'NIST · Ground state of '+element.toLowerCase(),href:stateSource},
  {label:'Bunge et al. · Hartree–Fock orbitals',href:'https://doi.org/10.1006/adnd.1993.1003'},
+ ...(number>=40?[{label:'IAEA · NUBASE2020 nuclear properties',href:nubase}]:[]),
  {label:'NIST · Particle masses',href:'https://physics.nist.gov/cuu/Constants/Table/allascii.txt'},
 ];
 
 function describe(record){
  const {id,label,number:z,mass,element,config,radius,percent,range,nist,ciaaw,stateSource,neutralMass}=record;
  const {status='Stable'}=record;
- const core=z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
- const shell=core===18?4:core===10?3:2;
- // For Sc–Cu the viewer groups 3d and 4s outside the argon core.
- // The Bohr view counts 3d in shell three. Cr and Cu have just one 4s electron.
- const transition=z>=21;
- const fourS=(z===24||z===29)?1:Math.min(outer,2);
- const threeD=transition?outer-fourS:0;
- const populations=shell===4?'2, 8, '+(8+threeD)+' and '+fourS:(z>10?'2, 8 and ':'2 and ')+outer;
- const outerOrbitals=transition?'3d + 4s':outer<=2?shell+'s':shell+'s + '+shell+'p';
- const outerNote=transition?'This view groups the electrons outside the argon core as valence. It includes '+(threeD===1?'one 3d electron':threeD+' electrons in 3d')+' and '+(fourS===1?'one 4s electron.':'two 4s electrons.'):
+ // Group the sampled orbitals as in the reviewed GLB. The 3d subshell
+ // belongs to the valence filter for Sc–Zn and the core for Ga–Kr.
+ const core=z>36?36:z>30?28:z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
+ const shell=z>36?5:z>18?4:z>10?3:2;
+ const dValence=(z>=21&&z<=30)||z>=39;
+ const sCount=[24,29,41,42,44].includes(z)?1:Math.min(outer,2);
+ const dCount=dValence?outer-sCount:0;
+ const populations=shell===5?'2, 8, 18, '+(8+dCount)+' and '+sCount:
+  core===28?'2, 8, 18 and '+outer:
+  shell===4?'2, 8, '+(8+dCount)+' and '+sCount:(z>10?'2, 8 and ':'2 and ')+outer;
+ const outerOrbitals=dValence?(shell-1)+'d + '+shell+'s':outer<=2?shell+'s':shell+'s + '+shell+'p';
+ const outerNote=z>=39?(dCount===1?'One 4d electron':dCount+' electrons in 4d')+
+  (sCount===1?' and one 5s electron':' and two 5s electrons')+' lie outside the krypton core.':
+  dValence?'This view groups the electrons outside the argon core as valence. It includes '+(dCount===1?'one 3d electron':dCount+' electrons in 3d')+' and '+(sCount===1?'one 4s electron.':'two 4s electrons.'):
   outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
   'Two electrons occupy '+shell+'s and '+(outer===3?'one occupies ':(outer-2)+' occupy ')+shell+'p.';
  const valence=outer+' valence electron'+(outer===1?'':'s');
  const subtitle='Neutral '+element.toLowerCase()+' · '+config;
  const nucleus=z+' protons and '+neutrons+' neutrons';
  const sources=sourcesFor(record);
- const abundance=range?range.join('–')+'% of terrestrial '+element.toLowerCase()+' atoms':percent+'% representative terrestrial abundance';
+ const reference=record.referenceReason;
+ const abundance=reference??(range?range.join('–')+'% of terrestrial '+element.toLowerCase()+' atoms':percent+'% representative terrestrial abundance');
  const surface='A sphere of radius '+radius+' pm encloses 90% of the modeled electron density.';
  const info={
   subtitle,watchFor:watchFor[element],
-  observed:label+(status==='Radioactive'?' is naturally radioactive.':' is stable.')+' Its nucleus contains '+nucleus+'. The neutral atom has '+z+' electrons.',
+  observed:label+(reference?' is radioactive.':status==='Radioactive'?' is naturally radioactive.':' is stable.')+' Its nucleus contains '+nucleus+'. The neutral atom has '+z+' electrons.',
   illustrated:'In the fixed-nucleus Hartree–Fock approximation, '+surface.charAt(0).toLowerCase()+surface.slice(1)+' That corresponds to '+Number((z*.9).toFixed(1))+' electrons on average. The nucleus is magnified separately. Particle markers are illustrative.',
   facts:[
    {label:'Nucleus',value:nucleus,sourceHref:nist},
    {label:'Neutral atomic mass',value:neutralMass+' Da',sourceHref:nist},
    {label:'Ground state',value:config+' · '+core+' core electrons and '+valence,sourceHref:stateSource},
-   {label:'Terrestrial abundance',value:abundance,sourceHref:range?ciaaw:nist},
+   {label:reference?'Reference isotope':'Terrestrial abundance',value:abundance,sourceHref:reference||range?ciaaw:nist},
   ],sources,
  };
  const {sourceSHA256,bytes,poster,field,symbol,key,height,defaultMass}=record;
- const composition={kind:'terrestrial',defaultMass,source:nist,
+ const composition=reference?{kind:'reference',defaultMass,reason:reference,source:ciaaw}:{kind:'terrestrial',defaultMass,source:nist,
   ...(range?{range,rangeSource:ciaaw}:{}),...(percent===null?{intervalOnly:true}:{}),...(percent===100?{singleIsotope:true}:{})};
  const nucleons=[...markers('proton',z),...markers('neutron',neutrons)];
  const samples=z*32768;
@@ -149,17 +173,20 @@ function describe(record){
   viewProfile:{
    openingFrame:{width:4,height:4,fov:26,up:[0,1,0]},openingDirection:[0,0,1],minDistance:3.4,
    atomicViews:{
+    ...(record.layerHeights?{layerHeights:record.layerHeights}:{}),
     nucleusFrame:{height,yaw:0,pitch:0},
     field,revision:'v01',initial:'rho',samples,sourceSHA256,
-    atom:{element,symbol,mass,number:z,charge:0,key,status,statusSource:ciaaw,percent,composition},
-    coreLabel:shell===4?'1s–3p · Core':z>10?'1s–2p · Core':'1s · Core',
+    atom:{element,symbol,mass,number:z,charge:0,key,status,statusSource:z>=40?nubase:ciaaw,percent,composition},
+    coreLabel:core===36?'1s–4p · Core':core===28?'1s–3d · Core':shell===4?'1s–3p · Core':z>10?'1s–2p · Core':'1s · Core',
     valenceLabel:outerOrbitals+' · Valence',
-    orbitalNote:'The fixed-nucleus Hartree–Fock model averages '+(transition?'p and d':'p')+' orbital contributions over all orientations. Brightness shows projected electron density at the same scale for core and valence.',
+    orbitalNote:'The fixed-nucleus Hartree–Fock model averages '+(z>=21?'p and d':'p')+' orbital contributions over all orientations. Brightness shows projected electron density at the same scale for core and valence.',
     layers:{
      rho:{label:'Electron Cloud',names:['samples'],
       note:'The '+samples.toLocaleString('en-US')+' dots sample possible positions of the '+core+' core electrons and '+valence+'.',
       bandNotes:{
-       core:transition?'The 18 electrons from 1s through 3p form an argon core. The 3d electrons belong to the third shell and contribute to valence.':
+       core:core===36?'The 36 electrons through 4p form a filled krypton core.':
+        core===28?'The 28 core electrons include the ten electrons in the filled 3d subshell.':
+        dValence?'The 18 electrons from 1s through 3p form an argon core. The 3d electrons belong to the third shell and contribute to valence.':
         shell===4?'The first three shells hold 2, 8 and 8 electrons. Together they form the same 18-electron core as neutral argon.':z>10?'The first two shells contain ten core electrons. Two occupy 1s, two occupy 2s and six occupy 2p.':'The compact 1s orbital contains two core electrons.',
        outer:outerNote,
       }},
@@ -173,6 +200,6 @@ function describe(record){
  });
  return {model,info};
 }
-const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM,...CHROMIUM_TO_COPPER].map(describe);
+const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM,...CHROMIUM_TO_COPPER,...ZINC_TO_YTTRIUM,...ZIRCONIUM_TO_RUTHENIUM].map(describe);
 export const ISOTOPE_MODELS=Object.freeze(reviewed.map(entry=>entry.model));
 export const ISOTOPE_INFORMATION=reviewed.map(({model,info})=>[model.id,info]);

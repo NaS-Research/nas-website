@@ -50,8 +50,9 @@ export async function parseModel(bytes, asset) {
   try {prepareDuctCell(gltf,root);}
   catch(error){for(const scene of gltf.scenes)disposeModel(scene);throw error;}
  } else if(asset.viewProfile?.atomicViews) {
-  const {field,nucleusFrame}=asset.viewProfile.atomicViews;
-  const heights={
+  const {field,nucleusFrame,layerHeights}=asset.viewProfile.atomicViews;
+  // Use exact per-isotope framing when supplied. Copy before setting the nucleus height.
+  const heights=layerHeights?{...layerHeights}:{
    'lithium-1s2-2s1':{rho:17.8,iso90:11.2,bohr:5.24,nucleus:7.27},
    'beryllium-1s2-2s2':{rho:12.65,iso90:8.76,bohr:5.7,nucleus:7.98},
    'boron-1s2-2s2-2p1':{rho:10.7,iso90:7.22,bohr:5.7,nucleus:8.3},
