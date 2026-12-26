@@ -25,7 +25,9 @@ export function atomicOrbit(model,id) {
   up.crossVectors(left,right).normalize();
   front.addVectors(left,right).normalize();
  }
- if(id==='bohr') {
+ // A fixed marker has no trajectory normal. In that case retain the layer’s authored up axis.
+ const movingElectron=id==='bohr' && !layer.userData.stationary;
+ if(movingElectron) {
   // Orbit the camera about the sampled path's normal. Preserve both the
   // original projected ellipse and the electron's independent 30 Hz track.
   const points=layer.userData.centres;
@@ -36,7 +38,7 @@ export function atomicOrbit(model,id) {
  const offset=new Vector3();
  let phase=0;
  const reset=()=>{phase=0;};
- const electron=id==='bohr'?schematicMotion(model):null;
+ const electron=movingElectron?schematicMotion(model):null;
  function advance(camera,orbit,speed,dt) {
   const gain=speed(camera,orbit,opening,dt,reset);
   if(gain>0) {

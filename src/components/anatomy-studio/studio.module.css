@@ -142,6 +142,7 @@
 .editorialStudio .search{width:min(296px,40vw);color:#dfd5c6}
 .editorialStudio .search input{font-size:14px}
 .quickResults{position:absolute;z-index:6;top:calc(100% + 8px);inset-inline-end:0;width:min(360px,88vw);max-height:min(390px,52svh);overflow:auto;background:#10100f;border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 50px #000a;padding:8px}
+.quickResults .browseMolecules{color:var(--gold);font-weight:600}
 .quickResults ul{padding:0;margin:0;list-style:none}
 .quickResults button{display:block;width:100%;padding:11px 12px;background:none;border:0;border-radius:8px;text-align:left;font-size:14px}
 .quickResults button:hover{background:#1d1b17}
@@ -215,6 +216,12 @@
 .shelfLink:hover{border-color:var(--gold)}
 .shelfHeader>h2{scroll-margin-top:56px;font-size:clamp(36px,6vw,82px);line-height:1.08;letter-spacing:-.06em;margin:0}
 .shelfHeader>p:last-child,.shelfCount{color:#bcb4a6}
+.shelfSubject>.shelfRow{scroll-margin-top:76px}
+.shelfGroupCount::after{content:' · '}
+@media (max-width:540px){
+ .shelfGroupCount{display:block;text-align:right}
+ .shelfGroupCount::after{content:none}
+}
 .shelfSubject,.shelfOrganism{border-top:1px solid var(--line)}
 .shelfRow{
  display:grid;

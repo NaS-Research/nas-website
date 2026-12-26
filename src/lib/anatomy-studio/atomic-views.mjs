@@ -78,9 +78,14 @@ export function atomicViews(asset,scene) {
  if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
  Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
  points.material.color.set(0x96e6e1);
- const centres=scene.getObjectByName('bohr').userData.centres;
+ const {centres,stationary}=scene.getObjectByName('bohr').userData;
+ if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();
  if(!Array.isArray(centres)||centres.length!==1083||!centres.every(Number.isFinite)||
     centres.slice(0,3).some((v,i)=>Math.abs(v-centres[1080+i])>1e-9))invalid();
+ if(stationary){
+  const marker=nodes.get('electron').position.toArray();
+  if(centres.some((value,i)=>Math.abs(value-marker[i%3])>1e-9))invalid();
+ }
  if(spec.field==='hydrogen-1s'&&!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
  return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id)}));
 }

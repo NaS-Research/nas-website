@@ -7,7 +7,7 @@ import {OrbitControls} from 'three-stdlib';
 import {atomicOrbit} from '../../src/lib/anatomy-studio/atomic-orbit.mjs';
 import {atomicViews} from '../../src/lib/anatomy-studio/atomic-views.mjs';
 import {watchFeaturedMotion} from '../../src/lib/anatomy-studio/featured-motion.mjs';
-import {HYDROGEN_ONE as asset} from '../../src/lib/anatomy-studio/hydrogen-1.mjs';
+import {HYDROGEN_ONE as asset, HYDROGEN_TWO as deuterium} from '../../src/lib/anatomy-studio/hydrogen-1.mjs';
 import {parseModel} from '../../src/lib/anatomy-studio/model-scene.mjs';
 
 const glb=readFileSync(new URL('../../public'+asset.deliveryURL,import.meta.url));
@@ -17,8 +17,8 @@ const layers=atomicViews(asset,model);
 const electron=model.getObjectByName('electron');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' ≠ '+b);
 
-function setup(layer) {
- const view=atomicOrbit(model,layer);
+function setup(layer,scene=model) {
+ const view=atomicOrbit(scene,layer);
  const camera=new PerspectiveCamera(26,1,.001,100);
  const orbit=new OrbitControls(camera);
  orbit.enableDamping=true;
@@ -121,4 +121,31 @@ for(const {id,label} of layers) test(label+' yields to gestures, recovers its an
  run(100);
  assert.ok(camera.position.equals(hidden));
  clock.dispose();
+});
+
+test('Deuterium has four independently rotating views and a stationary Bohr marker',async()=>{
+ const data=readFileSync(new URL('../../public'+deuterium.deliveryURL,import.meta.url));
+ assert.equal(data.length,deuterium.bytes);
+ assert.equal(createHash('sha256').update(data).digest('hex'),deuterium.sourceSHA256);
+ const scene=await parseModel(data.buffer.slice(data.byteOffset,data.byteOffset+data.length),deuterium);
+ const views=atomicViews(deuterium,scene);
+ assert.deepEqual(views.map(v=>v.id),['rho','iso90','bohr','nucleus']);
+ assert.deepEqual(views[3].names,['proton','neutron']);
+ const marker=scene.getObjectByName('electron'),start=marker.position.clone();
+ for(const {id} of views){
+  const {view,camera,orbit,offset}=setup(id,scene);
+  close(view.up.length(),1);
+  close(view.front.length(),1);
+  if(id==='bohr')close(view.up.distanceTo(new Vector3(0,1,0)),0);
+  for(let i=0;i<120;i++)view.advance(camera,orbit,()=>1,1/60);
+  close(offset().length(),8);
+  assert.ok(offset().angleTo(view.front)>.05);
+  close(marker.position.distanceTo(start),0);
+ }
+ const track=scene.getObjectByName('bohr').userData;
+ track.stationary=false;
+ assert.throws(()=>atomicViews(deuterium,scene),/isotope/);
+ track.stationary=true;
+ track.centres[3]+=1;
+ assert.throws(()=>atomicViews(deuterium,scene),/isotope/);
 });

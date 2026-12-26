@@ -302,6 +302,20 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  },[blockedModel]);
  const shelf=useRef(null);
  const molecularSection=useRef(null),selectedShelf=useRef(null);
+ const [browseRequest,setBrowseRequest]=useState(0);
+ function browseMolecules(){
+  setFilters({collection:'molecules'});
+  setQuickSearchOpen(false);
+  setQuery('');
+  setBrowseRequest(n=>n+1);
+ }
+ useEffect(()=>{
+  if(!browseRequest||!molecularSection.current)return;
+  molecularSection.current.open=true;
+  const heading=molecularSection.current.querySelector('summary');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
+ },[browseRequest]);
  const revealMolecule=useCallback(()=>{
   if(activeFilterCount||taxonomy.collection!=='molecules'||!molecularSection.current)return;
   molecularSection.current.open=true;
@@ -310,7 +324,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  useEffect(()=>{revealMolecule();},[organId,revealMolecule]);
  useEffect(()=>{
   if(!openLibrary)return;
-  const library=shelf.current;
+  const library=window.location.hash==='#studio-molecules'&&molecularSection.current
+   ?molecularSection.current.querySelector('summary'):shelf.current;
   library?.scrollIntoView({block:'start',behavior:'instant'});
   library?.focus({preventScroll:true});
  },[openLibrary]);
@@ -350,6 +365,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   : sortStudioModels(catalog);
  const visibleModels=filterStudioModels(sortedModels,{...filters,query:publicAccess?'':query});
  const quickResults=publicAccess&&query.trim()?filterStudioModels(sortedModels,{query}):[];
+ const moleculeSearch=publicAccess&&/^(?:molecules?(?:\s*(?:&|and)\s*complexes)?|complexes)$/i.test(query.trim());
+ const moleculeGroups=publicAccess?studioMoleculeShelves(visibleModels,shelfDay):[];
  const shelves=SORTED_MODEL_COLLECTIONS.map(([id,label])=>({id,label,entries:visibleModels.filter(item=>studioModelTaxonomy(item).collection===id)})).filter(({entries})=>entries.length);
  const availableTags=libraryCatalog.map(studioModelTaxonomy);
  const organisms=studioOrganisms(libraryCatalog);
@@ -358,7 +375,13 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const shelfCategories = SORTED_MODEL_COLLECTIONS.filter(([id]) => availableCollections.has(id));
  const systems=[...new Set(availableTags.flatMap(tags=>tags.systems))].sort();
  const groups=new Set(availableTags.flatMap(tags=>tags.biologicalGroups));
- const setFilter=(name,value)=>setFilters(current=>({...current,[name]:value}));
+ const setFilter=(name,value)=>{
+  setFilters(current=>({...current,[name]:value}));
+  if(publicAccess&&name==='collection'&&value==='molecules'&&filterDisclosure.current){
+   filterDisclosure.current.open=false;
+   filterDisclosure.current.querySelector('summary').focus({preventScroll:true});
+  }
+ };
  const filterFields=[
   ['collection','Collection',shelfCategories],
   ['biologicalGroup','Biological group',Object.entries(BIOLOGICAL_GROUPS).filter(([value])=>groups.has(value))
@@ -440,9 +463,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  </ul>;
  const groupedItems=(collection,entries)=>{
   const molecules=collection==='molecules';
-  const groups=(molecules?studioMoleculeShelves:studioAstronomyShelves)(entries,shelfDay);
+  const groups=molecules?moleculeGroups:studioAstronomyShelves(entries,shelfDay);
   const selected=molecules?groups.findIndex(group=>group.entries.some(item=>item.id===organId)):-1;
-  const openIndex=selected>=0?selected:activeFilterCount>0?0:-1;
+  const openIndex=selected>=0?selected:activeFilterCount>0&&(!molecules||groups.length===1)?0:-1;
   const grouped=new Set(groups.flatMap(group=>group.entries.map(item=>item.id)));
   const other=entries.filter(item=>!grouped.has(item.id));
   return <>
@@ -500,8 +523,9 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     }}
     onKeyDown={e=>{if(publicAccess&&e.key==='Escape'&&quickSearchOpen){e.preventDefault();quickSearchInput.current?.focus();setQuickSearchOpen(false);}}}
    >
-    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&quickResults.length&&e.key==='Enter'){e.preventDefault();openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
+    <label className={styles.search}><Icon name="search" size={17}/><span className={styles.srOnly}>Search the 3D library</span><input ref={quickSearchInput} value={query} onFocus={()=>{if(publicAccess)setQuickSearchOpen(true);}} onChange={e=>{setQuery(e.target.value);if(publicAccess)setQuickSearchOpen(true);}} onKeyDown={e=>{if(publicAccess&&quickSearchOpen&&(moleculeSearch||quickResults.length)&&e.key==='Enter'){e.preventDefault();if(moleculeSearch)browseMolecules();else openShelfModel(quickResults[0].id);}}} type="search" placeholder="Search models…"/></label>
     {publicAccess&&quickSearchOpen&&query.trim()&&<div className={styles.quickResults} aria-label="Search results">
+     {moleculeSearch&&<button type="button" className={styles.browseMolecules} onClick={browseMolecules}>Browse Molecules &amp; Complexes</button>}
      {quickResults.length ? <ul>{quickResults.map(item => <li key={item.id}>
       <button
        type="button"
@@ -511,7 +535,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
        }}
        onClick={() => openShelfModel(item.id)}
       >{item.label}</button>
-     </li>)}</ul> : <p role="status">No models match that search.</p>}
+     </li>)}</ul> : !moleculeSearch&&<p role="status">No models match that search.</p>}
     </div>}
    </div>
  );
@@ -525,11 +549,16 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      {modelSearch}
     </div>:modelFilters}
     {publicAccess?<div className={styles.shelfGroups} key={JSON.stringify(filters)}>
-     {shelves.map(({id,label,entries},index)=><details key={id} name={shelfGroupName('subjects')} ref={id==='molecules'?molecularSection:undefined}
-      open={activeFilterCount>0?index===0:id==='molecules'&&taxonomy.collection===id} className={styles.shelfSubject}>
+     {shelves.map(({id,label,entries},index)=><details key={id}
+      id={id==='molecules'?'studio-molecules':undefined} ref={id==='molecules'?molecularSection:undefined}
+      name={id==='molecules'?undefined:shelfGroupName('subjects')}
+      open={id==='molecules'||(activeFilterCount>0&&index===0)} className={styles.shelfSubject}>
       <summary className={styles.shelfRow}>
        <span className={styles.shelfRowName}>{label}</span>
-       <span className={styles.shelfCount}>{entries.length} {entries.length===1?'model':'models'}</span>
+       <span className={styles.shelfCount}>
+        {id==='molecules'&&moleculeGroups.length>0&&<span className={styles.shelfGroupCount}>{moleculeGroups.length} {moleculeGroups.length===1?'group':'groups'}</span>}
+        {entries.length} {entries.length===1?'model':'models'}
+       </span>
        <Icon name="arrow" size={16}/>
       </summary>
       <div className={styles.shelfContents}>

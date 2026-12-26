@@ -19,7 +19,11 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(ids(groups.flatMap(g=>g.entries)).sort(),ids(molecules).sort());
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
- assert.deepEqual(actual.atoms,['hydrogen-1']);
+ assert.deepEqual(actual.atoms,['hydrogen-1','hydrogen-2']);
+ const [hydrogen]=elementGroups(groups[0].entries);
+ assert.equal(hydrogen.primary.id,'hydrogen-1');
+ assert.deepEqual(ids(hydrogen.models),actual.atoms);
+ assert.deepEqual(ids(filterStudioModels(molecules,{query:'deuterium'})),['hydrogen-2']);
  assert.deepEqual(actual.ions,['calcium-ion']);
  assert.deepEqual(actual['cell-membranes'],['lipid-bilayer']);
  assert.deepEqual(actual['cell-signaling'],['beta2-adrenergic-receptor','insulin-receptor-6pxv']);

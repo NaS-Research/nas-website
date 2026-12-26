@@ -1,4 +1,4 @@
-import {HYDROGEN_ONE} from './hydrogen-1.mjs';
+import {HYDROGEN_ONE,HYDROGEN_TWO} from './hydrogen-1.mjs';
 import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_POSTER,ACTIVE_COMET_MODEL_PATH} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_TABLET_SHA,ATORVASTATIN_TABLET_BYTES,ATORVASTATIN_TABLET_PATH,ATORVASTATIN_COVER,ATORVASTATIN_LABEL} from './atorvastatin-tablet-delivery.mjs';
 import {ASTRONOMY_SPIN,withAstronomySpin} from './astronomy-spin.mjs';
@@ -1068,6 +1068,7 @@ const activeComet=Object.freeze({
 });
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  HYDROGEN_ONE,
+ HYDROGEN_TWO,
  ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, serumAlbumin1ao6, calciumIon, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})
