@@ -70,14 +70,25 @@ export function atomicViews(asset,scene) {
     spec.sourceSHA256!==asset.sourceSHA256||!/^[a-f0-9]{64}$/.test(asset.sourceSHA256)||
     asset.viewProfile.molecularViews||asset.viewProfile.molecularFiles)invalid();
  isotopeSummary(spec.atom);
+ const helium=spec.field==='helium-1s2';
+ if(helium){
+  // The loader verifies the whole GLB digest. This export has four keyed roots
+  // and one asset-level identity, without separate per-layer source digests.
+  const source=scene.userData.atomicSource;
+  const {atom}=spec;
+  if(!source||source.isotopeID!=='NAS.ATOM.Z002.A004.q0'||source.isotopeID!==atom.key||
+     source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
+     source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
+     source.groundState!=='1s² ¹S₀'||spec.samples!==65536||spec.layers.bohr.stationary!==true)invalid();
+ }else if(spec.field!=='hydrogen-1s')invalid();
  const names=new Set(),nodes=new Map();
  function walk(node,layer){
   if(ids.includes(node.name)){
-   if(layer || names.has(node.name) || node.userData.key!==spec.atom.key+'.'+node.name+'.'+spec.revision ||
-     !/^[a-f0-9]{64}$/.test(spec.sources[node.userData.key]) || node.userData.source!==spec.sources[node.userData.key])invalid();
+   if(layer || names.has(node.name) || node.userData.key!==spec.atom.key+'.'+node.name+'.'+spec.revision)invalid();
+   if(!helium&&(!/^[a-f0-9]{64}$/.test(spec.sources?.[node.userData.key])||node.userData.source!==spec.sources[node.userData.key]))invalid();
    layer=node.name;names.add(layer);
   }
-  if(node.name==='density1s'&&node.material?.isShaderMaterial&&layer==='rho')return;
+  if(!helium&&node.name==='density1s'&&node.material?.isShaderMaterial&&layer==='rho')return;
   if(node.isMesh||node.isPoints||node.isLine){
    if(!layer||!node.geometry?.attributes.position?.count||nodes.has(node.name)||node.isLine||
       !spec.layers[layer].names.includes(node.name))invalid();
@@ -91,17 +102,32 @@ export function atomicViews(asset,scene) {
  if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
  Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
  points.material.color.set(0x96e6e1);
- const {centres,stationary}=scene.getObjectByName('bohr').userData;
- if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();
- if(!Array.isArray(centres)||centres.length!==1083||!centres.every(Number.isFinite)||
-    centres.slice(0,3).some((v,i)=>Math.abs(v-centres[1080+i])>1e-9))invalid();
- if(stationary){
-  const marker=nodes.get('electron').position.toArray();
-  if(centres.some((value,i)=>Math.abs(value-marker[i%3])>1e-9))invalid();
+ const bohr=scene.getObjectByName('bohr');
+ if(helium){
+  // Show the reviewed Hartree–Fock samples directly. The two GLB electron
+  // markers stay at their initial coordinates while the camera moves.
+  const nucleus=scene.getObjectByName('nucleus');
+  for(const suffix of ['A','B']){
+   for(const name of ['schematic-proton','schematic-neutron','electron']){
+    if(nodes.get(name+suffix)?.parent!==bohr)invalid();
+   }
+   for(const name of ['proton','neutron']){
+    if(nodes.get(name+suffix)?.parent!==nucleus)invalid();
+   }
+  }
+ }else{
+  const {centres,stationary}=bohr.userData;
+  if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();
+  if(!Array.isArray(centres)||centres.length!==1083||!centres.every(Number.isFinite)||
+     centres.slice(0,3).some((v,i)=>Math.abs(v-centres[1080+i])>1e-9))invalid();
+  if(stationary){
+   const marker=nodes.get('electron').position.toArray();
+   if(centres.some((value,i)=>Math.abs(value-marker[i%3])>1e-9))invalid();
+  }
+  if(!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
+  if(!aligned.has(scene))aligned.set(scene,beginHydrogenComparison(asset,scene));
  }
- if(spec.field==='hydrogen-1s'&&!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
- const particles=bohrLegend(scene.getObjectByName('bohr'));
- if(spec.field==='hydrogen-1s'&&!aligned.has(scene))aligned.set(scene,beginHydrogenComparison(asset,scene));
+ const particles=bohrLegend(bohr);
  return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id),
   ...(id==='bohr'?{particles}:{})}));
 }

@@ -46,7 +46,9 @@ export async function parseModel(bytes, asset) {
   throw Error('The model is missing its approved cloud rotation pivot.');
  }
  if(asset.viewProfile?.atomicViews) {
-  // One shared registered origin. The opening frame spans eight Bohr radii in both density views.
+  // The helium export records its identity on the GLB asset, above the scene.
+  if(asset.viewProfile.atomicViews.field==='helium-1s2')root.userData.atomicSource=gltf.asset.extras;
+  // One registered origin, with half a Studio unit per Bohr radius in both density views.
   gltf.scene.scale.setScalar(.5);
   root.add(gltf.scene);
  } else if(asset.viewProfile?.molecularFiles) {

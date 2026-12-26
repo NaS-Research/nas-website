@@ -796,7 +796,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      </details>
      <details className={styles.detailDisclosure}>
       <summary><span>{regions.length?'About the markers':'Model notes'}</span><Icon name="arrow" size={16}/></summary>
-      <p className={styles.modelNote}>{atomic?'The cloud and surface use the fixed-nucleus 1s approximation. The schematic and nucleus use separate illustrative scales.':regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
+      <p className={styles.modelNote}>{atomic?.field==='helium-1s2'?'The fixed-nucleus Hartree–Fock approximation treats each electron in the average field of the other. The cloud and surface share a scale. The schematic and nucleus use separate magnification.':atomic?'The cloud and surface use the fixed-nucleus 1s approximation. The schematic and nucleus use separate illustrative scales.':regions.length?'Markers identify illustrative regions, not separately segmented tissues. Rotate the model to see different surfaces.':taxonomy.collection==='medications'?'Rotate the model to examine its exterior.':'Rotate the model to examine its visible form. This illustration does not simulate physiology.'}</p>
      </details>
     </div>}
     <div className={styles.detailFoot}><span>NaS Research</span><span>{publicAccess?"3D Studio":"Private preview"}</span></div>

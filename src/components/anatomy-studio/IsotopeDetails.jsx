@@ -42,7 +42,7 @@ export function IsotopeDetails({atom,view}) {
   {badge&&<span>{badge}</span>} <small>{atom.status}</small>
   <p>{detail}</p>
   <p aria-live="polite" aria-atomic="true">{view&&<><strong>{view.label}</strong> {view.note}</>}</p>
-  {view?.id==='bohr'&&<p>A proton has about 1,836 times the mass of an electron. The electron is point-like at measured scales. Its marker is enlarged for visibility. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
+  {view?.id==='bohr'&&atom.number===1&&<p>A proton has about 1,836 times the mass of an electron. The electron is point-like at measured scales. Its marker is enlarged for visibility. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
  </div>;
 }
 
