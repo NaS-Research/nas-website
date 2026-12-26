@@ -62,7 +62,7 @@ const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
 const watchSection=React.createElement('section',{id:'test-watch-fixture'},'Watch');
 const conditionsIndex=React.createElement('section',{id:'test-conditions-fixture'},'Conditions Library');
 const render=(Component,properties={})=>renderToStaticMarkup(React.createElement(Component,{conditionsIndex,watchSection,...properties}));
-const path='/institute/medical-terminology';
+const path='/institute/medical-terminology/glossary';
 
 test('Institute owner gets an accessible Medical Terminology entry in Clinical Features',()=>{
   const html=render(MemberHome,{showMedicalTerminology:true});
@@ -72,7 +72,7 @@ test('Institute owner gets an accessible Medical Terminology entry in Clinical F
   assert.ok(terms>=0 && terms<signs && signs<drugs);
   assert.match(html,/aria-labelledby="workspace-terminology-heading"/);
   assert.match(html,/<h2 id="workspace-terminology-heading">Medical Terminology<\/h2>/);
-  assert.match(html,/Open dictionary/);
+  assert.match(html,/Open glossary/);
   assert.match(html,/<figure class="workspace-terminology__sample" aria-hidden="true" data-loading="true">/);
   assert.match(html,/workspace-terminology__skeleton--word/);
   assert.doesNotMatch(html,/A word, decoded|Dictionary preview|The preview loads|cholestasis/);
@@ -178,18 +178,19 @@ test('rotation uses every selected term once and avoids a repeat at cycle bounda
  assert.deepEqual(preview.advanceFeaturedRotation({current:null,remaining:[]},0),{current:null,remaining:[]});
  assert.equal(preview.FEATURED_TERM_INTERVAL,6000);
 });
-test('the private API uses the existing owner reader, fails closed, and sends no-store even for denials',async()=>{
+test('featured API requires the confirmed owner, uses only public glossary text and fails closed',async()=>{
  let available=true, calls=0, payload=null;
- const authClient=()=>{};
+ const authClient=async()=>({auth:{getUser:async()=>{calls++;return {data:{user:payload}}}}});
  const {GET}=fixture(readFileSync(new URL('../../src/app/api/member/terminology-featured/route.js',import.meta.url),'utf8'),{
   '@/lib/auth/config.mjs':{authReady:()=>available},
   '@/lib/auth/server':{authClient},
-  '@/lib/ownerTerminology.server':{loadOwnerTerminology:async fn=>{assert.equal(fn,authClient);calls++;return payload;}},
+  '@/lib/ownerTerminology.mjs':{isTerminologyOwner:user=>Boolean(user?.owner)},
+  '@/lib/public-glossary.mjs':{publishedGlossary:[{id:'item',term:'Item',definition:'Fixture',parts:[]}]},
   '@/lib/featured-terminology.mjs':preview,
  });
  for (const condition of ['not-configured','nonowner','expired','owner']) {
   available=condition!=='not-configured';
-  payload=condition==='owner'?{terms:[{id:'item',term:'Item',definition:'Fixture',parts:[],private:'test-secret'}],practice:['test-secret']}:null;
+  payload=condition==='owner'?{owner:true,private:'test-secret'}:condition==='nonowner'?{member:true}:null;
   const response=await GET();
   const body=await response.json();
   for(const header of ['Cache-Control','CDN-Cache-Control','Netlify-CDN-Cache-Control']) assert.match(response.headers.get(header),/no-store/);

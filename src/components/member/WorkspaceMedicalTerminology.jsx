@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import {advanceFeaturedRotation, FEATURED_TERM_INTERVAL, FEATURED_TERM_RECHECK, startFeaturedRotation} from '@/lib/featured-terminology.mjs';
 
-const dictionaryPath = '/institute/medical-terminology';
+const dictionaryPath = '/institute/medical-terminology/glossary';
 const emptyState = {terms:[],rotation:{current:null,remaining:[]},signature:'',status:'loading',previousIndex:null};
 function usePreviewConditions() {
  const [visible,setVisible] = useState(false);
@@ -144,7 +144,7 @@ export default function WorkspaceMedicalTerminology({member}) {
  const [sample,setSample]=useState(null);
  const {visible,reduced}=usePreviewConditions();
  const entitled = member.authenticated===true && member.footerPath==='/institute' &&
-  member.footerPreviewLinks?.some(link=>link.href===dictionaryPath);
+  member.footerPreviewLinks?.some(link=>link.href==='/institute/medical-terminology');
  // The account page has already gated this component. The endpoint checks the
  // owner again, so the request can run alongside the member bootstrap.
  const canRequest=member.status==='loading' || Boolean(entitled);
@@ -161,13 +161,13 @@ export default function WorkspaceMedicalTerminology({member}) {
  return <section className="workspace-terminology" aria-labelledby="workspace-terminology-heading">
   <div className="workspace-terminology__intro">
    <h2 id="workspace-terminology-heading">Medical Terminology</h2>
-   <p>Learn to read, say, and understand medical terms.</p>
+   <p>Explore medical terms and their definitions.</p>
   </div>
   <figure ref={setSample} className="workspace-terminology__sample" aria-hidden={term ? undefined : true} data-loading={loading || undefined}>
    <div className="workspace-terminology__sample-top">
     {term && <p className="workspace-terminology__kicker">
-     <Link className="workspace-terminology__term-link" href={dictionaryPath+'?term='+encodeURIComponent(term.id)}
-      prefetch={false} aria-label={'A word, decoded: '+term.title+'. Open in Medical Terminology'}>A word, decoded</Link>
+     <Link className="workspace-terminology__term-link" href={dictionaryPath+'?q='+encodeURIComponent(term.title)}
+      prefetch={false} aria-label={'A medical term: '+term.title+'. Open in Medical Terminology'}>Medical term</Link>
     </p>}
     {loading && <span className="workspace-terminology__skeleton workspace-terminology__skeleton--kicker"/>}
     {canAdvance && reduced && <button type="button" className="workspace-terminology__rotation"
@@ -187,6 +187,6 @@ export default function WorkspaceMedicalTerminology({member}) {
       </div>}
    </div>
   </figure>
-  <Link className="workspace-terminology__action" href={dictionaryPath} prefetch={false}>Open dictionary</Link>
+  <Link className="workspace-terminology__action" href={dictionaryPath} prefetch={false}>Open glossary</Link>
  </section>;
 }

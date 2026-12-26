@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useMember } from "@/components/member/MemberProvider";
 import { researchTypeGroups } from "@/data/researchTaxonomy.mjs";
 import { scrollPageTo } from "@/lib/pageScroll.mjs";
 import "./footer.css";
@@ -43,9 +41,6 @@ const groups = [
 ];
 
 export default function Footer() {
-  const pathname = usePathname();
-  const member = useMember();
-  const previewLinks = member?.authenticated && member.footerPath === pathname ? member.footerPreviewLinks ?? [] : [];
   return (
     <footer className="site-closing" aria-label="Site footer">
       <div className="site-closing__inner">
@@ -63,17 +58,11 @@ export default function Footer() {
           </div>
           <nav className="site-closing__navigation" aria-label="Footer navigation">
             {groups.map(({ title, href, links }) => {
-              const visibleLinks = title === "Institute" && previewLinks.length
-                ? [...links, ...previewLinks
-                    .filter(preview => !links.some(([, url]) => url === preview.href))
-                    .map(({ label, href }) => [href === "/institute/medical-terminology" ? label+" · Owner preview" : label, href, true])]
-                    .sort(([a], [b]) => a.localeCompare(b, "en"))
-                : links;
               return (
                 <div className="site-closing__group" key={title}>
                   <h2><Link href={href}>{title}</Link></h2>
                   <ul>
-                    {visibleLinks.map(([label, href, skipPrefetch]) => (
+                    {links.map(([label, href, skipPrefetch]) => (
                       <li key={href}><Link href={href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
                     ))}
                   </ul>

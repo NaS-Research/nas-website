@@ -1,6 +1,7 @@
 import {authReady} from '@/lib/auth/config.mjs';
 import {authClient} from '@/lib/auth/server';
-import {loadOwnerTerminology} from '@/lib/ownerTerminology.server';
+import {isTerminologyOwner} from '@/lib/ownerTerminology.mjs';
+import {publishedGlossary} from '@/lib/public-glossary.mjs';
 import {selectFeaturedTerminology} from '@/lib/featured-terminology.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +16,13 @@ const headers = {
 
 export async function GET() {
   if (!authReady()) return Response.json({error:'Not found'},{status:404,headers});
-  // The shared reader validates the session with Auth, pins the owner, and uses RLS.
-  const dictionary = await loadOwnerTerminology(authClient);
-  if (!dictionary) return Response.json({error:'Not found'},{status:404,headers});
-  return Response.json({terms:selectFeaturedTerminology(dictionary.terms)},{headers});
+  // Do not read the private dictionary to populate a navigation card.
+  try {
+    const client=await authClient();
+    const {data,error}=await client.auth.getUser();
+    if (!error && isTerminologyOwner(data?.user)) {
+      return Response.json({terms:selectFeaturedTerminology(publishedGlossary)},{headers});
+    }
+  } catch { /* A failed session check is a denial. */ }
+  return Response.json({error:'Not found'},{status:404,headers});
 }

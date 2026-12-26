@@ -12,7 +12,7 @@ const learningPaths = [
 const review = { number: "04", title: "Knowledge Review", description: "Questions that build understanding.", href: "/institute/pharmacy/review", detail: "Start a review", showArrow: true };
 
 export default function HomeLearnFeature() {
-  // Keep the public review available while the dictionary requires an owner preview link.
+  // Preserve the owner’s fourth shortcut, using the same published glossary as the footer.
   const member = useMember();
   const dictionary = member?.authenticated && member.footerPath === "/"
     ? member.footerPreviewLinks?.find(link => link.label === "Medical Terminology" && link.href)
@@ -20,8 +20,8 @@ export default function HomeLearnFeature() {
   const fourthPath = dictionary ? {
     number: "04",
     title: dictionary.label,
-    description: "Explore medical terms, their origins, and how to say them.",
-    href: dictionary.href,
+    description: "Find medical terms and their definitions.",
+    href: "/institute/medical-terminology/glossary",
   } : review;
 
   return (

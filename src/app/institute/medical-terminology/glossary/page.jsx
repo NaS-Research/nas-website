@@ -3,7 +3,7 @@ import {memberClient} from "@/app/learn/heart/access";
 import {heartWords,termHref} from "@/app/learn/heart/terms.mjs";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import terms from "@/app/learn/withdrawal-reflex/entries.json";
+import {publishedGlossary as glossary} from "@/lib/public-glossary.mjs";
 import lessons from "@/app/learn/withdrawal-reflex/lessons.json";
 import { PATH, glossaryPath } from "@/app/learn/withdrawal-reflex/catalog.mjs";
 import styles from "../terminology.module.css";
@@ -19,7 +19,6 @@ export const metadata = {
     follow: true
   }
 };
-const glossary = terms.filter(t => t.section === "Medical Terminology").sort((a, b) => a.term.localeCompare(b.term));
 const lessonFor = t => lessons.find(l => l.terms.split("|").includes(t.term)) ?? lessons.find(l => JSON.stringify(l).toLowerCase().includes(t.term.toLowerCase()));
 export default async function Glossary({
   searchParams

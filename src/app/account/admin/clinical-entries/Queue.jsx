@@ -117,6 +117,7 @@ export default function LibraryWork({refreshActivity}){
   return <section id="library" className={s.library} aria-labelledby="work-title">
     <div className={s.heading}><h2 id="work-title">Library work</h2>
       <div className={s.refreshTools}>
+        {result?.verified&&<a className={s.text} href="/account/admin/medical-terminology">Review dictionary</a>}
         <span className={s.refreshStatus} role="status">{refreshing && result ? 'Refreshing library…' : ''}</span>
         <button type="button" className={s.refresh} disabled={refreshing} onClick={()=>{
           setRefreshing(true);

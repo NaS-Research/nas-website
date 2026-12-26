@@ -19,7 +19,7 @@ export async function proxy(request) {
    return NextResponse.redirect(destination, 308);
   }
  }
- const ownerPreview = pathname === '/institute/medical-terminology';
+ const ownerPreview = pathname === '/institute/medical-terminology' || pathname === '/account/admin/medical-terminology';
  // Only this educational page is public. Other previews/APIs retain their
  // existing authentication and ownership gates.
  if (pathname === '/institute/clinical-signs') {

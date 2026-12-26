@@ -21,8 +21,10 @@ export async function loadOwnerTerminology(clientFactory) {
     const payload = result.data?.payload;
     if (result.error || !payload?.terms?.length || !payload?.practice?.length) return null;
     // Do not serialize audio URLs, provider details, or admin-only data.
-    const terms = payload.terms.map(({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken}) =>
-      ({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken}));
+    const terms = payload.terms.map(({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken,verified,approved,needsReview,reviewStatus,status}) =>
+      ({id,term,system,pronunciation,definition,parts,tip,source,aliases,quiz,origin,spoken,
+        needsReview:verified===false || approved===false || needsReview===true ||
+          [reviewStatus,status].some(value=>['draft','unverified','pending','needs_review','in_review'].includes(value))}));
     return {terms,practice:payload.practice,learningPairs:payload.learningPairs,wordPartsSource:payload.wordPartsSource};
   } catch {return null;}
 }

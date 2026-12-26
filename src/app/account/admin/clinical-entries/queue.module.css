@@ -10,7 +10,7 @@
 .top h1,.heading h2,.rows h3{margin:0;color:#f5f3ee;font-weight:550;line-height:1.12}
 .top h1{margin-top:10px;font-size:clamp(38px,5.1vw,64px);letter-spacing:-.055em}
 .top>a{padding:10px 14px;border-radius:11px;border:1px solid var(--line);color:#ebe7de}
-.heading{margin-bottom:18px}
+.heading{margin-bottom:18px;flex-wrap:wrap}
 .heading h2{font-size:clamp(24px,2.6vw,31px);letter-spacing:-.036em}
 .heading>span,.muted,.page small,.count,.evidence,.task>summary>span+span{color:var(--soft)}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}

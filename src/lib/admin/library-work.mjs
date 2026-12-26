@@ -50,8 +50,11 @@ export function terminologyWork(terms) {
     if(missing(term.source))fields.push('source');
     if(missing(term.pronunciation))fields.push('pronunciation guide');
     if(!term.spoken)fields.push('audio');
-    if(fields.length)rows.push({kind:'term',key:'dictionary:'+term.id,name:term.term,status:'Missing information',
-      detail:'Add '+fields.join(', ')+'.',href:'/institute/medical-terminology?term='+encodeURIComponent(term.id),uses:[]});
+    const review=term.needsReview===true || term.verified===false;
+    if(fields.length || review) rows.push({kind:'term',key:'dictionary:'+term.id,name:term.term,
+      status:review?'Verification needed':'Missing information',
+      detail:[review?'Verify the dictionary entry.':'',fields.length?'Add '+fields.join(', ')+'.':''].filter(Boolean).join(' '),
+      href:'/account/admin/medical-terminology?term='+encodeURIComponent(term.id),uses:[]});
   }
   return rows;
 }
