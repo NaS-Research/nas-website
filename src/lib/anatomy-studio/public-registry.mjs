@@ -1068,6 +1068,33 @@ const activeComet=Object.freeze({
   ]),
  }),
 });
+// Microscopic cutaway, independent of the gross pancreas model.
+const pancreaticAcinus = Object.freeze({
+ id:'pancreatic-acinus-and-duct', label:'Pancreatic Acinus and Duct',
+ sourceSHA256:'ca4d8a4cc66359539cc3f01151abc7c3f6892c7becc5cbe00a09c065f8b9c8bd', bytes:5477936, byteBudget:6000000,
+ deliveryURL:'/studio/anatomy/nas/pancreatic-acinus-and-duct-ca4d8a4cc6635953.glb',
+ thumbnailURL:'/studio/anatomy/library-thumbnails/pancreatic-acinus-and-duct-ea62b8b33f231560.webp',
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:{publicWebsiteUseAuthorized:true}, preserveMaterials:true, lighting:'balanced',
+ structures:[
+  {id:'epithelium',label:'Acini and branching duct'},
+  {id:'apical-granules',label:'Apical zymogen granules'},
+  {id:'periacinar-vessels',label:'Periacinar microvessels'},
+  {id:'reticular-support',label:'Fine connective tissue'},
+ ],
+ taxonomy:{collection:'cells-tissues',biologicalGroups:['human'],systems:['Digestive'],scale:'microscopic',subcollection:'Exocrine pancreas'},
+ viewProfile:{
+  highDetail:true,stillFallback:true,structureControls:true,minDistance:3,maxDistance:35,
+  openingDirection:[-0.09824158169751132,0.14694627579900177,0.984253719146834],
+  // Frame the reviewed square opening at distance 9.03 and fit its width on phones.
+  openingFrame:{width:4.839162415306076,height:4.839162415306076,fov:30,up:[0,1,0]},
+ },
+ studioInfo:{
+  system:'Digestive system',subtitle:'Where pancreatic secretions enter the duct',view:'Microscopic cutaway',
+  description:'Acinar cells release digestive enzymes and their precursors into tiny spaces called lumens. Follow the lumens into branching ductules, where duct cells contribute bicarbonate-rich fluid. This magnified educational reconstruction shows one possible arrangement of two pancreatic acini and their ductules. Human connections vary. Cell counts, branching angles, colors and proportions are illustrative.',
+ },
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  HYDROGEN_ONE,
  HYDROGEN_TWO,
@@ -1075,6 +1102,7 @@ export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  HELIUM_FOUR,
  HELIUM_THREE,
  LITHIUM_SEVEN,
+ pancreaticAcinus,
  ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, serumAlbumin1ao6, calciumIon, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})

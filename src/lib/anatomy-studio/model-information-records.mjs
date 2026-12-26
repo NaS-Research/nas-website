@@ -1527,6 +1527,51 @@ export default [
   }
  ],
  [
+  "pancreatic-acinus-and-duct",
+  {
+   "subtitle": "Where pancreatic secretions enter the duct",
+   "watchFor": "Find the tiny central space (lumen) in each cluster of acinar cells. Follow the two lumens into the branching duct, then look for the small blood vessels that wrap around the clusters.",
+   "facts": [
+    {
+     "label": "Zymogen granules",
+     "value": "Acinar cells store digestive enzymes and their precursors in granules near the surface facing the lumen.",
+     "sourceHref": "https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas"
+    },
+    {
+     "label": "Duct cells",
+     "value": "Cells lining the small ducts add bicarbonate-rich fluid to the pancreatic secretions.",
+     "sourceHref": "https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas"
+    },
+    {
+     "label": "Duct branches",
+     "value": "The arrangement of the tiny ducts that drain the acini varies across the human pancreas.",
+     "sourceHref": "https://pubmed.ncbi.nlm.nih.gov/3943696/"
+    },
+    {
+     "label": "Blood supply",
+     "value": "Blood flows through a network of small vessels around the acini, separate from the ducts that carry pancreatic juice.",
+     "sourceHref": "https://pubmed.ncbi.nlm.nih.gov/1482603/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Longnecker · Anatomy and Histology of the Pancreas (2021)",
+     "href": "https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas"
+    },
+    {
+     "label": "Akao et al. · Ducts and acini in the human pancreas (1986)",
+     "href": "https://pubmed.ncbi.nlm.nih.gov/3943696/"
+    },
+    {
+     "label": "Murakami et al. · The blood vascular bed of the human pancreas (1992)",
+     "href": "https://pubmed.ncbi.nlm.nih.gov/1482603/"
+    }
+   ],
+   "observed": "An acinus is a cluster of cells that release digestive enzymes and their precursors into a shared lumen. The secretion flows into a small duct called a ductule.",
+   "illustrated": "This magnified educational reconstruction shows one possible arrangement of two pancreatic acini and their ductules. Human connections vary. Cell counts, branching angles, colors and proportions are illustrative."
+  }
+ ],
+ [
   "parotid-acinus-and-duct-cutaway",
   {
    "subtitle": "A salivary gland and its duct",

@@ -79,6 +79,21 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
    if (!node.isMesh) return;
    const state = appearance(index.resolve(node), selection); node.visible = state.visible&&!hiddenLayerMeshes.has(node);
    if((node.name==='density1s'||node.name==='lithiumDensity')&&node.material?.isShaderMaterial)return;
+   // Keep the cutaway's authored materials intact. Remove its temporary selection tint on deselect.
+   if (structures.length>1 && preserveMaterials && state.opacity===1) {
+    for(const material of [node.material].flat()) {
+     if(!material.emissive) continue;
+     if(state.selected && !material.userData.structureHighlight) {
+      material.userData.structureHighlight={color:material.emissive.clone(),intensity:material.emissiveIntensity};
+      material.emissive.set('#6f4c20');material.emissiveIntensity=.25;
+     } else if(!state.selected && material.userData.structureHighlight) {
+      const {color,intensity}=material.userData.structureHighlight;
+      material.emissive.copy(color);material.emissiveIntensity=intensity;
+      delete material.userData.structureHighlight;
+     }
+    }
+    return;
+   }
    if (!preserveMaterials || state.opacity!==1 || state.selected) for (const material of [node.material].flat()) {
     material.transparent = state.opacity < 1; material.opacity = state.opacity;
     material.depthWrite = state.opacity >= 1;
@@ -86,7 +101,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
     material.emissiveIntensity = state.selected ? .25 : 0; material.needsUpdate = true;
    }
   }); invalidate();
- }, [model, index, selection, invalidate, preserveMaterials, hiddenLayerMeshes]);
+ }, [model, index, selection, invalidate, preserveMaterials, hiddenLayerMeshes, structures]);
  return <primitive object={model} onPointerDown={event => {pointer.current={x:event.clientX,y:event.clientY};}} onPointerUp={event => {
   const start = pointer.current; pointer.current = null;
   if (!start || Math.hypot(event.clientX-start.x,event.clientY-start.y)>6) return;

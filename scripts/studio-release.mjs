@@ -32,7 +32,41 @@ const local = file => {
   return readFileSync(file);
 };
 
-function validateModel(b) {
+// EXT_meshopt_compression may reserve a URI-less second buffer for the
+// decoded data. Require every such view to decode from the GLB's BIN chunk.
+async function validateMeshopt(doc, bin) {
+  const ext='EXT_meshopt_compression';
+  const [source,target]=doc.buffers;
+  const fits=({byteOffset=0,byteLength},limit)=>Number.isSafeInteger(byteOffset)&&byteOffset>=0&&
+    Number.isSafeInteger(byteLength)&&byteLength>0&&byteOffset<=limit-byteLength;
+  check(doc.extensionsRequired?.includes(ext)&&doc.extensionsUsed?.includes(ext)&&
+    target.extensions?.[ext]?.fallback===true&&fits(target,64*1024*1024)&&
+    Array.isArray(doc.bufferViews)&&doc.bufferViews.some(view=>view.buffer===1),
+    'Expected an embedded Meshopt fallback buffer');
+  const {MeshoptDecoder}=await import('three/examples/jsm/libs/meshopt_decoder.module.js');
+  await MeshoptDecoder.ready;
+  let decoded=0;
+  for(const view of doc.bufferViews) {
+    const data=view.extensions?.[ext];
+    if(view.buffer===0&&!data) {
+      check(fits(view,source.byteLength),'Invalid embedded view');
+      continue;
+    }
+    check(view.buffer===1&&fits(view,target.byteLength)&&data?.buffer===0&&fits(data,source.byteLength)&&
+      Number.isSafeInteger(data.count)&&data.count>0&&Number.isSafeInteger(data.byteStride)&&
+      data.count*data.byteStride===view.byteLength&&
+      (data.mode==='ATTRIBUTES'?data.byteStride>0&&data.byteStride<=256&&data.byteStride%4===0:
+        data.mode==='TRIANGLES'&&data.count%3===0&&[2,4].includes(data.byteStride))&&
+      (data.filter===undefined||data.filter==='NONE'),'Invalid embedded Meshopt view');
+    decoded+=view.byteLength;
+    check(decoded<=target.byteLength,'Meshopt decode exceeds buffer');
+    const start=data.byteOffset??0;
+    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(view.byteLength),data.count,data.byteStride,
+      bin.subarray(start,start+data.byteLength),data.mode);
+  }
+}
+
+async function validateModel(b) {
   check(b.length >= 40 && b.toString('ascii',0,4)==='glTF' && b.readUInt32LE(4)===2 &&
     b.readUInt32LE(8)===b.length && b.toString('ascii',16,20)==='JSON','Invalid GLB 2 header');
   const end = 20 + b.readUInt32LE(12);
@@ -40,16 +74,18 @@ function validateModel(b) {
     end+8+b.readUInt32LE(end)===b.length,'Invalid GLB chunks');
   const doc = JSON.parse(b.toString('utf8',20,end));
   check(doc.asset?.version==='2.0' && doc.meshes?.length && doc.scenes?.length &&
-    doc.buffers?.length===1 && doc.buffers[0].byteLength>0 &&
+    Array.isArray(doc.buffers) && [1,2].includes(doc.buffers.length) &&
+    Number.isSafeInteger(doc.buffers[0].byteLength) && doc.buffers[0].byteLength>0 &&
     doc.buffers[0].byteLength<=b.length-end-8 &&
     ![...doc.buffers,...doc.images??[]].some(item=>'uri' in item),
     'Expected a self-contained GLB with a scene and mesh');
+  if(doc.buffers.length===2) await validateMeshopt(doc,b.subarray(end+8));
 }
 
 async function validatePair(pair, glb, poster) {
   check(sha(glb)===pair.sha && glb.length===pair.bytes && sha(poster)===pair.posterSHA,
     'Model/poster pair does not match its reviewed hashes and size');
-  validateModel(glb);
+  await validateModel(glb);
   const image = sharp(poster,{failOn:'warning',limitInputPixels:24000000});
   const meta = await image.metadata();
   check(meta.format==='webp' && (meta.pages??1)===1 && !meta.exif && !meta.xmp,

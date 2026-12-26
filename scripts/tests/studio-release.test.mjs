@@ -89,6 +89,35 @@ test('offline Studio lifecycle in a disposable Git repository', async t=>{
     put('../new.glb',next.glb);
     assert.equal(git('status','--porcelain'),'');
   });
+  await t.test('only self-contained, decodable Meshopt fallback buffers can be released',()=>{
+    const file=readFileSync('public/studio/anatomy/nas/pancreatic-acinus-and-duct-ca4d8a4cc6635953.glb');
+    const end=20+file.readUInt32LE(12);
+    const ext='EXT_meshopt_compression';
+    function plan(edit) {
+      const doc=JSON.parse(file.toString('utf8',20,end));
+      const binary=Buffer.from(file.subarray(end));
+      edit(doc,doc.bufferViews.find(v=>v.buffer===1).extensions[ext],binary);
+      const payload=Buffer.from(JSON.stringify(doc));
+      const padded=Buffer.alloc((payload.length+3)&~3,32);
+      payload.copy(padded);
+      const glb=Buffer.concat([file.subarray(0,20),padded,binary]);
+      glb.writeUInt32LE(glb.length,8);glb.writeUInt32LE(padded.length,12);
+      const handoff=structuredClone(next.handoff),sha=hash(glb);
+      Object.assign(handoff.registry,{sourceSHA256:sha,bytes:glb.length,deliveryURL:'/studio/anatomy/nas/'+id+'-'+sha.slice(0,16)+'.glb'});
+      Object.assign(handoff.webFilesOnly.glb,{sha256:sha,bytes:glb.length,proposedObjectKey:'models/'+id+'/'+sha+'/web.glb'});
+      put('../new.glb',glb);put('../handoff.json',JSON.stringify(handoff));
+      return run('replace',...args);
+    }
+    assert.equal(plan(()=>{}).staged,false);
+    assert.throws(()=>plan(d=>d.buffers[1].uri='outside.bin'),/self-contained/);
+    assert.throws(()=>plan(d=>delete d.buffers[1].extensions),/fallback buffer/);
+    assert.throws(()=>plan(d=>d.buffers.push({byteLength:1})),/self-contained/);
+    assert.throws(()=>plan((d,x)=>x.buffer=1),/Meshopt view/);
+    assert.throws(()=>plan((d,x)=>x.byteOffset=d.buffers[0].byteLength),/Meshopt view/);
+    assert.throws(()=>plan((d,x,b)=>b[8+x.byteOffset]=0),/Malformed|decode|buffer/i);
+    put('../new.glb',next.glb);put('../handoff.json',JSON.stringify(next.handoff));
+    assert.equal(git('status','--porcelain'),'');
+  });
   let replacement;
   await t.test('replace once with stable URL, no unrelated row changes or overwrites',()=>{
     replacement=stage('replace',...args);
