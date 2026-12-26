@@ -1,25 +1,58 @@
+import {useState} from 'react';
 import {elementGroups,isotopeSummary} from '@/lib/anatomy-studio/atomic-views.mjs';
+import {atomSections} from '@/lib/anatomy-studio/periodic-table.mjs';
+import PeriodicTable from './PeriodicTable';
+import nav from './atomic-navigation.module.css';
 import styles from './studio.module.css';
 
-export function AtomGrid({entries,rows,selectedId,selectedRef,groupName,arrow}) {
+export function AtomGrid({entries,rows,selectedId,selectedRef,sectionRef,groupName,catalog,onSelect,filtered}) {
+ const [mode,setMode]=useState('family');
  const groups=elementGroups(entries,{filtered:true});
+ const sections=atomSections(groups,mode);
  const others=entries.filter(item=>!item.viewProfile?.atomicViews?.atom);
+ const containsSelection=group=>group.models.some(item=>item.id===selectedId);
  return <>
-  <div className={styles.atomGrid}>{groups.map(({element,number,symbol,models})=>{
-   const selected=models.some(item=>item.id===selectedId);
-   return <details key={number} name={groupName} ref={selected?selectedRef:undefined}
-     className={styles.shelfOrganism} open={selected}>
+  {sections.length>0&&<div className={nav.toolbar}>
+   <label><span>Group by</span>
+    <select aria-label="Group elements by" value={mode} onChange={event=>setMode(event.target.value)}>
+     <option value="family">Class / Family</option>
+     <option value="period">Period</option>
+     <option value="group">Group</option>
+     <option value="block">Block</option>
+    </select>
+   </label>
+   <PeriodicTable groups={filtered?elementGroups(catalog,{filtered:true}):groups} selectedId={selectedId} onSelect={onSelect}/>
+  </div>}
+  {sections.map(section=>{
+   const current=section.groups.some(containsSelection);
+   return <details key={section.id} name={groupName+'-sections'} className={nav.section}
+     ref={current?sectionRef:undefined} open={current||(filtered&&sections.length===1)}>
     <summary className={styles.shelfRow}>
-     <span className={styles.shelfRowName}>
-      <span className={styles.elementSymbol}><small><span className={styles.srOnly}>Atomic number </span>{number}</small>{symbol}</span>
-      <span>{element}</span>
+     <span>{section.label}</span>
+     <span className={styles.shelfCount}>
+      <span className={nav.tally}>{section.groups.length} {section.groups.length===1?'element':'elements'} · </span>
+      {section.count} {section.count===1?'model':'models'}
      </span>
-     <span className={styles.shelfCount}>{models.length} {models.length===1?'isotope':'isotopes'}</span>
-     {arrow}
+     <span className={nav.toggle} aria-hidden="true"/>
     </summary>
-    {rows(models)}
+    <div className={styles.atomGrid}>{section.groups.map(group=>{
+     const {element,number,symbol,models}=group;
+     const selected=containsSelection(group);
+     return <details key={number} name={groupName+'-'+section.id} ref={selected?selectedRef:undefined}
+       className={styles.shelfOrganism} open={selected}>
+      <summary className={styles.shelfRow}>
+       <span className={styles.shelfRowName}>
+        <span className={styles.elementSymbol}><small><span className={styles.srOnly}>Atomic number </span>{number}</small>{symbol}</span>
+        <span>{element}</span>
+       </span>
+       <span className={styles.shelfCount}>{models.length} {models.length===1?'isotope':'isotopes'}</span>
+       <span className={nav.toggle} aria-hidden="true"/>
+      </summary>
+      {rows(models)}
+     </details>;
+    })}</div>
    </details>;
-  })}</div>
+  })}
   {others.length>0&&rows(others)}
  </>;
 }

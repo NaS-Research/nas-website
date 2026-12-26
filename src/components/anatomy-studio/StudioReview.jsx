@@ -320,7 +320,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(blockedModel)accessHeading.current?.focus({preventScroll:true});
  },[blockedModel]);
  const shelf=useRef(null);
- const molecularSection=useRef(null),selectedShelf=useRef(null),selectedElement=useRef(null);
+ const molecularSection=useRef(null),selectedShelf=useRef(null),selectedSection=useRef(null),selectedElement=useRef(null);
  const [browseRequest,setBrowseRequest]=useState(0);
  function browseMolecules(){
   setFilters({collection:'molecules'});
@@ -339,6 +339,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(activeFilterCount||taxonomy.collection!=='molecules'||!molecularSection.current)return;
   molecularSection.current.open=true;
   if(selectedShelf.current)selectedShelf.current.open=true;
+  if(selectedSection.current)selectedSection.current.open=true;
   if(selectedElement.current)selectedElement.current.open=true;
  },[activeFilterCount,taxonomy.collection]);
  useEffect(()=>{revealMolecule();},[organId,revealMolecule]);
@@ -503,7 +504,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </summary>
     <div className={styles.shelfContents}>
      {id==='atoms'?<AtomGrid entries={models} rows={shelfItems} selectedId={organId}
-       selectedRef={selectedElement} groupName={shelfGroupName('elements')} arrow={<Icon name="arrow" size={16}/>}/>:
+       selectedRef={selectedElement} sectionRef={selectedSection} groupName={shelfGroupName('elements')}
+       catalog={libraryCatalog} onSelect={openShelfModel} filtered={activeFilterCount>0}/>:
       shelfItems(models,false,id==='moons'?astronomyMoonParent:undefined)}
     </div>
    </details>)}
