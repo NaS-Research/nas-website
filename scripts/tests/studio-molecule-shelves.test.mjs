@@ -4,7 +4,7 @@ import {PUBLIC_STUDIO_MODELS} from '../../src/lib/anatomy-studio/public-registry
 import {filterStudioModels} from '../../src/lib/anatomy-studio/library-taxonomy.mjs';
 import {studioMoleculeShelves} from '../../src/lib/anatomy-studio/library-shelves.mjs';
 import {studioAstronomyShelves} from '../../src/lib/anatomy-studio/astronomy-shelves.mjs';
-import {elementGroups} from '../../src/lib/anatomy-studio/atomic-views.mjs';
+import {elementGroups,isotopeSummary} from '../../src/lib/anatomy-studio/atomic-views.mjs';
 
 const molecules=filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'molecules'});
 const now=new Date('2026-12-25T13:00:00Z');
@@ -19,11 +19,21 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(ids(groups.flatMap(g=>g.entries)).sort(),ids(molecules).sort());
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
- assert.deepEqual(actual.atoms,['hydrogen-1','hydrogen-2']);
+ assert.deepEqual(actual.atoms,['hydrogen-1','hydrogen-2','hydrogen-3']);
  const [hydrogen]=elementGroups(groups[0].entries);
  assert.equal(hydrogen.primary.id,'hydrogen-1');
  assert.deepEqual(ids(hydrogen.models),actual.atoms);
  assert.deepEqual(ids(filterStudioModels(molecules,{query:'deuterium'})),['hydrogen-2']);
+ assert.deepEqual(ids(filterStudioModels(molecules,{query:'tritium'})),['hydrogen-3']);
+ const tritium=byId('hydrogen-3').viewProfile.atomicViews.atom;
+ const trace=isotopeSummary(tritium);
+ assert.equal(trace.primary,false);
+ assert.equal(trace.badge,null);
+ assert.equal(tritium.status,'Radioactive');
+ assert.match(trace.detail,/Trace/);
+ assert.doesNotMatch(trace.detail,/%/);
+ for(const broken of [{traceSource:undefined},{traceSource:'https://localhost'},{percent:0},{status:'Stable'}])
+  assert.throws(()=>isotopeSummary({...tritium,...broken}),/composition/);
  assert.deepEqual(actual.ions,['calcium-ion']);
  assert.deepEqual(actual['cell-membranes'],['lipid-bilayer']);
  assert.deepEqual(actual['cell-signaling'],['beta2-adrenergic-receptor','insulin-receptor-6pxv']);

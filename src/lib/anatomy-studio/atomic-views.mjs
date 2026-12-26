@@ -1,3 +1,5 @@
+import {beginHydrogenComparison} from './hydrogen-comparison.mjs';
+import {isSafeStudioSourceHref} from './model-information-schema.mjs';
 import {bohrLegend} from './bohr-particles.mjs';
 import {installHydrogenDensity} from './hydrogen-density.mjs';
 
@@ -11,6 +13,8 @@ export function isotopeSummary(atom) {
  const primary=mass===composition.defaultMass;
  if(composition.kind==='reference' && composition.reason?.trim() && atom.percent==null)
    return {primary,badge:primary?'Reference isotope':null,detail:primary?composition.reason:'No characteristic terrestrial abundance.'};
+ if(composition.kind==='terrestrial'&&!primary&&status==='Radioactive'&&atom.percent==null&&isSafeStudioSourceHref(atom.traceSource))
+   return {primary,badge:null,detail:'Trace amounts occur naturally. There is no representative terrestrial percentage.'};
  if(composition.kind!=='terrestrial' || !Number.isFinite(atom.percent) || atom.percent<=0 || atom.percent>100)
    throw Error('Missing representative isotope composition');
  const percent=atom.percent.toLocaleString('en-US',{maximumSignificantDigits:10});
@@ -49,6 +53,14 @@ export function elementGroups(entries,{filtered=false}={}) {
  });
 }
 
+// A Studio instance owns its parsed scene. Keep transforms local to that scene
+// and avoid applying the offset multiplier twice when the selector remounts.
+const aligned=new WeakMap();
+export function usesHydrogenComparison(scene){return aligned.has(scene);}
+export function restoreHydrogenScene(scene){
+ aligned.get(scene)?.restore();
+ aligned.delete(scene);
+}
 export function atomicViews(asset,scene) {
  const spec=asset.viewProfile?.atomicViews;
  if(!spec)return null;
@@ -89,6 +101,7 @@ export function atomicViews(asset,scene) {
  }
  if(spec.field==='hydrogen-1s'&&!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
  const particles=bohrLegend(scene.getObjectByName('bohr'));
+ if(spec.field==='hydrogen-1s'&&!aligned.has(scene))aligned.set(scene,beginHydrogenComparison(asset,scene));
  return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id),
   ...(id==='bohr'?{particles}:{})}));
 }

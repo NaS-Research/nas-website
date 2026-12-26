@@ -6,6 +6,7 @@ import {ATORVASTATIN_COVER} from './atorvastatin-tablet-delivery.mjs';
 export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'hydrogen-1': '/studio/anatomy/library-thumbnails/hydrogen-1-1f2d7cf63bfe8b7e.webp',
   'hydrogen-2': '/studio/anatomy/library-thumbnails/hydrogen-2-5c2dff8257ecc861.webp',
+  'hydrogen-3': '/studio/anatomy/library-thumbnails/hydrogen-3-17b7c79015dab0b8.webp',
   'calcium-ion': '/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',
   'human-serum-albumin-1ao6': '/studio/anatomy/library-thumbnails/human-serum-albumin-1ao6-5f9aff8761336fb5.webp',
   'klor-con-10-tablet': '/studio/anatomy/library-thumbnails/klor-con-10-tablet-4f1d089fd1ac99ec.webp',

@@ -2,8 +2,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Box3, Group, Vector3 } from "three";
 import { indexScene } from "./selection.mjs";
+import {restoreHydrogenScene} from './atomic-views.mjs';
 
 export function disposeModel(root) {
+ restoreHydrogenScene(root);
  const geometries = new Set(), materials = new Set(), textures = new Set();
  root.traverse(node => {
   if (node.geometry) geometries.add(node.geometry);

@@ -389,7 +389,6 @@ function Scene({model, atomicView, structures, selection, reducedMotion, command
  useFrame(()=>{
   // After OrbitControls and before rendering: also covers damped gestures,
   // keyboard input, pinch/dolly, panning and held/automatic rotation.
-  atom?.fitMarkers?.(camera,size.height);
   const guardedOrbit=controls.current;
   if(guardedOrbit&&orbitOptions.cropCameraMinimumY!==undefined) {
    const correction=guardCroppedSurfaceOrbit(camera.position,guardedOrbit.target,orbitOptions.cropCameraMinimumY,guardedOrbit.getAzimuthalAngle());

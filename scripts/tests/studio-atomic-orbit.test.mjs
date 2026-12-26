@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {PerspectiveCamera,Vector3} from 'three';
 import {OrbitControls} from 'three-stdlib';
 import {atomicOrbit} from '../../src/lib/anatomy-studio/atomic-orbit.mjs';
-import {atomicViews} from '../../src/lib/anatomy-studio/atomic-views.mjs';
+import {atomicViews,restoreHydrogenScene} from '../../src/lib/anatomy-studio/atomic-views.mjs';
 import {watchFeaturedMotion} from '../../src/lib/anatomy-studio/featured-motion.mjs';
 import {HYDROGEN_ONE as asset, HYDROGEN_TWO as deuterium} from '../../src/lib/anatomy-studio/hydrogen-1.mjs';
 import {parseModel} from '../../src/lib/anatomy-studio/model-scene.mjs';
@@ -67,8 +67,15 @@ test('The two 90% sections face the viewer equally and the seam is upright throu
  close(min,-Math.PI/7);close(max,Math.PI/7);close(offset().normalize().distanceTo(view.front),0);
 });
 
-test('Bohr retains its independent 12-second sample loop and authored projected inclination',()=>{
- const {view,camera,orbit,offset}=setup('bohr');
+test('Restoring the original Protium scene retains its 12-second sample loop and inclination',async()=>{
+ const original=await parseModel(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),asset);
+ const electron=original.getObjectByName('electron');
+ const initial=electron.position.clone();
+ atomicViews(asset,original);
+ assert.ok(!electron.position.equals(initial));
+ restoreHydrogenScene(original);
+ assert.ok(electron.position.equals(initial));
+ const {view,camera,orbit,offset}=setup('bohr',original);
  close(view.up.distanceTo(new Vector3(0,.78950374,.61374575)),0);
  const start=electron.position.clone();
  for(let i=0;i<360;i++){
@@ -161,34 +168,25 @@ for(const isotope of [asset,deuterium])test(isotope.id+' uses its own Bohr color
  for(const entry of particles)assert.equal(entry.color,colors[entry.name]);
  for(const v of views.filter(v=>v.id!=='bohr')){
   assert.equal(v.particles,undefined);
-  assert.equal(atomicOrbit(scene,v.id).fitMarkers,null);
+  assert.equal(atomicOrbit(scene,v.id).fitMarkers,undefined);
  }
- const {view,camera}=setup('bohr',scene);
- const radius=name=>{
-  const m=scene.getObjectByName(name);
-  return m.geometry.boundingSphere.radius*m.scale.x;
- };
- const proton=scene.getObjectByName('schematicProton');
- const nuc=scene.getObjectByName('proton'),prior=nuc.scale.clone();
- const marker=scene.getObjectByName('electron'),position=marker.position.clone();
- view.fitMarkers(camera,4000);
- const ratio=()=>Math.pow(radius('schematicProton')/radius('electron'),3);
- close(ratio(),1836.152673426);
- if(isotope===deuterium)close(Math.pow(radius('schematicNeutron')/radius('schematicProton'),3),1.00137841946);
+ const proton=particles[0],electron=particles.at(-1);
+ close(proton.mass/electron.mass,1836.152673426);
+ if(isotope===deuterium)close(particles[1].mass/proton.mass,1.00137841946);
+ const marker=scene.getObjectByName('electron');
+ assert.deepEqual(marker.position.toArray(),[2.30,-.18,1.13]);
+ // The camera can zoom or orbit, but mass never sets the marker diameter.
  for(const width of [320,390,1280]){
   const height=width===1280?576:488;
+  const {camera,view,orbit}=setup('bohr',scene);
   camera.aspect=(width-(width===1280?50:144))/height;
   const tan=Math.tan(camera.fov*Math.PI/360);
   camera.position.set(0,0,2/Math.min(camera.aspect,1)/tan);
   camera.lookAt(0,0,0);
+  view.advance(camera,orbit,()=>1,1/30);
   camera.updateMatrixWorld(true);
-  view.fitMarkers(camera,height);
   const depth=-marker.getWorldPosition(new Vector3()).applyMatrix4(camera.matrixWorldInverse).z;
-  const px=radius('electron')*marker.parent.getWorldScale(new Vector3()).x*height/(tan*depth);
-  assert.ok(px>5.999 && radius('electron')<radius(proton.name));
+  const px=.24*marker.parent.getWorldScale(new Vector3()).x*height/(tan*depth);
+  assert.ok(px>6);
  }
- assert.ok(marker.position.equals(position));
- assert.ok(nuc.scale.equals(prior));
- view.fitMarkers(camera,4000);
- close(ratio(),1836.152673426);
 });

@@ -32,7 +32,7 @@ export function BohrLegend({particles}) {
     <span>{mass.toFixed(name==='Electron'?8:6)} Da</span>
    </li>
   )}</ul>
-  <p>Marker volume represents mass. The electron is enlarged for visibility.</p>
+  <p>Mass per particle in daltons (Da). The nucleus is magnified. Marker sizes and distances are illustrative.</p>
  </div>;
 }
 
@@ -42,7 +42,7 @@ export function IsotopeDetails({atom,view}) {
   {badge&&<span>{badge}</span>} <small>{atom.status}</small>
   <p>{detail}</p>
   <p aria-live="polite" aria-atomic="true">{view&&<><strong>{view.label}</strong> {view.note}</>}</p>
-  {view?.id==='bohr'&&<p>A proton has about 1,836 times the mass of an electron. Daltons (Da) measure mass. The nucleus is magnified, and the electron is shown as a point marker. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
+  {view?.id==='bohr'&&<p>A proton has about 1,836 times the mass of an electron. The electron is point-like at measured scales. Its marker is enlarged for visibility. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
  </div>;
 }
 

@@ -1,6 +1,5 @@
-import {bohrMarkerScale} from './bohr-particles.mjs';
 import {Vector3} from 'three';
-import {schematicMotion} from './atomic-views.mjs';
+import {schematicMotion,usesHydrogenComparison} from './atomic-views.mjs';
 
 // These are viewing angles, not physical spin axes or electron velocities.
 // Work in model space, independent of any viewer parents in the scene graph.
@@ -27,7 +26,7 @@ export function atomicOrbit(model,id) {
   front.addVectors(left,right).normalize();
  }
  // A fixed marker has no trajectory normal. In that case retain the layer’s authored up axis.
- const movingElectron=id==='bohr' && !layer.userData.stationary;
+ const movingElectron=id==='bohr' && !usesHydrogenComparison(model) && !layer.userData.stationary;
  if(movingElectron) {
   // Orbit the camera about the sampled path's normal. Preserve both the
   // original projected ellipse and the electron's independent 30 Hz track.
@@ -56,5 +55,5 @@ export function atomicOrbit(model,id) {
   }
   orbit.update();
  }
- return {front,up,reset,advance,fitMarkers:id==='bohr'?bohrMarkerScale(layer):null};
+ return {front,up,reset,advance};
 }
