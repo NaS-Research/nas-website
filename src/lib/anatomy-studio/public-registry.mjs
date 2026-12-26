@@ -1098,6 +1098,32 @@ const pancreaticAcinus = Object.freeze({
  },
 });
 
+// The duct cell shares one coordinate system across its cutaway and optional layers.
+const ductAngle = [3.8,5.2,28.57];
+const ductFrame = (width,height,openingDirection=[0,0,1])=>({
+ openingDirection,openingFrame:{width,height,fov:26,up:[0,1,0]},
+});
+const ductStain = ductFrame(4.8,3.44);
+const ductFrames = Object.freeze({
+ cell:ductFrame(3.552,3.3,ductAngle), neighbors:ductFrame(4.8,3.44,ductAngle),
+ transport:ductFrame(3.552,4.1), he:ductStain, pas:ductStain, aq:ductStain, if:ductStain, tem:ductStain,
+});
+const pancreaticDuctCell = Object.freeze({
+ id:'pancreatic-duct-epithelial-cell', label:'Pancreatic Duct Epithelial Cell',
+ sourceSHA256:'8fe4f24244ebf621ff7d2b030734d427ab8f93604e22832d1629045aba5008cb', bytes:25732332, byteBudget:25732332,
+ deliveryURL:'/studio/anatomy/nas/pancreatic-duct-epithelial-cell-8fe4f24244ebf621.glb',
+ thumbnailURL:'/studio/anatomy/library-thumbnails/pancreatic-duct-epithelial-cell-656aed9996722c9e.webp',
+ deliveryScope:'nas-public-website', deliveryApproved:true, publicationApproved:true,
+ rights:{publicWebsiteUseAuthorized:true}, preserveMaterials:true, lighting:'balanced',
+ structures:[{id:'pancreatic-duct-epithelial-cell',label:'Pancreatic duct epithelial cell'}],
+ taxonomy:{collection:'cellular-biology',biologicalGroups:['human'],systems:['Digestive'],scale:'microscopic',subcollection:'Exocrine pancreas'},
+ viewProfile:{highDetail:true,stillFallback:true,minDistance:3,maxDistance:55,ductFrames,...ductFrames.cell},
+ studioInfo:{
+  system:'Digestive system',subtitle:'A cuboidal ductal cell and bicarbonate secretion',view:'Cell cutaway and simulated microscopy',
+  description:'Explore a cell lining a small pancreatic duct. Turn the cutaway to see its cuboidal shape, follow bicarbonate and water into the duct, or compare simulated stains on the same anatomy.',
+ },
+});
+
 export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  HYDROGEN_ONE,
  HYDROGEN_TWO,
@@ -1108,6 +1134,7 @@ export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  LITHIUM_SEVEN,
  BERYLLIUM_NINE,
  pancreaticAcinus,
+ pancreaticDuctCell,
  ...PUBLIC_STUDIO_ORGANS, ...medicationModels, ...oralAnatomyModels, metforminBottle, metforminTablet, atorvastatinTablet, klorConTablet, klorConBottle, lipidBilayer, lipoproteinCutaway, apob100, insulin4f1g, insulinReceptor6pxv, ache4ey4, glut4Wsm, serumAlbumin1ao6, calciumIon, ldlrDocking, milkyWay, sagittarius, activeComet, sun, saturn, uranus, neptune, moon, io, europa, ganymede, callisto, titan, enceladus, triton, charon, jupiter, earth, mars, bennu, ceres, mercury, venus, pluto, vesta, beta2Receptor, octopusArmCutaway, humanInnerEar, handAndForearm, humanWristCutaway, blueDasher, smallSpottedCatshark,
 ].map(asset=>ASTRONOMY_SPIN[asset.id]
  ? Object.freeze({...asset,viewProfile:withAstronomySpin(asset.id,asset.viewProfile)})

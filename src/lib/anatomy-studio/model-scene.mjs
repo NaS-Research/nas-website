@@ -2,6 +2,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Box3, Group, Vector3 } from "three";
 import { indexScene } from "./selection.mjs";
+import {prepareDuctCell} from './duct-cell-views.mjs';
 import {restoreHydrogenScene} from './atomic-views.mjs';
 
 export function disposeModel(root) {
@@ -45,7 +46,10 @@ export async function parseModel(bytes, asset) {
   disposeModel(gltf.scene);
   throw Error('The model is missing its approved cloud rotation pivot.');
  }
- if(asset.viewProfile?.atomicViews) {
+ if(asset.viewProfile?.ductFrames) {
+  try {prepareDuctCell(gltf,root);}
+  catch(error){for(const scene of gltf.scenes)disposeModel(scene);throw error;}
+ } else if(asset.viewProfile?.atomicViews) {
   const field=asset.viewProfile.atomicViews.field;
   const beryllium=field==='beryllium-1s2-2s2';
   const twoShells=beryllium||field==='lithium-1s2-2s1';

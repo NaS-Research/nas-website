@@ -3,6 +3,7 @@ import {HAND_FOREARM_ID,HAND_FOREARM_SEARCH} from './hand-forearm-views.mjs';
 export const MODEL_COLLECTIONS = Object.freeze({
  organisms:'Organisms',
  'cells-tissues':'Cells & Tissues',
+ 'cellular-biology':'Cellular Biology',
  medications:'Medicines & Devices',
  molecules:'Molecules & Complexes',
  astronomy:'Earth & Space',

@@ -1574,6 +1574,55 @@ export default [
   }
  ],
  [
+  "pancreatic-duct-epithelial-cell",
+  {
+   "subtitle": "A cuboidal cell lining a small pancreatic duct",
+   "watchFor": "Find the short microvilli on the surface that faces the duct lumen. Rotate the cell to compare its depth with its width. Use Representation to explore neighboring cells, secretion and simulated microscopy.",
+   "facts": [
+    {
+     "label": "Duct lining",
+     "value": "A single layer of cuboidal epithelial cells lines small intralobular ducts in the pancreas.",
+     "sourceHref": "https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas"
+    },
+    {
+     "label": "Water channels",
+     "value": "Aquaporin 1 occurs on both the lumen-facing and basolateral surfaces of small pancreatic duct cells.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1773699/"
+    },
+    {
+     "label": "Apical membrane",
+     "value": "CFTR channels at the surface facing the duct lumen help the pancreas secrete fluid rich in bicarbonate.",
+     "sourceHref": "https://www.jci.org/articles/view/115358"
+    },
+    {
+     "label": "Duct markers",
+     "value": "Keratin 7 and CFTR can label the same ductal cells. Their overlapping signals alone do not establish that the proteins bind.",
+     "sourceHref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7341165/"
+    }
+   ],
+   "sources": [
+    {
+     "label": "Longnecker · Anatomy and Histology of the Pancreas",
+     "href": "https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas"
+    },
+    {
+     "label": "Burghardt et al. · Aquaporins in the human pancreas",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1773699/"
+    },
+    {
+     "label": "CFTR in human pancreatic ducts · Journal of Clinical Investigation",
+     "href": "https://www.jci.org/articles/view/115358"
+    },
+    {
+     "label": "Pancreatic duct markers · CFTR and keratin 7",
+     "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7341165/"
+    }
+   ],
+   "observed": "Human small pancreatic ducts have a polarized lining. The apical surface faces the lumen, while the basal surface rests on the basement membrane.",
+   "illustrated": "This educational reconstruction shows one possible arrangement of organelles. All stains and microscopy contrasts are simulated. Colors and arrow sizes do not measure protein abundance or secretion rates."
+  }
+ ],
+ [
   "parotid-acinus-and-duct-cutaway",
   {
    "subtitle": "A salivary gland and its duct",

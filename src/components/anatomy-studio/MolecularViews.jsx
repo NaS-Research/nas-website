@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 import styles from './studio.module.css';
 
-export default function MolecularViews({control, views, selected, current, onChange, atomic=false}) {
+export default function MolecularViews({control, views, selected, current, onChange, groupLabel, atomic=false}) {
   const gesture = useRef(null);
   const [preview, setPreview] = useState(null);
   if (!selected || views.length < 2) return null;
@@ -10,6 +10,15 @@ export default function MolecularViews({control, views, selected, current, onCha
   function choose(group, i) {
     group.children[i].focus({preventScroll:true});
     if (views[i].id !== selected.id) onChange(views[i].id);
+  }
+
+  function activate(event,i) {
+    choose(event.currentTarget.parentElement,i);
+    // Collapse the taller cell menu after a pointer choice. Keep keyboard navigation open.
+    if (views.length>4 && event.detail>0 && control.current) {
+      control.current.open=false;
+      control.current.querySelector('summary')?.focus({preventScroll:true});
+    }
   }
 
   function handleKey(event) {
@@ -24,7 +33,7 @@ export default function MolecularViews({control, views, selected, current, onCha
     if (event.target.getAttribute('role') !== 'radio') return;
     const group = event.target.parentElement;
     const i = Array.from(group.children).indexOf(event.target);
-    const vertical = views.length === 4 ? 2 : 1;
+    const vertical = views.length >= 4 && views.length % 2 === 0 ? 2 : 1;
     const next = {ArrowLeft:i-1, ArrowUp:i-vertical, ArrowRight:i+1, ArrowDown:i+vertical,
       Home:0, End:views.length-1}[event.key];
     if (next === undefined) return;
@@ -71,14 +80,14 @@ export default function MolecularViews({control, views, selected, current, onCha
       Representation<span className={styles.srOnly}>{', '+current.label}</span>
     </summary>
     <div data-atomic={atomic||undefined} className={styles.lightingPanel+' '+styles.representationPanel}>
-      <div role="radiogroup" aria-label={atomic?"Atomic representation":"Molecular representation"} aria-busy={selected.id !== current.id}
+      <div role="radiogroup" aria-label={groupLabel??(atomic?"Atomic representation":"Molecular representation")} aria-busy={selected.id !== current.id}
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={finish}
         className={styles.lightingModes+' '+styles.molecularModes}
         style={{'--view-rows':Math.ceil(views.length/2),'--view-x':index%2,'--view-y':Math.floor(index/2)}}>
         {views.map((view, i) => <button key={view.id} type="button" role="radio"
           aria-checked={selected.id === view.id} tabIndex={selected.id === view.id ? 0 : -1}
-          onClick={event=>choose(event.currentTarget.parentElement,i)}>{view.label}</button>)}
+          onClick={event=>activate(event,i)}>{view.label}</button>)}
       </div>
       {selected.id !== current.id && <span className={styles.pendingView}>Loading {selected.label}… Showing {current.label}.</span>}
     </div>
