@@ -56,6 +56,7 @@ export async function parseModel(bytes, asset) {
    'beryllium-1s2-2s2':{rho:12.65,iso90:8.76,bohr:5.7,nucleus:7.98},
    'boron-1s2-2s2-2p1':{rho:10.7,iso90:7.22,bohr:5.7,nucleus:8.3},
    'carbon-1s2-2s2-2p2':{rho:9.25,iso90:6.3,bohr:5.7,nucleus:8.85},
+   'nitrogen-1s2-2s2-2p3':{rho:7.82,iso90:5.453,bohr:5.7,nucleus:9.12},
   }[field];
   if(field==='helium-1s2'||heights)root.userData.atomicSource=gltf.asset.extras;
   if(heights){

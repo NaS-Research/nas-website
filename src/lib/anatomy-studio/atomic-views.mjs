@@ -88,6 +88,7 @@ export function atomicViews(asset,scene) {
   'beryllium-1s2-2s2':{z:4,element:'beryllium',masses:[9],state:'1s² 2s² ¹S₀'},
   'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[10,11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
   'carbon-1s2-2s2-2p2':{z:6,element:'carbon',masses:[12,13],state:'1s² 2s² 2p² ³P₀'},
+  'nitrogen-1s2-2s2-2p3':{z:7,element:'nitrogen',masses:[14],state:'1s² 2s² 2p³ ⁴S°₃/₂'},
  }[spec.field];
  const twoShells=profile?.z>=3;
  const hasAssetMetadata=!!profile;

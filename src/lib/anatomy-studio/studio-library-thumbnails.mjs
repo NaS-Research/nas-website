@@ -16,6 +16,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'boron-11': '/studio/anatomy/library-thumbnails/boron-11-8988e1b4dd7a778d.webp',
   'carbon-12': '/studio/anatomy/library-thumbnails/carbon-12-66dd7ffbc9899e47.webp',
   'carbon-13': '/studio/anatomy/library-thumbnails/carbon-13-66dd7ffbc9899e47.webp',
+  'nitrogen-14': '/studio/anatomy/library-thumbnails/nitrogen-14-33948425683fb274.webp',
   'pancreatic-acinus-and-duct': '/studio/anatomy/library-thumbnails/pancreatic-acinus-and-duct-ea62b8b33f231560.webp',
   'pancreatic-duct-epithelial-cell': '/studio/anatomy/library-thumbnails/pancreatic-duct-epithelial-cell-656aed9996722c9e.webp',
   'calcium-ion': '/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',

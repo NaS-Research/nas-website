@@ -133,7 +133,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [representation,setRepresentation]=useState(null);
  const separate=useMolecularFiles(organ,ready&&organ.viewProfile?.molecularFiles?load.model:null);
  const atomic=organ.viewProfile?.atomicViews;
- const hasOrbitalBands=['lithium-1s2-2s1','beryllium-1s2-2s2','boron-1s2-2s2-2p1','carbon-1s2-2s2-2p2'].includes(atomic?.field);
+ const hasOrbitalBands=['lithium-1s2-2s1','beryllium-1s2-2s2','boron-1s2-2s2-2p1','carbon-1s2-2s2-2p2','nitrogen-1s2-2s2-2p3'].includes(atomic?.field);
  const orbitalNote=atomic?.orbitalNote??ORBITAL_NOTE;
  const [orbitalBand,setOrbitalBand]=useState('total');
  const ductFrames=organ.viewProfile?.ductFrames;
