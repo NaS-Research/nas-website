@@ -79,9 +79,10 @@ export function atomicViews(asset,scene) {
   // and one asset-level identity, without separate per-layer source digests.
   const source=scene.userData.atomicSource;
   const {atom}=spec;
-  const key=lithium?'NAS.ATOM.Z003.A007.q0':{3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
+  const key=lithium?{6:'NAS.ATOM.Z003.A006.q0',7:'NAS.ATOM.Z003.A007.q0'}[atom.mass]
+   :{3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
   if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||
-     asset.id!==(lithium?'lithium-7':'helium-'+atom.mass)||
+     asset.id!==(lithium?'lithium-':'helium-')+atom.mass||
      source.defaultIsotope!==(atom.mass===atom.composition.defaultMass)||
      source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
      source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
@@ -120,8 +121,9 @@ export function atomicViews(asset,scene) {
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
   }
-  for(const suffix of lithium?'ABCD':'AB'){
-   const hasNeutron=lithium||suffix==='A'||spec.atom.mass===4;
+  const neutronCount=spec.atom.mass-spec.atom.number;
+  for(const [i,suffix] of [...(lithium?'ABCD':'AB')].entries()){
+   const hasNeutron=i<neutronCount;
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();
   }

@@ -39,7 +39,7 @@ function project({basis_n_zeta_c:terms,rawNorm}) {
 
 export function setLithiumBand(model,band){
  const row=bands.indexOf(band);
- if(row<0||model?.userData?.atomicSource?.isotopeID!=='NAS.ATOM.Z003.A007.q0')return false;
+ if(row<0||!['NAS.ATOM.Z003.A006.q0','NAS.ATOM.Z003.A007.q0'].includes(model?.userData?.atomicSource?.isotopeID))return false;
  const field=model.getObjectByName('lithiumDensity');
  if(!field)return false;
  field.material.uniforms.band.value=row;

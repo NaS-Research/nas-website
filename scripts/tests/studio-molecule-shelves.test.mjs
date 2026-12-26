@@ -19,13 +19,13 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(ids(groups.flatMap(g=>g.entries)).sort(),ids(molecules).sort());
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
- assert.deepEqual(actual.atoms,['helium-3','helium-4','hydrogen-1','hydrogen-2','hydrogen-3','lithium-7']);
+ assert.deepEqual(actual.atoms,['helium-3','helium-4','hydrogen-1','hydrogen-2','hydrogen-3','lithium-6','lithium-7']);
  const [hydrogen,helium,lithium]=elementGroups(groups[0].entries);
  assert.equal(hydrogen.primary.id,'hydrogen-1');
  assert.deepEqual(ids(hydrogen.models),['hydrogen-1','hydrogen-2','hydrogen-3']);
  assert.equal(lithium.primary.id,'lithium-7');
- assert.deepEqual(ids(lithium.models),['lithium-7']);
- assert.deepEqual(ids(filterStudioModels(molecules,{query:'lithium'})),['lithium-7']);
+ assert.deepEqual(ids(lithium.models),['lithium-6','lithium-7']);
+ assert.deepEqual(ids(filterStudioModels(molecules,{query:'lithium'})),['lithium-6','lithium-7']);
  assert.equal(helium.primary.id,'helium-4');
  assert.deepEqual(ids(helium.models),['helium-3','helium-4']);
  assert.deepEqual(ids(filterStudioModels(molecules,{query:'helium'})),['helium-3','helium-4']);
@@ -49,6 +49,21 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(actual['transport-proteins'],['glut4-7wsm','human-serum-albumin-1ao6']);
  assert.deepEqual(studioAstronomyShelves(molecules,now),[]);
  assert.deepEqual(studioMoleculeShelves([...molecules].reverse(),now),groups);
+});
+
+test('Lithium-6 remains individually searchable without becoming the element default',()=>{
+ const matches=filterStudioModels(molecules,{query:'lithium-6'});
+ assert.deepEqual(ids(matches),['lithium-6']);
+ const [shelf]=studioMoleculeShelves(matches,now);
+ assert.equal(shelf.id,'atoms');
+ assert.equal(shelf.cover.id,'lithium-6');
+ const [filtered]=elementGroups(shelf.entries,{filtered:true});
+ assert.equal(filtered.primary,undefined);
+ assert.equal(isotopeSummary(filtered.models[0].viewProfile.atomicViews.atom).badge,null);
+ const [both]=elementGroups([byId('lithium-7'),byId('lithium-6')]);
+ assert.deepEqual(ids(both.models),['lithium-6','lithium-7']);
+ assert.equal(both.primary.id,'lithium-7');
+ assert.equal(isotopeSummary(both.primary.viewProfile.atomicViews.atom).badge,'Most abundant isotope');
 });
 
 test('Filters and search use the visible catalogue, including legacy molecular tags',()=>{
