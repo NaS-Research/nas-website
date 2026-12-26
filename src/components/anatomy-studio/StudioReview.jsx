@@ -133,7 +133,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
  const [representation,setRepresentation]=useState(null);
  const separate=useMolecularFiles(organ,ready&&organ.viewProfile?.molecularFiles?load.model:null);
  const atomic=organ.viewProfile?.atomicViews;
- const hasOrbitalBands=['lithium-1s2-2s1','beryllium-1s2-2s2','boron-1s2-2s2-2p1','carbon-1s2-2s2-2p2','nitrogen-1s2-2s2-2p3'].includes(atomic?.field);
+ const hasOrbitalBands=!!atomic?.layers.rho.bandNotes||atomic?.field==='lithium-1s2-2s1';
  const orbitalNote=atomic?.orbitalNote??ORBITAL_NOTE;
  const [orbitalBand,setOrbitalBand]=useState('total');
  const ductFrames=organ.viewProfile?.ductFrames;
@@ -782,7 +782,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
     </div>
     {orbitalCloud&&!hidden&&<div className={styles.modelViewModes+' '+styles.orbitalModes} role="group" aria-label="Orbital contribution">
      {ORBITAL_BANDS.map(([id,label])=><button key={id} type="button" data-band={id}
-      aria-pressed={orbitalBand===id} onClick={()=>setOrbitalBand(id)}>{id==='outer'?(atomic.valenceLabel??label):label}</button>)}
+      aria-pressed={orbitalBand===id} onClick={()=>setOrbitalBand(id)}>{id==='outer'?(atomic.valenceLabel??label):id==='core'?(atomic.coreLabel??label):label}</button>)}
     </div>}
     {ready&&!hidden&&atomic&&activeView?.id==='bohr'&&<BohrLegend particles={activeView.particles}/>}
     <div className={styles.stageBottom}>

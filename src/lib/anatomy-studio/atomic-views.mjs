@@ -19,6 +19,8 @@ export function isotopeSummary(atom) {
    return {primary,badge:null,detail:'Trace amounts occur naturally. There is no representative terrestrial percentage.'};
  if(composition.kind!=='terrestrial' || !Number.isFinite(atom.percent) || atom.percent<=0 || atom.percent>100)
    throw Error('Missing representative isotope composition');
+ if(composition.singleIsotope&&primary&&status==='Stable'&&atom.percent===100)
+   return {primary,badge:'Only stable isotope',detail:'100% of the standard terrestrial composition by atom count.'};
  if(composition.onlyStable&&primary&&status==='Stable'&&atom.percent===100)
    return {primary,badge:'Only stable isotope',detail:'100% representative terrestrial abundance by atom count. Trace radioactive isotopes also occur naturally.'};
  const percent=atom.percent.toLocaleString('en-US',{maximumSignificantDigits:10});
@@ -88,9 +90,16 @@ export function atomicViews(asset,scene) {
   'beryllium-1s2-2s2':{z:4,element:'beryllium',masses:[9],state:'1s² 2s² ¹S₀'},
   'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[10,11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
   'carbon-1s2-2s2-2p2':{z:6,element:'carbon',masses:[12,13],state:'1s² 2s² 2p² ³P₀'},
-  'nitrogen-1s2-2s2-2p3':{z:7,element:'nitrogen',masses:[14],state:'1s² 2s² 2p³ ⁴S°₃/₂'},
+  'nitrogen-1s2-2s2-2p3':{z:7,element:'nitrogen',masses:[14,15],state:'1s² 2s² 2p³ ⁴S°₃/₂'},
+  'oxygen-1s2-2s2-2p4':{z:8,element:'oxygen',masses:[16,17,18],state:'1s² 2s² 2p⁴ ³P₂'},
+  'fluorine-1s2-2s2-2p5':{z:9,element:'fluorine',masses:[19],state:'1s² 2s² 2p⁵ ²P°₃/₂'},
+  'neon-1s2-2s2-2p6':{z:10,element:'neon',masses:[20,21,22],state:'1s² 2s² 2p⁶ ¹S₀'},
+  'sodium-1s2-2s2-2p6-3s1':{z:11,element:'sodium',masses:[23],state:'1s² 2s² 2p⁶ 3s¹ ²S₁/₂'},
+  'magnesium-1s2-2s2-2p6-3s2':{z:12,element:'magnesium',masses:[24,25,26],state:'1s² 2s² 2p⁶ 3s² ¹S₀'},
+  'aluminum-1s2-2s2-2p6-3s2-3p1':{z:13,element:'aluminum',masses:[27],state:'1s² 2s² 2p⁶ 3s² 3p¹ ²P°₁/₂'},
+  'silicon-1s2-2s2-2p6-3s2-3p2':{z:14,element:'silicon',masses:[28,29],state:'1s² 2s² 2p⁶ 3s² 3p² ³P₀'},
  }[spec.field];
- const twoShells=profile?.z>=3;
+ const hasOrbitalBands=profile?.z>=3;
  const hasAssetMetadata=!!profile;
  if(hasAssetMetadata){
   // The loader verifies the complete GLB. Check its isotope identity and four keyed roots.
@@ -113,7 +122,7 @@ export function atomicViews(asset,scene) {
    layer=node.name;names.add(layer);
   }
   if(node.material?.isShaderMaterial&&layer==='rho'&&
-     ((!hasAssetMetadata&&node.name==='density1s')||(twoShells&&node.userData.orbitalDensity===true)))return;
+     ((!hasAssetMetadata&&node.name==='density1s')||(hasOrbitalBands&&node.userData.orbitalDensity===true)))return;
   if(node.isMesh||node.isPoints||node.isLine){
    if(!layer||!node.geometry?.attributes.position?.count||nodes.has(node.name)||node.isLine||
       !spec.layers[layer].names.includes(node.name))invalid();
@@ -125,7 +134,7 @@ export function atomicViews(asset,scene) {
  if(names.size!==4 || ids.some(id=>!spec.layers[id].names.every(name=>nodes.has(name))))invalid();
  const points=nodes.get('samples');
  if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
- if(!twoShells){
+ if(!hasOrbitalBands){
   Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
   points.material.color.set(0x96e6e1);
  }
@@ -133,7 +142,7 @@ export function atomicViews(asset,scene) {
  if(hasAssetMetadata){
   // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  const suffixes='ABCDEFG';
+  const suffixes='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(const suffix of suffixes.slice(0,profile.z)){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
@@ -144,7 +153,7 @@ export function atomicViews(asset,scene) {
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();
   }
-  if(twoShells)installOrbitalDensity(scene);
+  if(hasOrbitalBands)installOrbitalDensity(scene);
  }else{
   const {centres,stationary}=bohr.userData;
   if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();

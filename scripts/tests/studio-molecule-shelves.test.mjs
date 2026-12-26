@@ -19,12 +19,19 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(ids(groups.flatMap(g=>g.entries)).sort(),ids(molecules).sort());
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
- assert.deepEqual(actual.atoms,['beryllium-9','boron-10','boron-11','carbon-12','carbon-13','helium-3','helium-4','hydrogen-1','hydrogen-2','hydrogen-3','lithium-6','lithium-7','nitrogen-14']);
+ assert.deepEqual(actual.atoms,[
+  'aluminum-27','beryllium-9','boron-10','boron-11','carbon-12',
+  'carbon-13','fluorine-19','helium-3','helium-4','hydrogen-1',
+  'hydrogen-2','hydrogen-3','lithium-6','lithium-7','magnesium-24',
+  'magnesium-25','magnesium-26','neon-20','neon-21','neon-22',
+  'nitrogen-14','nitrogen-15','oxygen-16','oxygen-17','oxygen-18',
+  'silicon-28','silicon-29','sodium-23',
+ ]);
  const [hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen]=elementGroups(groups[0].entries);
  assert.equal(hydrogen.primary.id,'hydrogen-1');
  assert.deepEqual(ids(hydrogen.models),['hydrogen-1','hydrogen-2','hydrogen-3']);
  assert.equal(nitrogen.primary.id,'nitrogen-14');
- assert.deepEqual(ids(nitrogen.models),['nitrogen-14']);
+ assert.deepEqual(ids(nitrogen.models),['nitrogen-14','nitrogen-15']);
  assert.deepEqual(ids(filterStudioModels(molecules,{query:'nitrogen-14'})),['nitrogen-14']);
  assert.equal(carbon.primary.id,'carbon-12');
  assert.deepEqual(ids(carbon.models),['carbon-12','carbon-13']);
