@@ -11,12 +11,17 @@ function direction(node,model,vector) {
 export function atomicOrbit(model,id) {
  const layer=model.getObjectByName(id);
  const front=new Vector3(0,0,1);
- // Helium is authored Y-up with one tilted section through an intact sphere.
+ // Helium and lithium are authored Y-up with one tilted section through an intact sphere.
  // The opening direction shows the slice obliquely throughout the bounded turn.
- const helium=model.userData.atomicSource?.atomicNumber===2;
- const up=direction(layer,model,helium?new Vector3(0,1,0):new Vector3(0,0,1));
+ const number=model.userData.atomicSource?.atomicNumber;
+ const yUp=number===2||number===3;
+ const up=direction(layer,model,yUp?new Vector3(0,1,0):new Vector3(0,0,1));
+ if(number===3&&id==='nucleus'){
+  // Inverse of the reviewed nucleus opening pose (YXZ, yaw −.14, pitch .13).
+  front.applyAxisAngle(up,.14).applyAxisAngle(new Vector3(1,0,0),-.13);
+ }
  const cutaway=id==='iso90';
- if(cutaway&&!helium) {
+ if(cutaway&&!yUp) {
   // The two colored half-disks meet at the cut axis. Aim between them
   // and keep that shared edge vertical, including the nested GLB tilt.
   const radial=name=>{
@@ -29,7 +34,7 @@ export function atomicOrbit(model,id) {
   front.addVectors(left,right).normalize();
  }
  // A fixed marker has no trajectory normal. In that case retain the layer’s authored up axis.
- const movingElectron=id==='bohr' && !helium && !usesHydrogenComparison(model) && !layer.userData.stationary;
+ const movingElectron=id==='bohr' && !yUp && !usesHydrogenComparison(model) && !layer.userData.stationary;
  if(movingElectron) {
   // Orbit the camera about the sampled path's normal. Preserve both the
   // original projected ellipse and the electron's independent 30 Hz track.

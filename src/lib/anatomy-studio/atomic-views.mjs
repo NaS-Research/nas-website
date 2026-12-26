@@ -2,6 +2,8 @@ import {beginHydrogenComparison} from './hydrogen-comparison.mjs';
 import {isSafeStudioSourceHref} from './model-information-schema.mjs';
 import {bohrLegend} from './bohr-particles.mjs';
 import {installHydrogenDensity} from './hydrogen-density.mjs';
+import {installLithiumDensity} from './lithium-density.mjs';
+export {setLithiumBand} from './lithium-density.mjs';
 
 // The default belongs to the element's evaluated composition, never to the current sort or available subset.
 export function isotopeSummary(atom) {
@@ -70,27 +72,31 @@ export function atomicViews(asset,scene) {
     spec.sourceSHA256!==asset.sourceSHA256||!/^[a-f0-9]{64}$/.test(asset.sourceSHA256)||
     asset.viewProfile.molecularViews||asset.viewProfile.molecularFiles)invalid();
  isotopeSummary(spec.atom);
- const helium=spec.field==='helium-1s2';
- if(helium){
+ const lithium=spec.field==='lithium-1s2-2s1';
+ const hasAssetMetadata=lithium||spec.field==='helium-1s2';
+ if(hasAssetMetadata){
   // The loader verifies the whole GLB digest. This export has four keyed roots
   // and one asset-level identity, without separate per-layer source digests.
   const source=scene.userData.atomicSource;
   const {atom}=spec;
-  const key={3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
-  if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||asset.id!=='helium-'+atom.mass||
+  const key=lithium?'NAS.ATOM.Z003.A007.q0':{3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
+  if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||
+     asset.id!==(lithium?'lithium-7':'helium-'+atom.mass)||
      source.defaultIsotope!==(atom.mass===atom.composition.defaultMass)||
      source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
      source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
-     source.groundState!=='1s² ¹S₀'||spec.samples!==65536||spec.layers.bohr.stationary!==true)invalid();
+     source.groundState!==(lithium?'1s² 2s¹ ²S₁/₂':'1s² ¹S₀')||
+     spec.samples!==(lithium?98304:65536)||spec.layers.bohr.stationary!==true)invalid();
  }else if(spec.field!=='hydrogen-1s')invalid();
  const names=new Set(),nodes=new Map();
  function walk(node,layer){
   if(ids.includes(node.name)){
    if(layer || names.has(node.name) || node.userData.key!==spec.atom.key+'.'+node.name+'.'+spec.revision)invalid();
-   if(!helium&&(!/^[a-f0-9]{64}$/.test(spec.sources?.[node.userData.key])||node.userData.source!==spec.sources[node.userData.key]))invalid();
+   if(!hasAssetMetadata&&(!/^[a-f0-9]{64}$/.test(spec.sources?.[node.userData.key])||node.userData.source!==spec.sources[node.userData.key]))invalid();
    layer=node.name;names.add(layer);
   }
-  if(!helium&&node.name==='density1s'&&node.material?.isShaderMaterial&&layer==='rho')return;
+  if(node.material?.isShaderMaterial&&layer==='rho'&&
+     ((!hasAssetMetadata&&node.name==='density1s')||(lithium&&node.name==='lithiumDensity')))return;
   if(node.isMesh||node.isPoints||node.isLine){
    if(!layer||!node.geometry?.attributes.position?.count||nodes.has(node.name)||node.isLine||
       !spec.layers[layer].names.includes(node.name))invalid();
@@ -102,20 +108,24 @@ export function atomicViews(asset,scene) {
  if(names.size!==4 || ids.some(id=>!spec.layers[id].names.every(name=>nodes.has(name))))invalid();
  const points=nodes.get('samples');
  if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
- Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
- points.material.color.set(0x96e6e1);
+ if(!lithium){
+  Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
+  points.material.color.set(0x96e6e1);
+ }
  const bohr=scene.getObjectByName('bohr');
- if(helium){
-  // Show the reviewed Hartree–Fock samples directly. The two GLB electron
-  // markers stay at their initial coordinates while the camera moves.
+ if(hasAssetMetadata){
+  // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  for(const suffix of ['A','B']){
+  for(const suffix of lithium?'ABC':'AB'){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
-   const hasNeutron=suffix==='A'||spec.atom.mass===4;
+  }
+  for(const suffix of lithium?'ABCD':'AB'){
+   const hasNeutron=lithium||suffix==='A'||spec.atom.mass===4;
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();
   }
+  if(lithium)installLithiumDensity(scene);
  }else{
   const {centres,stationary}=bohr.userData;
   if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();

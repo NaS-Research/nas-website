@@ -36,12 +36,17 @@ export function BohrLegend({particles}) {
  </div>;
 }
 
-export function IsotopeDetails({atom,view}) {
+const orbitalNotes={
+ core:'Two electrons share the 1s orbital. Their radial probability peaks about 19 pm from the nucleus. Zoom in to explore this compact core.',
+ outer:'The 2s electron’s radial probability peaks about 164 pm from the nucleus. It drops to zero near 44 pm. Looking through the cloud can obscure this gap, where the 1s electrons still contribute density.',
+};
+
+export function IsotopeDetails({atom,view,band}) {
  const {badge,detail}=isotopeSummary(atom);
  return <div className={styles.isotope}>
   {badge&&<span>{badge}</span>} <small>{atom.status}</small>
   <p>{detail}</p>
-  <p aria-live="polite" aria-atomic="true">{view&&<><strong>{view.label}</strong> {view.note}</>}</p>
+  <p aria-live="polite" aria-atomic="true">{view&&<><strong>{view.label}</strong> {orbitalNotes[band]??view.note}</>}</p>
   {view?.id==='bohr'&&atom.number===1&&<p>A proton has about 1,836 times the mass of an electron. The electron is point-like at measured scales. Its marker is enlarged for visibility. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
  </div>;
 }

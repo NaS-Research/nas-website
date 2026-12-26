@@ -524,6 +524,19 @@
   .stage[data-molecular-view] .viewport { box-sizing:border-box; padding-inline-start:44px; }
 }
 
+/* Keep the cloud controls below the canvas, even in fullscreen. Hide/Show preserves the framing. */
+.stage[data-orbital-cloud] { display:grid; grid-template-rows:minmax(0,1fr) minmax(4.25rem,auto); }
+.orbitalModes { margin:.35rem auto .65rem; max-width:calc(100% - 1rem); }
+.orbitalModes button { min-width:44px; font-size:.8125rem; }
+@media(max-width:600px) {
+ .orbitalModes button { padding-inline:.4rem; font-size:.75rem; }
+ .studio .stage[data-orbital-cloud] .toolRail { max-height:calc(100% - 132px - 4.25rem); overflow-y:auto; }
+ .studio .stage[data-orbital-cloud]:has(.representationControl[open]) .toolRail { max-height:calc(100% - 178px - 4.25rem); }
+}
+@media(forced-colors:active) {
+ .orbitalModes button[aria-pressed=true] { border-color:Highlight; text-decoration:underline; }
+}
+
 .bohrLegend {
  position:absolute; z-index:2; right:1rem; bottom:1rem; pointer-events:none;
  width:min(24rem,calc(100% - 112px)); box-sizing:border-box; padding:.68rem .85rem;

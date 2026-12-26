@@ -46,10 +46,16 @@ export async function parseModel(bytes, asset) {
   throw Error('The model is missing its approved cloud rotation pivot.');
  }
  if(asset.viewProfile?.atomicViews) {
-  // The helium export records its identity on the GLB asset, above the scene.
-  if(asset.viewProfile.atomicViews.field==='helium-1s2')root.userData.atomicSource=gltf.asset.extras;
-  // One registered origin, with half a Studio unit per Bohr radius in both density views.
-  gltf.scene.scale.setScalar(.5);
+  const field=asset.viewProfile.atomicViews.field;
+  if(field==='helium-1s2'||field==='lithium-1s2-2s1')root.userData.atomicSource=gltf.asset.extras;
+  if(field==='lithium-1s2-2s1'){
+   // Map the four reviewed camera heights to Studio's common 4×4 frame.
+   // Keep the authored coordinates within each layer, including all three cloud bands.
+   const heights={rho:17.8,iso90:11.2,bohr:5.24,nucleus:7.27};
+   for(const layer of gltf.scene.children){
+    if(Object.hasOwn(heights,layer.name))layer.scale.setScalar(4/heights[layer.name]);
+   }
+  }else gltf.scene.scale.setScalar(.5);
   root.add(gltf.scene);
  } else if(asset.viewProfile?.molecularFiles) {
   // Preserve the shared experimental origin and scale across different envelopes.

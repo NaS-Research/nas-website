@@ -1,5 +1,6 @@
 "use client";
 import {Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {setLithiumBand} from '@/lib/anatomy-studio/atomic-views.mjs';
 import {atomicOrbit} from '@/lib/anatomy-studio/atomic-orbit.mjs';
 import {Canvas, useThree, useFrame} from '@react-three/fiber';
 import {Bounds, Html, OrbitControls, useBounds} from '@react-three/drei';
@@ -41,7 +42,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
   const saved = [];
   const earth=lighting==='earth-sunlight'?loadEarthLayers(earthLayers,invalidate):null;
   model.traverse(node => {
-   if (!node.isMesh) return;
+   if (!node.isMesh || node.name==='lithiumDensity') return;
    const originals = node.material; saved.push([node, originals, node.visible]);
    node.material = Array.isArray(originals) ? originals.map(item => item.clone()) : originals.clone();
    if (lighting === "saturn-sunlight") for (const material of [node.material].flat()) applySaturnShadow(material,node,sunlightBlend,naturalSunPosition);
@@ -77,7 +78,7 @@ function Heart({model, structures, selection, onSelect, preserveMaterials, light
    }
    if (!node.isMesh) return;
    const state = appearance(index.resolve(node), selection); node.visible = state.visible&&!hiddenLayerMeshes.has(node);
-   if(node.name==='density1s'&&node.material?.isShaderMaterial)return;
+   if((node.name==='density1s'||node.name==='lithiumDensity')&&node.material?.isShaderMaterial)return;
    if (!preserveMaterials || state.opacity!==1 || state.selected) for (const material of [node.material].flat()) {
     material.transparent = state.opacity < 1; material.opacity = state.opacity;
     material.depthWrite = state.opacity >= 1;
@@ -266,9 +267,12 @@ function GuidedLandmark({callout}) {
  </Html>;
 }
 
-function Scene({model, atomicView, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
+function Scene({model, atomicView, lithiumBand, structures, selection, reducedMotion, command, onSelect, onContextLost, autoRotate, motionSpeed, heldRotation, regions, selectedRegion, onSelectRegion, onClearRegion, onLearnRegion, showRegions, preserveMaterials, orbitOptions={}, interactionMode='standard', lighting, lightingMode, fillLevel, onViewState, astronomy, guidedView, hiddenLayerNames}) {
  const controls = useRef(); const bounds = useBounds(); const {camera, gl, invalidate,size} = useThree();
  const guidedModel=useRef(null);
+ useLayoutEffect(()=>{
+  if(lithiumBand&&setLithiumBand(model,lithiumBand))invalidate();
+ },[model,lithiumBand,invalidate]);
  const atom=useMemo(()=>atomicView?atomicOrbit(model,atomicView):null,[model,atomicView]);
  useFrame((_,delta)=>{
   if(atom&&autoRotate&&motionSpeed&&!reducedMotion&&!heldRotation&&!document.hidden&&controls.current)

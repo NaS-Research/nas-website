@@ -9,6 +9,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'hydrogen-3': '/studio/anatomy/library-thumbnails/hydrogen-3-17b7c79015dab0b8.webp',
   'helium-4': '/studio/anatomy/library-thumbnails/helium-4-c73db2dea8943f4a.webp',
   'helium-3': '/studio/anatomy/library-thumbnails/helium-3-c73db2dea8943f4a.webp',
+  'lithium-7': '/studio/anatomy/library-thumbnails/lithium-7-bcd9c41d8d27d78e.webp',
   'calcium-ion': '/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',
   'human-serum-albumin-1ao6': '/studio/anatomy/library-thumbnails/human-serum-albumin-1ao6-5f9aff8761336fb5.webp',
   'klor-con-10-tablet': '/studio/anatomy/library-thumbnails/klor-con-10-tablet-4f1d089fd1ac99ec.webp',
