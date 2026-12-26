@@ -87,7 +87,7 @@ export function atomicViews(asset,scene) {
   'lithium-1s2-2s1':{z:3,element:'lithium',masses:[6,7],state:'1s² 2s¹ ²S₁/₂'},
   'beryllium-1s2-2s2':{z:4,element:'beryllium',masses:[9],state:'1s² 2s² ¹S₀'},
   'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[10,11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
-  'carbon-1s2-2s2-2p2':{z:6,element:'carbon',masses:[12],state:'1s² 2s² 2p² ³P₀'},
+  'carbon-1s2-2s2-2p2':{z:6,element:'carbon',masses:[12,13],state:'1s² 2s² 2p² ³P₀'},
  }[spec.field];
  const twoShells=profile?.z>=3;
  const hasAssetMetadata=!!profile;
@@ -132,7 +132,7 @@ export function atomicViews(asset,scene) {
  if(hasAssetMetadata){
   // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  const suffixes='ABCDEF';
+  const suffixes='ABCDEFG';
   for(const suffix of suffixes.slice(0,profile.z)){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();

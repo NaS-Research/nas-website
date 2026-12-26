@@ -10,7 +10,7 @@ const profiles=new Map([
  ['NAS.ATOM.Z003.A006.q0',lithium],['NAS.ATOM.Z003.A007.q0',lithium],
  ['NAS.ATOM.Z004.A009.q0',beryllium],
  ['NAS.ATOM.Z005.A010.q0',boron],['NAS.ATOM.Z005.A011.q0',boron],
- ['NAS.ATOM.Z006.A012.q0',carbon],
+ ['NAS.ATOM.Z006.A012.q0',carbon],['NAS.ATOM.Z006.A013.q0',carbon],
 ]);
 const width=1024;
 

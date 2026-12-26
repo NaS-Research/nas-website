@@ -17,8 +17,9 @@ export function atomicOrbit(model,id) {
  const yUp=[2,3,4,5,6].includes(number);
  const up=direction(layer,model,yUp?new Vector3(0,1,0):new Vector3(0,0,1));
  if(yUp&&number>=3&&id==='nucleus'){
-  // Inverse of the reviewed nucleus opening pose (YXZ, yaw −.14, pitch .13).
-  front.applyAxisAngle(up,.14).applyAxisAngle(new Vector3(1,0,0),-.13);
+  // Invert the reviewed YXZ pose so the camera moves and the nucleons stay fixed.
+  const {yaw,pitch}=model.userData.nucleusFrame??{yaw:-.14,pitch:.13};
+  front.applyAxisAngle(up,-yaw).applyAxisAngle(new Vector3(1,0,0),-pitch);
  }
  const cutaway=id==='iso90';
  if(cutaway&&!yUp) {

@@ -50,7 +50,7 @@ export async function parseModel(bytes, asset) {
   try {prepareDuctCell(gltf,root);}
   catch(error){for(const scene of gltf.scenes)disposeModel(scene);throw error;}
  } else if(asset.viewProfile?.atomicViews) {
-  const field=asset.viewProfile.atomicViews.field;
+  const {field,nucleusFrame}=asset.viewProfile.atomicViews;
   const heights={
    'lithium-1s2-2s1':{rho:17.8,iso90:11.2,bohr:5.24,nucleus:7.27},
    'beryllium-1s2-2s2':{rho:12.65,iso90:8.76,bohr:5.7,nucleus:7.98},
@@ -59,6 +59,10 @@ export async function parseModel(bytes, asset) {
   }[field];
   if(field==='helium-1s2'||heights)root.userData.atomicSource=gltf.asset.extras;
   if(heights){
+   if(nucleusFrame){
+    heights.nucleus=nucleusFrame.height;
+    root.userData.nucleusFrame=nucleusFrame;
+   }
    // Map the four reviewed camera heights to Studio's common 4×4 frame.
    // Keep the authored coordinates within each layer, including all three cloud bands.
    for(const layer of gltf.scene.children){
