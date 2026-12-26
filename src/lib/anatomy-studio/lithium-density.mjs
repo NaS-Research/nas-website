@@ -1,12 +1,18 @@
 import {AdditiveBlending,DataTexture,FloatType,Mesh,PlaneGeometry,RedFormat,ShaderMaterial,Vector2} from 'three';
 
 const bands=['total','core','outer'];
-const samples=[[0,98304],[0,65536],[65536,32768]];
+// Sample counts and projection weights follow the reviewed orbital occupancies.
+const lithium={name:'lithiumDensity',valence:1};
+const beryllium={name:'berylliumDensity',valence:2};
+const profiles=new Map([
+ ['NAS.ATOM.Z003.A006.q0',lithium],['NAS.ATOM.Z003.A007.q0',lithium],
+ ['NAS.ATOM.Z004.A009.q0',beryllium],
+]);
 const width=1024;
 
 // Project the reviewed, independently normalized Roothaan–Hartree–Fock
 // orbitals along the sight line. Rows share one exposure and one radial scale.
-function project({basis_n_zeta_c:terms,rawNorm}) {
+function project({basis_n_zeta_c:terms,rawNorm},valence) {
  const basis=terms.map(([n,z,a,b])=>{
   const scale=(2*z)**(n+.5)/Math.sqrt([1,2,24,720][n]);
   return [n,z,a*scale/Math.sqrt(rawNorm[0]),b*scale/Math.sqrt(rawNorm[1])];
@@ -23,10 +29,10 @@ function project({basis_n_zeta_c:terms,rawNorm}) {
     one+=a*radial;
     two+=b*radial;
    }
-   // Both sides of the plane, with occupancies 2:1 per selected electron.
-   const weight=96*f/(256*12*Math.PI);
+   // Both sides of the plane, normalized per electron.
+   const weight=96*f/(256*4*(2+valence)*Math.PI);
    core+=2*one*one*weight;
-   outer+=two*two*weight;
+   outer+=valence*two*two*weight;
   }
   data[i]=core+outer;
   data[i+width]=core;
@@ -37,27 +43,32 @@ function project({basis_n_zeta_c:terms,rawNorm}) {
  return texture;
 }
 
-export function setLithiumBand(model,band){
+export function setOrbitalBand(model,band){
  const row=bands.indexOf(band);
- if(row<0||!['NAS.ATOM.Z003.A006.q0','NAS.ATOM.Z003.A007.q0'].includes(model?.userData?.atomicSource?.isotopeID))return false;
- const field=model.getObjectByName('lithiumDensity');
+ const source=model?.userData?.atomicSource;
+ const profile=profiles.get(source?.isotopeID);
+ if(row<0||!profile)return false;
+ const field=model.getObjectByName(profile.name);
  if(!field)return false;
  field.material.uniforms.band.value=row;
- model.getObjectByName('samples').geometry.setDrawRange(...samples[row]);
+ const geometry=model.getObjectByName('samples').geometry;
+ const range=source.sampleRanges[row-1];
+ geometry.setDrawRange(range?.first??0,range?.count??geometry.attributes.position.count);
  return true;
 }
 
-export function installLithiumDensity(model){
+export function installOrbitalDensity(model){
  const source=model.userData.atomicSource;
  const {sampleRanges:ranges,basis_n_zeta_c:terms,rawNorm}=source;
- if(ranges?.length!==2||ranges.some(({orbital,first,count},i)=>
-     orbital!==['1s','2s'][i]||first!==samples[i+1][0]||count!==samples[i+1][1])||
+ const profile=profiles.get(source.isotopeID);
+ if(!profile||ranges?.length!==2||ranges.some(({orbital,first,count},i)=>
+     orbital!==['1s','2s'][i]||first!==65536*i||count!==(i?32768*profile.valence:65536))||
     terms?.length!==7||terms.some(row=>row.length!==4||!row.every(Number.isFinite)||
      ![1,2,3].includes(row[0])||row[1]<=0)||
     rawNorm?.length!==2||rawNorm.some(n=>!Number.isFinite(n)||n<=0))
-  throw Error('Unexpected lithium isotope density data.');
- if(model.getObjectByName('lithiumDensity'))return;
- const column=project(source);
+  throw Error('Unexpected orbital density data.');
+ if(model.getObjectByName(profile.name))return;
+ const column=project(source,profile.valence);
  // Billboard in the plane through the model origin, at the same scale as the
  // samples. Rotating the observer must not tilt the spherical density field.
  const field=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
@@ -90,7 +101,8 @@ export function installLithiumDensity(model){
     #include <colorspace_fragment>
    }`
  }));
- field.name='lithiumDensity';
+ field.name=profile.name;
+ field.userData.orbitalDensity=true;
  field.scale.setScalar(18);
  field.renderOrder=-2;
  field.raycast=()=>{};
@@ -115,7 +127,7 @@ export function installLithiumDensity(model){
    void main(){
     float d=distance(gl_PointCoord,vec2(.5));
     if(d>.5)discard;
-    float fade=.006+.994*smoothstep(.45,3.1,radius);
+    float fade=${profile===beryllium?'.004+.996*smoothstep(.25,2.3,radius)':'.006+.994*smoothstep(.45,3.1,radius)'};
     gl_FragColor=vec4(.52,.95,.93,alpha*fade*(1.-smoothstep(.16,.5,d)));
    }`
  });
@@ -128,7 +140,7 @@ export function installLithiumDensity(model){
   const zoom=2*camera.projectionMatrix.elements[5]/(Math.min(1,camera.aspect)*depth);
   const uniforms=points.material.uniforms;
   uniforms.size.value=Math.max(1.3,extent*Math.min(2,renderer.getPixelRatio())/265)*Math.sqrt(zoom);
-  uniforms.alpha.value=Math.min(.57,extent/1250)*zoom**.45;
+  uniforms.alpha.value=(profile===beryllium?Math.min(.35,extent/2140):Math.min(.57,extent/1250))*zoom**.45;
  };
- setLithiumBand(model,'total');
+ setOrbitalBand(model,'total');
 }

@@ -2,8 +2,8 @@ import {beginHydrogenComparison} from './hydrogen-comparison.mjs';
 import {isSafeStudioSourceHref} from './model-information-schema.mjs';
 import {bohrLegend} from './bohr-particles.mjs';
 import {installHydrogenDensity} from './hydrogen-density.mjs';
-import {installLithiumDensity} from './lithium-density.mjs';
-export {setLithiumBand} from './lithium-density.mjs';
+import {installOrbitalDensity} from './lithium-density.mjs';
+export {setOrbitalBand,setOrbitalBand as setLithiumBand} from './lithium-density.mjs';
 
 // The default belongs to the element's evaluated composition, never to the current sort or available subset.
 export function isotopeSummary(atom) {
@@ -19,6 +19,8 @@ export function isotopeSummary(atom) {
    return {primary,badge:null,detail:'Trace amounts occur naturally. There is no representative terrestrial percentage.'};
  if(composition.kind!=='terrestrial' || !Number.isFinite(atom.percent) || atom.percent<=0 || atom.percent>100)
    throw Error('Missing representative isotope composition');
+ if(composition.onlyStable&&primary&&status==='Stable'&&atom.percent===100)
+   return {primary,badge:'Only stable isotope',detail:'100% representative terrestrial abundance by atom count. Trace radioactive isotopes also occur naturally.'};
  const percent=atom.percent.toLocaleString('en-US',{maximumSignificantDigits:10});
  const rounded=atom.percent.toFixed(2);
  const approx=Number(rounded)>0 && Number(rounded)<100 && Number(rounded)!==atom.percent ? '≈'+rounded+'% · ':'';
@@ -73,21 +75,23 @@ export function atomicViews(asset,scene) {
     asset.viewProfile.molecularViews||asset.viewProfile.molecularFiles)invalid();
  isotopeSummary(spec.atom);
  const lithium=spec.field==='lithium-1s2-2s1';
- const hasAssetMetadata=lithium||spec.field==='helium-1s2';
+ const beryllium=spec.field==='beryllium-1s2-2s2';
+ const twoShells=lithium||beryllium;
+ const hasAssetMetadata=twoShells||spec.field==='helium-1s2';
  if(hasAssetMetadata){
   // The loader verifies the whole GLB digest. This export has four keyed roots
   // and one asset-level identity, without separate per-layer source digests.
   const source=scene.userData.atomicSource;
   const {atom}=spec;
-  const key=lithium?{6:'NAS.ATOM.Z003.A006.q0',7:'NAS.ATOM.Z003.A007.q0'}[atom.mass]
+  const key=beryllium?{9:'NAS.ATOM.Z004.A009.q0'}[atom.mass]:lithium?{6:'NAS.ATOM.Z003.A006.q0',7:'NAS.ATOM.Z003.A007.q0'}[atom.mass]
    :{3:'NAS.ATOM.Z002.A003.q0',4:'NAS.ATOM.Z002.A004.q0'}[atom.mass];
   if(!key||!source||source.isotopeID!==key||source.isotopeID!==atom.key||
-     asset.id!==(lithium?'lithium-':'helium-')+atom.mass||
+     asset.id!==(beryllium?'beryllium-':lithium?'lithium-':'helium-')+atom.mass||
      source.defaultIsotope!==(atom.mass===atom.composition.defaultMass)||
      source.version!==spec.revision||source.atomicNumber!==atom.number||source.massNumber!==atom.mass||
      source.charge!==atom.charge||source.stable!==(atom.status==='Stable')||
-     source.groundState!==(lithium?'1s² 2s¹ ²S₁/₂':'1s² ¹S₀')||
-     spec.samples!==(lithium?98304:65536)||spec.layers.bohr.stationary!==true)invalid();
+     source.groundState!==(beryllium?'1s² 2s² ¹S₀':lithium?'1s² 2s¹ ²S₁/₂':'1s² ¹S₀')||
+     spec.samples!==(beryllium?131072:lithium?98304:65536)||spec.layers.bohr.stationary!==true)invalid();
  }else if(spec.field!=='hydrogen-1s')invalid();
  const names=new Set(),nodes=new Map();
  function walk(node,layer){
@@ -97,7 +101,7 @@ export function atomicViews(asset,scene) {
    layer=node.name;names.add(layer);
   }
   if(node.material?.isShaderMaterial&&layer==='rho'&&
-     ((!hasAssetMetadata&&node.name==='density1s')||(lithium&&node.name==='lithiumDensity')))return;
+     ((!hasAssetMetadata&&node.name==='density1s')||(twoShells&&node.userData.orbitalDensity===true)))return;
   if(node.isMesh||node.isPoints||node.isLine){
    if(!layer||!node.geometry?.attributes.position?.count||nodes.has(node.name)||node.isLine||
       !spec.layers[layer].names.includes(node.name))invalid();
@@ -109,7 +113,7 @@ export function atomicViews(asset,scene) {
  if(names.size!==4 || ids.some(id=>!spec.layers[id].names.every(name=>nodes.has(name))))invalid();
  const points=nodes.get('samples');
  if(!points?.isPoints||points.geometry.attributes.position.count!==spec.samples)invalid();
- if(!lithium){
+ if(!twoShells){
   Object.assign(points.material,{size:1.35,sizeAttenuation:false,transparent:true,opacity:.32,depthWrite:false});
   points.material.color.set(0x96e6e1);
  }
@@ -117,17 +121,17 @@ export function atomicViews(asset,scene) {
  if(hasAssetMetadata){
   // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  for(const suffix of lithium?'ABC':'AB'){
+  for(const suffix of beryllium?'ABCD':lithium?'ABC':'AB'){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
   }
   const neutronCount=spec.atom.mass-spec.atom.number;
-  for(const [i,suffix] of [...(lithium?'ABCD':'AB')].entries()){
+  for(const [i,suffix] of [...(beryllium?'ABCDE':lithium?'ABCD':'AB')].entries()){
    const hasNeutron=i<neutronCount;
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();
   }
-  if(lithium)installLithiumDensity(scene);
+  if(twoShells)installOrbitalDensity(scene);
  }else{
   const {centres,stationary}=bohr.userData;
   if(Boolean(stationary)!==Boolean(spec.layers.bohr.stationary))invalid();

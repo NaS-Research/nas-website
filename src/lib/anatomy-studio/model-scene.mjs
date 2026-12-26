@@ -47,11 +47,13 @@ export async function parseModel(bytes, asset) {
  }
  if(asset.viewProfile?.atomicViews) {
   const field=asset.viewProfile.atomicViews.field;
-  if(field==='helium-1s2'||field==='lithium-1s2-2s1')root.userData.atomicSource=gltf.asset.extras;
-  if(field==='lithium-1s2-2s1'){
+  const beryllium=field==='beryllium-1s2-2s2';
+  const twoShells=beryllium||field==='lithium-1s2-2s1';
+  if(field==='helium-1s2'||twoShells)root.userData.atomicSource=gltf.asset.extras;
+  if(twoShells){
    // Map the four reviewed camera heights to Studio's common 4×4 frame.
    // Keep the authored coordinates within each layer, including all three cloud bands.
-   const heights={rho:17.8,iso90:11.2,bohr:5.24,nucleus:7.27};
+   const heights=beryllium?{rho:12.65,iso90:8.76,bohr:5.7,nucleus:7.98}:{rho:17.8,iso90:11.2,bohr:5.24,nucleus:7.27};
    for(const layer of gltf.scene.children){
     if(Object.hasOwn(heights,layer.name))layer.scale.setScalar(4/heights[layer.name]);
    }

@@ -11,6 +11,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'helium-3': '/studio/anatomy/library-thumbnails/helium-3-c73db2dea8943f4a.webp',
   'lithium-6': '/studio/anatomy/library-thumbnails/lithium-6-bcd9c41d8d27d78e.webp',
   'lithium-7': '/studio/anatomy/library-thumbnails/lithium-7-bcd9c41d8d27d78e.webp',
+  'beryllium-9': '/studio/anatomy/library-thumbnails/beryllium-9-d8a82d52d590dab0.webp',
   'pancreatic-acinus-and-duct': '/studio/anatomy/library-thumbnails/pancreatic-acinus-and-duct-ea62b8b33f231560.webp',
   'calcium-ion': '/studio/anatomy/library-thumbnails/calcium-ion-224bb00f9eb36329.webp',
   'human-serum-albumin-1ao6': '/studio/anatomy/library-thumbnails/human-serum-albumin-1ao6-5f9aff8761336fb5.webp',
