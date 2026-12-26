@@ -17,6 +17,15 @@ export function isotopeSummary(atom) {
    return {primary,badge:primary?'Reference isotope':null,detail:primary?composition.reason:'No characteristic terrestrial abundance.'};
  if(composition.kind==='terrestrial'&&!primary&&status==='Radioactive'&&atom.percent==null&&isSafeStudioSourceHref(atom.traceSource))
    return {primary,badge:null,detail:'Trace amounts occur naturally. There is no representative terrestrial percentage.'};
+ // A rounded nominal value can fall outside the more precise terrestrial
+ // interval (sulfur-36). Display only the independently sourced range.
+ if(composition.kind==='terrestrial'&&composition.intervalOnly===true){
+  const range=composition.range;
+  if(primary||atom.percent!==null||!Array.isArray(range)||range.length!==2||
+     !range.every(Number.isFinite)||range[0]<0||range[1]>100||range[0]>=range[1]||
+     !isSafeStudioSourceHref(composition.rangeSource))throw Error('Invalid terrestrial composition range');
+  return {primary,badge:null,detail:range.join('–')+'% of terrestrial '+element.toLowerCase()+' atoms. The proportion varies by sample.'};
+ }
  if(composition.kind!=='terrestrial' || !Number.isFinite(atom.percent) || atom.percent<=0 || atom.percent>100)
    throw Error('Missing representative isotope composition');
  if(composition.singleIsotope&&primary&&status==='Stable'&&atom.percent===100)
@@ -67,6 +76,17 @@ export function elementGroups(entries,{filtered=false}={}) {
  });
 }
 
+// Requested isotope IDs always win. The element slug resolves only to its reviewed default.
+export function resolveAtom(entries,slug) {
+ if(!slug)return null;
+ // Leave other published models such as calcium-ion on their own routes.
+ if(entries.some(item=>item.id===slug&&!item.viewProfile?.atomicViews))return null;
+ const match=elementGroups(entries).find(g=>g.element.toLowerCase()===slug || slug.startsWith(g.element.toLowerCase()+'-'));
+ if(!match)return null;
+ if(slug===match.element.toLowerCase())return match.primary.id;
+ return match.models.find(item=>item.id===slug)?.id??false;
+}
+
 // A Studio instance owns its parsed scene. Keep transforms local to that scene
 // and avoid applying the offset multiplier twice when the selector remounts.
 const aligned=new WeakMap();
@@ -97,7 +117,13 @@ export function atomicViews(asset,scene) {
   'sodium-1s2-2s2-2p6-3s1':{z:11,element:'sodium',masses:[23],state:'1s² 2s² 2p⁶ 3s¹ ²S₁/₂'},
   'magnesium-1s2-2s2-2p6-3s2':{z:12,element:'magnesium',masses:[24,25,26],state:'1s² 2s² 2p⁶ 3s² ¹S₀'},
   'aluminum-1s2-2s2-2p6-3s2-3p1':{z:13,element:'aluminum',masses:[27],state:'1s² 2s² 2p⁶ 3s² 3p¹ ²P°₁/₂'},
-  'silicon-1s2-2s2-2p6-3s2-3p2':{z:14,element:'silicon',masses:[28,29],state:'1s² 2s² 2p⁶ 3s² 3p² ³P₀'},
+  'silicon-1s2-2s2-2p6-3s2-3p2':{z:14,element:'silicon',masses:[28,29,30],state:'1s² 2s² 2p⁶ 3s² 3p² ³P₀'},
+  'phosphorus-1s2-2s2-2p6-3s2-3p3':{z:15,element:'phosphorus',masses:[31],state:'1s² 2s² 2p⁶ 3s² 3p³ ⁴S°₃/₂'},
+  'sulfur-1s2-2s2-2p6-3s2-3p4':{z:16,element:'sulfur',masses:[32,33,34,36],state:'1s² 2s² 2p⁶ 3s² 3p⁴ ³P₂'},
+  'chlorine-1s2-2s2-2p6-3s2-3p5':{z:17,element:'chlorine',masses:[35,37],state:'1s² 2s² 2p⁶ 3s² 3p⁵ ²P°₃/₂'},
+  'argon-1s2-2s2-2p6-3s2-3p6':{z:18,element:'argon',masses:[36,38,40],state:'1s² 2s² 2p⁶ 3s² 3p⁶ ¹S₀'},
+  'potassium-1s2-2s2-2p6-3s2-3p6-4s1':{z:19,element:'potassium',masses:[39,40,41],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹ ²S₁/₂'},
+  'calcium-1s2-2s2-2p6-3s2-3p6-4s2':{z:20,element:'calcium',masses:[40],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 4s² ¹S₀'},
  }[spec.field];
  const hasOrbitalBands=profile?.z>=3;
  const hasAssetMetadata=!!profile;

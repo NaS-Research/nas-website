@@ -51,11 +51,4 @@ export function IsotopeDetails({atom,view,band}) {
  </div>;
 }
 
-// Requested isotope IDs always win. The element slug resolves only to its reviewed default.
-export function resolveAtom(entries,slug) {
- if(!slug)return null;
- const match=elementGroups(entries).find(g=>g.element.toLowerCase()===slug || slug.startsWith(g.element.toLowerCase()+'-'));
- if(!match)return null;
- if(slug===match.element.toLowerCase())return match.primary.id;
- return match.models.find(item=>item.id===slug)?.id??false;
-}
+export {resolveAtom} from '@/lib/anatomy-studio/atomic-views.mjs';

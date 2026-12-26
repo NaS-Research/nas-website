@@ -1,3 +1,5 @@
+import {SILICON_TO_CALCIUM} from './silicon-to-calcium.mjs';
+
 // Only reviewed neutral isotopes. Each entry pins its web asset, opening frame,
 // NIST representative fraction and (where available) CIAAW terrestrial range.
 const isotopes=[
@@ -71,7 +73,13 @@ const watchFor={
  Sodium:'Switch from the ten core electrons to the single 3s electron. Much of its density extends beyond the surface enclosing 90% of the total density.',
  Magnesium:'Compare the two 3s electrons with the compact ten-electron core. Switching isotopes changes the neutron count while preserving this electron configuration.',
  Aluminum:'The third shell contains two 3s electrons and one 3p electron. Select Valence to see their combined density.',
- Silicon:'Two electrons occupy 3s and two occupy 3p. Compare the two nuclei to see the extra neutron in silicon-29.',
+ Silicon:'Compare the nuclei of silicon-28, silicon-29 and silicon-30. Each step adds a neutron. All three neutral atoms have two electrons in 3s and two in 3p.',
+ Phosphorus:'Select Valence to see the third shell. Two electrons occupy 3s and three occupy 3p, one in each of the three p orbitals.',
+ Sulfur:'Compare the four nuclei. Their neutron counts differ, while all four neutral atoms have two 3s and four 3p electrons.',
+ Chlorine:'Look for seven electrons in the third shell of the Bohr model. In the cloud, select Valence to see the combined density of the 3s and 3p electrons.',
+ Argon:'The third shell holds two 3s and six 3p electrons. Compare this filled set of orbitals with the core of potassium.',
+ Potassium:'Select Valence to find the single 4s electron beyond the eighteen-electron core. Compare the nuclei to see how the potassium isotopes differ.',
+ Calcium:'Select Valence to see the two 4s electrons of neutral calcium. Losing these two electrons produces the calcium ion, Ca²⁺.',
 };
 const markers=(name,n)=>Array.from({length:n},(_,i)=>name+String.fromCharCode(65+i));
 const sourcesFor=({element,nist,ciaaw,stateSource})=>[
@@ -84,7 +92,12 @@ const sourcesFor=({element,nist,ciaaw,stateSource})=>[
 
 function describe(record){
  const {id,label,number:z,mass,element,config,radius,percent,range,nist,ciaaw,stateSource,neutralMass}=record;
- const core=z>10?10:2,outer=z-core,neutrons=mass-z;
+ const {status='Stable'}=record;
+ const core=z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
+ const shell=core===18?4:core===10?3:2;
+ const outerOrbitals=outer<=2?shell+'s':shell+'s + '+shell+'p';
+ const outerNote=outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
+  'Two electrons occupy '+shell+'s and '+(outer===3?'one occupies ':(outer-2)+' occupy ')+shell+'p.';
  const valence=outer+' valence electron'+(outer===1?'':'s');
  const subtitle='Neutral '+element.toLowerCase()+' · '+config;
  const nucleus=z+' protons and '+neutrons+' neutrons';
@@ -93,7 +106,7 @@ function describe(record){
  const surface='A sphere of radius '+radius+' pm encloses 90% of the modeled electron density.';
  const info={
   subtitle,watchFor:watchFor[element],
-  observed:label+' is stable. Its nucleus contains '+nucleus+'. The neutral atom has '+z+' electrons.',
+  observed:label+(status==='Radioactive'?' is naturally radioactive.':' is stable.')+' Its nucleus contains '+nucleus+'. The neutral atom has '+z+' electrons.',
   illustrated:'In the fixed-nucleus Hartree–Fock approximation, '+surface.charAt(0).toLowerCase()+surface.slice(1)+' That corresponds to '+Number((z*.9).toFixed(1))+' electrons on average. The nucleus is magnified separately. Particle markers are illustrative.',
   facts:[
    {label:'Nucleus',value:nucleus,sourceHref:nist},
@@ -104,7 +117,7 @@ function describe(record){
  };
  const {sourceSHA256,bytes,poster,field,symbol,key,height,defaultMass}=record;
  const composition={kind:'terrestrial',defaultMass,source:nist,
-  ...(range?{range,rangeSource:ciaaw}:{}),...(percent===100?{singleIsotope:true}:{})};
+  ...(range?{range,rangeSource:ciaaw}:{}),...(percent===null?{intervalOnly:true}:{}),...(percent===100?{singleIsotope:true}:{})};
  const nucleons=[...markers('proton',z),...markers('neutron',neutrons)];
  const samples=z*32768;
  const model=Object.freeze({
@@ -120,20 +133,20 @@ function describe(record){
    atomicViews:{
     nucleusFrame:{height,yaw:0,pitch:0},
     field,revision:'v01',initial:'rho',samples,sourceSHA256,
-    atom:{element,symbol,mass,number:z,charge:0,key,status:'Stable',statusSource:ciaaw,percent,composition},
-    coreLabel:z>10?'1s–2p · Core':'1s · Core',
-    valenceLabel:z<=10?'2s + 2p · Valence':z<=12?'3s · Valence':'3s + 3p · Valence',
+    atom:{element,symbol,mass,number:z,charge:0,key,status,statusSource:ciaaw,percent,composition},
+    coreLabel:shell===4?'1s–3p · Core':z>10?'1s–2p · Core':'1s · Core',
+    valenceLabel:outerOrbitals+' · Valence',
     orbitalNote:'The fixed-nucleus Hartree–Fock model averages p orbital contributions over all orientations. Brightness shows projected electron density at the same scale for core and valence.',
     layers:{
      rho:{label:'Electron Cloud',names:['samples'],
       note:'The '+samples.toLocaleString('en-US')+' dots sample possible positions of the '+core+' core electrons and '+valence+'.',
       bandNotes:{
-       core:z>10?'The first two shells contain ten core electrons. Two occupy 1s, two occupy 2s and six occupy 2p.':'The compact 1s orbital contains two core electrons.',
-       outer:z<=10?'Two electrons occupy 2s and '+(outer-2)+' occupy 2p.':z<=12?(outer===1?'One electron occupies 3s.':'Two electrons occupy 3s.'):'Two electrons occupy 3s and '+(outer===3?'one occupies 3p.':'two occupy 3p.'),
+       core:shell===4?'The first three shells hold 2, 8 and 8 electrons. Together they form the same 18-electron core as neutral argon.':z>10?'The first two shells contain ten core electrons. Two occupy 1s, two occupy 2s and six occupy 2p.':'The compact 1s orbital contains two core electrons.',
+       outer:outerNote,
       }},
      iso90:{label:'Probability Surface',names:['boundary','section'],note:surface+' The cutaway shows how density changes with distance from the nucleus.'},
      bohr:{label:'Bohr Model',stationary:true,names:[...nucleons.map(name=>'schematic-'+name),...markers('electron',z)],
-      note:'The teal markers show shell populations of '+(z>10?'2, 8 and ':'2 and ')+outer+'. Their positions are illustrative. Electrons have no fixed paths.'},
+      note:'The teal markers show shell populations of '+(shell===4?'2, 8, 8 and ':z>10?'2, 8 and ':'2 and ')+outer+'. Their positions are illustrative. Electrons have no fixed paths.'},
      nucleus:{label:'Nucleus',names:nucleons,note:'The magnified nucleus contains '+z+' amber protons and '+neutrons+' silver neutrons. Marker sizes and positions are illustrative.'},
     },
    },
@@ -141,6 +154,6 @@ function describe(record){
  });
  return {model,info};
 }
-const reviewed=isotopes.map(describe);
+const reviewed=[...isotopes,...SILICON_TO_CALCIUM].map(describe);
 export const ISOTOPE_MODELS=Object.freeze(reviewed.map(entry=>entry.model));
 export const ISOTOPE_INFORMATION=reviewed.map(({model,info})=>[model.id,info]);

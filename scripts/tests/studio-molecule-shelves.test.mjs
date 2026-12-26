@@ -20,12 +20,15 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
  assert.deepEqual(actual.atoms,[
-  'aluminum-27','beryllium-9','boron-10','boron-11','carbon-12',
-  'carbon-13','fluorine-19','helium-3','helium-4','hydrogen-1',
-  'hydrogen-2','hydrogen-3','lithium-6','lithium-7','magnesium-24',
-  'magnesium-25','magnesium-26','neon-20','neon-21','neon-22',
-  'nitrogen-14','nitrogen-15','oxygen-16','oxygen-17','oxygen-18',
-  'silicon-28','silicon-29','sodium-23',
+  'aluminum-27','argon-36','argon-38','argon-40','beryllium-9',
+  'boron-10','boron-11','calcium-40','carbon-12','carbon-13',
+  'chlorine-35','chlorine-37','fluorine-19','helium-3','helium-4',
+  'hydrogen-1','hydrogen-2','hydrogen-3','lithium-6','lithium-7',
+  'magnesium-24','magnesium-25','magnesium-26','neon-20','neon-21',
+  'neon-22','nitrogen-14','nitrogen-15','oxygen-16','oxygen-17',
+  'oxygen-18','phosphorus-31','potassium-39','potassium-40','potassium-41',
+  'silicon-28','silicon-29','silicon-30','sodium-23','sulfur-32',
+  'sulfur-33','sulfur-34','sulfur-36',
  ]);
  const [hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen]=elementGroups(groups[0].entries);
  assert.equal(hydrogen.primary.id,'hydrogen-1');
