@@ -86,7 +86,7 @@ export function atomicViews(asset,scene) {
   'helium-1s2':{z:2,element:'helium',masses:[3,4],state:'1s² ¹S₀'},
   'lithium-1s2-2s1':{z:3,element:'lithium',masses:[6,7],state:'1s² 2s¹ ²S₁/₂'},
   'beryllium-1s2-2s2':{z:4,element:'beryllium',masses:[9],state:'1s² 2s² ¹S₀'},
-  'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
+  'boron-1s2-2s2-2p1':{z:5,element:'boron',masses:[10,11],state:'1s² 2s² 2p¹ ²P°₁/₂'},
  }[spec.field];
  const twoShells=profile?.z>=3;
  const hasAssetMetadata=!!profile;

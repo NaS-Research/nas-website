@@ -2,6 +2,7 @@ import {HYDROGEN_ONE,HYDROGEN_TWO,HYDROGEN_THREE} from './hydrogen-1.mjs';
 import {HELIUM_THREE,HELIUM_FOUR} from './helium-4.mjs';
 import {LITHIUM_SIX,LITHIUM_SEVEN} from './lithium-7.mjs';
 import {BERYLLIUM_NINE} from './beryllium-9.mjs';
+import {BORON_TEN} from './boron-10.mjs';
 import {BORON_ELEVEN} from './boron-11.mjs';
 import {ACTIVE_COMET_NUCLEUS,ACTIVE_COMET_POSTER,ACTIVE_COMET_MODEL_PATH} from './active-comet-delivery.mjs';
 import {ATORVASTATIN_TABLET_SHA,ATORVASTATIN_TABLET_BYTES,ATORVASTATIN_TABLET_PATH,ATORVASTATIN_COVER,ATORVASTATIN_LABEL} from './atorvastatin-tablet-delivery.mjs';
@@ -1134,6 +1135,7 @@ export const PUBLIC_STUDIO_MODELS = Object.freeze(sortStudioModels([
  LITHIUM_SIX,
  LITHIUM_SEVEN,
  BERYLLIUM_NINE,
+ BORON_TEN,
  BORON_ELEVEN,
  pancreaticAcinus,
  pancreaticDuctCell,

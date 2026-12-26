@@ -16,15 +16,15 @@ async function load(t){
  return model;
 }
 
-test('Neutral boron-11 is the only published boron isotope and opens on its cloud',async t=>{
+test('Neutral boron-11 remains the default boron isotope and opens on its cloud',async t=>{
  const sha='f00e3b9391106f7fb9e0c464430c64b818dc0289e7834e8820698f25715efd1e';
  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha);
  assert.equal(asset.sourceSHA256,sha);
  assert.equal(bytes.length,4102760);
  const boron=elementGroups(PUBLIC_STUDIO_MODELS).find(group=>group.number===5);
- assert.deepEqual(boron.models.map(model=>model.id),['boron-11']);
+ assert.deepEqual(boron.models.map(model=>model.id),['boron-10','boron-11']);
  assert.equal(boron.primary.id,'boron-11');
- assert.ok(!PUBLIC_STUDIO_MODELS.some(item=>item.id==='boron-10'));
+ assert.equal(publicStudioMetadata('boron-10').alternates.canonical,'https://nasresearch.bio/institute/3d-studio?model=boron-10');
  assert.equal(publicStudioMetadata('boron').alternates.canonical,'https://nasresearch.bio/institute/3d-studio?model=boron-11');
  const {atom,initial,field}=asset.viewProfile.atomicViews;
  assert.deepEqual([initial,field],['rho','boron-1s2-2s2-2p1']);
@@ -80,4 +80,36 @@ test('The outer band includes both 2s electrons and the orientation-averaged 2p 
  assert.ok(Math.abs(surface.boundingSphere.radius*source.bohrRadiusPm-154.60945)<.005);
  const [oneS,twoS,twoP]=source.probabilitiesInside90;
  assert.ok(Math.abs(2*oneS+2*twoS+twoP-4.5)<1e-6);
+});
+
+test('Boron-10 has five neutrons and the same neutral electronic field as boron-11',async t=>{
+ const ten=PUBLIC_STUDIO_MODELS.find(item=>item.id==='boron-10');
+ const {atom}=ten.viewProfile.atomicViews;
+ assert.deepEqual([atom.key,atom.charge,atom.number,atom.mass,atom.percent,atom.status],['NAS.ATOM.Z005.A010.q0',0,5,10,19.9,'Stable']);
+ assert.equal(isotopeSummary(atom).primary,false);
+ assert.match(isotopeSummary(atom).detail,/18\.9–20\.4%/);
+ const buffer=readFileSync(new URL('../../public'+ten.deliveryURL,import.meta.url));
+ assert.equal(buffer.length,4102476);
+ assert.equal(createHash('sha256').update(buffer).digest('hex'),'c4d4985ba77607ae85ed719f03406b4fc39341e1fcc0fb8badfc2626da8af73b');
+ const model=await parseModel(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.length),ten);
+ t.after(()=>disposeModel(model));
+ const layers=atomicViews(ten,model);
+ assert.deepEqual(layers.map(layer=>layer.id),['rho','iso90','bohr','nucleus']);
+ assert.deepEqual(layers.filter(v=>v.particles).map(v=>v.id),['bohr']);
+ for(const id of ['bohr','nucleus']){
+  const children=model.getObjectByName(id).children;
+  assert.deepEqual(['proton','neutron','electron'].map(type=>children.filter(n=>n.name.includes(type)).length),
+   [5,5,id==='bohr'?5:0]);
+ }
+ const ref=await load(t);
+ const source=model.userData.atomicSource;
+ assert.equal(source.neutralMassDa,'10.0129369(1)');
+ assert.deepEqual(source.terrestrialInterval,[.189,.204]);
+ assert.equal(source.r90Pm,ref.userData.atomicSource.r90Pm);
+ assert.deepEqual(source.basis_n_zeta_c,ref.userData.atomicSource.basis_n_zeta_c);
+ for(const [mode,count] of [['outer',98304],['core',65536],['total',163840]]){
+  assert.ok(setOrbitalBand(model,mode));
+  assert.equal(model.getObjectByName('samples').geometry.drawRange.count,count);
+ }
+ assert.throws(()=>atomicViews(asset,model),/isotope/);
 });

@@ -12,6 +12,7 @@ export const STUDIO_LIBRARY_THUMBNAILS = Object.freeze({
   'lithium-6': '/studio/anatomy/library-thumbnails/lithium-6-bcd9c41d8d27d78e.webp',
   'lithium-7': '/studio/anatomy/library-thumbnails/lithium-7-bcd9c41d8d27d78e.webp',
   'beryllium-9': '/studio/anatomy/library-thumbnails/beryllium-9-d8a82d52d590dab0.webp',
+  'boron-10': '/studio/anatomy/library-thumbnails/boron-10-8988e1b4dd7a778d.webp',
   'boron-11': '/studio/anatomy/library-thumbnails/boron-11-8988e1b4dd7a778d.webp',
   'pancreatic-acinus-and-duct': '/studio/anatomy/library-thumbnails/pancreatic-acinus-and-duct-ea62b8b33f231560.webp',
   'pancreatic-duct-epithelial-cell': '/studio/anatomy/library-thumbnails/pancreatic-duct-epithelial-cell-656aed9996722c9e.webp',
