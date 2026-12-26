@@ -149,3 +149,46 @@ test('Deuterium has four independently rotating views and a stationary Bohr mark
  track.centres[3]+=1;
  assert.throws(()=>atomicViews(deuterium,scene),/isotope/);
 });
+
+for(const isotope of [asset,deuterium])test(isotope.id+' uses its own Bohr colors, masses and readable electron marker only in Bohr view',async()=>{
+ const b=readFileSync(new URL('../../public'+isotope.deliveryURL,import.meta.url));
+ const scene=await parseModel(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),isotope);
+ const views=atomicViews(isotope,scene);
+ const {particles}=views.find(v=>v.id==='bohr');
+ const expected=isotope===asset?['Proton','Electron']:['Proton','Neutron','Electron'];
+ assert.deepEqual(particles.map(p=>p.name),expected);
+ const colors={Proton:'#e1974f',Neutron:'#7499d7',Electron:'#35cbc2'};
+ for(const entry of particles)assert.equal(entry.color,colors[entry.name]);
+ for(const v of views.filter(v=>v.id!=='bohr')){
+  assert.equal(v.particles,undefined);
+  assert.equal(atomicOrbit(scene,v.id).fitMarkers,null);
+ }
+ const {view,camera}=setup('bohr',scene);
+ const radius=name=>{
+  const m=scene.getObjectByName(name);
+  return m.geometry.boundingSphere.radius*m.scale.x;
+ };
+ const proton=scene.getObjectByName('schematicProton');
+ const nuc=scene.getObjectByName('proton'),prior=nuc.scale.clone();
+ const marker=scene.getObjectByName('electron'),position=marker.position.clone();
+ view.fitMarkers(camera,4000);
+ const ratio=()=>Math.pow(radius('schematicProton')/radius('electron'),3);
+ close(ratio(),1836.152673426);
+ if(isotope===deuterium)close(Math.pow(radius('schematicNeutron')/radius('schematicProton'),3),1.00137841946);
+ for(const width of [320,390,1280]){
+  const height=width===1280?576:488;
+  camera.aspect=(width-(width===1280?50:144))/height;
+  const tan=Math.tan(camera.fov*Math.PI/360);
+  camera.position.set(0,0,2/Math.min(camera.aspect,1)/tan);
+  camera.lookAt(0,0,0);
+  camera.updateMatrixWorld(true);
+  view.fitMarkers(camera,height);
+  const depth=-marker.getWorldPosition(new Vector3()).applyMatrix4(camera.matrixWorldInverse).z;
+  const px=radius('electron')*marker.parent.getWorldScale(new Vector3()).x*height/(tan*depth);
+  assert.ok(px>5.999 && radius('electron')<radius(proton.name));
+ }
+ assert.ok(marker.position.equals(position));
+ assert.ok(nuc.scale.equals(prior));
+ view.fitMarkers(camera,4000);
+ close(ratio(),1836.152673426);
+});

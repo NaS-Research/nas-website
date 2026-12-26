@@ -1,3 +1,4 @@
+import {bohrLegend} from './bohr-particles.mjs';
 import {installHydrogenDensity} from './hydrogen-density.mjs';
 
 // The default belongs to the element's evaluated composition, never to the current sort or available subset.
@@ -87,7 +88,9 @@ export function atomicViews(asset,scene) {
   if(centres.some((value,i)=>Math.abs(value-marker[i%3])>1e-9))invalid();
  }
  if(spec.field==='hydrogen-1s'&&!scene.getObjectByName('density1s'))installHydrogenDensity(scene.getObjectByName('rho'));
- return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id)}));
+ const particles=bohrLegend(scene.getObjectByName('bohr'));
+ return ids.map(id=>({id,...spec.layers[id],hidden:ids.filter(other=>other!==id),
+  ...(id==='bohr'?{particles}:{})}));
 }
 
 // Interpolate the reviewed 30 Hz samples, with the closing sample excluded from playback.

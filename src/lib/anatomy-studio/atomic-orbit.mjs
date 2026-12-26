@@ -1,3 +1,4 @@
+import {bohrMarkerScale} from './bohr-particles.mjs';
 import {Vector3} from 'three';
 import {schematicMotion} from './atomic-views.mjs';
 
@@ -55,5 +56,5 @@ export function atomicOrbit(model,id) {
   }
   orbit.update();
  }
- return {front,up,reset,advance};
+ return {front,up,reset,advance,fitMarkers:id==='bohr'?bohrMarkerScale(layer):null};
 }

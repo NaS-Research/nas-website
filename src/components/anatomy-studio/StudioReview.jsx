@@ -24,7 +24,7 @@ import {disposeModel,parseModel} from '@/lib/anatomy-studio/model-scene.mjs';
 import useMolecularFiles from './useMolecularFiles';
 import {watchFeaturedMotion} from '@/lib/anatomy-studio/featured-motion.mjs';
 import {atomicViews} from '@/lib/anatomy-studio/atomic-views.mjs';
-import {AtomGrid,IsotopeDetails,resolveAtom} from './IsotopeDetails';
+import {AtomGrid,BohrLegend,IsotopeDetails,resolveAtom} from './IsotopeDetails';
 import MolecularViews from './MolecularViews';
 import {molecularViews} from '@/lib/anatomy-studio/molecular-views.mjs';
 import StudioViewport from './StudioViewport';
@@ -301,7 +301,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(blockedModel)accessHeading.current?.focus({preventScroll:true});
  },[blockedModel]);
  const shelf=useRef(null);
- const molecularSection=useRef(null),selectedShelf=useRef(null);
+ const molecularSection=useRef(null),selectedShelf=useRef(null),selectedElement=useRef(null);
  const [browseRequest,setBrowseRequest]=useState(0);
  function browseMolecules(){
   setFilters({collection:'molecules'});
@@ -320,6 +320,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
   if(activeFilterCount||taxonomy.collection!=='molecules'||!molecularSection.current)return;
   molecularSection.current.open=true;
   if(selectedShelf.current)selectedShelf.current.open=true;
+  if(selectedElement.current)selectedElement.current.open=true;
  },[activeFilterCount,taxonomy.collection]);
  useEffect(()=>{revealMolecule();},[organId,revealMolecule]);
  useEffect(()=>{
@@ -480,7 +481,8 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
      <Icon name="arrow" size={16}/>
     </summary>
     <div className={styles.shelfContents}>
-     {id==='atoms'?<AtomGrid entries={models} rows={shelfItems} onSelect={openShelfModel}/>:
+     {id==='atoms'?<AtomGrid entries={models} rows={shelfItems} selectedId={organId}
+       selectedRef={selectedElement} groupName={shelfGroupName('elements')} arrow={<Icon name="arrow" size={16}/>}/>:
       shelfItems(models,false,id==='moons'?astronomyMoonParent:undefined)}
     </div>
    </details>)}
@@ -757,6 +759,7 @@ export default function StudioReview({publicAccess=false,guestPreview=false}) {
       </div>
      </div>:ready?<StudioViewport label={activeView?modelTitle+' · '+activeView.label:proteinContext?'Interactive ApoB-100 model':undefined} onViewState={reportView} preserveMaterials={organ.preserveMaterials===true} lighting={organ.lighting||(isPlanet?'planet-sunlight':undefined)} lightingMode={activeLighting} astronomy={organ.taxonomy?.collection==='astronomy'} fillLevel={fillLevel} orbitOptions={edgeProfile||organ.viewProfile||{}} interactionMode={organ.viewMode==='front-cutaway-orbit'?'rotation-only':'standard'} atomicView={orbitView} motionSpeed={atomic?atomicSpeed:undefined} model={separate?.model??load.model} fallbackPoster={fallbackPoster} hiddenLayerNames={activeView?.hidden??(showProteinContext?undefined:proteinContext?.layerNames)} fallbackAlt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':undefined)} structures={organ.structures} selection={selection} reducedMotion={reducedMotion} regions={regions} selectedRegion={regionId} showRegions={showRegions} onSelectRegion={selectRegion} onClearRegion={()=>setRegionId(null)} onLearnRegion={learnRegion} autoRotate={atomic?playAtom&&!!atomicSpeed:autoRotate&&!yawOnly} heldRotation={rotatePress.holding} command={cameraCommand} onSelect={id=>{if(!atomic)dispatch({type:'select',id});}} onContextLost={()=>loader.contextLost()} onError={message=>{loader.reset();setLoad({status:'error',message});}}/>:loadFailed?<div className={styles.message}>{fallbackPoster&&<img className={styles.fallbackPreview} src={fallbackPoster} alt={proteinFallbackAlt??(edgeProfile?'Milky Way galaxy reconstruction seen edge-on':organ.viewProfile?.blackHoleLensing?"Still from the Sagittarius A* simulation":organ.viewProfile?.volumetricGalaxy?"Milky Way galaxy reconstruction":`Still preview of ${organ.label}`)}/>}<h2>{load.status==='graphics-unavailable'?'Still preview':'The model is unavailable.'}</h2><p role="status" aria-live="polite">{load.message}</p>{['error','context-lost'].includes(load.status)&&<button type="button" onClick={()=>{dispatch({type:'reset'});loader.load(organ);}}>Try again</button>}</div>:<StudioLoading/>}
     </div>
+    {ready&&!hidden&&atomic&&activeView?.id==='bohr'&&<BohrLegend particles={activeView.particles}/>}
     <div className={styles.stageBottom}>
      <div className={styles.stageCaption}>
       <div className={styles.stageHints}>

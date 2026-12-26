@@ -24,7 +24,8 @@ export default function MolecularViews({control, views, selected, current, onCha
     if (event.target.getAttribute('role') !== 'radio') return;
     const group = event.target.parentElement;
     const i = Array.from(group.children).indexOf(event.target);
-    const next = {ArrowLeft:i-1, ArrowUp:i-1, ArrowRight:i+1, ArrowDown:i+1,
+    const vertical = views.length === 4 ? 2 : 1;
+    const next = {ArrowLeft:i-1, ArrowUp:i-vertical, ArrowRight:i+1, ArrowDown:i+vertical,
       Home:0, End:views.length-1}[event.key];
     if (next === undefined) return;
     event.preventDefault();
@@ -74,7 +75,7 @@ export default function MolecularViews({control, views, selected, current, onCha
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={finish}
         className={styles.lightingModes+' '+styles.molecularModes}
-        style={{'--view-count':views.length, '--view-index':index}}>
+        style={{'--view-rows':Math.ceil(views.length/2),'--view-x':index%2,'--view-y':Math.floor(index/2)}}>
         {views.map((view, i) => <button key={view.id} type="button" role="radio"
           aria-checked={selected.id === view.id} tabIndex={selected.id === view.id ? 0 : -1}
           onClick={event=>choose(event.currentTarget.parentElement,i)}>{view.label}</button>)}

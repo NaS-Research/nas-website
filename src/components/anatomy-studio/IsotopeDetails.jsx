@@ -1,20 +1,39 @@
 import {elementGroups,isotopeSummary} from '@/lib/anatomy-studio/atomic-views.mjs';
 import styles from './studio.module.css';
 
-export function AtomGrid({entries,rows,onSelect}) {
+export function AtomGrid({entries,rows,selectedId,selectedRef,groupName,arrow}) {
  const groups=elementGroups(entries,{filtered:true});
  const others=entries.filter(item=>!item.viewProfile?.atomicViews?.atom);
  return <>
-  <div className={styles.atomGrid}>{groups.map(({element,number,symbol,models,primary})=>
-   <section aria-label={element} key={number}>
-    <h4>{primary?<button className={styles.elementDefault} type="button" onClick={()=>onSelect(primary.id)}
-      aria-label={'Open '+element+' · '+primary.label}>
-       <span aria-hidden="true">{number} · {symbol}</span><span>{element}</span>
-      </button>:<span className={styles.elementDefault}><span>{number} · {symbol}</span><span>{element}</span></span>}</h4>
+  <div className={styles.atomGrid}>{groups.map(({element,number,symbol,models})=>{
+   const selected=models.some(item=>item.id===selectedId);
+   return <details key={number} name={groupName} ref={selected?selectedRef:undefined}
+     className={styles.shelfOrganism} open={selected}>
+    <summary className={styles.shelfRow}>
+     <span className={styles.shelfRowName}>
+      <span className={styles.elementSymbol}><small><span className={styles.srOnly}>Atomic number </span>{number}</small>{symbol}</span>
+      <span>{element}</span>
+     </span>
+     <span className={styles.shelfCount}>{models.length} {models.length===1?'isotope':'isotopes'}</span>
+     {arrow}
+    </summary>
     {rows(models)}
-   </section>)}</div>
+   </details>;
+  })}</div>
   {others.length>0&&rows(others)}
  </>;
+}
+
+export function BohrLegend({particles}) {
+ return <div className={styles.bohrLegend} role="group" aria-label="Bohr model particle key">
+  <ul>{particles.map(({name,color,mass,charge})=>
+   <li key={name}>
+    <span><i aria-hidden="true" style={{backgroundColor:color}}/>{name} <small aria-label={'Charge '+charge}>{charge}</small></span>
+    <span>{mass.toFixed(name==='Electron'?8:6)} Da</span>
+   </li>
+  )}</ul>
+  <p>Marker volume represents mass. The electron is enlarged for visibility.</p>
+ </div>;
 }
 
 export function IsotopeDetails({atom,view}) {
@@ -23,6 +42,7 @@ export function IsotopeDetails({atom,view}) {
   {badge&&<span>{badge}</span>} <small>{atom.status}</small>
   <p>{detail}</p>
   <p aria-live="polite" aria-atomic="true">{view&&<><strong>{view.label}</strong> {view.note}</>}</p>
+  {view?.id==='bohr'&&<p>A proton has about 1,836 times the mass of an electron. Daltons (Da) measure mass. The nucleus is magnified, and the electron is shown as a point marker. The proton’s charge radius (0.841 fm) is about 1/63,000 of the Bohr radius (52.9 pm). <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" target="_blank" rel="noreferrer">NIST particle masses and radii</a></p>}
  </div>;
 }
 
