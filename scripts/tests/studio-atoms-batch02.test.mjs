@@ -48,9 +48,9 @@ const pad=n=>String(n).padStart(3,'0');
 
 const matches=(query,scale)=>filterStudioModels(PUBLIC_STUDIO_MODELS,{collection:'molecules',scale,query});
 
-test('The 43 isotope models group into 20 elements with independently resolved defaults',()=>{
- assert.deepEqual(groups.map(g=>g.number),Array.from({length:20},(_,i)=>i+1));
- assert.equal(groups.flatMap(g=>g.models).length,43);
+test('The first twenty elements retain their reviewed isotope defaults as the shelf grows',()=>{
+ assert.deepEqual(groups.slice(0,20).map(g=>g.number),Array.from({length:20},(_,i)=>i+1));
+ assert.ok(groups.slice(0,20).flatMap(g=>g.models).length>=43);
  for(const [name,[z,primary]] of Object.entries(elements)){
   const group=groups.find(item=>item.number===z);
   assert.equal(group.primary.id,name+'-'+primary);
@@ -70,7 +70,9 @@ test('Calcium-40 and the existing calcium ion retain different viewer URLs and s
  assert.equal(ion.taxonomy.subcollection,'Ions');
  assert.equal(ion.viewProfile?.atomicViews,undefined);
  assert.equal(publicStudioMetadata(ion.id).alternates.canonical,route+'calcium-ion');
- assert.deepEqual(matches('calcium','atomic').map(m=>m.id),['calcium-40']);
+ const neutral=matches('calcium','atomic').map(m=>m.id);
+ assert.ok(neutral.includes('calcium-40'));
+ assert.ok(neutral.every(id=>/^calcium-[0-9]+$/.test(id)));
  assert.deepEqual(matches('calcium-40','molecular'),[]);
 });
 

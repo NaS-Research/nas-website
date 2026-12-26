@@ -69,6 +69,10 @@ export function publicStudioMetadata(modelId) {
  if(modelId==='argon')modelId='argon-40';
  if(modelId==='potassium')modelId='potassium-39';
  if(modelId==='calcium')modelId='calcium-40';
+ if(modelId==='scandium')modelId='scandium-45';
+ if(modelId==='titanium')modelId='titanium-48';
+ if(modelId==='vanadium')modelId='vanadium-51';
+ if(modelId==='chromium')modelId='chromium-52';
  const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
  const variant=model?.id===WRIST_CUTAWAY_ID&&modelsById.has(HAND_FOREARM_ID);
  const title=model ? (variant?"Hand and Forearm: Cutaway":model.label)+" | "+studioName : studioName;

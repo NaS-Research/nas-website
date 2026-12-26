@@ -19,18 +19,21 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
  assert.deepEqual(ids(groups.flatMap(g=>g.entries)).sort(),ids(molecules).sort());
  for(const group of groups)assert.ok(group.entries.includes(group.cover),group.label);
  const actual=Object.fromEntries(groups.map(g=>[g.id,ids(g.entries)]));
- assert.deepEqual(actual.atoms,[
-  'aluminum-27','argon-36','argon-38','argon-40','beryllium-9',
-  'boron-10','boron-11','calcium-40','carbon-12','carbon-13',
-  'chlorine-35','chlorine-37','fluorine-19','helium-3','helium-4',
-  'hydrogen-1','hydrogen-2','hydrogen-3','lithium-6','lithium-7',
-  'magnesium-24','magnesium-25','magnesium-26','neon-20','neon-21',
-  'neon-22','nitrogen-14','nitrogen-15','oxygen-16','oxygen-17',
-  'oxygen-18','phosphorus-31','potassium-39','potassium-40','potassium-41',
-  'silicon-28','silicon-29','silicon-30','sodium-23','sulfur-32',
-  'sulfur-33','sulfur-34','sulfur-36',
- ]);
- const [hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen]=elementGroups(groups[0].entries);
+ // Reviewed release roster in atomic-number order. Each mass appears exactly once.
+ const roster=[
+  ['hydrogen',1,2,3],['helium',3,4],['lithium',6,7],['beryllium',9],
+  ['boron',10,11],['carbon',12,13],['nitrogen',14,15],['oxygen',16,17,18],
+  ['fluorine',19],['neon',20,21,22],['sodium',23],['magnesium',24,25,26],
+  ['aluminum',27],['silicon',28,29,30],['phosphorus',31],['sulfur',32,33,34,36],
+  ['chlorine',35,37],['argon',36,38,40],['potassium',39,40,41],['calcium',40,42,43,44,46,48],
+  ['scandium',45],['titanium',46,47,48,49,50],['vanadium',50,51],['chromium',52,53],
+ ];
+ const expected=roster.map(([name,...masses])=>masses.map(mass=>name+'-'+mass));
+ assert.deepEqual(actual.atoms,expected.flat().sort());
+ const elements=elementGroups(groups[0].entries);
+ assert.deepEqual(elements.map(g=>g.number),roster.map((_,i)=>i+1));
+ assert.deepEqual(elements.map(g=>ids(g.models)),expected);
+ const [hydrogen,helium,lithium,beryllium,boron,carbon,nitrogen]=elements;
  assert.equal(hydrogen.primary.id,'hydrogen-1');
  assert.deepEqual(ids(hydrogen.models),['hydrogen-1','hydrogen-2','hydrogen-3']);
  assert.equal(nitrogen.primary.id,'nitrogen-14');

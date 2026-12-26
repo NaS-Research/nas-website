@@ -1,4 +1,5 @@
 import {beginHydrogenComparison} from './hydrogen-comparison.mjs';
+import {markers} from './atomic-markers.mjs';
 import {isSafeStudioSourceHref} from './model-information-schema.mjs';
 import {bohrLegend} from './bohr-particles.mjs';
 import {installHydrogenDensity} from './hydrogen-density.mjs';
@@ -123,7 +124,11 @@ export function atomicViews(asset,scene) {
   'chlorine-1s2-2s2-2p6-3s2-3p5':{z:17,element:'chlorine',masses:[35,37],state:'1s² 2s² 2p⁶ 3s² 3p⁵ ²P°₃/₂'},
   'argon-1s2-2s2-2p6-3s2-3p6':{z:18,element:'argon',masses:[36,38,40],state:'1s² 2s² 2p⁶ 3s² 3p⁶ ¹S₀'},
   'potassium-1s2-2s2-2p6-3s2-3p6-4s1':{z:19,element:'potassium',masses:[39,40,41],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹ ²S₁/₂'},
-  'calcium-1s2-2s2-2p6-3s2-3p6-4s2':{z:20,element:'calcium',masses:[40],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 4s² ¹S₀'},
+  'calcium-1s2-2s2-2p6-3s2-3p6-4s2':{z:20,element:'calcium',masses:[40,42,43,44,46,48],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 4s² ¹S₀'},
+  'scandium-1s2-2s2-2p6-3s2-3p6-3d1-4s2':{z:21,element:'scandium',masses:[45],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹ 4s² ²D₃/₂'},
+  'titanium-1s2-2s2-2p6-3s2-3p6-3d2-4s2':{z:22,element:'titanium',masses:[46,47,48,49,50],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d² 4s² ³F₂'},
+  'vanadium-1s2-2s2-2p6-3s2-3p6-3d3-4s2':{z:23,element:'vanadium',masses:[50,51],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d³ 4s² ⁴F₃/₂'},
+  'chromium-1s2-2s2-2p6-3s2-3p6-3d5-4s1':{z:24,element:'chromium',masses:[52,53],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹ ⁷S₃'},
  }[spec.field];
  const hasOrbitalBands=profile?.z>=3;
  const hasAssetMetadata=!!profile;
@@ -168,13 +173,13 @@ export function atomicViews(asset,scene) {
  if(hasAssetMetadata){
   // The GLB electron markers stay at their initial coordinates as the camera moves.
   const nucleus=scene.getObjectByName('nucleus');
-  const suffixes='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const neutronCount=spec.atom.mass-spec.atom.number;
+  const suffixes=markers('',Math.max(profile.z,neutronCount));
   for(const suffix of suffixes.slice(0,profile.z)){
    if(nodes.get('schematic-proton'+suffix)?.parent!==bohr||nodes.get('electron'+suffix)?.parent!==bohr||
       nodes.get('proton'+suffix)?.parent!==nucleus)invalid();
   }
-  const neutronCount=spec.atom.mass-spec.atom.number;
-  for(const [i,suffix] of [...suffixes].entries()){
+  for(const [i,suffix] of suffixes.entries()){
    const hasNeutron=i<neutronCount;
    if((nodes.get('schematic-neutron'+suffix)?.parent===bohr)!==hasNeutron||
       (nodes.get('neutron'+suffix)?.parent===nucleus)!==hasNeutron)invalid();

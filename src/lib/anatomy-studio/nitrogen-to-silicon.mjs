@@ -1,4 +1,6 @@
 import {SILICON_TO_CALCIUM} from './silicon-to-calcium.mjs';
+import {CALCIUM_TO_CHROMIUM} from './calcium-to-chromium.mjs';
+import {markers} from './atomic-markers.mjs';
 
 // Only reviewed neutral isotopes. Each entry pins its web asset, opening frame,
 // NIST representative fraction and (where available) CIAAW terrestrial range.
@@ -80,8 +82,11 @@ const watchFor={
  Argon:'The third shell holds two 3s and six 3p electrons. Compare this filled set of orbitals with the core of potassium.',
  Potassium:'Select Valence to find the single 4s electron beyond the eighteen-electron core. Compare the nuclei to see how the potassium isotopes differ.',
  Calcium:'Select Valence to see the two 4s electrons of neutral calcium. Losing these two electrons produces the calcium ion, Ca²⁺.',
+ Scandium:'Select Valence to see the first occupied 3d subshell in the periodic table. Scandium has one 3d electron and two 4s electrons.',
+ Titanium:'Compare the nuclei of the titanium isotopes. Their neutron counts differ, while each neutral atom has two 3d and two 4s electrons.',
+ Vanadium:'Compare vanadium-50 with vanadium-51. Each neutral atom has three 3d electrons and two 4s electrons, but their nuclei differ by one neutron.',
+ Chromium:'Compare the outermost shell with the valence cloud. Chromium has just one 4s electron, yet all five electrons in its half-filled 3d subshell also contribute to valence.',
 };
-const markers=(name,n)=>Array.from({length:n},(_,i)=>name+String.fromCharCode(65+i));
 const sourcesFor=({element,nist,ciaaw,stateSource})=>[
  {label:'NIST · '+element+' isotopic composition',href:nist},
  {label:'CIAAW · '+element,href:ciaaw},
@@ -95,8 +100,14 @@ function describe(record){
  const {status='Stable'}=record;
  const core=z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
  const shell=core===18?4:core===10?3:2;
- const outerOrbitals=outer<=2?shell+'s':shell+'s + '+shell+'p';
- const outerNote=outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
+ // In Sc–Cr the 3d electrons belong to the third shell and the valence band.
+ const transition=z>=21;
+ const fourS=z===24?1:Math.min(outer,2);
+ const threeD=transition?outer-fourS:0;
+ const populations=shell===4?'2, 8, '+(8+threeD)+' and '+fourS:(z>10?'2, 8 and ':'2 and ')+outer;
+ const outerOrbitals=transition?'3d + 4s':outer<=2?shell+'s':shell+'s + '+shell+'p';
+ const outerNote=transition?'The valence cloud includes '+(threeD===1?'one 3d electron':threeD+' electrons in 3d')+' and '+(fourS===1?'one 4s electron.':'two 4s electrons.'):
+  outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
   'Two electrons occupy '+shell+'s and '+(outer===3?'one occupies ':(outer-2)+' occupy ')+shell+'p.';
  const valence=outer+' valence electron'+(outer===1?'':'s');
  const subtitle='Neutral '+element.toLowerCase()+' · '+config;
@@ -136,17 +147,18 @@ function describe(record){
     atom:{element,symbol,mass,number:z,charge:0,key,status,statusSource:ciaaw,percent,composition},
     coreLabel:shell===4?'1s–3p · Core':z>10?'1s–2p · Core':'1s · Core',
     valenceLabel:outerOrbitals+' · Valence',
-    orbitalNote:'The fixed-nucleus Hartree–Fock model averages p orbital contributions over all orientations. Brightness shows projected electron density at the same scale for core and valence.',
+    orbitalNote:'The fixed-nucleus Hartree–Fock model averages '+(transition?'p and d':'p')+' orbital contributions over all orientations. Brightness shows projected electron density at the same scale for core and valence.',
     layers:{
      rho:{label:'Electron Cloud',names:['samples'],
       note:'The '+samples.toLocaleString('en-US')+' dots sample possible positions of the '+core+' core electrons and '+valence+'.',
       bandNotes:{
-       core:shell===4?'The first three shells hold 2, 8 and 8 electrons. Together they form the same 18-electron core as neutral argon.':z>10?'The first two shells contain ten core electrons. Two occupy 1s, two occupy 2s and six occupy 2p.':'The compact 1s orbital contains two core electrons.',
+       core:transition?'The 18 electrons from 1s through 3p form an argon core. The 3d electrons belong to the third shell and contribute to valence.':
+        shell===4?'The first three shells hold 2, 8 and 8 electrons. Together they form the same 18-electron core as neutral argon.':z>10?'The first two shells contain ten core electrons. Two occupy 1s, two occupy 2s and six occupy 2p.':'The compact 1s orbital contains two core electrons.',
        outer:outerNote,
       }},
      iso90:{label:'Probability Surface',names:['boundary','section'],note:surface+' The cutaway shows how density changes with distance from the nucleus.'},
      bohr:{label:'Bohr Model',stationary:true,names:[...nucleons.map(name=>'schematic-'+name),...markers('electron',z)],
-      note:'The teal markers show shell populations of '+(shell===4?'2, 8, 8 and ':z>10?'2, 8 and ':'2 and ')+outer+'. Their positions are illustrative. Electrons have no fixed paths.'},
+      note:'The teal markers show shell populations of '+populations+'. Their positions are illustrative. Electrons have no fixed paths.'},
      nucleus:{label:'Nucleus',names:nucleons,note:'The magnified nucleus contains '+z+' amber protons and '+neutrons+' silver neutrons. Marker sizes and positions are illustrative.'},
     },
    },
@@ -154,6 +166,6 @@ function describe(record){
  });
  return {model,info};
 }
-const reviewed=[...isotopes,...SILICON_TO_CALCIUM].map(describe);
+const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM].map(describe);
 export const ISOTOPE_MODELS=Object.freeze(reviewed.map(entry=>entry.model));
 export const ISOTOPE_INFORMATION=reviewed.map(({model,info})=>[model.id,info]);
