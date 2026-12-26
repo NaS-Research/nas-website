@@ -74,6 +74,11 @@ export async function parseModel(bytes, asset) {
    'titanium-1s2-2s2-2p6-3s2-3p6-3d2-4s2':{rho:14.3,iso90:5.796,bohr:9.8,nucleus:13.376},
    'vanadium-1s2-2s2-2p6-3s2-3p6-3d3-4s2':{rho:13.6,iso90:5.46,bohr:9.8,nucleus:14.204},
    'chromium-1s2-2s2-2p6-3s2-3p6-3d5-4s1':{rho:15.7,iso90:4.639,bohr:9.8,nucleus:13.984},
+   'manganese-1s2-2s2-2p6-3s2-3p6-3d5-4s2':{rho:13.6,iso90:4.865,bohr:9.8,nucleus:15.164},
+   'iron-1s2-2s2-2p6-3s2-3p6-3d6-4s2':{rho:13.2,iso90:4.653,bohr:9.8,nucleus:14.478},
+   'cobalt-1s2-2s2-2p6-3s2-3p6-3d7-4s2':{rho:12.9,iso90:4.443,bohr:9.8,nucleus:15.011},
+   'nickel-1s2-2s2-2p6-3s2-3p6-3d8-4s2':{rho:12.6,iso90:4.248,bohr:9.8,nucleus:14.843},
+   'copper-1s2-2s2-2p6-3s2-3p6-3d10-4s1':{rho:13.2,iso90:3.779,bohr:9.8,nucleus:14.419},
   }[field];
   if(field==='helium-1s2'||heights)root.userData.atomicSource=gltf.asset.extras;
   if(heights){

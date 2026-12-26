@@ -1,5 +1,6 @@
 import {SILICON_TO_CALCIUM} from './silicon-to-calcium.mjs';
 import {CALCIUM_TO_CHROMIUM} from './calcium-to-chromium.mjs';
+import {CHROMIUM_TO_COPPER} from './chromium-to-copper.mjs';
 import {markers} from './atomic-markers.mjs';
 
 // Only reviewed neutral isotopes. Each entry pins its web asset, opening frame,
@@ -86,6 +87,11 @@ const watchFor={
  Titanium:'Compare the nuclei of the titanium isotopes. Their neutron counts differ, while each neutral atom has two 3d and two 4s electrons.',
  Vanadium:'Compare vanadium-50 with vanadium-51. Each neutral atom has three 3d electrons and two 4s electrons, but their nuclei differ by one neutron.',
  Chromium:'Compare the outermost shell with the valence cloud. Chromium has just one 4s electron, yet all five electrons in its half-filled 3d subshell also contribute to valence.',
+ Manganese:'Compare manganese with chromium. Both have a half-filled 3d subshell, but manganese has two electrons in 4s.',
+ Iron:'Compare the nuclei of the iron isotopes. The neutron count changes while the neutral atoms retain six 3d electrons and two 4s electrons.',
+ Cobalt:'In the Bohr model, count the two electrons in the fourth shell. The valence view also includes the seven 3d electrons in the third shell.',
+ Nickel:'Compare the nickel isotopes in the nucleus view. Each neutral atom has eight 3d electrons and two 4s electrons.',
+ Copper:'The outermost shell holds one 4s electron. Here the valence view includes that electron and the ten electrons in the filled 3d subshell. This neutral atom has zero net charge.',
 };
 const sourcesFor=({element,nist,ciaaw,stateSource})=>[
  {label:'NIST · '+element+' isotopic composition',href:nist},
@@ -100,13 +106,14 @@ function describe(record){
  const {status='Stable'}=record;
  const core=z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
  const shell=core===18?4:core===10?3:2;
- // In Sc–Cr the 3d electrons belong to the third shell and the valence band.
+ // For Sc–Cu the viewer groups 3d and 4s outside the argon core.
+ // The Bohr view counts 3d in shell three. Cr and Cu have just one 4s electron.
  const transition=z>=21;
- const fourS=z===24?1:Math.min(outer,2);
+ const fourS=(z===24||z===29)?1:Math.min(outer,2);
  const threeD=transition?outer-fourS:0;
  const populations=shell===4?'2, 8, '+(8+threeD)+' and '+fourS:(z>10?'2, 8 and ':'2 and ')+outer;
  const outerOrbitals=transition?'3d + 4s':outer<=2?shell+'s':shell+'s + '+shell+'p';
- const outerNote=transition?'The valence cloud includes '+(threeD===1?'one 3d electron':threeD+' electrons in 3d')+' and '+(fourS===1?'one 4s electron.':'two 4s electrons.'):
+ const outerNote=transition?'This view groups the electrons outside the argon core as valence. It includes '+(threeD===1?'one 3d electron':threeD+' electrons in 3d')+' and '+(fourS===1?'one 4s electron.':'two 4s electrons.'):
   outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
   'Two electrons occupy '+shell+'s and '+(outer===3?'one occupies ':(outer-2)+' occupy ')+shell+'p.';
  const valence=outer+' valence electron'+(outer===1?'':'s');
@@ -166,6 +173,6 @@ function describe(record){
  });
  return {model,info};
 }
-const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM].map(describe);
+const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM,...CHROMIUM_TO_COPPER].map(describe);
 export const ISOTOPE_MODELS=Object.freeze(reviewed.map(entry=>entry.model));
 export const ISOTOPE_INFORMATION=reviewed.map(({model,info})=>[model.id,info]);

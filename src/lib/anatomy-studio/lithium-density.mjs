@@ -2,7 +2,7 @@ import {AdditiveBlending,DataTexture,FloatType,Mesh,PlaneGeometry,RedFormat,Shad
 
 const bands=['total','core','outer'];
 // Neutral, reviewed isotopes only. Each electron contributes the same number
-// of samples, including all six electrons in the filled 2p shell of Na–Cr.
+// of samples, including all six electrons in the filled 2p shell of Na–Cu.
 const samplesPerElectron=32768;
 const width=1024,radius=18;
 const orbitals=['1s','2s','2p','3s','3p','4s','3d'];
@@ -13,13 +13,15 @@ for(const [element,z,masses] of [
  ['sodium',11,[23]],['magnesium',12,[24,25,26]],['aluminum',13,[27]],['silicon',14,[28,29,30]],
  ['phosphorus',15,[31]],['sulfur',16,[32,33,34,36]],['chlorine',17,[35,37]],['argon',18,[36,38,40]],
  ['potassium',19,[39,40,41]],['calcium',20,[40,42,43,44,46,48]],
- ['scandium',21,[45]],['titanium',22,[46,47,48,49,50]],['vanadium',23,[50,51]],['chromium',24,[52,53]],
+ ['scandium',21,[45]],['titanium',22,[46,47,48,49,50]],['vanadium',23,[50,51]],['chromium',24,[50,52,53,54]],
+ ['manganese',25,[55]],['iron',26,[54,56,57,58]],['cobalt',27,[59]],
+ ['nickel',28,[58,60,61,62,64]],['copper',29,[63,65]],
 ]){
  const core=z>18?18:z>10?10:2;
  const valence=z-core;
  const populations=core===18?[2,2,6,2,6]:core===10?[2,2,6]:[2];
- // The GLBs store 4s before 3d. Neutral Cr has 4s¹ 3d⁵.
- const sCount=z===24?1:Math.min(2,valence);
+ // The GLBs store 4s before 3d. Neutral Cr and Cu have 4s¹ 3d⁵ and 4s¹ 3d¹⁰.
+ const sCount=(z===24||z===29)?1:Math.min(2,valence);
  populations.push(sCount);
  if(valence>sCount)populations.push(valence-sCount);
  for(const mass of masses){
@@ -84,7 +86,7 @@ export function projectOrbitalDensity(source){
    // Both sides of the plane, normalized per electron. The p and d contributions
    // are orientation averages weighted by the full subshell occupancy.
    const weight=96*f/(steps*4*z*Math.PI);
-   // For K–Cr, 3s² 3p⁶ belongs to the argon core. The valence
+   // For K–Cu, 3s² 3p⁶ belongs to the argon core. The valence
    // band includes both 4s and any occupied 3d states.
    let inner=oneS*a*a;
    if(coreElectrons>=10)inner=inner+twoS*b*b+twoP*c*c;

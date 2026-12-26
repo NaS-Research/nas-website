@@ -128,7 +128,12 @@ export function atomicViews(asset,scene) {
   'scandium-1s2-2s2-2p6-3s2-3p6-3d1-4s2':{z:21,element:'scandium',masses:[45],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹ 4s² ²D₃/₂'},
   'titanium-1s2-2s2-2p6-3s2-3p6-3d2-4s2':{z:22,element:'titanium',masses:[46,47,48,49,50],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d² 4s² ³F₂'},
   'vanadium-1s2-2s2-2p6-3s2-3p6-3d3-4s2':{z:23,element:'vanadium',masses:[50,51],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d³ 4s² ⁴F₃/₂'},
-  'chromium-1s2-2s2-2p6-3s2-3p6-3d5-4s1':{z:24,element:'chromium',masses:[52,53],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹ ⁷S₃'},
+  'chromium-1s2-2s2-2p6-3s2-3p6-3d5-4s1':{z:24,element:'chromium',masses:[50,52,53,54],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹ ⁷S₃'},
+  'manganese-1s2-2s2-2p6-3s2-3p6-3d5-4s2':{z:25,element:'manganese',masses:[55],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s² ⁶S₅/₂'},
+  'iron-1s2-2s2-2p6-3s2-3p6-3d6-4s2':{z:26,element:'iron',masses:[54,56,57,58],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶ 4s² ⁵D₄'},
+  'cobalt-1s2-2s2-2p6-3s2-3p6-3d7-4s2':{z:27,element:'cobalt',masses:[59],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁷ 4s² ⁴F₉/₂'},
+  'nickel-1s2-2s2-2p6-3s2-3p6-3d8-4s2':{z:28,element:'nickel',masses:[58,60,61,62,64],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁸ 4s² ³F₄'},
+  'copper-1s2-2s2-2p6-3s2-3p6-3d10-4s1':{z:29,element:'copper',masses:[63,65],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹ ²S₁/₂'},
  }[spec.field];
  const hasOrbitalBands=profile?.z>=3;
  const hasAssetMetadata=!!profile;
