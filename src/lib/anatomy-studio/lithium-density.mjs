@@ -2,7 +2,7 @@ import {AdditiveBlending,DataTexture,FloatType,Mesh,PlaneGeometry,RedFormat,Shad
 
 const bands=['total','core','outer'];
 // Neutral, reviewed isotopes only. Each electron contributes the same number
-// of samples, including all six electrons in the filled 2p shell of Na–Ru.
+// of samples, including all six electrons in the filled 2p shell of Na–Cd.
 const samplesPerElectron=32768;
 const width=1024,radius=18;
 // Basis coefficients and raw norms always use the same order. From Ga onward
@@ -23,25 +23,29 @@ for(const [element,z,masses] of [
  ['arsenic',33,[75]],['selenium',34,[74,76,77,78,80,82]],['bromine',35,[79,81]],
  ['krypton',36,[78,80,82,83,84,86]],['rubidium',37,[85,87]],['strontium',38,[84,86,87,88]],
  ['yttrium',39,[89]],['zirconium',40,[90,91,92,94,96]],['niobium',41,[93]],
- ['molybdenum',42,[92,94,95,96,97,98,100]],['technetium',43,[97]],['ruthenium',44,[102,104]],
+ ['molybdenum',42,[92,94,95,96,97,98,100]],['technetium',43,[97]],['ruthenium',44,[96,98,99,100,101,102,104]],
+ ['rhodium',45,[103]],['palladium',46,[102,104,105,106,108,110]],['silver',47,[107,109]],['cadmium',48,[111,112,114]],
 ]){
- // Zn shows 3d and 4s together. Ga–Kr put 3d in the core. Rb–Ru
- // retain the full krypton core and show 5s plus any occupied 4d.
+ // Zn shows 3d and 4s together. Ga–Kr put 3d in the core. Rb–Cd
+ // retain the krypton core and show occupied 5s and 4d orbitals.
  const populations=z>36?[2,2,6,2,6,10,2,6]:z>30?[2,2,6,2,6,10]:
   z>18?[2,2,6,2,6]:z>10?[2,2,6]:[2];
  const core=populations.reduce((sum,n)=>sum+n,0);
  const coreCount=populations.length;
  const valence=z-core;
  // A single outer s electron accompanies the occupied d subshell
- // in neutral Cr and Cu (4s¹) and Nb, Mo and Ru (5s¹).
- const sCount=[24,29,41,42,44].includes(z)?1:Math.min(2,valence);
- populations.push(sCount);
+ // in neutral Cr and Cu (4s¹) and Nb, Mo, Ru, Rh and Ag (5s¹).
+ // Pd has a filled 4d subshell and no 5s entry in either GLB ordering.
+ const sCount=z===46?0:[24,29,41,42,44,45,47].includes(z)?1:Math.min(2,valence);
+ if(sCount)populations.push(sCount);
  if(valence>sCount)populations.push(valence-sCount);
- const samples=(z>30?closed3dOrder:orbitals).slice(0,populations.length);
- const basisIndices=samples.map(orbital=>orbitals.indexOf(orbital));
+ const occupied=order=>z===46?order.filter(o=>o!=='5s'):order.slice(0,populations.length);
+ const samples=occupied(z>30?closed3dOrder:orbitals);
+ const basisOrder=occupied(orbitals);
+ const basisIndices=samples.map(orbital=>basisOrder.indexOf(orbital));
  for(const mass of masses){
   const id='NAS.ATOM.Z'+String(z).padStart(3,'0')+'.A'+String(mass).padStart(3,'0')+'.q0';
-  profiles.set(id,{name:element+'Density',z,mass,core,coreCount,populations,samples,basisIndices});
+  profiles.set(id,{name:element+'Density',z,mass,core,coreCount,populations,samples,basisOrder,basisIndices});
  }
 }
 
@@ -51,7 +55,7 @@ function checkedProfile(source){
  const {sampleRanges:ranges,basisColumns:columns,basis_n_zeta_c:terms,rawNorm}=source;
  const {z,mass,populations}=profile;
  const count=populations.length;
- const rowCount=[0,0,7,12,15,18,18,23,26,28,31][count];
+ const rowCount=z===46?29:[0,0,7,12,15,18,18,23,26,28,31][count];
  if(source.atomicNumber!==z||source.massNumber!==mass||source.charge!==0||
     !Array.isArray(ranges)||ranges.length!==count||
     !Array.isArray(columns)||columns.length!==count+2||columns[0]!=='n'||columns[1]!=='zeta'||
@@ -62,7 +66,7 @@ function checkedProfile(source){
  let first=0;
  for(const [i,population] of populations.entries()){
   const range=ranges[i];
-  if(columns[i+2]!=='c_'+orbitals[i]||range?.orbital!==profile.samples[i]||
+  if(columns[i+2]!=='c_'+profile.basisOrder[i]||range?.orbital!==profile.samples[i]||
      range.first!==first||range.count!==samplesPerElectron*population)
    throw Error('Unexpected orbital density data.');
   first+=range.count;

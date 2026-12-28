@@ -93,6 +93,10 @@ export function publicStudioMetadata(modelId) {
  if(modelId==='molybdenum')modelId='molybdenum-98';
  if(modelId==='technetium')modelId='technetium-97';
  if(modelId==='ruthenium')modelId='ruthenium-102';
+ if(modelId==='rhodium')modelId='rhodium-103';
+ if(modelId==='palladium')modelId='palladium-106';
+ if(modelId==='silver')modelId='silver-107';
+ if(modelId==='cadmium')modelId='cadmium-114';
  const model=typeof modelId==="string" && validId.test(modelId) ? modelsById.get(modelId) : undefined;
  const variant=model?.id===WRIST_CUTAWAY_ID&&modelsById.has(HAND_FOREARM_ID);
  const title=model ? (variant?"Hand and Forearm: Cutaway":model.label)+" | "+studioName : studioName;

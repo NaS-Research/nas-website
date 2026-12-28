@@ -148,7 +148,11 @@ export function atomicViews(asset,scene) {
   'niobium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d4-5s1':{z:41,element:'niobium',masses:[93],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁴ 5s¹ ⁶D₁/₂'},
   'molybdenum-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d5-5s1':{z:42,element:'molybdenum',masses:[92,94,95,96,97,98,100],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁵ 5s¹ ⁷S₃'},
   'technetium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d5-5s2':{z:43,element:'technetium',masses:[97],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁵ 5s² ⁶S₅/₂'},
-  'ruthenium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d7-5s1':{z:44,element:'ruthenium',masses:[102,104],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁷ 5s¹ ⁵F₅'},
+  'ruthenium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d7-5s1':{z:44,element:'ruthenium',masses:[96,98,99,100,101,102,104],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁷ 5s¹ ⁵F₅'},
+  'rhodium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d8-5s1':{z:45,element:'rhodium',masses:[103],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁸ 5s¹ ⁴F₉/₂'},
+  'palladium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d10':{z:46,element:'palladium',masses:[102,104,105,106,108,110],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ ¹S₀'},
+  'silver-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d10-5s1':{z:47,element:'silver',masses:[107,109],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s¹ ²S₁/₂'},
+  'cadmium-1s2-2s2-2p6-3s2-3p6-3d10-4s2-4p6-4d10-5s2':{z:48,element:'cadmium',masses:[111,112,114],state:'1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² ¹S₀'},
  }[spec.field];
  const hasOrbitalBands=profile?.z>=3;
  const hasAssetMetadata=!!profile;

@@ -32,7 +32,8 @@ test('Each public molecular model belongs to exactly one populated, illustrated 
   ['selenium',74,76,77,78,80,82],['bromine',79,81],['krypton',78,80,82,83,84,86],
   ['rubidium',85,87],['strontium',84,86,87,88],['yttrium',89],
   ['zirconium',90,91,92,94,96],['niobium',93],['molybdenum',92,94,95,96,97,98,100],
-  ['technetium',97],['ruthenium',102,104],
+  ['technetium',97],['ruthenium',96,98,99,100,101,102,104],['rhodium',103],
+  ['palladium',102,104,105,106,108,110],['silver',107,109],['cadmium',111,112,114],
  ];
  const expected=roster.map(([name,...masses])=>masses.map(mass=>name+'-'+mass));
  assert.deepEqual(actual.atoms,expected.flat().sort());

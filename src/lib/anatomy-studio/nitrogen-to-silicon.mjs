@@ -3,6 +3,7 @@ import {CALCIUM_TO_CHROMIUM} from './calcium-to-chromium.mjs';
 import {CHROMIUM_TO_COPPER} from './chromium-to-copper.mjs';
 import {ZINC_TO_YTTRIUM} from './zinc-to-yttrium.mjs';
 import {ZIRCONIUM_TO_RUTHENIUM} from './zirconium-to-ruthenium.mjs';
+import {RUTHENIUM_TO_CADMIUM} from './ruthenium-to-cadmium.mjs';
 import {markers} from './atomic-markers.mjs';
 
 // Only reviewed neutral isotopes. Each entry pins its web asset, opening frame,
@@ -109,6 +110,10 @@ const watchFor={
  Molybdenum:'Five electrons occupy the half-filled 4d subshell. One more occupies 5s. Compare the nuclei to see how the neutron count changes between isotopes.',
  Technetium:'All technetium isotopes are radioactive. The neutral atom has five electrons in 4d and two in 5s. Compare those seven valence electrons with the 36 in the krypton core.',
  Ruthenium:'One electron occupies 5s, while seven occupy 4d. Compare ruthenium-102 with ruthenium-104 to see the two extra neutrons.',
+ Rhodium:'Eight electrons occupy 4d and one occupies 5s. Compare the nine valence electrons with the 36 electrons in the krypton core.',
+ Palladium:'Palladium is in period 5, yet its ground state has only four occupied shells. All ten electrons outside the krypton core occupy 4d.',
+ Silver:'A single 5s electron lies outside a filled 4d subshell. The valence view combines both subshells. Compare the nuclei of silver-107 and silver-109.',
+ Cadmium:'The valence view includes ten electrons in 4d and two in 5s. Compare the nuclei to see how the neutron count changes between isotopes.',
 };
 const nubase='https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt';
 const sourcesFor=({element,nist,ciaaw,stateSource,number})=>[
@@ -128,13 +133,14 @@ function describe(record){
  const core=z>36?36:z>30?28:z>18?18:z>10?10:2,outer=z-core,neutrons=mass-z;
  const shell=z>36?5:z>18?4:z>10?3:2;
  const dValence=(z>=21&&z<=30)||z>=39;
- const sCount=[24,29,41,42,44].includes(z)?1:Math.min(outer,2);
+ const sCount=z===46?0:[24,29,41,42,44,45,47].includes(z)?1:Math.min(outer,2);
  const dCount=dValence?outer-sCount:0;
- const populations=shell===5?'2, 8, 18, '+(8+dCount)+' and '+sCount:
+ const populations=z===46?'2, 8, 18 and 18':shell===5?'2, 8, 18, '+(8+dCount)+' and '+sCount:
   core===28?'2, 8, 18 and '+outer:
   shell===4?'2, 8, '+(8+dCount)+' and '+sCount:(z>10?'2, 8 and ':'2 and ')+outer;
- const outerOrbitals=dValence?(shell-1)+'d + '+shell+'s':outer<=2?shell+'s':shell+'s + '+shell+'p';
- const outerNote=z>=39?(dCount===1?'One 4d electron':dCount+' electrons in 4d')+
+ const outerOrbitals=z===46?'4d':dValence?(shell-1)+'d + '+shell+'s':outer<=2?shell+'s':shell+'s + '+shell+'p';
+ const outerNote=z===46?'Ten electrons fill 4d outside the krypton core. The fifth shell is empty.':
+  z>=39?(dCount===1?'One 4d electron':dCount+' electrons in 4d')+
   (sCount===1?' and one 5s electron':' and two 5s electrons')+' lie outside the krypton core.':
   dValence?'This view groups the electrons outside the argon core as valence. It includes '+(dCount===1?'one 3d electron':dCount+' electrons in 3d')+' and '+(sCount===1?'one 4s electron.':'two 4s electrons.'):
   outer<=2?(outer===1?'One electron occupies ':'Two electrons occupy ')+shell+'s.':
@@ -200,6 +206,6 @@ function describe(record){
  });
  return {model,info};
 }
-const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM,...CHROMIUM_TO_COPPER,...ZINC_TO_YTTRIUM,...ZIRCONIUM_TO_RUTHENIUM].map(describe);
+const reviewed=[...isotopes,...SILICON_TO_CALCIUM,...CALCIUM_TO_CHROMIUM,...CHROMIUM_TO_COPPER,...ZINC_TO_YTTRIUM,...ZIRCONIUM_TO_RUTHENIUM,...RUTHENIUM_TO_CADMIUM].map(describe);
 export const ISOTOPE_MODELS=Object.freeze(reviewed.map(entry=>entry.model));
 export const ISOTOPE_INFORMATION=reviewed.map(({model,info})=>[model.id,info]);

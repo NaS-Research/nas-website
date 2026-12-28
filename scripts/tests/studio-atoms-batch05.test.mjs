@@ -117,7 +117,9 @@ test('Through yttrium the 73 prior isotopes and 34 new entries survive every per
 });
 
 test('The approved 16 additional isotopes bring all four partitions through ruthenium to 123',()=>{
- const throughRu=groups.filter(g=>g.number<=44);
+ // Keep the original batch 05 snapshot distinct from later Ru isotopes.
+ const throughRu=elementGroups(PUBLIC_STUDIO_MODELS.filter(m=>
+  !m.id.startsWith('ruthenium-')||['ruthenium-102','ruthenium-104'].includes(m.id))).filter(g=>g.number<=44);
  const ids=items=>items.flatMap(g=>g.models.map(m=>m.id)).sort();
  assert.equal(final16.length,16);
  assert.equal(throughRu.length,44);
@@ -135,8 +137,8 @@ test('The approved 16 additional isotopes bring all four partitions through ruth
   assert.deepEqual(ids(sections.flatMap(s=>s.groups)),ids(throughRu));
  }
  assert.deepEqual(ids(throughRu.filter(g=>g.number===44)),['ruthenium-102','ruthenium-104']);
- assert.deepEqual(matches('ruthenium-101','atomic'),[]);
- assert.equal(resolveAtom(PUBLIC_STUDIO_MODELS,'ruthenium-101'),false);
+ assert.deepEqual(matches('ruthenium-103','atomic'),[]);
+ assert.equal(resolveAtom(PUBLIC_STUDIO_MODELS,'ruthenium-103'),false);
 });
 
 test('Element links open the documented abundance default or the technetium reference isotope',()=>{
