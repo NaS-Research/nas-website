@@ -20,6 +20,7 @@ const groups = [
     href: "/institute",
     links: [
       ["3D Studio", "/institute/3d-studio", true],
+      ["Dynamics", "/institute/dynamics", true],
       ["Conditions Library", "/institute/conditions-library"],
       ["Clinical Signs", "/institute/clinical-signs"],
       ["Drug Library", "/institute/drug-library"],
@@ -63,7 +64,13 @@ export default function Footer() {
                   <h2><Link href={href}>{title}</Link></h2>
                   <ul>
                     {links.map(([label, href, skipPrefetch]) => (
-                      <li key={href}><Link href={href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link></li>
+                      <li key={href}>
+                        {href === "/institute/dynamics" ? (
+                          <a href={href}>{label}</a>
+                        ) : (
+                          <Link href={href} prefetch={skipPrefetch || href.includes("?") ? false : undefined}>{label}</Link>
+                        )}
+                      </li>
                     ))}
                   </ul>
                 </div>
