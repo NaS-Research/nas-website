@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from 'next/dist/build/swc/index.js';
+import * as instituteAccess from '../../src/lib/auth/institute-access.mjs';
 import {isTerminologyOwner} from '../../src/lib/ownerTerminology.mjs';
 import * as clinical from '../../src/lib/member/clinical-previews.mjs';
 import * as directory from '../../src/app/institute/clinical-signs/public-study/directory.mjs';
@@ -45,6 +46,10 @@ const signsFixtures={
   '@/app/institute/clinical-signs/public-study/directory.mjs':directory,
 };
 const {default:signsComponent}=fixture(readFileSync(signsFile,'utf8'),signsFixtures);
+const heroFile=new URL('../../src/components/member/InstituteHero.jsx',import.meta.url);
+const {default:InstituteHero}=fixture(readFileSync(heroFile,'utf8'),{
+  'next/link':link,'next/image':empty,'@/lib/auth/institute-access.mjs':instituteAccess,
+});
 const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   'next/link':link,'next/image':empty,'./useWorkspaceRail':()=>({}),
   './MemberProvider':{useMember:()=>({status:'ready',items:[],authenticated:true,footerPath:'/institute',footerPreviewLinks:[{href:'/institute/medical-terminology'}]})},
@@ -55,7 +60,7 @@ const {default:MemberHome,InstituteGuestHome}=fixture(workspaceSource,{
   '@/data/publicationArtwork':{publicationArtwork:{}},
   '@/lib/member/presentation.mjs':{workspaceLists:()=>({saved:[]})},
   '@/lib/member/research-highlights.mjs':{nextResearchHighlights:()=>[]},
-  './WorkspaceAccount':empty,'./InstituteAccessCard':empty,'./SavedLearning':empty,
+  './WorkspaceAccount':empty,'./InstituteHero':InstituteHero,'./SavedLearning':empty,
   './InstituteModulesPreview':empty,
   '@/lib/auth/guest-drug-library.mjs':{drugLibraryPath:'/institute/drug-library',guestDrugLibraryPath:'/institute/drug-library'},
 });
@@ -199,4 +204,16 @@ test('featured API requires the confirmed owner, uses only public glossary text 
   assert.deepEqual(body,condition==='owner'?{terms:[{id:'item',title:'Item',definition:'Fixture',roots:[]}]}:{error:'Not found'});
  }
  assert.equal(calls,3);
+});
+
+test('Only guests see the Institute invitation, brain link and account return paths',()=>{
+  const guest=render(InstituteGuestHome,{reading:[]});
+  assert.match(guest,/id="institute-hero-title"/);
+  assert.match(guest,/href="\/login[?]mode=signup&amp;next=%2Finstitute"/);
+  assert.match(guest,/href="\/login[?]next=%2Finstitute"/);
+  assert.match(guest,/href="\/institute\/3d-studio[?]model=brain"/);
+  assert.match(guest,/href="\/research\/cortex\/visuals\/brain-attribution-v2.txt"/);
+  for (const showMedicalTerminology of [false,true]) {
+    assert.doesNotMatch(render(MemberHome,{showMedicalTerminology}),/institute-hero-title|Create an account/);
+  }
 });

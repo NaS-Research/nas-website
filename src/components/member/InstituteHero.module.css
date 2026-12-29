@@ -1,0 +1,208 @@
+.hero {
+  background: #000;
+  color: #f7f3eb;
+  overflow: clip;
+  padding-top: var(--nav-h, 4.5rem);
+  border-bottom: 1px solid #29241e;
+}
+
+.stage {
+  margin-inline: auto;
+  max-width: var(--nas-wide, 90rem);
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  isolation: isolate;
+  padding: clamp(1.5rem, 2vw, 2rem) var(--nas-gutter, 4vw) clamp(1.25rem, 2vw, 2rem);
+}
+
+.intro {
+  z-index: 1;
+  padding-block: 2.5rem 3rem;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  color: #d4b48b;
+  font-size: .74rem;
+  font-weight: 550;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  margin: 0 0 clamp(1.25rem, 2vw, 1.8rem);
+}
+
+.kicker::before {
+  content: '';
+  height: 1px;
+  width: 2.25rem;
+  background: #a88760;
+}
+
+.intro h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(4rem, 8.4vw, 7.65rem);
+  letter-spacing: -.063em;
+  font-weight: 400;
+  line-height: .95;
+  color: inherit;
+}
+
+.intro h1 span { display: block; }
+.intro em { color: #ebc79a; font-weight: inherit; }
+
+.description {
+  margin: clamp(1.25rem, 2vw, 2rem) 0 0;
+  max-width: 21em;
+  font-size: clamp(1rem, 1.43vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: -.016em;
+  line-height: 1.52;
+  text-wrap: balance;
+  color: #c7c4be;
+}
+
+.actions {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-size: .94rem;
+  font-weight: 500;
+}
+
+.hero a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.875rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.actions a:first-child {
+  background: #f4efe5;
+  color: #13100e;
+  padding: .65rem 1.4rem;
+  border-radius: 5rem;
+}
+
+.actions a + a { padding-inline: .6rem; }
+.actions a:first-child:hover { background: #ebc79a; }
+.hero a:focus-visible { outline: 2px solid #f4c98f; outline-offset: 3px; }
+.specimen a:hover, .actions a + a:hover { text-decoration: underline; text-underline-offset: .32em; }
+
+.specimen {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+
+.art {
+  width: 146%;
+  max-width: none;
+  height: auto;
+  margin-inline-start: -23%;
+  display: block;
+  mask-image: radial-gradient(ellipse 49% 52%, black 80%, transparent 100%);
+}
+
+.specimen figcaption {
+  position: relative;
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1rem;
+  font-size: .845rem;
+  color: #e9e4db;
+}
+
+.specimen svg { margin-right: .5rem; color: #dbb584; }
+
+.specimen a + a {
+  font-size: .75rem;
+  color: #aba69e;
+  position: relative;
+  padding-inline-start: 1.1rem;
+}
+
+.specimen a + a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: .9rem;
+  width: 1px;
+  background: #54483a;
+}
+
+/* Only the library immediately following this guest introduction. */
+.hero + :global(.member-home--personal) { padding-top: 0; }
+.hero + :global(.member-home--personal) > :global(.workspace-personal-library) { margin-top: 0; }
+.hero + :global(.member-home--personal) :global(.workspace-editorial--covers:first-child) {
+  padding-block-start: clamp(1.8rem, 3.4vw, 3rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art { animation: reveal 1.6s cubic-bezier(.22, .7, .25, 1) both; }
+  .hero a { transition: color .2s, background .2s; }
+  @keyframes reveal {
+    from { opacity: .6; transform: scale(1.04) translateY(.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    padding: .4rem 1rem 2.25rem;
+    max-width: 31rem;
+  }
+  .specimen { grid-row: 1; width: 93%; justify-self: center; }
+  .specimen figcaption { margin-top: -.8rem; gap: .7rem; font-size: .78rem; }
+  .specimen a + a { padding-inline-start: .7rem; font-size: .72rem; }
+  .intro { padding: 1rem 0 0; }
+  .kicker { justify-content: center; margin-bottom: .9rem; font-size: .65rem; }
+  .kicker::before { display: none; }
+  .intro h1 { font-size: clamp(3.15rem, 14.5vw, 4.4rem); }
+  .description { margin: 1.1rem auto 0; font-size: 1rem; }
+  .actions { justify-content: center; margin-top: 1.35rem; gap: .7rem; font-size: .88rem; }
+  .actions a:first-child { padding-inline: 1.2rem; }
+}
+
+@media (max-width: 540px) {
+  .hero + :global(.member-home--personal) :global(.workspace-editorial--covers:first-child .workspace-editorial__heading) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* The guest landing page has no reading dock. Keep help clear of the hero
+   actions and reading controls, even on short phone screens. */
+body:has(.hero) :global(.nicole-launcher) {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 760px) {
+  body:has(.hero) :global(.nicole-launcher) {
+    inline-size: 44px;
+    block-size: 44px;
+    justify-content: center;
+    padding: 0;
+    right: max(.65rem, env(safe-area-inset-right));
+  }
+  body:has(.hero) :global(.nicole-launcher span) { display: none; }
+}
+
+@media (max-width: 370px) {
+  .actions { gap: .4rem; padding-inline-end: 1.75rem; }
+  .actions a:first-child { padding-inline: 1rem; }
+  .specimen { width: 100%; }
+  .specimen figcaption { margin-top: -1rem; }
+  .intro { padding-top: .55rem; }
+}

@@ -10,14 +10,29 @@ import { AccountDisclosure, WorkspaceAccountSlot } from "./member/WorkspaceAccou
 import { signOut } from "@/app/login/actions";
 import { useMember } from "./member/MemberProvider";
 
-const quickLinks = [
-  { label: "3D Studio", href: "/institute/3d-studio" },
-  { label: "Learning Library", href: "/institute/library" },
-  { label: "Drug Library", href: "/institute/drug-library" },
-  { label: "Research areas", href: "/research/areas" },
-  { label: "Publications", href: "/research?type=Publications" },
-  { label: "Work with NaS", href: "/support" },
-  { label: "Sitemap", href: "/sitemap", secondary: true },
+const quickLinkGroups = [
+  {
+    title: "Institute",
+    links: [
+      { label: "3D Studio", href: "/institute/3d-studio" },
+      { label: "Learning Library", href: "/institute/library" },
+      { label: "Drug Library", href: "/institute/drug-library" },
+    ],
+  },
+  {
+    title: "Research",
+    links: [
+      { label: "Research areas", href: "/research/areas" },
+      { label: "Publications", href: "/research?type=Publications" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Work with NaS", href: "/support" },
+      { label: "Sitemap", href: "/sitemap" },
+    ],
+  },
 ];
 
 function isActivePath(pathname, href) {
@@ -57,7 +72,7 @@ function SiteNavbar({ authEnabled = false }) {
   const sectionHeroSelector = isResearch
     ? ".research-index-header, .publication-hero"
     : isProducts ? ".products-opening"
-    : isInstitute ? ".institute-access, .workspace-nicole-hero"
+    : isInstitute ? "[data-institute-hero], .institute-access, .workspace-nicole-hero"
     : null;
   const [accountOpen,setAccountOpen] = useState(false);
   const isAccountPreview = pathname === "/account/preview";
@@ -267,15 +282,20 @@ function SiteNavbar({ authEnabled = false }) {
                 </li>
               ))}
             </ul>
-            {!signedIn && <ul className="nas-menu-links">
-              {quickLinks.map(({ label, href, secondary }) => (
-                <li key={href} className={secondary ? "nas-menu-links__secondary" : undefined}>
-                  <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>}
+            {!signedIn && quickLinkGroups.map(({ title, links }) => (
+              <div className="nas-menu-group" key={title}>
+                <p className="nas-menu-label" id={`nas-menu-${title}`}>{title}</p>
+                <ul className="nas-menu-links" aria-labelledby={`nas-menu-${title}`}>
+                  {links.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
       </>}

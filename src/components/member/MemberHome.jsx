@@ -12,7 +12,7 @@ import {nextResearchHighlights} from '@/lib/member/research-highlights.mjs';
 import WorkspaceAccount from './WorkspaceAccount';
 import WorkspaceClinicalSigns from './WorkspaceClinicalSigns';
 import WorkspaceMedicalTerminology from './WorkspaceMedicalTerminology';
-import InstituteAccessCard from './InstituteAccessCard';
+import InstituteHero from './InstituteHero';
 import {drugLibraryPath} from '@/lib/auth/guest-drug-library.mjs';
 import SavedLearning from './SavedLearning';
 import InstituteModulesPreview from './InstituteModulesPreview';
@@ -50,23 +50,23 @@ const featuredReading = [
 ];
 
 export function InstituteGuestHome({learningModules, drugProfiles, reading, conditionsIndex, watchSection, anatomyPreview}) {
- return <div className="member-home member-home--personal">
-  <InstituteAccessCard title="NaS Institute" next="/institute">
-   Explore how living systems and medicines work through lessons, films, and interactive models.
-  </InstituteAccessCard>
-  <div className="workspace-personal-library" id="workspace-collections">
-   {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
-    browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
-   <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
-    <InstituteModulesPreview modules={learningModules} guestPreview/>
-   </section>
-   {anatomyPreview}
-   <WorkspaceClinicalSigns/>
-   <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
-   {conditionsIndex}
-   {watchSection}
+ return <>
+  <InstituteHero/>
+  <div className="member-home member-home--personal">
+   <div className="workspace-personal-library" id="workspace-collections">
+    {reading.length > 0 && <ReadingRows id="workspace-reading-list" title="From the research library"
+     browse="/research" browseLabel="Browse research" rows={reading} stillOnly/>}
+    <section className="saved-learning" id="workspace-modules" aria-labelledby="workspace-modules-heading">
+     <InstituteModulesPreview modules={learningModules} guestPreview/>
+    </section>
+    {anatomyPreview}
+    <WorkspaceClinicalSigns/>
+    <WorkspaceDrugLibrary profiles={drugProfiles} guestPreview/>
+    {conditionsIndex}
+    {watchSection}
+   </div>
   </div>
- </div>;
+ </>;
 }
 
 function ReadingRows({id, title, browse, browseLabel, rows, stillOnly = false}) {
