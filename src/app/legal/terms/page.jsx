@@ -60,6 +60,30 @@ const sections = [
       "You can copy responses and create a separate branch of a conversation. A branch retains the conversation through the selected response; later messages in the original are not included. Saved history and the context Nicole receives are bounded, so she may not receive all earlier messages in a long conversation. Generated responses may resemble responses provided to others and may include material subject to third-party rights. Evaluate any rights and obligations that apply before publishing or reusing content.",
       "Do not use Nicole for unlawful activity, bypass usage limits, impersonate a professional, or represent unverified output as established evidence or NaS institutional endorsement. We may apply usage limits, change features, or restrict access to protect the service. Nicole cannot be relied on for emergency or safety-critical decisions.",
     ],
+    supplement: (
+      <>
+        <h3 id="ai-safety-and-transparency" className="mb-3 mt-8 text-lg font-medium text-[var(--nas-text)]">
+          AI safety and transparency
+        </h3>
+        <p>
+          NaS operates Nicole and uses OpenAI’s API to generate responses. OpenAI supplies the underlying model.
+        </p>
+        <p>
+          To report an unsafe response or suspected misuse,{" "}
+          <a className="underline underline-offset-4" href="mailto:dalron@nasresearch.bio">email NaS Research</a>
+          {" "}with a brief description. Leave out patient information, credentials, and other sensitive details.
+          We may review reports and restrict access under these terms.
+        </p>
+        <p>
+          Illinois’s Artificial Intelligence Safety Measures Act sets requirements for developers that train
+          or initiate training of qualifying frontier models. The requirements that apply depend on the
+          developer and its activities. Read the{" "}
+          <a className="underline underline-offset-4" href="https://ftp.ilga.gov/Public%20Acts/104/104-0538.htm">enacted Illinois law</a>
+          {" "}and the{" "}
+          <a className="underline underline-offset-4" href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">Illinois agency’s guidance</a>.
+        </p>
+      </>
+    ),
   },
   {
     id: "permitted-use",
@@ -152,7 +176,7 @@ export default function TermsPage() {
       eyebrow="Legal · NaS Research"
       title="Terms of Use"
       summary="The rules for using our public website, reading NaS publications, and interacting with our experimental research tools."
-      effectiveDate="December 18, 2026"
+      effectiveDate="January 1, 2027"
       sections={sections}
     />
   );

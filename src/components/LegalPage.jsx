@@ -35,6 +35,7 @@ export default function LegalPage({
               {section.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              {section.supplement}
               {section.items && (
                 <ul>
                   {section.items.map((item) => (
